@@ -91,6 +91,11 @@ describe('the page module', () => {
         expect(document.getElementById('componentsTableBody').innerHTML).toBe('');
     });
 
+    it('shows an error text with replacement patterns as written', async () => {
+        await loadPage(async () => new Response(JSON.stringify({ status: 422, detail: "costs $& and $' and $1" }), { status: 422 }));
+        expect(document.getElementById('loadError').textContent).toBe("Could not load statistics: costs $& and $' and $1");
+    });
+
     it('shows a network error the same way', async () => {
         await loadPage(async () => { throw new TypeError('Failed to fetch'); });
         expect(document.getElementById('loadError').textContent).toBe('Could not load statistics: Failed to fetch');

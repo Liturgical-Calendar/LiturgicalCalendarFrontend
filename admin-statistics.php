@@ -8,7 +8,7 @@
  *
  * A website counts under every component it was seen with, so the component rows
  * can add up to more than the total; the page says so under the table. Request
- * counts are collected only when the API has Redis.
+ * counts, and activity under any key but the latest, need Redis on the API.
  *
  * Global-admin only, like the API route it reads.
  */
@@ -91,7 +91,7 @@ $esc = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SU
         </div>
         <div class="card-footer small text-muted">
             <p class="mb-1"><?php echo $esc(_('A website that uses several components is counted under each of them, so the rows can add up to more than the total.')); ?></p>
-            <p class="mb-0"><?php echo $esc(_('Request counts are collected only when the API has Redis.')); ?></p>
+            <p class="mb-0"><?php echo $esc(_('Request counts are collected only when the API has Redis. Without it, a website is active only under the component of the last key it used.')); ?></p>
         </div>
     </div>
 

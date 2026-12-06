@@ -44,13 +44,25 @@ async function failureReason(response) {
 }
 
 /**
+ * Put a value in a translated template's `%s`. The value goes in as written: a string replacement would read `$&` or
+ * `$'` in an error text as a pattern.
+ *
+ * @param {string|undefined} template
+ * @param {string} value
+ * @returns {string}
+ */
+function fill(template, value) {
+    return (template ?? '%s').replace('%s', () => value);
+}
+
+/**
  * @param {string} message
  */
 function showError(message) {
     totalsRow.innerHTML  = '';
     tableBody.innerHTML  = '';
     sinceNote.textContent = '';
-    loadError.textContent = (i18n.loadFailed ?? '%s').replace('%s', message);
+    loadError.textContent = fill(i18n.loadFailed, message);
     loadError.classList.remove('d-none');
 }
 
@@ -96,7 +108,7 @@ async function load() {
         loadError.textContent = '';
         totalsRow.innerHTML   = renderTotals(summary.totals ?? {}, i18n);
         tableBody.innerHTML   = renderComponentRows(summary.components ?? [], i18n);
-        sinceNote.textContent = summary.since ? (i18n.since ?? '%s').replace('%s', formatDate(summary.since)) : '';
+        sinceNote.textContent = summary.since ? fill(i18n.since, formatDate(summary.since)) : '';
     } catch (error) {
         if (isLatest()) {
             showError(error instanceof Error ? error.message : String(error));
