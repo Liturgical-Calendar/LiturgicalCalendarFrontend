@@ -63,8 +63,17 @@ function formatDate(isoDate) {
     return new Intl.DateTimeFormat(i18n.locale || 'en', { dateStyle: 'long', timeZone: 'UTC' }).format(date);
 }
 
+/**
+ * Counts loads, so that only the latest one writes to the page: an admin can pick
+ * another period while a slower one is still loading, and its late answer must not
+ * replace the numbers for the period now selected.
+ */
+let latestLoad = 0;
+
 async function load() {
     const days = daysSelect.value;
+    const thisLoad = ++latestLoad;
+    const isLatest = () => thisLoad === latestLoad;
     refreshBtn.disabled  = true;
     sinceNote.textContent = i18n.loading ?? '';
     try {
@@ -73,19 +82,29 @@ async function load() {
             headers: { Accept: 'application/json' },
         });
         if (!response.ok) {
-            showError(await failureReason(response));
+            const reason = await failureReason(response);
+            if (isLatest()) {
+                showError(reason);
+            }
             return;
         }
         const summary = await response.json();
+        if (!isLatest()) {
+            return;
+        }
         loadError.classList.add('d-none');
         loadError.textContent = '';
         totalsRow.innerHTML   = renderTotals(summary.totals ?? {}, i18n);
         tableBody.innerHTML   = renderComponentRows(summary.components ?? [], i18n);
         sinceNote.textContent = summary.since ? (i18n.since ?? '%s').replace('%s', formatDate(summary.since)) : '';
     } catch (error) {
-        showError(error instanceof Error ? error.message : String(error));
+        if (isLatest()) {
+            showError(error instanceof Error ? error.message : String(error));
+        }
     } finally {
-        refreshBtn.disabled = false;
+        if (isLatest()) {
+            refreshBtn.disabled = false;
+        }
     }
 }
 

@@ -108,4 +108,27 @@ describe('the page module', () => {
         expect(document.getElementById('componentsTableBody').innerHTML).toContain('liturgy-of-the-day-react');
         expect(document.getElementById('sinceNote').textContent).toBe('Since November 6, 2026');
     });
+
+    it('keeps the latest period when an earlier, slower load finishes last', async () => {
+        const answer = (days, websites) => new Response(JSON.stringify({
+            days, since: '2026-11-06',
+            totals: { websites, active_websites: 0, new_websites: 0, blocked_websites: 0, requests: 0 },
+            components: [],
+        }), { status: 200 });
+        let releaseSlow;
+        await loadPage(async () => answer(30, 1));
+        globalThis.fetch = vi.fn(async (url) => (url.endsWith('days=365')
+            ? new Promise((resolve) => { releaseSlow = () => resolve(answer(365, 365)); })
+            : answer(7, 7)));
+        const select = document.getElementById('daysSelect');
+        select.innerHTML = '<option value="7">7</option><option value="365">365</option>';
+        select.value = '365';
+        select.dispatchEvent(new Event('change'));
+        select.value = '7';
+        select.dispatchEvent(new Event('change'));
+        await vi.waitFor(() => expect(document.querySelector('#totalsRow .h4')?.textContent).toBe('7'));
+        releaseSlow();
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        expect(document.querySelector('#totalsRow .h4').textContent).toBe('7');
+    });
 });
