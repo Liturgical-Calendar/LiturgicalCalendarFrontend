@@ -245,6 +245,13 @@ asort($langsAssoc);
                             </a>
                         <?php endif; ?>
 
+                        <?php if ($authHelper->hasRole('admin')) : ?>
+                            <a class="nav-link<?php echo $currentPage === 'admin-statistics' ? ' active' : ''; ?>" href="admin-statistics.php">
+                                <i class="sb-nav-link-icon fas fa-fw fa-chart-bar text-success"></i>
+                                <span><?php echo _('Statistics'); ?></span>
+                            </a>
+                        <?php endif; ?>
+
                         <?php if ($authHelper->hasRole('developer')) : ?>
                             <a class="nav-link<?php echo $currentPage === 'developer-dashboard' ? ' active' : ''; ?>" href="developer-dashboard.php">
                                 <i class="sb-nav-link-icon fas fa-fw fa-code text-info"></i>
