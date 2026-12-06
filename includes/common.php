@@ -308,6 +308,7 @@ $adminPages = [
     'admin-permissions',
     'admin-tests',
     'admin-changes',
+    'admin-statistics',
     'developer-dashboard',
 ];
 
