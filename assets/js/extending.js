@@ -5194,11 +5194,11 @@ function syncExtendingNavbarAuth() {
         loginBtn.classList.add('d-none');
         userMenu.classList.remove('d-none');
 
-        // Display username if available
+        // Display the user's first name if available (falls back to full name, then username)
         if (username) {
-            const usernameFromToken = Auth.getUsername();
-            if (usernameFromToken) {
-                username.textContent = usernameFromToken;
+            const displayName = Auth.getDisplayName();
+            if (displayName) {
+                username.textContent = displayName;
             }
         }
     } else {

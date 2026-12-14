@@ -53,10 +53,10 @@ body {
         margin-right: 0;
     }
 }
-/* Add spacing before login/logout button */
-#loginBtnContainer,
-#userMenuContainer {
-    margin-left: 0.5rem;
+/* Profile menu: keep a long name from widening the menu (the header truncates) */
+.sb-topnav .profile-dropdown {
+    min-width: 12rem;
+    max-width: 18rem;
 }
 
 @media (max-width: 991.98px) {

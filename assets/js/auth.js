@@ -502,6 +502,7 @@ const Auth = {
                     username: data.user?.preferred_username || data.user?.email || data.username,
                     email: data.user?.email || data.email,
                     name: data.user?.name || data.name,
+                    givenName: data.user?.given_name || data.given_name,
                     roles: data.user?.roles || data.roles || [],
                     permissions: data.permissions || [],
                     exp: data.expires_at || data.exp,
@@ -862,6 +863,20 @@ const Auth = {
         if (!this._cachedAuthState || !this._cachedAuthState.authenticated) return null;
 
         return this._cachedAuthState.username || null;
+    },
+
+    /**
+     * Get the name to show in the navbar: the first name if the token carries one,
+     * else the full name, else the username (which under Zitadel can be very long;
+     * the profile page shows it in full)
+     *
+     * @returns {string|null} Display name or null if not authenticated
+     */
+    getDisplayName() {
+        if (!this._cachedAuthState || !this._cachedAuthState.authenticated) return null;
+
+        const { givenName, name, username } = this._cachedAuthState;
+        return givenName || name || username || null;
     }
 };
 

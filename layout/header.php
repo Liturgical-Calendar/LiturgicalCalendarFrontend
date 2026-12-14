@@ -86,6 +86,55 @@ asort($langsAssoc);
                 </a>
             </div>
         </li>
+        <!-- Profile menu: login, or the signed-in user's name, profile link and logout.
+             Server renders the initial state; includes/login-modal.php updates it after auth changes -->
+        <?php
+        // Determine if OIDC is enabled for inline onclick handlers
+        $oidcEnabled = \LiturgicalCalendar\Frontend\OidcClient::isConfigured();
+        // A first name reads better than the username, which under Zitadel can be very long;
+        // the full username is shown on the profile page
+        $displayName  = $authHelper->givenName ?? $authHelper->name ?? $authHelper->username;
+        $accountLabel = _('Account');
+        // json_encode for JavaScript string escaping, then escaped again for the HTML attribute
+        $logoutConfirmMsg = htmlspecialchars((string) json_encode(_('Are you sure you want to logout?')), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        ?>
+        <li class="nav-item dropdown" id="profileMenuContainer">
+            <a class="nav-link dropdown-toggle" href="#" id="profileDropdown" role="button"
+                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+                title="<?php echo htmlspecialchars($accountLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
+                aria-label="<?php echo htmlspecialchars($accountLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
+                <i class="fas fa-circle-user fa-lg"></i>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end shadow profile-dropdown" aria-labelledby="profileDropdown">
+                <div class="<?php echo $authHelper->isAuthenticated ? '' : 'd-none'; ?>" id="userMenuContainer" data-requires-auth>
+                    <div id="userMenu">
+                        <h6 class="dropdown-header text-truncate">
+                            <i class="fas fa-user me-2"></i><span id="username"><?php
+                                echo htmlspecialchars($displayName ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                            ?></span>
+                        </h6>
+                        <a class="dropdown-item" href="user-profile.php" id="userInfo">
+                            <i class="fas fa-id-card fa-fw me-2"></i><?php echo htmlspecialchars(_('View Profile'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <button type="button" class="dropdown-item text-danger" id="logoutBtn"
+                                <?php if ($oidcEnabled) : ?>
+                                onclick="if(confirm(<?php echo $logoutConfirmMsg; ?>)){window.location.href='/auth/logout.php?zitadel=true&return_to='+encodeURIComponent(window.location.href)}"
+                                <?php endif; ?>>
+                            <i class="fas fa-sign-out-alt fa-fw me-2"></i><?php echo htmlspecialchars(_('Logout'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                        </button>
+                    </div>
+                </div>
+                <div class="<?php echo $authHelper->isAuthenticated ? 'd-none' : ''; ?>" id="loginBtnContainer" data-requires-no-auth>
+                    <button type="button" class="dropdown-item" id="loginBtn"
+                            <?php if ($oidcEnabled) : ?>
+                            onclick="window.location.href='/auth/login.php?return_to='+encodeURIComponent(window.location.href)"
+                            <?php endif; ?>>
+                        <i class="fas fa-sign-in-alt fa-fw me-2"></i><?php echo htmlspecialchars(_('Login'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                    </button>
+                </div>
+            </div>
+        </li>
     </ul>
 
     <!-- Mobile toggle button -->
@@ -151,45 +200,6 @@ asort($langsAssoc);
                    title="<?php echo htmlspecialchars(_('See the project repositories on GitHub'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                     <i class="fab fa-github me-1"></i><span class="d-lg-none d-xxl-inline">GitHub</span>
                 </a>
-            </li>
-            <li class="vr mx-2 d-none d-lg-block"></li>
-            <!-- Authentication Status: Server-side auth detection, JS handles dynamic updates -->
-            <?php
-            // Determine if OIDC is enabled for inline onclick handler
-            $oidcEnabled = \LiturgicalCalendar\Frontend\OidcClient::isConfigured();
-            ?>
-            <li class="nav-item me-lg-2<?php echo $authHelper->isAuthenticated ? ' d-none' : ''; ?>" id="loginBtnContainer" data-requires-no-auth>
-                <button class="btn btn-outline-primary btn-sm" id="loginBtn"
-                        title="<?php echo htmlspecialchars(_('Login'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
-                        <?php if ($oidcEnabled) : ?>
-                        onclick="window.location.href='/auth/login.php?return_to='+encodeURIComponent(window.location.href)"
-                        <?php endif; ?>>
-                    <i class="fas fa-sign-in-alt me-1"></i><span class="d-lg-none d-sm-inline"><?php echo _('Login'); ?></span>
-                </button>
-            </li>
-            <li class="nav-item me-lg-2<?php echo $authHelper->isAuthenticated ? '' : ' d-none'; ?>" id="userMenuContainer" data-requires-auth>
-                <div class="btn-group" id="userMenu">
-                    <a href="user-profile.php" class="btn btn-outline-success btn-sm" id="userInfo"
-                       title="<?php echo htmlspecialchars(_('View Profile'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
-                        <i class="fas fa-user me-1"></i><span id="username" class="d-lg-none d-sm-inline"><?php
-                            if ($authHelper->username !== null) {
-                            echo htmlspecialchars($authHelper->username, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-                            }
-                        ?></span>
-                    </a>
-                    <?php
-                    // Build inline logout handler for OIDC mode (works before JS loads)
-                    // Use json_encode for proper JavaScript string escaping
-                    $logoutConfirmMsg = json_encode(_('Are you sure you want to logout?'));
-                    ?>
-                    <button class="btn btn-outline-danger btn-sm" id="logoutBtn"
-                            title="<?php echo htmlspecialchars(_('Logout'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
-                            <?php if ($oidcEnabled) : ?>
-                            onclick="if(confirm(<?php echo $logoutConfirmMsg; ?>)){window.location.href='/auth/logout.php?zitadel=true&return_to='+encodeURIComponent(window.location.href)}"
-                            <?php endif; ?>>
-                        <i class="fas fa-sign-out-alt me-1"></i><span class="d-lg-none"><?php echo _('Logout'); ?></span>
-                    </button>
-                </div>
             </li>
             <?php
             $developerLabel   = _('Developer');
