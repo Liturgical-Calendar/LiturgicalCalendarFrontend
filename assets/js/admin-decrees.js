@@ -2864,6 +2864,20 @@ function prefillUrlLangMap(form, decree) {
 }
 
 /**
+ * Pre-fill the saint's gender (makeDoctor, API #1109); a decree without one leaves the empty choice, so a
+ * previously edited decree's gender is never carried over.
+ *
+ * @param {HTMLFormElement} form
+ * @param {object}          ev    `decree.liturgical_event`
+ */
+function prefillGender(form, ev) {
+    const genderEl = form.querySelector('[name="gender"]');
+    if (genderEl) {
+        genderEl.value = typeof ev.gender === 'string' ? ev.gender : '';
+    }
+}
+
+/**
  * Pre-fill the liturgical-event fields of the editor form (event_key value,
  * grade/grade_set, color multi-select, day/month, strtotime with JSON round-trip,
  * event_type radio, and the common multi-select).
@@ -2907,8 +2921,7 @@ function prefillEventFields(form, ev, setVal) {
     const radioToCheck = form.querySelector(`[name="event_type"][value="${eventType}"]`);
     if (radioToCheck) radioToCheck.checked = true;
 
-    // Pre-fill the saint's gender (makeDoctor); a decree without one leaves the empty choice.
-    setVal('gender', typeof ev.gender === 'string' ? ev.gender : '');
+    prefillGender(form, ev);
 
     // Pre-fill common (multi-select): mirror the stored array exactly, so a
     // decree without a common clears the markup's default "Proper" selection.
