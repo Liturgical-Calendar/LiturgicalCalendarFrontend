@@ -126,11 +126,12 @@ function buildLiturgicalEvent(form, fullAction) {
     }
 
     if (fullAction === DecreeAction.MakeDoctor) {
-        // makeDoctor: ONLY event_key, calendar, common
+        // makeDoctor: ONLY event_key, calendar, common, gender
         return {
             event_key: form.event_key,
             calendar: 'GENERAL ROMAN',
             ...(form.common && form.common.length > 0 ? { common: form.common } : {}),
+            ...(form.gender ? { gender: form.gender } : {}),
         };
     }
 
@@ -344,6 +345,11 @@ export const validateDecreePayload = (payload, baseLocale, isCreate) => {
             && payload.liturgical_event.common.length > 0;
         if (!hasCommon) {
             errors.push('Action "makeDoctor" requires at least one common value (e.g. "Doctors")');
+        }
+        // The saint's grammatical gender makes the calendar's Doctor message agree with it (API #1109)
+        const gender = payload.liturgical_event ? payload.liturgical_event.gender : undefined;
+        if (gender !== 'feminine' && gender !== 'masculine') {
+            errors.push('Action "makeDoctor" requires the saint\'s gender (feminine or masculine)');
         }
     }
 

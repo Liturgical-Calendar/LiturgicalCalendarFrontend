@@ -103,6 +103,13 @@ describe('buildDecreePayload', () => {
         expect(p.liturgical_event).not.toHaveProperty('month');
         expect(p.liturgical_event).not.toHaveProperty('color');
     });
+
+    it('makeDoctor carries the saint\'s gender, and no other action does (API #1109)', () => {
+        const doctor = buildDecreePayload({ ...createNewForm(), action: DecreeAction.MakeDoctor, gender: 'feminine', readings: undefined });
+        expect(doctor.liturgical_event.gender).toBe('feminine');
+        const created = buildDecreePayload({ ...createNewForm(), gender: 'feminine' });
+        expect(created.liturgical_event).not.toHaveProperty('gender');
+    });
 });
 
 describe('validateDecreePayload', () => {
@@ -198,6 +205,17 @@ describe('validateDecreePayload', () => {
         // common is omitted by buildDecreePayload when empty — validator must catch the absence
         const errors = validateDecreePayload(p, 'en', false);
         expect(errors.some((e) => e.toLowerCase().includes('common'))).toBe(true);
+    });
+
+    it('makeDoctor without a gender → validation error; with one → none (API #1109)', () => {
+        const without = buildDecreePayload({ ...createNewForm(), action: DecreeAction.MakeDoctor, common: ['Doctors'], readings: undefined });
+        expect(validateDecreePayload(without, 'en', false).some((e) => e.includes('gender'))).toBe(true);
+        for (const gender of ['feminine', 'masculine']) {
+            const p = buildDecreePayload({ ...createNewForm(), action: DecreeAction.MakeDoctor, common: ['Doctors'], gender, readings: undefined });
+            expect(validateDecreePayload(p, 'en', false).every((e) => !e.includes('gender'))).toBe(true);
+        }
+        const neuter = buildDecreePayload({ ...createNewForm(), action: DecreeAction.MakeDoctor, common: ['Doctors'], gender: 'neuter', readings: undefined });
+        expect(validateDecreePayload(neuter, 'en', false).some((e) => e.includes('gender'))).toBe(true);
     });
 
     it('makeDoctor with non-empty common → no common error', () => {
