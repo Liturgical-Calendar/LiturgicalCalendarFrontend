@@ -13,7 +13,7 @@ import {
     metadataProperties
 } from './FormControls.js';
 
-import { rememberNameKey, rowNameKey } from './patronNameKey.js';
+import { rememberNameKey, rowNameKey, saveNameKey } from './patronNameKey.js';
 
 
 import {
@@ -3359,12 +3359,7 @@ const buildLitcalDataFromRows = (payload) => {
         if (action === RowAction.SetProperty) {
             rowData.metadata.property = row.dataset.prop;
         }
-        if (action === RowAction.MakePatron) {
-            const nameKey = rowNameKey(row, row.querySelector('.litEventEventKey')?.value ?? '');
-            if (nameKey !== '' && nameKey === row.dataset.nameKey) {
-                rowData.liturgical_event.name_key = nameKey;
-            }
-        }
+        saveNameKey(row, action, rowData.liturgical_event);
 
         console.log('collecting payload properties', payloadProperties[action], ' based on action', action);
         payloadProperties[action].forEach(prop => {

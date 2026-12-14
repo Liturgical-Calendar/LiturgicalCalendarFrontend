@@ -9,7 +9,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { NationalCalendarPayload, nameKeyOf } from '../NationalCalendarPayload.js';
-import { rememberNameKey, rowNameKey } from '../patronNameKey.js';
+import { rememberNameKey, rowNameKey, saveNameKey } from '../patronNameKey.js';
 
 const URL_1939 = 'https://www.vatican.va/content/pius-xii/it/briefs/documents/hf_p-xii_brief_19390618_patroni-italia.html';
 
@@ -85,5 +85,34 @@ describe('the editor row keeps its name_key', () => {
             metadata: { action: 'setProperty', property: 'name', since_year: 1970 }
         });
         expect(rowNameKey(row, 'StCatherineSiena')).toBe('StCatherineSiena');
+    });
+});
+
+describe('saving a row puts its name_key back on the liturgical_event', () => {
+    const savedFrom = (item, action, eventKey) => {
+        const row = document.createElement('div');
+        row.className = 'row';
+        rememberNameKey(row, item);
+        const input = document.createElement('input');
+        input.className = 'litEventEventKey';
+        input.value = eventKey;
+        row.appendChild(input);
+        const liturgicalEvent = { event_key: eventKey };
+        saveNameKey(row, action, liturgicalEvent);
+        return liturgicalEvent;
+    };
+
+    it('saves the kept name_key of a makePatron row', () => {
+        const [first, second] = catherineRows();
+        expect(savedFrom(first, 'makePatron', 'StCatherineSiena').name_key).toBe('StCatherineSiena_1970');
+        expect(savedFrom(second, 'makePatron', 'StCatherineSiena')).not.toHaveProperty('name_key');
+    });
+
+    it('saves none once the row names another event', () => {
+        expect(savedFrom(catherineRows()[0], 'makePatron', 'StFrancisAssisi')).not.toHaveProperty('name_key');
+    });
+
+    it('saves none for another action', () => {
+        expect(savedFrom(catherineRows()[0], 'setProperty', 'StCatherineSiena')).not.toHaveProperty('name_key');
     });
 });

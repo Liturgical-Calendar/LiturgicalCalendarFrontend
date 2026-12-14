@@ -34,3 +34,22 @@ export const rememberNameKey = (controlsRow, el) => {
 export const rowNameKey = (row, eventKey) => (
     row.dataset.nameKey && row.dataset.nameKeyFor === eventKey ? row.dataset.nameKey : eventKey
 );
+
+/**
+ * Put a `makePatron` row's kept `name_key` on the liturgical_event about to be saved, while the row still names
+ * the event the key was kept for. Other rows, and a row whose event was changed, are left without one.
+ *
+ * @param {HTMLElement} row - The form row element
+ * @param {string} action - The row's action (only 'makePatron' rows carry a name_key)
+ * @param {Object} liturgicalEvent - The liturgical_event being built for the payload
+ */
+export const saveNameKey = (row, action, liturgicalEvent) => {
+    if (action !== 'makePatron') {
+        return;
+    }
+    const eventKey = row.querySelector('.litEventEventKey')?.value ?? '';
+    const nameKey = rowNameKey(row, eventKey);
+    if (nameKey !== '' && nameKey !== eventKey) {
+        liturgicalEvent.name_key = nameKey;
+    }
+};
