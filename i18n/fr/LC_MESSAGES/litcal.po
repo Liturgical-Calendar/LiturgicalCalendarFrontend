@@ -12,7 +12,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-14 11:39+0000\n"
-"PO-Revision-Date: 2026-11-19 03:57+0000\n"
+"PO-Revision-Date: 2026-12-15 05:42+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: French <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/fr/>\n"
@@ -3083,19 +3083,19 @@ msgstr "Commun(s)"
 #. the calendar's message about the declaration agrees with it in gendered languages
 #: admin-decrees.php:516
 msgid "Gender"
-msgstr ""
+msgstr "Genre"
 
 #: admin-decrees.php:521
 msgid "The saint is"
-msgstr ""
+msgstr "La sainte est"
 
 #: admin-decrees.php:525
 msgid "a woman (feminine)"
-msgstr ""
+msgstr "une femme (au féminin)"
 
 #: admin-decrees.php:526
 msgid "a man (masculine)"
-msgstr ""
+msgstr "un homme (au masculin)"
 
 #: admin-decrees.php:538
 msgid "New grade"
