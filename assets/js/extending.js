@@ -13,6 +13,8 @@ import {
     metadataProperties
 } from './FormControls.js';
 
+import { rememberNameKey, rowNameKey, saveNameKey } from './patronNameKey.js';
+
 
 import {
     removeDiocesanCalendarModal,
@@ -1023,8 +1025,9 @@ const translationTemplate = (path, locale, el) => {
     const region = parts.length > 1 ? parts[1] : localeObj.region;
     const lang = localeObj.language.toUpperCase();
     const langWithRegion = AvailableLocalesWithRegion[locale];
-    const eventKeyEl = el.closest('.row').querySelector('.litEventEventKey');
-    const eventKey = eventKeyEl ? eventKeyEl.value : (el.dataset.hasOwnProperty('valuewas') ? el.dataset.valuewas : '');
+    const row = el.closest('.row');
+    const eventKeyEl = row.querySelector('.litEventEventKey');
+    const eventKey = eventKeyEl ? rowNameKey(row, eventKeyEl.value) : (el.dataset.hasOwnProperty('valuewas') ? el.dataset.valuewas : '');
     // Escaped here, where it becomes markup: names are stored as typed, so a
     // translation containing `"` would otherwise break out of the attribute.
     const value = (TranslationData.has(path) && TranslationData.get(path).has(locale) && TranslationData.get(path).get(locale).hasOwnProperty(eventKey)) ? ` value="${escapeHtml(TranslationData.get(path).get(locale)[eventKey])}"` : '';
@@ -2119,6 +2122,7 @@ const processLitcalFormElement = (el) => {
     if (el.metadata.action === RowAction.SetProperty) {
         controlsRow.setAttribute('data-prop', el.metadata.property);
     }
+    rememberNameKey(controlsRow, el);
 
     addLocalizationInputs(controlsRow, currentUniqid, el.metadata);
     initializeColorMultiselectFromData(controlsRow, el.liturgical_event);
@@ -3355,6 +3359,7 @@ const buildLitcalDataFromRows = (payload) => {
         if (action === RowAction.SetProperty) {
             rowData.metadata.property = row.dataset.prop;
         }
+        saveNameKey(row, action, rowData.liturgical_event);
 
         console.log('collecting payload properties', payloadProperties[action], ' based on action', action);
         payloadProperties[action].forEach(prop => {
@@ -3378,7 +3383,7 @@ const buildLitcalDataFromRows = (payload) => {
                             action !== RowAction.SetProperty
                             || (action === RowAction.SetProperty && rowData.metadata.property === 'name')
                         ) {
-                            const eventKey = escapeHtml(row.querySelector('.litEventEventKey').value);
+                            const eventKey = escapeHtml(rowNameKey(row, row.querySelector('.litEventEventKey').value));
                             payload.i18n[API.locale][eventKey] = val;
 
                             // Find all input elements with the data-locale attribute
