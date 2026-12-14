@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-14 11:39+0000\n"
-"PO-Revision-Date: 2026-11-19 03:57+0000\n"
+"PO-Revision-Date: 2026-12-15 05:43+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Hungarian <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/hu/>\n"
@@ -3039,19 +3039,19 @@ msgstr "Közös(ek)"
 #. the calendar's message about the declaration agrees with it in gendered languages
 #: admin-decrees.php:516
 msgid "Gender"
-msgstr ""
+msgstr "Neme"
 
 #: admin-decrees.php:521
 msgid "The saint is"
-msgstr ""
+msgstr "A szent"
 
 #: admin-decrees.php:525
 msgid "a woman (feminine)"
-msgstr ""
+msgstr "nő (nőnemű"
 
 #: admin-decrees.php:526
 msgid "a man (masculine)"
-msgstr ""
+msgstr "férfi (hínemű)"
 
 #: admin-decrees.php:538
 msgid "New grade"
@@ -4377,76 +4377,75 @@ msgid "Working…"
 msgstr "Folyamatban…"
 
 #: admin-locales.php:114
-#, fuzzy, php-format
-#| msgid "Could not load notifications"
+#, php-format
 msgid "Could not load locales: %s"
-msgstr "Értesítések betöltése nem sikerült"
+msgstr "A lokalák betöltése nem sikerült: %s"
 
 #: admin-locales.php:115
 msgid "Missing:"
-msgstr ""
+msgstr "Hiányzik:"
 
 #: admin-locales.php:116
 msgid "Advisory — reported, but does not block promotion"
-msgstr ""
+msgstr "Figyelmeztetés — bejelentve, de nem akadályozza a promóciót"
 
 #: admin-locales.php:117
 msgid "Promote"
-msgstr ""
+msgstr "Promotálás"
 
 #: admin-locales.php:118
 msgid "Demote"
-msgstr ""
+msgstr "Visszaminõsítés"
 
 #. translators: %s is a locale tag such as "fr_FR"
 #: admin-locales.php:120
 #, php-format
 msgid "Locale %s is now officially supported."
-msgstr ""
+msgstr "A(z) %s lokalá mostantól hivatalosan támogatott."
 
 #. translators: %s is a locale tag such as "fr_FR"
 #: admin-locales.php:122
 #, php-format
 msgid "Locale %s is no longer officially supported."
-msgstr ""
+msgstr "A(z) %s lokalá mostantól már nem hivatalosan támogatott."
 
 #. translators: %s is the error reported by the API
 #: admin-locales.php:124
 #, php-format
 msgid "Could not change this locale: %s"
-msgstr ""
+msgstr "Ezt a lokalát nem sikerült megváltoztatni: %s"
 
 #: admin-locales.php:125
 msgid ""
 "This locale is not ready to be promoted. Open “View checks” to see what is "
 "missing."
 msgstr ""
+"Ez a lokalá még nem áll kész a promotálásra. Nyisd meg a „View checks” "
+"részben, hogy mi hiányzik."
 
 #: admin-locales.php:126
 msgid ""
 "This is the only officially supported locale, and the list may not be "
 "emptied. Promote a replacement first."
 msgstr ""
+"Ez az egyetlen hivatalosan támogatott lokalá, és a listát nem lehet üresre "
+"tenni. Először promotálj egy helyettesítőt."
 
 #: admin-locales.php:129
 msgid "Curation is unavailable."
-msgstr ""
+msgstr "Curation nem elérhető."
 
 #: admin-locales.php:130
-#, fuzzy
-#| msgid "Change name or grade"
 msgid "Changes here are not durable."
-msgstr "Név vagy fokozat módosítása"
+msgstr "A változtatások itt nem tartósak."
 
 #: admin-locales.php:131
 msgid "Changes here are reviewed."
-msgstr ""
+msgstr "A változtatásokat itt felülvizsgálják."
 
 #: admin-changes.php:45 admin-changes.php:58
-#, fuzzy
-#| msgid "Access Requests to Review"
 msgid "Change Request Review"
-msgstr "Elbírálandó hozzáférési kérelmek"
+msgstr "Változtatási kérelem felülvizsgálata"
 
 #: admin-changes.php:64
 msgid ""
@@ -4454,32 +4453,29 @@ msgid ""
 "Approving a change request is the only human gate before it is published, so "
 "read what it proposes before deciding."
 msgstr ""
+"Tekintsd át az általad kezelt naptárakhoz javasolt forrásadat-"
+"változtatásokat. A változtatási kérelem jóváhagyása az egyetlen emberi kapu, "
+"mielőtt publikálva lenne, szával olvasd el, mit javasol, mielőtt döntesz."
 
 #: admin-changes.php:206
-#, fuzzy
-#| msgid "Review Role Request"
 msgid "Review Change Request"
-msgstr "Szerepkérés átnézése"
+msgstr "Változtatási kérelem felülvizsgálata"
 
 #: admin-changes.php:219
-#, fuzzy
-#| msgid "Session Information"
 msgid "Reason for rejection"
-msgstr "Munkamenet információk"
+msgstr "Az elutasítás oka"
 
 #: admin-changes.php:225
 msgid "The submitter will be shown this reason."
-msgstr ""
+msgstr "A beküldő ezt az okot fogja látni."
 
 #: admin-changes.php:251
-#, fuzzy
-#| msgid "Submitted"
 msgid "Submitted by"
-msgstr "Beküldve"
+msgstr "Beküldte:"
 
 #: admin-changes.php:252
 msgid "Outcome"
-msgstr ""
+msgstr "Eredmény"
 
 #: admin-changes.php:254
 msgid "Reviewer decision"
