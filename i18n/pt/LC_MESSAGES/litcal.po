@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-18 03:07+0000\n"
+"POT-Creation-Date: 2026-12-14 11:39+0000\n"
 "PO-Revision-Date: 2026-11-19 03:57+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Portuguese <https://translate.johnromanodorazio.com/projects/"
@@ -1122,7 +1122,7 @@ msgstr "dia da semana"
 #. translators: liturgical grade 1 of 7. These eight labels form a strict precedence ladder; each must be rendered
 #. distinctly and none may reuse another rank's word. Machine translation has shifted this whole ladder
 #. by one rank before
-#: src/LitGrade.php:105 admin-decrees.php:734 sanctorale.php:275
+#: src/LitGrade.php:105 admin-decrees.php:755 sanctorale.php:275
 msgid "Commemoration"
 msgstr "Comemoração"
 
@@ -1135,7 +1135,7 @@ msgstr "Memória facultativa"
 #. translators: liturgical grade 3 of 7. These eight labels form a strict precedence ladder; each must be rendered
 #. distinctly and none may reuse another rank's word. Machine translation has shifted this whole ladder
 #. by one rank before
-#: src/LitGrade.php:111 admin-decrees.php:722 sanctorale.php:277
+#: src/LitGrade.php:111 admin-decrees.php:743 sanctorale.php:277
 msgid "Memorial"
 msgstr "Memória"
 
@@ -1266,7 +1266,7 @@ msgid "Name"
 msgstr "Nome"
 
 #: src/Utilities.php:302 src/FormControls.php:320 admin-decrees.php:472
-#: admin-decrees.php:513 temporale.php:75 temporale.php:136 sanctorale.php:264
+#: admin-decrees.php:534 temporale.php:75 temporale.php:136 sanctorale.php:264
 msgid "Grade"
 msgstr "Grau"
 
@@ -1321,7 +1321,7 @@ msgid "Usage"
 msgstr "Uso"
 
 #. translators: link to translations page
-#: layout/header.php:51 includes/messages.php:239 admin-decrees.php:647
+#: layout/header.php:51 includes/messages.php:239 admin-decrees.php:668
 msgid "Translations"
 msgstr "Traduções"
 
@@ -1532,8 +1532,8 @@ msgid "Remember me"
 msgstr "Lembrar de mim"
 
 #. translators: button label for canceling an action
-#: includes/login-modal.php:55 includes/messages.php:174 admin-decrees.php:581
-#: admin-decrees.php:608 admin-permissions.php:341 admin-permissions.php:367
+#: includes/login-modal.php:55 includes/messages.php:174 admin-decrees.php:602
+#: admin-decrees.php:629 admin-permissions.php:341 admin-permissions.php:367
 #: admin-tests.php:269 admin-tests.php:296 admin-tests.php:323
 #: admin-applications.php:207 admin-users.php:112 admin-changes.php:233
 #: developer-dashboard.php:134 developer-dashboard.php:183
@@ -1723,7 +1723,7 @@ msgstr ""
 "locale. Considere concluir as traduções antes de criar um novo calendário."
 
 #. translators: %s is the change request batch id. The changes were queued for review, not saved
-#: includes/messages.php:86 admin-decrees.php:640 admin-tests.php:351
+#: includes/messages.php:86 admin-decrees.php:661 admin-tests.php:351
 #: admin-locales.php:135
 #, php-format
 msgid ""
@@ -1733,7 +1733,7 @@ msgstr ""
 "Suas alterações foram enviadas para revisão em lote %s. Nada foi salvo ainda."
 
 #. translators: %s is the change request batch id. The changes were approved but are not published yet
-#: includes/messages.php:88 admin-decrees.php:641 admin-tests.php:352
+#: includes/messages.php:88 admin-decrees.php:662 admin-tests.php:352
 #: admin-locales.php:136
 #, php-format
 msgid ""
@@ -1744,7 +1744,7 @@ msgstr ""
 "Elas ainda não estão ativas."
 
 #. translators: %s is a comma separated list of change request batch ids folded into the current one
-#: includes/messages.php:90 admin-decrees.php:642 admin-tests.php:353
+#: includes/messages.php:90 admin-decrees.php:663 admin-tests.php:353
 #: admin-locales.php:137
 #, php-format
 msgid ""
@@ -1755,7 +1755,7 @@ msgstr ""
 "mais na sua fila: %s"
 
 #. translators: %s is the unrecognized outcome value the server sent
-#: includes/messages.php:92 admin-decrees.php:644 admin-tests.php:354
+#: includes/messages.php:92 admin-decrees.php:665 admin-tests.php:354
 #: admin-locales.php:139
 #, php-format
 msgid ""
@@ -2520,7 +2520,7 @@ msgid "Created"
 msgstr "Criado"
 
 #. translators: navigator action button - open an existing calendar in its form
-#: includes/messages.php:447 includes/admin-blocks.php:98 admin-decrees.php:690
+#: includes/messages.php:447 includes/admin-blocks.php:98 admin-decrees.php:711
 #: admin-tests.php:357 developer-dashboard.php:269 sanctorale.php:320
 msgid "Edit"
 msgstr "Editar"
@@ -2601,7 +2601,7 @@ msgid "Dioceses of %1$s"
 msgstr "Dióceses de %1$s"
 
 #. translators: shown while a nation's dioceses are being fetched
-#: includes/messages.php:477 admin-decrees.php:629 admin-locales.php:112
+#: includes/messages.php:477 admin-decrees.php:650 admin-locales.php:112
 #: sanctorale.php:193
 msgid "Loading…"
 msgstr "Carregando…"
@@ -2662,7 +2662,7 @@ msgid "Manage liturgical accuracy tests"
 msgstr "Gerenciar testes de precisão litúrgica"
 
 #: includes/change-request-i18n.php:20 admin-decrees.php:157
-#: admin-decrees.php:600 admin-permissions.php:240 admin-permissions.php:272
+#: admin-decrees.php:621 admin-permissions.php:240 admin-permissions.php:272
 #: admin-permissions.php:294 admin-permissions.php:359 admin-tests.php:141
 #: admin-tests.php:288 admin-tests.php:315 admin-applications.php:184
 #: admin-users.php:104 admin-locales.php:93 admin-changes.php:210
@@ -2864,7 +2864,7 @@ msgstr "Revisão"
 msgid "Create, edit and delete decrees of the Dicastery for Divine Worship."
 msgstr "Criar, editar e excluir decretos do Dicastério para o Culto Divino."
 
-#: admin-decrees.php:71 admin-decrees.php:649
+#: admin-decrees.php:71 admin-decrees.php:670
 msgid "New Decree"
 msgstr "Novo Decreto"
 
@@ -3044,105 +3044,123 @@ msgstr "Cor(es)"
 msgid "Common(s)"
 msgstr "Comuns"
 
-#: admin-decrees.php:517
+#. translators: the grammatical gender of the saint declared a Doctor of the Church, so that
+#. the calendar's message about the declaration agrees with it in gendered languages
+#: admin-decrees.php:516
+msgid "Gender"
+msgstr ""
+
+#: admin-decrees.php:521
+msgid "The saint is"
+msgstr ""
+
+#: admin-decrees.php:525
+msgid "a woman (feminine)"
+msgstr ""
+
+#: admin-decrees.php:526
+msgid "a man (masculine)"
+msgstr ""
+
+#: admin-decrees.php:538
 msgid "New grade"
 msgstr "Novo grau"
 
-#: admin-decrees.php:528
+#: admin-decrees.php:549
 msgid "Translations (i18n)"
 msgstr "Traduções (i18n)"
 
-#: admin-decrees.php:542
+#: admin-decrees.php:563
 msgid "Name in base locale"
 msgstr "Nome no idioma base"
 
-#: admin-decrees.php:547
+#: admin-decrees.php:568
 msgid "Base locale — cannot be removed"
 msgstr "Idioma base — não pode ser removido"
 
-#: admin-decrees.php:554
+#: admin-decrees.php:575
 msgid "Add translation"
 msgstr "Adicionar tradução"
 
-#: admin-decrees.php:561 admin-decrees.php:648 sanctorale.php:198
+#: admin-decrees.php:582 admin-decrees.php:669 sanctorale.php:198
 msgid "Lectionary readings"
 msgstr "Leituras do lecionário"
 
-#: admin-decrees.php:573
+#: admin-decrees.php:594
 msgid "Add readings for locale"
 msgstr "Adicionar leituras para o idioma"
 
-#: admin-decrees.php:584 admin-tests.php:272 developer-dashboard.php:323
+#: admin-decrees.php:605 admin-tests.php:272 developer-dashboard.php:323
 #: sanctorale.php:172 sanctorale.php:321
 msgid "Save"
 msgstr "Salvar"
 
-#: admin-decrees.php:597
+#: admin-decrees.php:618
 msgid "Delete Decree"
 msgstr "Excluir decreto"
 
-#: admin-decrees.php:611 admin-decrees.php:691 admin-tests.php:326
+#: admin-decrees.php:632 admin-decrees.php:712 admin-tests.php:326
 #: admin-tests.php:358 developer-dashboard.php:249 developer-dashboard.php:270
 #: sanctorale.php:166 sanctorale.php:323
 msgid "Delete"
 msgstr "Excluir"
 
-#: admin-decrees.php:630
+#: admin-decrees.php:651
 msgid "You do not have permission to view decrees administration."
 msgstr "Você não tem permissão para ver a administração de decretos."
 
-#: admin-decrees.php:631
+#: admin-decrees.php:652
 msgid "Could not load decrees from the API."
 msgstr "Não foi possível carregar decretos da API."
 
-#: admin-decrees.php:632
+#: admin-decrees.php:653
 msgid "No decrees found."
 msgstr "Nenhum decreto encontrado."
 
-#: admin-decrees.php:633
+#: admin-decrees.php:654
 msgid ""
 "Are you sure you want to delete this decree? This action cannot be undone."
 msgstr ""
 "Tem certeza de que deseja excluir este decreto? Esta ação não pode ser "
 "desfeita."
 
-#: admin-decrees.php:634
+#: admin-decrees.php:655
 msgid "Decree created."
 msgstr "Decreto criado."
 
-#: admin-decrees.php:635
+#: admin-decrees.php:656
 msgid "Decree updated."
 msgstr "Decreto atualizado."
 
-#: admin-decrees.php:636
+#: admin-decrees.php:657
 msgid "Decree deleted."
 msgstr "Decreto excluído."
 
-#: admin-decrees.php:650
+#: admin-decrees.php:671
 msgid "Edit Decree"
 msgstr "Editar decreto"
 
-#: admin-decrees.php:651
+#: admin-decrees.php:672
 msgid "Select locale"
 msgstr "Selecionar idioma"
 
-#: admin-decrees.php:652 permission-requests.php:251
+#: admin-decrees.php:673 permission-requests.php:251
 msgid "Remove"
 msgstr "Remover"
 
-#: admin-decrees.php:653
+#: admin-decrees.php:674
 msgid "First reading"
 msgstr "Primeira leitura"
 
-#: admin-decrees.php:654
+#: admin-decrees.php:675
 msgid "Responsorial psalm"
 msgstr "Salmo responsorial"
 
-#: admin-decrees.php:655
+#: admin-decrees.php:676
 msgid "Second reading"
 msgstr "Segunda leitura"
 
-#: admin-decrees.php:658
+#: admin-decrees.php:679
 msgid ""
 "Feast and below take the ferial readings: first reading, responsorial psalm, "
 "gospel acclamation and gospel."
@@ -3150,7 +3168,7 @@ msgstr ""
 "A Festa e os graus inferiores usam as leituras feriais: primeira leitura, "
 "salmo responsorial, aclamação ao Evangelho e Evangelho."
 
-#: admin-decrees.php:662
+#: admin-decrees.php:683
 msgid ""
 "Feast of the Lord and above take the festive readings, which also require a "
 "second reading."
@@ -3158,31 +3176,31 @@ msgstr ""
 "A Festa do Senhor e os graus superiores usam as leituras festivas, que "
 "exigem também uma segunda leitura."
 
-#: admin-decrees.php:665
+#: admin-decrees.php:686
 msgid "Gospel acclamation"
 msgstr "Aclamação ao Evangelho"
 
-#: admin-decrees.php:666 sanctorale.php:245
+#: admin-decrees.php:687 sanctorale.php:245
 msgid "Gospel"
 msgstr "Evangelho"
 
-#: admin-decrees.php:667
+#: admin-decrees.php:688
 msgid "No readings defined for this locale yet"
 msgstr "Nenhuma leitura definida para este idioma ainda"
 
-#: admin-decrees.php:668
+#: admin-decrees.php:689
 msgid "Vatican URL code (e.g. ge, sp, po)"
 msgstr "Código URL Vaticano (ex.: ge, sp, po)"
 
-#: admin-decrees.php:669
+#: admin-decrees.php:690
 msgid "Full URL for this language"
 msgstr "URL completo para este idioma"
 
-#: admin-decrees.php:671 sanctorale.php:288
+#: admin-decrees.php:692 sanctorale.php:288
 msgid "override"
 msgstr "substituir"
 
-#: admin-decrees.php:673
+#: admin-decrees.php:694
 #, php-format
 msgid ""
 "Duplicate language code \"%s\" in the URL overrides — each language may be "
@@ -3191,7 +3209,7 @@ msgstr ""
 "Código de idioma duplicado \"%s\" nas substituições de URL — cada idioma "
 "pode ser substituído apenas uma vez"
 
-#: admin-decrees.php:675
+#: admin-decrees.php:696
 #, php-format
 msgid ""
 "Duplicate language code \"%s\" in the source URL languages — each language "
@@ -3200,36 +3218,36 @@ msgstr ""
 "Código de idioma \"%s\" duplicado nos idiomas da URL de origem — cada idioma "
 "pode aparecer apenas uma vez"
 
-#: admin-decrees.php:676
+#: admin-decrees.php:697
 msgid "Please fix the following errors before saving:"
 msgstr "Corrija os seguintes erros antes de salvar:"
 
-#: admin-decrees.php:677
+#: admin-decrees.php:698
 #, php-format
 msgid "Since %s"
 msgstr "Desde %s"
 
-#: admin-decrees.php:678
+#: admin-decrees.php:699
 msgid "Source"
 msgstr "Fonte"
 
-#: admin-decrees.php:679
+#: admin-decrees.php:700
 msgid "Your session has expired. Please log in again."
 msgstr "Sua sessão expirou. Faça login novamente."
 
-#: admin-decrees.php:680
+#: admin-decrees.php:701
 msgid "Log in"
 msgstr "Entrar"
 
-#: admin-decrees.php:681 admin-tests.php:364
+#: admin-decrees.php:702 admin-tests.php:364
 msgid "You do not have permission to perform this action."
 msgstr "Você não tem permissão para realizar esta ação."
 
-#: admin-decrees.php:682
+#: admin-decrees.php:703
 msgid "Not in the General Roman Calendar — a new event will be created."
 msgstr "Não está no Calendário Romano Geral — um novo evento será criado."
 
-#: admin-decrees.php:684
+#: admin-decrees.php:705
 #, php-format
 msgid ""
 "Already in the General Roman Calendar as \"%s\" — choose a different event "
@@ -3238,65 +3256,65 @@ msgstr ""
 "Já está no Calendário Romano Geral como \"%s\" — escolha uma chave de evento "
 "diferente."
 
-#: admin-decrees.php:685
+#: admin-decrees.php:706
 msgid ""
 "Not in the General Roman Calendar — this decree will not match any event."
 msgstr ""
 "Não está no Calendário Romano Geral — este decreto não corresponderá a "
 "nenhum evento."
 
-#: admin-decrees.php:687
+#: admin-decrees.php:708
 #, php-format
 msgid "Matches \"%s\" in the General Roman Calendar."
 msgstr "Corresponde a \"%s\" no Calendário Romano Geral."
 
-#: admin-decrees.php:689
+#: admin-decrees.php:710
 msgid "No decrees match the current search and filters."
 msgstr "Nenhum decreto corresponde à pesquisa e aos filtros atuais."
 
-#: admin-decrees.php:692
+#: admin-decrees.php:713
 msgid "(error)"
 msgstr "(erro)"
 
 #. translators: liturgical grade 7 of 7. These eight labels form a strict precedence ladder; each must be rendered
 #. distinctly and none may reuse another rank's word. Machine translation has shifted this whole ladder
 #. by one rank before
-#: admin-decrees.php:698
+#: admin-decrees.php:719
 msgid "Higher Solemnity"
 msgstr "Solenidade Maior"
 
 #. translators: liturgical grade 6 of 7. These eight labels form a strict precedence ladder; each must be rendered
 #. distinctly and none may reuse another rank's word. Machine translation has shifted this whole ladder
 #. by one rank before
-#: admin-decrees.php:704 sanctorale.php:280
+#: admin-decrees.php:725 sanctorale.php:280
 msgid "Solemnity"
 msgstr "Solenidade"
 
 #. translators: liturgical grade 5 of 7. These eight labels form a strict precedence ladder; each must be rendered
 #. distinctly and none may reuse another rank's word. Machine translation has shifted this whole ladder
 #. by one rank before
-#: admin-decrees.php:710 sanctorale.php:279
+#: admin-decrees.php:731 sanctorale.php:279
 msgid "Feast of the Lord"
 msgstr "Festa do Senhor"
 
 #. translators: liturgical grade 4 of 7. These eight labels form a strict precedence ladder; each must be rendered
 #. distinctly and none may reuse another rank's word. Machine translation has shifted this whole ladder
 #. by one rank before
-#: admin-decrees.php:716 sanctorale.php:278
+#: admin-decrees.php:737 sanctorale.php:278
 msgid "Feast"
 msgstr "Festa"
 
 #. translators: liturgical grade 2 of 7. These eight labels form a strict precedence ladder; each must be rendered
 #. distinctly and none may reuse another rank's word. Machine translation has shifted this whole ladder
 #. by one rank before
-#: admin-decrees.php:728
+#: admin-decrees.php:749
 msgid "Optional Memorial"
 msgstr "Memória Facultativa"
 
 #. translators: liturgical grade 0 of 7. These eight labels form a strict precedence ladder; each must be rendered
 #. distinctly and none may reuse another rank's word. Machine translation has shifted this whole ladder
 #. by one rank before
-#: admin-decrees.php:740 sanctorale.php:274
+#: admin-decrees.php:761 sanctorale.php:274
 msgid "Weekday"
 msgstr "Ferial"
 
