@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-14 11:39+0000\n"
-"PO-Revision-Date: 2026-11-19 03:57+0000\n"
+"PO-Revision-Date: 2026-12-15 05:43+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Latin <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/la/>\n"
@@ -3026,19 +3026,19 @@ msgstr "Commune"
 #. the calendar's message about the declaration agrees with it in gendered languages
 #: admin-decrees.php:516
 msgid "Gender"
-msgstr ""
+msgstr "Sexus"
 
 #: admin-decrees.php:521
 msgid "The saint is"
-msgstr ""
+msgstr "Sancta est"
 
 #: admin-decrees.php:525
 msgid "a woman (feminine)"
-msgstr ""
+msgstr "mulier (femininum)"
 
 #: admin-decrees.php:526
 msgid "a man (masculine)"
-msgstr ""
+msgstr "vir (masculinum)"
 
 #: admin-decrees.php:538
 msgid "New grade"
@@ -4349,76 +4349,75 @@ msgid "Working…"
 msgstr "Laborans\\u2026"
 
 #: admin-locales.php:114
-#, fuzzy, php-format
-#| msgid "Could not load notifications"
+#, php-format
 msgid "Could not load locales: %s"
-msgstr "Notificationes onerari non potuerunt"
+msgstr "Locales non potui onerare: %s"
 
 #: admin-locales.php:115
 msgid "Missing:"
-msgstr ""
+msgstr "Desunt:"
 
 #: admin-locales.php:116
 msgid "Advisory — reported, but does not block promotion"
-msgstr ""
+msgstr "Monitio — relata, sed promotionem non impedit"
 
 #: admin-locales.php:117
 msgid "Promote"
-msgstr ""
+msgstr "Promovere"
 
 #: admin-locales.php:118
 msgid "Demote"
-msgstr ""
+msgstr "Refrenare"
 
 #. translators: %s is a locale tag such as "fr_FR"
 #: admin-locales.php:120
 #, php-format
 msgid "Locale %s is now officially supported."
-msgstr ""
+msgstr "Locale %s iam publice sustinetur."
 
 #. translators: %s is a locale tag such as "fr_FR"
 #: admin-locales.php:122
 #, php-format
 msgid "Locale %s is no longer officially supported."
-msgstr ""
+msgstr "Locale %s iam publice amplius non sustinetur."
 
 #. translators: %s is the error reported by the API
 #: admin-locales.php:124
 #, php-format
 msgid "Could not change this locale: %s"
-msgstr ""
+msgstr "Hoc locale mutare non potui: %s"
 
 #: admin-locales.php:125
 msgid ""
 "This locale is not ready to be promoted. Open “View checks” to see what is "
 "missing."
 msgstr ""
+"Hoc locale ad promovendum nondum paratum est. “Videre probationes” aperi ut "
+"videas quid desit."
 
 #: admin-locales.php:126
 msgid ""
 "This is the only officially supported locale, and the list may not be "
 "emptied. Promote a replacement first."
 msgstr ""
+"Hoc est solum locale publice sustitutum, nec series evacuari potest. Aliquid "
+"vicarium primum promove."
 
 #: admin-locales.php:129
 msgid "Curation is unavailable."
-msgstr ""
+msgstr "Curatio praesto non est."
 
 #: admin-locales.php:130
-#, fuzzy
-#| msgid "Change name or grade"
 msgid "Changes here are not durable."
-msgstr "Mutare nomen vel gradum"
+msgstr "Mutationes hic factae diuturnae non sunt."
 
 #: admin-locales.php:131
 msgid "Changes here are reviewed."
-msgstr ""
+msgstr "Mutationes hic recensitae sunt."
 
 #: admin-changes.php:45 admin-changes.php:58
-#, fuzzy
-#| msgid "Access Requests to Review"
 msgid "Change Request Review"
-msgstr "Postulationes accessus recognoscendae"
+msgstr "Recensio petitionis mutationis"
 
 #: admin-changes.php:64
 msgid ""
@@ -4426,32 +4425,29 @@ msgid ""
 "Approving a change request is the only human gate before it is published, so "
 "read what it proposes before deciding."
 msgstr ""
+"Recense mutationes notarum originis pro calendariis, quae administras, "
+"propositas. Adprobatio petitionis mutationis sola est custodia humana "
+"antequam divulgatur; idcirco lege quid proponat antequam decidas."
 
 #: admin-changes.php:206
-#, fuzzy
-#| msgid "Review Role Request"
 msgid "Review Change Request"
-msgstr "Recensere Postulationem Muneris"
+msgstr "Recense petitionem mutationis"
 
 #: admin-changes.php:219
-#, fuzzy
-#| msgid "Session Information"
 msgid "Reason for rejection"
-msgstr "Informatio Sessionis"
+msgstr "Ratio reiectionis"
 
 #: admin-changes.php:225
 msgid "The submitter will be shown this reason."
-msgstr ""
+msgstr "Auctori haec ratio ostendetur."
 
 #: admin-changes.php:251
-#, fuzzy
-#| msgid "Submitted"
 msgid "Submitted by"
-msgstr "Submissum"
+msgstr "Auctum a:"
 
 #: admin-changes.php:252
 msgid "Outcome"
-msgstr ""
+msgstr "Eventus"
 
 #: admin-changes.php:254
 msgid "Reviewer decision"
