@@ -25,6 +25,69 @@ asort($langsAssoc);
         <i class="fas fa-table-columns"></i>
     </button>
 
+    <!-- Always-visible controls: stay in the top bar on mobile instead of the hamburger menu, which holds only pages -->
+    <ul class="navbar-nav navbar-nav-persistent flex-row align-items-center ms-auto order-lg-last">
+        <li class="vr mx-2 d-none d-lg-block"></li>
+        <!-- Language Selector -->
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="langChoicesDropdown" role="button"
+                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="fas fa-globe me-1"></i><span class="d-lg-none"><?php
+                    echo htmlspecialchars(strtoupper(substr($i18n->LOCALE, 0, 2)), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                ?></span><span class="d-none d-xxl-inline"><?php
+                    $currentLangDisplay = Locale::getDisplayLanguage($i18n->LOCALE, $i18n->LOCALE);
+                    echo htmlspecialchars($currentLangDisplay !== false ? $currentLangDisplay : $i18n->LOCALE, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                ?></span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="langChoicesDropdown" id="langChoicesDropdownItems">
+                <?php
+                foreach ($langsAssoc as $key => $lang) {
+                    $classList         = substr($i18n->LOCALE, 0, 2) === $key ? 'dropdown-item active' : 'dropdown-item';
+                    $isoLang           = strtoupper($key);
+                    $displayNameResult = Locale::getDisplayLanguage($key, 'en');
+                    $displayName       = $displayNameResult !== false ? $displayNameResult : $key;
+                    // Escape all values for safe HTML output
+                    $safeClass   = htmlspecialchars($classList, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                    $safeKey     = htmlspecialchars($key, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                    $safeTitle   = htmlspecialchars($displayName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                    $safeLang    = htmlspecialchars($lang !== false ? $lang : $displayName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                    $safeIsoLang = htmlspecialchars($isoLang, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                    echo "<a class=\"$safeClass\" id=\"langChoice-$safeKey\" href=\"#\" title=\"$safeTitle\">"
+                        . "<span class=\"d-none d-md-inline\">$safeLang</span>"
+                        . "<span class=\"d-inline d-md-none\">$safeIsoLang</span></a>";
+                }
+                ?>
+            </div>
+        </li>
+        <li class="vr mx-2 d-none d-lg-block"></li>
+        <!-- Notifications: admin sees pending review queue; regular users see access-request status changes -->
+        <?php $viewAllRequestsUrl = $authHelper->hasRole('admin') ? 'admin-dashboard.php' : 'permission-requests.php'; ?>
+        <li class="nav-item dropdown<?php echo $authHelper->isAuthenticated ? '' : ' d-none'; ?>" id="notificationsContainer" data-requires-auth>
+            <a class="nav-link position-relative" href="#" id="notificationsDropdown" role="button"
+                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+                title="<?php echo htmlspecialchars(_('Notifications'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
+                <i class="fas fa-bell"></i>
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="notificationsBadge">
+                    0
+                </span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end shadow notifications-dropdown" aria-labelledby="notificationsDropdown">
+                <h6 class="dropdown-header">
+                    <i class="fas fa-bell me-2"></i><?php echo htmlspecialchars(_('Notifications'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                </h6>
+                <div id="notificationsList">
+                    <div class="dropdown-item text-muted text-center py-3">
+                        <i class="fas fa-spinner fa-spin me-2"></i><?php echo htmlspecialchars(_('Loading...'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                    </div>
+                </div>
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item text-center text-primary" href="<?php echo htmlspecialchars($viewAllRequestsUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
+                    <small><?php echo htmlspecialchars(_('View all requests'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></small>
+                </a>
+            </div>
+        </li>
+    </ul>
+
     <!-- Mobile toggle button -->
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
@@ -90,62 +153,6 @@ asort($langsAssoc);
                 </a>
             </li>
             <li class="vr mx-2 d-none d-lg-block"></li>
-            <!-- Language Selector -->
-            <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle" href="#" id="langChoicesDropdown" role="button"
-                    data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                    <i class="fas fa-globe me-1"></i><span class="d-lg-none d-xxl-inline"><?php
-                        $currentLangDisplay = Locale::getDisplayLanguage($i18n->LOCALE, $i18n->LOCALE);
-                        echo htmlspecialchars($currentLangDisplay !== false ? $currentLangDisplay : $i18n->LOCALE, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-                    ?></span>
-                </a>
-                <div class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="langChoicesDropdown" id="langChoicesDropdownItems">
-                    <?php
-                    foreach ($langsAssoc as $key => $lang) {
-                        $classList         = substr($i18n->LOCALE, 0, 2) === $key ? 'dropdown-item active' : 'dropdown-item';
-                        $isoLang           = strtoupper($key);
-                        $displayNameResult = Locale::getDisplayLanguage($key, 'en');
-                        $displayName       = $displayNameResult !== false ? $displayNameResult : $key;
-                        // Escape all values for safe HTML output
-                        $safeClass   = htmlspecialchars($classList, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-                        $safeKey     = htmlspecialchars($key, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-                        $safeTitle   = htmlspecialchars($displayName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-                        $safeLang    = htmlspecialchars($lang !== false ? $lang : $displayName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-                        $safeIsoLang = htmlspecialchars($isoLang, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-                        echo "<a class=\"$safeClass\" id=\"langChoice-$safeKey\" href=\"#\" title=\"$safeTitle\">"
-                            . "<span class=\"d-none d-md-inline\">$safeLang</span>"
-                            . "<span class=\"d-inline d-md-none\">$safeIsoLang</span></a>";
-                    }
-                    ?>
-                </div>
-            </li>
-            <li class="vr mx-2 d-none d-lg-block"></li>
-            <!-- Notifications: admin sees pending review queue; regular users see access-request status changes -->
-            <?php $viewAllRequestsUrl = $authHelper->hasRole('admin') ? 'admin-dashboard.php' : 'permission-requests.php'; ?>
-            <li class="nav-item dropdown<?php echo $authHelper->isAuthenticated ? '' : ' d-none'; ?>" id="notificationsContainer" data-requires-auth>
-                <a class="nav-link position-relative" href="#" id="notificationsDropdown" role="button"
-                    data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
-                    title="<?php echo htmlspecialchars(_('Notifications'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
-                    <i class="fas fa-bell"></i>
-                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="notificationsBadge">
-                        0
-                    </span>
-                </a>
-                <div class="dropdown-menu dropdown-menu-end shadow notifications-dropdown" aria-labelledby="notificationsDropdown" style="min-width: 320px;">
-                    <h6 class="dropdown-header">
-                        <i class="fas fa-bell me-2"></i><?php echo htmlspecialchars(_('Notifications'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
-                    </h6>
-                    <div id="notificationsList">
-                        <div class="dropdown-item text-muted text-center py-3">
-                            <i class="fas fa-spinner fa-spin me-2"></i><?php echo htmlspecialchars(_('Loading...'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
-                        </div>
-                    </div>
-                    <div class="dropdown-divider"></div>
-                    <a class="dropdown-item text-center text-primary" href="<?php echo htmlspecialchars($viewAllRequestsUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
-                        <small><?php echo htmlspecialchars(_('View all requests'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></small>
-                    </a>
-                </div>
-            </li>
             <!-- Authentication Status: Server-side auth detection, JS handles dynamic updates -->
             <?php
             // Determine if OIDC is enabled for inline onclick handler

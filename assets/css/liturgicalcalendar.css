@@ -60,6 +60,11 @@ body {
 }
 
 @media (max-width: 991.98px) {
+    /* Brand, persistent controls and toggler share one row; the collapse is absolute */
+    .sb-topnav {
+        flex-wrap: nowrap;
+    }
+
     .sb-topnav .navbar-collapse {
         position: absolute;
         top: 100%;
@@ -71,19 +76,39 @@ body {
         padding: 0.5rem;
     }
 
-    .sb-topnav .navbar-nav {
+    .sb-topnav .navbar-collapse .navbar-nav {
         flex-direction: column;
         align-items: flex-start !important;
     }
 
-    .sb-topnav .navbar-nav .nav-item {
+    .sb-topnav .navbar-collapse .navbar-nav .nav-item {
         width: 100%;
         padding: 0.25rem 0;
     }
 
-    .sb-topnav .navbar-nav .nav-item.d-flex {
+    .sb-topnav .navbar-collapse .navbar-nav .nav-item.d-flex {
         flex-wrap: wrap;
     }
+
+    /* The language and notifications dropdowns stay in the top bar: anchor their
+       menus to the navbar's right edge (Bootstrap makes navbar menus static below lg) */
+    .sb-topnav .navbar-nav-persistent .nav-item.dropdown {
+        position: static;
+    }
+
+    .sb-topnav .navbar-nav-persistent .dropdown-menu {
+        position: absolute;
+        top: 100%;
+        right: 0.5rem;
+        left: auto;
+        max-width: calc(100vw - 1rem);
+        max-height: calc(100vh - 5rem);
+        overflow-y: auto;
+    }
+}
+
+.sb-topnav .notifications-dropdown {
+    min-width: min(320px, calc(100vw - 1rem));
 }
 
 .carousel .carousel-indicators li {
