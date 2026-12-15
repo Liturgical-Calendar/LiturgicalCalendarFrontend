@@ -26,6 +26,39 @@ a#transl-status-btn.btn.btn-light:hover {
     border: 3px solid orange;
 }
 
+/* Path builder fields: align the controls in a row even when a label wraps,
+   keeping each label right above its control */
+#pathBuilder > .form-group,
+#requestParametersAllPaths > .form-group,
+#requestParametersBasePath > .form-group {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+.details-toggle > i {
+    transition: transform 0.2s;
+}
+.details-toggle:not(.collapsed) > i {
+    transform: rotate(180deg);
+}
+@media (max-width: 767.98px) {
+    /* Tighter page margins and gutters leave more room for the fields */
+    main > .container-fluid {
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+    }
+    #pathBuilder,
+    #requestParametersAllPaths,
+    #requestParametersBasePath {
+        --bs-gutter-x: 0.75rem;
+        row-gap: 0.5rem;
+    }
+    #requestParametersAllPaths,
+    #requestParametersBasePath {
+        margin-bottom: 0.75rem;
+    }
+}
+
 /* Responsive API URL builder */
 #requestUrlBuilder {
     align-items: stretch;
@@ -51,6 +84,9 @@ a#transl-status-btn.btn.btn-light:hover {
 @media (max-width: 767.98px) {
     #requestUrlBuilder {
         flex-direction: column;
+        margin-left: 0;
+        margin-right: 0;
+        padding-left: 0 !important;
     }
     #requestUrlBuilder > div:first-child {
         width: 100%;
@@ -59,5 +95,6 @@ a#transl-status-btn.btn.btn-light:hover {
     }
     #requestUrlBuilder > div:last-child {
         width: 100%;
+        padding: 0;
     }
 }

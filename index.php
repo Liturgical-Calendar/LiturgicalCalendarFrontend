@@ -25,7 +25,7 @@ $firstAfterA = sprintf(
 );
 // phpcs:enable Generic.Files.LineLength
 $firstAfterB = _('N.B. When none of these parameters are set, the API will use the defaults as in use in the Vatican.');
-$firstAfter  = "<div class=\"row mb-4\"><small class=\"text-muted\"><i>$firstAfterA<br>$firstAfterB</i></small></div>";
+$firstAfter  = "<div class=\"mb-4\"><small class=\"text-muted\"><i>$firstAfterA<br>$firstAfterB</i></small></div>";
 
 // phpcs:disable Generic.Files.LineLength
 $secondAfterA = sprintf(
@@ -34,7 +34,18 @@ $secondAfterA = sprintf(
     '<b><code>/calendar</code></b>'
 );
 // phpcs:enable Generic.Files.LineLength
-$secondAfter = "<div class=\"row mb-4\"><small class=\"text-muted\"><i>$secondAfterA</i></small></div>";
+$secondAfter = "<div class=\"mb-4\"><small class=\"text-muted\"><i>$secondAfterA</i></small></div>";
+
+/**
+ * Wrap explanatory text so that below md it is folded behind a "Details" toggle,
+ * leaving the form fields on screen. From md up the text is always shown.
+ */
+$foldOnMobile = static function (string $id, string $content): string {
+    $label = htmlspecialchars(_('Details'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    return '<button type="button" class="btn btn-link btn-sm p-0 mb-3 d-md-none details-toggle collapsed" data-bs-toggle="collapse"'
+        . " data-bs-target=\"#$id\" aria-controls=\"$id\" aria-expanded=\"false\">$label<i class=\"fas fa-chevron-down ms-1\" aria-hidden=\"true\"></i></button>"
+        . "<div class=\"collapse d-md-block\" id=\"$id\">$content</div>";
+};
 
 // phpcs:ignore Generic.Files.LineLength
 $localeLabelAfterA = _('It is preferable to set the locale using the Accept-Language header rather than using the locale parameter. N.B. The Accept-Language header will have no effect when a National or Diocesan calendar is requested.');
@@ -76,7 +87,7 @@ $formLabelB = sprintf(
     <!-- Content Row -->
     <div class="row">
         <div class="col-md-12">
-            <div class="card shadow m-2">
+            <div class="card shadow mx-0 mx-md-2 my-2">
                 <div class="card-header py-3">
                     <h6 class="m-0 font-weight-bold text-primary"><?php
                         echo sprintf(
@@ -87,7 +98,7 @@ $formLabelB = sprintf(
                         ?><i class="fas fa-code float-end fa-2x text-black" style="--bs-text-opacity: .15;"></i></h6>
                 </div>
                 <div class="card-body">
-                    <p><small class="text-muted"><i><?php echo $API_DESCRIPTION; ?></i></small></p>
+                    <?php echo $foldOnMobile('apiDescription', "<p><small class=\"text-muted\"><i>$API_DESCRIPTION</i></small></p>"); ?>
                     <div class="row mb-4" id="pathBuilder">
                         <h5 class="fw-bold"><?php
                             echo _('Path builder');
@@ -95,16 +106,16 @@ $formLabelB = sprintf(
                         <!-- RiteSelect is rendered here by JS. It sits before the
                              inputs that ApiOptions appends to this row, so the rite
                              is chosen first and the rest of the path follows from it. -->
-                        <div class="form-group col col-md-3" id="riteSelectWrapper"></div>
+                        <div class="form-group col-12 col-sm-6 col-md-3" id="riteSelectWrapper"></div>
                     </div>
                     <div class="row" id="requestParametersAllPaths">
                         <h5 class="fw-bold"><?php echo $formLabelB; ?></h5>
                     </div>
-                    <?php echo $secondAfter; ?>
+                    <?php echo $foldOnMobile('allPathsDetails', $secondAfter); ?>
                     <div class="row" id="requestParametersBasePath">
                         <h5 class="fw-bold"><?php echo $formLabelA; ?></h5>
                     </div>
-                    <?php echo $firstAfter; ?>
+                    <?php echo $foldOnMobile('basePathDetails', $firstAfter); ?>
                     <div id="pathBuilderComponent"></div>
                     <div class="row mb-4">
                         <small class="text-muted">
@@ -115,7 +126,7 @@ $formLabelB = sprintf(
             </div>
         </div>
         <div class="col-md-6">
-            <div class="card shadow m-2">
+            <div class="card shadow mx-0 mx-md-2 my-2">
                 <div class="card-header py-3">
                     <h6 class="m-0 font-weight-bold text-primary">
                         <?php echo _('Liturgical Calendar Validator'); ?>
@@ -140,7 +151,7 @@ $formLabelB = sprintf(
                     </small>
                 </div>
             </div>
-            <div class="card shadow m-2">
+            <div class="card shadow mx-0 mx-md-2 my-2">
                 <div class="card-header py-3">
                     <h6 class="m-0 font-weight-bold text-primary"><?php echo _('Translation Tool'); ?><i class="fas fa-language float-end fa-2x text-black" style="--bs-text-opacity: .15;"></i></h6>
                 </div>
@@ -157,7 +168,7 @@ $formLabelB = sprintf(
         </div>
 
         <div class="col-md-6">
-            <div class="card shadow m-2">
+            <div class="card shadow mx-0 mx-md-2 my-2">
                 <div class="card-header py-3">
                     <h6 class="m-0 font-weight-bold text-primary"><?php  echo _('Open API Schema') ?><i class="fas fa-file-code float-end fa-2x text-black" style="--bs-text-opacity: .15;"></i></h6>
                 </div>
@@ -168,7 +179,7 @@ $formLabelB = sprintf(
                     </small></p>
                 </div>
             </div>
-            <div class="card shadow m-2">
+            <div class="card shadow mx-0 mx-md-2 my-2">
                 <div class="card-header py-3">
                     <h6 class="m-0 font-weight-bold text-primary">
                         <?php echo _('Calculation of the Dates of Easter'); ?>: API
