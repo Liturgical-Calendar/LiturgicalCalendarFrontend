@@ -91,7 +91,11 @@ asort($langsAssoc);
         <?php
         // A first name reads better than the username, which under Zitadel can be very long;
         // the full username is shown on the profile page
-        $displayName  = $authHelper->givenName ?? $authHelper->name ?? $authHelper->username;
+        // (first non-empty value, as Auth.getDisplayName() does: a claim may be an empty string)
+        $profileName  = array_find(
+            [$authHelper->givenName, $authHelper->name, $authHelper->username],
+            fn (?string $value): bool => $value !== null && $value !== ''
+        );
         $accountLabel = _('Account');
         // Login and logout clicks are handled by includes/login-modal.php (OIDC and legacy alike):
         // the dropdown cannot open before Bootstrap's script, which the footer loads alongside it
@@ -108,7 +112,7 @@ asort($langsAssoc);
                     <div id="userMenu">
                         <h6 class="dropdown-header text-truncate">
                             <i class="fas fa-user me-2"></i><span id="username"><?php
-                                echo htmlspecialchars($displayName ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                                echo htmlspecialchars($profileName ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                             ?></span>
                         </h6>
                         <a class="dropdown-item" href="user-profile.php" id="userInfo">

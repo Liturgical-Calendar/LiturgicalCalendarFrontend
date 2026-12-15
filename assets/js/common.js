@@ -28,8 +28,24 @@ document.addEventListener('show.bs.dropdown', event => {
         return;
     }
     const navbarContent = document.getElementById('navbarContent');
-    if (navbarContent && navbarContent.classList.contains('show')) {
-        bootstrap.Collapse.getOrCreateInstance(navbarContent, { toggle: false }).hide();
+    if (!navbarContent) {
+        return;
+    }
+    const hideNavbar = () => bootstrap.Collapse.getOrCreateInstance(navbarContent, { toggle: false }).hide();
+    if (navbarContent.classList.contains('show')) {
+        hideNavbar();
+        return;
+    }
+    // Still opening: Bootstrap ignores hide() mid-transition, so close it once it has opened.
+    // 'collapsing' is set while closing too; the toggler's aria-expanded tells the two apart.
+    const toggler = document.querySelector('[data-bs-target="#navbarContent"]');
+    if (navbarContent.classList.contains('collapsing') && toggler?.getAttribute('aria-expanded') === 'true') {
+        navbarContent.addEventListener('shown.bs.collapse', () => {
+            // Only if a top-bar dropdown is still open by then
+            if (document.querySelector('.navbar-nav-persistent .dropdown-menu.show')) {
+                hideNavbar();
+            }
+        }, { once: true });
     }
 });
 
