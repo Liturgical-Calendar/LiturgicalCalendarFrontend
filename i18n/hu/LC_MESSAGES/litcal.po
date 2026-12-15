@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-15 21:43+0000\n"
-"PO-Revision-Date: 2026-12-15 22:41+0000\n"
+"PO-Revision-Date: 2026-12-15 23:41+0000\n"
 "Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Hungarian <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/hu/>\n"
@@ -4394,15 +4394,15 @@ msgstr "Hiányzik:"
 
 #: admin-locales.php:116
 msgid "Advisory — reported, but does not block promotion"
-msgstr "Figyelmeztetés — bejelentve, de nem akadályozza a promóciót"
+msgstr "Figyelmeztetés — jelezve, de nem akadályozza az előléptetést"
 
 #: admin-locales.php:117
 msgid "Promote"
-msgstr "Promotálás"
+msgstr "Előléptetés"
 
 #: admin-locales.php:118
 msgid "Demote"
-msgstr "Visszaminõsítés"
+msgstr "Visszaminősítés"
 
 #. translators: %s is a locale tag such as "fr_FR"
 #: admin-locales.php:120
@@ -4440,7 +4440,7 @@ msgstr ""
 
 #: admin-locales.php:129
 msgid "Curation is unavailable."
-msgstr "Curation nem elérhető."
+msgstr "A nyelvek kezelése nem érhető el."
 
 #: admin-locales.php:130
 msgid "Changes here are not durable."
@@ -4479,7 +4479,7 @@ msgstr "A beküldő ezt az okot fogja látni."
 
 #: admin-changes.php:251
 msgid "Submitted by"
-msgstr "Beküldte:"
+msgstr "Beküldte"
 
 #: admin-changes.php:252
 msgid "Outcome"
