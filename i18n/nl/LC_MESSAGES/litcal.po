@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 11:39+0000\n"
+"POT-Creation-Date: 2026-12-15 10:26+0000\n"
 "PO-Revision-Date: 2026-12-15 05:43+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Dutch <https://translate.johnromanodorazio.com/projects/"
@@ -124,13 +124,13 @@ msgstr "Aanvraagparameters beschikbaar op alle paden %1$s"
 
 #. translators: part of page title - refers to the Catholic liturgical calendar
 #: index.php:65 usage.php:35 examples.php:106 liturgyOfAnyDay.php:23
-#: layout/header.php:257 includes/change-request-i18n.php:56
+#: layout/header.php:270 includes/change-request-i18n.php:56
 #: admin-permissions.php:86 admin-permissions.php:421 admin-tests.php:154
 #: admin-tests.php:360 permission-requests.php:291 sanctorale.php:195
 msgid "General Roman Calendar"
 msgstr "Algemene Romeinse kalender"
 
-#: index.php:74 layout/header.php:19 layout/header.php:229 admin-decrees.php:43
+#: index.php:74 layout/header.php:19 layout/header.php:242 admin-decrees.php:43
 #: admin-permissions.php:40 admin-tests.php:48 permission-requests.php:36
 #: admin-applications.php:34 admin-dashboard.php:40 admin-users.php:34
 #: admin-locales.php:39 admin-changes.php:46 change-requests.php:38
@@ -307,7 +307,7 @@ msgid "Example usage of the API"
 msgstr "Voorbeeldgebruik van de API"
 
 #. translators: accordion section header - examples of web-based calendar displays
-#: usage.php:57 layout/header.php:314
+#: usage.php:57 layout/header.php:327
 msgid "Web calendar"
 msgstr "Webkalender"
 
@@ -364,7 +364,7 @@ msgid "View FullCalendar (messages first)"
 msgstr "Bekijk FullCalendar voorbeeld (berichten eerst)"
 
 #. translators: accordion section header - subscribing to the calendar via iCal/ICS URL
-#: usage.php:131 layout/header.php:318
+#: usage.php:131 layout/header.php:331
 msgid "Calendar subscription"
 msgstr "Kalenderabonnement"
 
@@ -557,7 +557,7 @@ msgstr ""
 "abonnements-URL worden geleverd, wat meer \"verfraaid\" zijn voor Outlook."
 
 #. translators: accordion section header - Easter date calculation tool
-#: usage.php:291 layout/header.php:322
+#: usage.php:291 layout/header.php:335
 msgid "Dates of Easter"
 msgstr "Data van Pasen"
 
@@ -577,7 +577,7 @@ msgid "Calculate the Dates of Easter"
 msgstr "Bereken de data van Pasen"
 
 #. translators: accordion section header - daily liturgy information and apps
-#: usage.php:327 layout/header.php:326
+#: usage.php:327 layout/header.php:339
 msgid "Liturgy of the Day"
 msgstr "Liturgie van de dag"
 
@@ -1311,36 +1311,11 @@ msgstr "Gemeenschappelijke (of Eigen)"
 msgid "Toggle sidebar"
 msgstr "Zijbalk wisselen"
 
-#: layout/header.php:37
-msgid "API"
-msgstr "API"
-
-#: layout/header.php:44
-msgid "Usage"
-msgstr "Gebruik"
-
-#. translators: link to translations page
-#: layout/header.php:51 includes/messages.php:239 admin-decrees.php:668
-msgid "Translations"
-msgstr "Vertalingen"
-
-#: layout/header.php:58
-msgid "About us"
-msgstr "Over ons"
-
-#: layout/header.php:71 layout/header.php:280
-msgid "Accuracy Tests"
-msgstr "Nauwkeurigheidstests"
-
-#: layout/header.php:88
-msgid "See the project repositories on GitHub"
-msgstr "Bekijk de projectrepositories op GitHub"
-
-#: layout/header.php:128 layout/header.php:136
+#: layout/header.php:68 layout/header.php:76
 msgid "Notifications"
 msgstr "Meldingen"
 
-#: layout/header.php:140 includes/change-request-i18n.php:19
+#: layout/header.php:80 includes/change-request-i18n.php:19
 #: admin-permissions.php:145 admin-permissions.php:204
 #: admin-permissions.php:211 admin-permissions.php:218
 #: admin-permissions.php:225 admin-permissions.php:388
@@ -1355,80 +1330,103 @@ msgstr "Meldingen"
 msgid "Loading..."
 msgstr "Laden..."
 
-#: layout/header.php:145
+#: layout/header.php:85
 msgid "View all requests"
 msgstr "Bekijk alle aanvragen"
 
-#: layout/header.php:156 layout/header.php:160 includes/login-modal.php:56
+#: layout/header.php:99
+msgid "Account"
+msgstr ""
+
+#: layout/header.php:119
+msgid "View Profile"
+msgstr "Bekijk profiel"
+
+#: layout/header.php:123 includes/login-modal.php:12 user-profile.php:261
+msgid "Logout"
+msgstr "Uitloggen"
+
+#: layout/header.php:129 includes/login-modal.php:56
 #: includes/login-modal.php:379
 msgid "Login"
 msgstr "Inloggen"
 
+#: layout/header.php:145
+msgid "API"
+msgstr "API"
+
+#: layout/header.php:152
+msgid "Usage"
+msgstr "Gebruik"
+
+#. translators: link to translations page
+#: layout/header.php:159 includes/messages.php:239 admin-decrees.php:668
+msgid "Translations"
+msgstr "Vertalingen"
+
 #: layout/header.php:166
-msgid "View Profile"
-msgstr "Bekijk profiel"
+msgid "About us"
+msgstr "Over ons"
 
-#: layout/header.php:176 includes/login-modal.php:105
-#: includes/login-modal.php:670 user-profile.php:277
-msgid "Are you sure you want to logout?"
-msgstr "Weet je zeker dat je wilt uitloggen?"
+#: layout/header.php:179 layout/header.php:293
+msgid "Accuracy Tests"
+msgstr "Nauwkeurigheidstests"
 
-#: layout/header.php:179 layout/header.php:183 includes/login-modal.php:12
-#: user-profile.php:261
-msgid "Logout"
-msgstr "Uitloggen"
+#: layout/header.php:196
+msgid "See the project repositories on GitHub"
+msgstr "Bekijk de projectrepositories op GitHub"
 
-#: layout/header.php:188 layout/header.php:251 admin-permissions.php:507
+#: layout/header.php:201 layout/header.php:264 admin-permissions.php:507
 #: permission-requests.php:94 permission-requests.php:310 admin-users.php:144
 msgid "Developer"
 msgstr "Ontwikkelaar"
 
-#: layout/header.php:200
+#: layout/header.php:213
 msgid "Admin"
 msgstr "Beheer"
 
-#: layout/header.php:244
+#: layout/header.php:257
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: layout/header.php:261 includes/admin-blocks.php:19 admin-permissions.php:425
+#: layout/header.php:274 includes/admin-blocks.php:19 admin-permissions.php:425
 #: permission-requests.php:295 temporale.php:24 temporale.php:37
 msgid "Temporale"
 msgstr "Tijdelijk"
 
-#: layout/header.php:265 includes/admin-blocks.php:32 sanctorale.php:60
+#: layout/header.php:278 includes/admin-blocks.php:32 sanctorale.php:60
 #: sanctorale.php:72
 msgid "Sanctorale"
 msgstr "Heiligenkalender"
 
-#: layout/header.php:269 includes/admin-blocks.php:44
+#: layout/header.php:282 includes/admin-blocks.php:44
 #: includes/admin-decrees-card.php:22 admin-decrees.php:42 admin-decrees.php:54
 msgid "Decrees"
 msgstr "Besluiten"
 
 #. translators: first, linked item of the breadcrumb above a particular calendar form; points back to the navigator hub
-#: layout/header.php:274 includes/messages.php:485
+#: layout/header.php:287 includes/messages.php:485
 msgid "Particular Calendars"
 msgstr "Bijzondere Kalenders"
 
-#: layout/header.php:284 includes/admin-tests-card.php:18 admin-tests.php:47
+#: layout/header.php:297 includes/admin-tests-card.php:18 admin-tests.php:47
 #: admin-tests.php:59
 msgid "Test Definitions"
 msgstr "Testdefinities"
 
-#: layout/header.php:291
+#: layout/header.php:304
 msgid "Back to Website"
 msgstr "Terug naar de website"
 
-#: layout/header.php:298
+#: layout/header.php:311
 msgid "Home"
 msgstr "Startpagina"
 
-#: layout/header.php:306
+#: layout/header.php:319
 msgid "Documentation"
 msgstr "Documentatie"
 
-#: layout/header.php:310
+#: layout/header.php:323
 msgid "Examples of Usage"
 msgstr "Voorbeelden van gebruik"
 
@@ -1539,6 +1537,11 @@ msgstr "Onthoud mij"
 #: developer-dashboard.php:246 sanctorale.php:169 sanctorale.php:322
 msgid "Cancel"
 msgstr "Annuleren"
+
+#: includes/login-modal.php:105 includes/login-modal.php:670
+#: user-profile.php:277
+msgid "Are you sure you want to logout?"
+msgstr "Weet je zeker dat je wilt uitloggen?"
 
 #: includes/login-modal.php:152
 msgid "Hide password"
