@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-15 15:53+0000\n"
-"PO-Revision-Date: 2026-12-15 20:17+0000\n"
+"PO-Revision-Date: 2026-12-15 20:35+0000\n"
 "Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Latin <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/la/>\n"
@@ -3037,7 +3037,7 @@ msgstr "Sexus"
 
 #: admin-decrees.php:521
 msgid "The saint is"
-msgstr "Sancta est"
+msgstr "Sanctus vel Sancta est"
 
 #: admin-decrees.php:525
 msgid "a woman (feminine)"
@@ -4395,7 +4395,7 @@ msgid ""
 "This locale is not ready to be promoted. Open “View checks” to see what is "
 "missing."
 msgstr ""
-"Hoc locale ad promovendum nondum paratum est. “Videre probationes” aperi ut "
+"Hoc locale ad promovendum nondum paratum est. “Specta probationes” aperi ut "
 "videas quid desit."
 
 #: admin-locales.php:126
@@ -4416,7 +4416,7 @@ msgstr "Mutationes hic factae diuturnae non sunt."
 
 #: admin-locales.php:131
 msgid "Changes here are reviewed."
-msgstr "Mutationes hic recensitae sunt."
+msgstr "Mutationes hic recensentur."
 
 #: admin-changes.php:45 admin-changes.php:58
 msgid "Change Request Review"
