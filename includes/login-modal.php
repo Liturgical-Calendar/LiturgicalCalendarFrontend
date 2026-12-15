@@ -405,11 +405,11 @@ function updateNavbarAuthUI() {
             userMenuContainer.classList.remove('d-none');
         }
 
-        // Display username
+        // Display the user's first name (falls back to full name, then username)
         const usernameElement = document.getElementById('username');
         if (usernameElement) {
-            const username = Auth.getUsername();
-            usernameElement.textContent = username || 'Admin';
+            const displayName = Auth.getDisplayName();
+            usernameElement.textContent = displayName || 'Admin';
         }
     } else {
         if (loginBtnContainer) {

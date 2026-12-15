@@ -25,6 +25,114 @@ asort($langsAssoc);
         <i class="fas fa-table-columns"></i>
     </button>
 
+    <!-- Always-visible controls: stay in the top bar on mobile instead of the hamburger menu, which holds only pages -->
+    <ul class="navbar-nav navbar-nav-persistent flex-row align-items-center ms-auto order-lg-last">
+        <li class="vr mx-2 d-none d-lg-block"></li>
+        <!-- Language Selector -->
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="langChoicesDropdown" role="button"
+                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="fas fa-globe me-1"></i><span class="d-lg-none"><?php
+                    echo htmlspecialchars(strtoupper(substr($i18n->LOCALE, 0, 2)), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                ?></span><span class="d-none d-xxl-inline"><?php
+                    $currentLangDisplay = Locale::getDisplayLanguage($i18n->LOCALE, $i18n->LOCALE);
+                    echo htmlspecialchars($currentLangDisplay !== false ? $currentLangDisplay : $i18n->LOCALE, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                ?></span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="langChoicesDropdown" id="langChoicesDropdownItems">
+                <?php
+                foreach ($langsAssoc as $key => $lang) {
+                    $classList         = substr($i18n->LOCALE, 0, 2) === $key ? 'dropdown-item active' : 'dropdown-item';
+                    $isoLang           = strtoupper($key);
+                    $displayNameResult = Locale::getDisplayLanguage($key, 'en');
+                    $displayName       = $displayNameResult !== false ? $displayNameResult : $key;
+                    // Escape all values for safe HTML output
+                    $safeClass   = htmlspecialchars($classList, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                    $safeKey     = htmlspecialchars($key, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                    $safeTitle   = htmlspecialchars($displayName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                    $safeLang    = htmlspecialchars($lang !== false ? $lang : $displayName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                    $safeIsoLang = htmlspecialchars($isoLang, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                    echo "<a class=\"$safeClass\" id=\"langChoice-$safeKey\" href=\"#\" title=\"$safeTitle\">"
+                        . "<span class=\"d-none d-md-inline\">$safeLang</span>"
+                        . "<span class=\"d-inline d-md-none\">$safeIsoLang</span></a>";
+                }
+                ?>
+            </div>
+        </li>
+        <li class="vr mx-2 d-none d-lg-block"></li>
+        <!-- Notifications: admin sees pending review queue; regular users see access-request status changes -->
+        <?php $viewAllRequestsUrl = $authHelper->hasRole('admin') ? 'admin-dashboard.php' : 'permission-requests.php'; ?>
+        <li class="nav-item dropdown<?php echo $authHelper->isAuthenticated ? '' : ' d-none'; ?>" id="notificationsContainer" data-requires-auth>
+            <a class="nav-link position-relative" href="#" id="notificationsDropdown" role="button"
+                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+                title="<?php echo htmlspecialchars(_('Notifications'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
+                <i class="fas fa-bell"></i>
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="notificationsBadge">
+                    0
+                </span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end shadow notifications-dropdown" aria-labelledby="notificationsDropdown">
+                <h6 class="dropdown-header">
+                    <i class="fas fa-bell me-2"></i><?php echo htmlspecialchars(_('Notifications'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                </h6>
+                <div id="notificationsList">
+                    <div class="dropdown-item text-muted text-center py-3">
+                        <i class="fas fa-spinner fa-spin me-2"></i><?php echo htmlspecialchars(_('Loading...'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                    </div>
+                </div>
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item text-center text-primary" href="<?php echo htmlspecialchars($viewAllRequestsUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
+                    <small><?php echo htmlspecialchars(_('View all requests'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></small>
+                </a>
+            </div>
+        </li>
+        <!-- Profile menu: login, or the signed-in user's name, profile link and logout.
+             Server renders the initial state; includes/login-modal.php updates it after auth changes -->
+        <?php
+        // A first name reads better than the username, which under Zitadel can be very long;
+        // the full username is shown on the profile page
+        // (first non-empty value, as Auth.getDisplayName() does: a claim may be an empty string)
+        $profileName  = array_find(
+            [$authHelper->givenName, $authHelper->name, $authHelper->username],
+            fn (?string $value): bool => $value !== null && $value !== ''
+        );
+        $accountLabel = _('Account');
+        // Login and logout clicks are handled by includes/login-modal.php (OIDC and legacy alike):
+        // the dropdown cannot open before Bootstrap's script, which the footer loads alongside it
+        ?>
+        <li class="nav-item dropdown" id="profileMenuContainer">
+            <a class="nav-link dropdown-toggle" href="#" id="profileDropdown" role="button"
+                data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+                title="<?php echo htmlspecialchars($accountLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
+                aria-label="<?php echo htmlspecialchars($accountLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
+                <i class="fas fa-circle-user fa-lg"></i>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end shadow profile-dropdown" aria-labelledby="profileDropdown">
+                <div class="<?php echo $authHelper->isAuthenticated ? '' : 'd-none'; ?>" id="userMenuContainer" data-requires-auth>
+                    <div id="userMenu">
+                        <h6 class="dropdown-header text-truncate">
+                            <i class="fas fa-user me-2"></i><span id="username"><?php
+                                echo htmlspecialchars($profileName ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                            ?></span>
+                        </h6>
+                        <a class="dropdown-item" href="user-profile.php" id="userInfo">
+                            <i class="fas fa-id-card fa-fw me-2"></i><?php echo htmlspecialchars(_('View Profile'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <button type="button" class="dropdown-item text-danger" id="logoutBtn">
+                            <i class="fas fa-sign-out-alt fa-fw me-2"></i><?php echo htmlspecialchars(_('Logout'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                        </button>
+                    </div>
+                </div>
+                <div class="<?php echo $authHelper->isAuthenticated ? 'd-none' : ''; ?>" id="loginBtnContainer" data-requires-no-auth>
+                    <button type="button" class="dropdown-item" id="loginBtn">
+                        <i class="fas fa-sign-in-alt fa-fw me-2"></i><?php echo htmlspecialchars(_('Login'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                    </button>
+                </div>
+            </div>
+        </li>
+    </ul>
+
     <!-- Mobile toggle button -->
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
@@ -88,101 +196,6 @@ asort($langsAssoc);
                    title="<?php echo htmlspecialchars(_('See the project repositories on GitHub'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                     <i class="fab fa-github me-1"></i><span class="d-lg-none d-xxl-inline">GitHub</span>
                 </a>
-            </li>
-            <li class="vr mx-2 d-none d-lg-block"></li>
-            <!-- Language Selector -->
-            <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle" href="#" id="langChoicesDropdown" role="button"
-                    data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                    <i class="fas fa-globe me-1"></i><span class="d-lg-none d-xxl-inline"><?php
-                        $currentLangDisplay = Locale::getDisplayLanguage($i18n->LOCALE, $i18n->LOCALE);
-                        echo htmlspecialchars($currentLangDisplay !== false ? $currentLangDisplay : $i18n->LOCALE, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-                    ?></span>
-                </a>
-                <div class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="langChoicesDropdown" id="langChoicesDropdownItems">
-                    <?php
-                    foreach ($langsAssoc as $key => $lang) {
-                        $classList         = substr($i18n->LOCALE, 0, 2) === $key ? 'dropdown-item active' : 'dropdown-item';
-                        $isoLang           = strtoupper($key);
-                        $displayNameResult = Locale::getDisplayLanguage($key, 'en');
-                        $displayName       = $displayNameResult !== false ? $displayNameResult : $key;
-                        // Escape all values for safe HTML output
-                        $safeClass   = htmlspecialchars($classList, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-                        $safeKey     = htmlspecialchars($key, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-                        $safeTitle   = htmlspecialchars($displayName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-                        $safeLang    = htmlspecialchars($lang !== false ? $lang : $displayName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-                        $safeIsoLang = htmlspecialchars($isoLang, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-                        echo "<a class=\"$safeClass\" id=\"langChoice-$safeKey\" href=\"#\" title=\"$safeTitle\">"
-                            . "<span class=\"d-none d-md-inline\">$safeLang</span>"
-                            . "<span class=\"d-inline d-md-none\">$safeIsoLang</span></a>";
-                    }
-                    ?>
-                </div>
-            </li>
-            <li class="vr mx-2 d-none d-lg-block"></li>
-            <!-- Notifications: admin sees pending review queue; regular users see access-request status changes -->
-            <?php $viewAllRequestsUrl = $authHelper->hasRole('admin') ? 'admin-dashboard.php' : 'permission-requests.php'; ?>
-            <li class="nav-item dropdown<?php echo $authHelper->isAuthenticated ? '' : ' d-none'; ?>" id="notificationsContainer" data-requires-auth>
-                <a class="nav-link position-relative" href="#" id="notificationsDropdown" role="button"
-                    data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
-                    title="<?php echo htmlspecialchars(_('Notifications'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
-                    <i class="fas fa-bell"></i>
-                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="notificationsBadge">
-                        0
-                    </span>
-                </a>
-                <div class="dropdown-menu dropdown-menu-end shadow notifications-dropdown" aria-labelledby="notificationsDropdown" style="min-width: 320px;">
-                    <h6 class="dropdown-header">
-                        <i class="fas fa-bell me-2"></i><?php echo htmlspecialchars(_('Notifications'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
-                    </h6>
-                    <div id="notificationsList">
-                        <div class="dropdown-item text-muted text-center py-3">
-                            <i class="fas fa-spinner fa-spin me-2"></i><?php echo htmlspecialchars(_('Loading...'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
-                        </div>
-                    </div>
-                    <div class="dropdown-divider"></div>
-                    <a class="dropdown-item text-center text-primary" href="<?php echo htmlspecialchars($viewAllRequestsUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
-                        <small><?php echo htmlspecialchars(_('View all requests'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></small>
-                    </a>
-                </div>
-            </li>
-            <!-- Authentication Status: Server-side auth detection, JS handles dynamic updates -->
-            <?php
-            // Determine if OIDC is enabled for inline onclick handler
-            $oidcEnabled = \LiturgicalCalendar\Frontend\OidcClient::isConfigured();
-            ?>
-            <li class="nav-item me-lg-2<?php echo $authHelper->isAuthenticated ? ' d-none' : ''; ?>" id="loginBtnContainer" data-requires-no-auth>
-                <button class="btn btn-outline-primary btn-sm" id="loginBtn"
-                        title="<?php echo htmlspecialchars(_('Login'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
-                        <?php if ($oidcEnabled) : ?>
-                        onclick="window.location.href='/auth/login.php?return_to='+encodeURIComponent(window.location.href)"
-                        <?php endif; ?>>
-                    <i class="fas fa-sign-in-alt me-1"></i><span class="d-lg-none d-sm-inline"><?php echo _('Login'); ?></span>
-                </button>
-            </li>
-            <li class="nav-item me-lg-2<?php echo $authHelper->isAuthenticated ? '' : ' d-none'; ?>" id="userMenuContainer" data-requires-auth>
-                <div class="btn-group" id="userMenu">
-                    <a href="user-profile.php" class="btn btn-outline-success btn-sm" id="userInfo"
-                       title="<?php echo htmlspecialchars(_('View Profile'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
-                        <i class="fas fa-user me-1"></i><span id="username" class="d-lg-none d-sm-inline"><?php
-                            if ($authHelper->username !== null) {
-                            echo htmlspecialchars($authHelper->username, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-                            }
-                        ?></span>
-                    </a>
-                    <?php
-                    // Build inline logout handler for OIDC mode (works before JS loads)
-                    // Use json_encode for proper JavaScript string escaping
-                    $logoutConfirmMsg = json_encode(_('Are you sure you want to logout?'));
-                    ?>
-                    <button class="btn btn-outline-danger btn-sm" id="logoutBtn"
-                            title="<?php echo htmlspecialchars(_('Logout'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
-                            <?php if ($oidcEnabled) : ?>
-                            onclick="if(confirm(<?php echo $logoutConfirmMsg; ?>)){window.location.href='/auth/logout.php?zitadel=true&return_to='+encodeURIComponent(window.location.href)}"
-                            <?php endif; ?>>
-                        <i class="fas fa-sign-out-alt me-1"></i><span class="d-lg-none"><?php echo _('Logout'); ?></span>
-                    </button>
-                </div>
             </li>
             <?php
             $developerLabel   = _('Developer');

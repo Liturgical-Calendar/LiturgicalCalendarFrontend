@@ -21,6 +21,34 @@ Object.filter = (obj, predicate) =>
       .filter( key => predicate(obj[key]) )
       .reduce( (res, key) => (res[key] = obj[key], res), {} );
 
+// The language, notifications and profile dropdowns stay in the top bar on mobile.
+// Close the hamburger menu when one opens, or the menu would cover the dropdown.
+document.addEventListener('show.bs.dropdown', event => {
+    if (!event.target.closest('.navbar-nav-persistent')) {
+        return;
+    }
+    const navbarContent = document.getElementById('navbarContent');
+    if (!navbarContent) {
+        return;
+    }
+    const hideNavbar = () => bootstrap.Collapse.getOrCreateInstance(navbarContent, { toggle: false }).hide();
+    if (navbarContent.classList.contains('show')) {
+        hideNavbar();
+        return;
+    }
+    // Still opening: Bootstrap ignores hide() mid-transition, so close it once it has opened.
+    // 'collapsing' is set while closing too; the toggler's aria-expanded tells the two apart.
+    const toggler = document.querySelector('[data-bs-target="#navbarContent"]');
+    if (navbarContent.classList.contains('collapsing') && toggler?.getAttribute('aria-expanded') === 'true') {
+        navbarContent.addEventListener('shown.bs.collapse', () => {
+            // Only if a top-bar dropdown is still open by then
+            if (document.querySelector('.navbar-nav-persistent .dropdown-menu.show')) {
+                hideNavbar();
+            }
+        }, { once: true });
+    }
+});
+
 $(document).on('click', '.sidebarToggle', event => {
     event.preventDefault();
     // Only toggle icon direction for buttons with angle icons (sidebar bottom button)
