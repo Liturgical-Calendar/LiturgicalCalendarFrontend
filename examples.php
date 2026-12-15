@@ -6,6 +6,29 @@ $example     = isset($_GET['example']) ? $_GET['example'] : null;
 $safeExample = htmlspecialchars((string) $example, ENT_QUOTES, 'UTF-8');
 $h2          = _('Liturgical Calendar as an HTML table produced by Javascript');
 
+$calendarOptions = htmlspecialchars(_('Calendar Options'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+// The form both JavaScript examples fill in. Collapsed from the start, because they fetch a
+// calendar as soon as the page loads; their scripts open it again if that fails.
+$OPTIONS_CARD = <<<EOT
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary text-white p-0">
+        <h2 class="h5 mb-0">
+            <button type="button" class="options-toggle collapsed" data-bs-toggle="collapse"
+                data-bs-target="#calendarOptionsBody" aria-controls="calendarOptionsBody" aria-expanded="false">
+                <i class="fas fa-cog me-2" aria-hidden="true"></i>{$calendarOptions}
+            </button>
+        </h2>
+    </div>
+    <div id="calendarOptionsBody" class="collapse">
+        <div class="card-body">
+            <div class="row gy-2 mb-3" id="calendarOptions"></div>
+            <div class="row gy-2" id="generalRomanOptions"></div>
+        </div>
+    </div>
+</div>
+EOT;
+
 // Keep this markup in step with examples/javascript/index.html, which is the same page
 // standalone: the examples/ directory is a symlink to the examples repo, so main.js is
 // always that repo's current copy while this host markup is a separate, local duplicate.
@@ -14,8 +37,7 @@ $h2          = _('Liturgical Calendar as an HTML table produced by Javascript');
 $JAVASCRIPT_EXAMPLE_CONTENTS = <<<EOT
 <form id="litcalForm">
     <h2 class="mb-4">{$h2}</h2>
-    <div class="row mb-3" id="calendarOptions"></div>
-    <div class="row mb-4" id="generalRomanOptions"></div>
+    {$OPTIONS_CARD}
 </form>
 <div id="litcalWebcalendar"></div>
 <table id="LitCalMessages">
@@ -67,8 +89,7 @@ $FULLCALENDAR_EXAMPLE_CONTENTS = <<<EOT
 </div>
 
 <header>
-    <div id="calendarOptions" class="row mb-3"></div>
-    <div id="generalRomanOptions" class="row mb-4"></div>
+    {$OPTIONS_CARD}
 </header>
 
 {INTERPOLATE}
@@ -132,6 +153,9 @@ include_once('layout/header.php');
 if (array_key_exists($example, $EXAMPLES)) {
     switch ($example) {
         case 'PHP':
+            // layout/head.php loads Bootstrap already; a second copy of its CSS would
+            // override the site's own styles, the mobile navbar's included.
+            $bootstrapLoaded = true;
             include_once($EXAMPLES[$example]);
             break;
         case 'JavaScript':
@@ -144,6 +168,11 @@ if (array_key_exists($example, $EXAMPLES)) {
     echo '<h1>' . sprintf(_("Example '%s' not found"), $safeExample) . '</h1>';
 }
 include_once('layout/footer.php');
+// Included in this page, the PHP example leaves its script to the host. It needs the jQuery
+// and the multiselect plugin that the footer loads.
+if ('PHP' === $example) {
+    echo '<script src="examples/php/script.js"></script>';
+}
 ?>
 </body>
 </html>
