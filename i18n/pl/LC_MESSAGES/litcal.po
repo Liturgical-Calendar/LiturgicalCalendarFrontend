@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 14:55+0000\n"
+"POT-Creation-Date: 2026-12-15 15:53+0000\n"
 "PO-Revision-Date: 2026-12-15 14:55+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Polish <https://translate.johnromanodorazio.com/projects/"
@@ -84,7 +84,11 @@ msgstr ""
 "żądamy zasobu bazowego %1$s, czy jakiegokolwiek zasobu poniżej ścieżki %1$s. "
 "Kalendarze narodowe i diecezjalne nie mają wbudowanych tych parametrów."
 
-#: index.php:40
+#: index.php:44 admin-locales.php:79 sanctorale.php:146 sanctorale.php:194
+msgid "Details"
+msgstr "Szczegóły"
+
+#: index.php:51
 msgid ""
 "It is preferable to set the locale using the Accept-Language header rather "
 "than using the locale parameter. N.B. The Accept-Language header will have "
@@ -94,7 +98,7 @@ msgstr ""
 "używania parametru locale. Uwaga: nagłówek Accept-Language nie będzie miał "
 "wpływu, gdy żądany jest kalendarz narodowy lub diecezjalny."
 
-#: index.php:43
+#: index.php:54
 msgid ""
 "It is preferable to request the response content type using the Accept "
 "header rather than using the return_type parameter."
@@ -102,7 +106,7 @@ msgstr ""
 "Zaleca się żądanie typu treści odpowiedzi za pomocą nagłówka Accept, zamiast "
 "używania parametru return_type."
 
-#: index.php:46
+#: index.php:57
 msgid ""
 "When not specified, the API will default to the current year. Try "
 "specifically setting the year by changing the value here."
@@ -111,26 +115,26 @@ msgstr ""
 "konkretnie ustawić rok, zmieniając wartość tutaj."
 
 #. translators: %s = '/calendar'
-#: index.php:51
+#: index.php:62
 #, php-format
 msgid "Request parameters available on the base %s path"
 msgstr "Dostępne parametry żądania na ścieżce bazowej %s"
 
 #. translators: 1. /calendar
-#: index.php:57
+#: index.php:68
 #, php-format
 msgid "Request parameters available on all %1$s paths"
 msgstr "Dostępne parametry żądania na wszystkich ścieżkach %1$s"
 
 #. translators: part of page title - refers to the Catholic liturgical calendar
-#: index.php:65 usage.php:35 examples.php:106 liturgyOfAnyDay.php:23
+#: index.php:76 usage.php:35 examples.php:106 liturgyOfAnyDay.php:23
 #: layout/header.php:269 includes/change-request-i18n.php:56
 #: admin-permissions.php:86 admin-permissions.php:421 admin-tests.php:154
 #: admin-tests.php:360 permission-requests.php:291 sanctorale.php:195
 msgid "General Roman Calendar"
 msgstr "Kalendarz Rzymski Powszechny"
 
-#: index.php:74 layout/header.php:19 layout/header.php:241 admin-decrees.php:43
+#: index.php:85 layout/header.php:19 layout/header.php:241 admin-decrees.php:43
 #: admin-permissions.php:40 admin-tests.php:48 permission-requests.php:36
 #: admin-applications.php:34 admin-dashboard.php:40 admin-users.php:34
 #: admin-locales.php:39 admin-changes.php:46 change-requests.php:38
@@ -140,16 +144,16 @@ msgid "Catholic Liturgical Calendar"
 msgstr "Katolicki kalendarz liturgiczny"
 
 #. translators: 1. /calendar
-#: index.php:84
+#: index.php:95
 #, php-format
 msgid "API %1$s endpoint"
 msgstr "Punkt końcowy API %1$s"
 
-#: index.php:93
+#: index.php:104
 msgid "Path builder"
 msgstr "Kreator ścieżek"
 
-#: index.php:111
+#: index.php:122
 msgid ""
 "URL of the API request based on selected options. The button is set to the "
 "same URL, click on it to see results."
@@ -157,11 +161,11 @@ msgstr ""
 "URL żądania API na podstawie wybranych opcji. Przycisk jest ustawiony na ten "
 "sam URL, kliknij, aby zobaczyć wyniki."
 
-#: index.php:121 index.php:128
+#: index.php:132 index.php:139
 msgid "Liturgical Calendar Validator"
 msgstr "Walidator kalendarza liturgicznego"
 
-#: index.php:127
+#: index.php:138
 msgid ""
 "In order to verify that the liturgical data produced by the API is correct, "
 "there is a Unit Test interface that can run predefined tests against the "
@@ -173,7 +177,7 @@ msgstr ""
 "wcześniej testy względem odpowiedzi JSON produkowanych przez API, począwszy "
 "od roku 1970 i sięgając do 25 lat od bieżącego roku."
 
-#: index.php:132
+#: index.php:143
 #, php-format
 msgid ""
 "The unit tests are defined in the %s folder in the Liturgical Calendar API "
@@ -182,29 +186,29 @@ msgstr ""
 "Testy jednostkowe są zdefiniowane w folderze %s w repozytorium Liturgical "
 "Calendar API."
 
-#: index.php:136
+#: index.php:147
 #, php-format
 msgid "The unit test interface is curated in a repository of its own: %s."
 msgstr ""
 "Interfejs testów jednostkowych jest utrzymywany w odrębnym repozytorium: %s."
 
-#: index.php:145
+#: index.php:156
 msgid "Translation Tool"
 msgstr "Narzędzie tłumaczeniowe"
 
-#: index.php:151 index.php:154
+#: index.php:162 index.php:165
 msgid "Translations status"
 msgstr "Status tłumaczeń"
 
-#: index.php:162
+#: index.php:173
 msgid "Open API Schema"
 msgstr "Otwórz schemat API"
 
-#: index.php:165
+#: index.php:176
 msgid "Swagger / Open API Documentation"
 msgstr "Dokumentacja Swagger / Open API"
 
-#: index.php:167
+#: index.php:178
 msgid ""
 "All of the available API routes with their supported methods, parameters, "
 "content types and responses are described here."
@@ -213,11 +217,11 @@ msgstr ""
 "typami zawartości i odpowiedziami są tutaj opisane."
 
 #. translators: card header for Easter calculation tool
-#: index.php:174 usage.php:302
+#: index.php:185 usage.php:302
 msgid "Calculation of the Dates of Easter"
 msgstr "Obliczanie dat Wielkanocy"
 
-#: index.php:179
+#: index.php:190
 msgid ""
 "A simple API endpoint that returns data about the Dates of Easter, both "
 "Gregorian and Julian, from 1583 (year of the adoption of the Gregorian "
@@ -234,11 +238,11 @@ msgstr ""
 "rzymskokatolicki) oraz algorytmu Meeusa dla Wielkanocy juliańskiej "
 "(obchodzonej przez kościoły prawosławne)."
 
-#: index.php:184
+#: index.php:195
 msgid "Dates of Easter API endpoint"
 msgstr "Endpoint API dla dat Wielkanocy"
 
-#: index.php:186
+#: index.php:197
 msgid ""
 "Currently the data can be requested with almost any localization. In any "
 "case, since the API returns a UNIX timestamp for each date of Easter, "
@@ -4347,10 +4351,6 @@ msgstr "Lokalizacja"
 #: admin-locales.php:78
 msgid "Readiness"
 msgstr "Gotowość"
-
-#: admin-locales.php:79 sanctorale.php:146 sanctorale.php:194
-msgid "Details"
-msgstr "Szczegóły"
 
 #: admin-locales.php:107
 msgid "Official"
