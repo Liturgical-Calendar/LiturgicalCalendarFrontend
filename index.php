@@ -159,7 +159,7 @@ $formLabelB = sprintf(
                     <a href="https://translate.johnromanodorazio.com/engage/liturgical-calendar/" class="btn btn-light" id="transl-status-btn">
                         <picture>
                             <source media="(max-width: 600px)" srcset="https://translate.johnromanodorazio.com/widget/liturgical-calendar/horizontal-auto.svg" />
-                            <img src="https://translate.johnromanodorazio.com/widget/liturgical-calendar/multi-auto.svg" alt="<?php echo _('Translations status'); ?>" />
+                            <img src="https://translate.johnromanodorazio.com/widget/liturgical-calendar/multi-auto.svg" class="img-fluid" alt="<?php echo _('Translations status'); ?>" />
                         </picture>
                     </a>
                     <p class="m-2"><i><?php echo _('Translations status'); ?></i></p>
