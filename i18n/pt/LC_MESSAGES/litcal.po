@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 15:53+0000\n"
+"POT-Creation-Date: 2026-12-15 21:43+0000\n"
 "PO-Revision-Date: 2026-12-15 20:35+0000\n"
 "Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Portuguese <https://translate.johnromanodorazio.com/projects/"
@@ -127,7 +127,7 @@ msgid "Request parameters available on all %1$s paths"
 msgstr "Parâmetros de solicitação disponíveis em todos os caminhos %1$s"
 
 #. translators: part of page title - refers to the Catholic liturgical calendar
-#: index.php:76 usage.php:35 examples.php:106 liturgyOfAnyDay.php:23
+#: index.php:76 usage.php:35 examples.php:127 liturgyOfAnyDay.php:23
 #: layout/header.php:269 includes/change-request-i18n.php:56
 #: admin-permissions.php:86 admin-permissions.php:421 admin-tests.php:154
 #: admin-tests.php:360 permission-requests.php:291 sanctorale.php:195
@@ -701,7 +701,13 @@ msgstr "Calendário litúrgico - Sobre nós"
 msgid "Liturgical Calendar as an HTML table produced by Javascript"
 msgstr "Calendário Litúrgico como uma tabela HTML produzida por Javascript"
 
-#: examples.php:144
+#: examples.php:9
+#, fuzzy
+#| msgid "Calendar subscription"
+msgid "Calendar Options"
+msgstr "Assinatura de calendário"
+
+#: examples.php:168
 #, php-format
 msgid "Example '%s' not found"
 msgstr "Exemplo '%s' não encontrado"
