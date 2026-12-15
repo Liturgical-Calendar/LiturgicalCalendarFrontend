@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-15 21:43+0000\n"
-"PO-Revision-Date: 2026-12-15 22:40+0000\n"
+"PO-Revision-Date: 2026-12-15 23:41+0000\n"
 "Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Latin <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/la/>\n"
@@ -4374,7 +4374,7 @@ msgstr "Promovere"
 
 #: admin-locales.php:118
 msgid "Demote"
-msgstr "Refrenare"
+msgstr "Sustentationem publicam adimere"
 
 #. translators: %s is a locale tag such as "fr_FR"
 #: admin-locales.php:120
@@ -4386,7 +4386,7 @@ msgstr "Locale %s iam publice sustinetur."
 #: admin-locales.php:122
 #, php-format
 msgid "Locale %s is no longer officially supported."
-msgstr "Locale %s iam publice amplius non sustinetur."
+msgstr "Locale %s non iam publice sustinetur."
 
 #. translators: %s is the error reported by the API
 #: admin-locales.php:124
@@ -4432,8 +4432,8 @@ msgid ""
 "Approving a change request is the only human gate before it is published, so "
 "read what it proposes before deciding."
 msgstr ""
-"Recense mutationes notarum originis pro calendariis, quae administras, "
-"propositas. Adprobatio petitionis mutationis sola est custodia humana "
+"Recense mutationes datorum fontis propositas pro calendariis quae "
+"administras. Adprobatio petitionis mutationis sola est custodia humana "
 "antequam divulgatur; idcirco lege quid proponat antequam decidas."
 
 #: admin-changes.php:206
@@ -4450,7 +4450,7 @@ msgstr "Auctori haec ratio ostendetur."
 
 #: admin-changes.php:251
 msgid "Submitted by"
-msgstr "Auctum a:"
+msgstr "Propositum ab"
 
 #: admin-changes.php:252
 msgid "Outcome"
