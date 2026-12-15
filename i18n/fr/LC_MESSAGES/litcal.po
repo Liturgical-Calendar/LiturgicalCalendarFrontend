@@ -12,8 +12,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-15 15:53+0000\n"
-"PO-Revision-Date: 2026-12-15 14:55+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"PO-Revision-Date: 2026-12-15 20:35+0000\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: French <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/fr/>\n"
 "Language: fr\n"
@@ -3094,7 +3094,7 @@ msgstr "Genre"
 
 #: admin-decrees.php:521
 msgid "The saint is"
-msgstr "La sainte est"
+msgstr "Le saint ou la sainte est"
 
 #: admin-decrees.php:525
 msgid "a woman (feminine)"
