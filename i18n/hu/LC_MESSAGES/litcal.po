@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-15 21:43+0000\n"
-"PO-Revision-Date: 2026-12-15 22:40+0000\n"
+"PO-Revision-Date: 2026-12-15 22:41+0000\n"
 "Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Hungarian <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/hu/>\n"
@@ -4386,7 +4386,7 @@ msgstr "Folyamatban…"
 #: admin-locales.php:114
 #, php-format
 msgid "Could not load locales: %s"
-msgstr "A lokalák betöltése nem sikerült: %s"
+msgstr "A nyelvek betöltése nem sikerült: %s"
 
 #: admin-locales.php:115
 msgid "Missing:"
@@ -4420,7 +4420,7 @@ msgstr "A(z) %s nyelv mostantól hivatalosan nem támogatott."
 #: admin-locales.php:124
 #, php-format
 msgid "Could not change this locale: %s"
-msgstr "Ezt a lokalát nem sikerült megváltoztatni: %s"
+msgstr "Ezt a nyelvet nem sikerült megváltoztatni: %s"
 
 #: admin-locales.php:125
 msgid ""
