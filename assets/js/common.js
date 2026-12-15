@@ -21,6 +21,18 @@ Object.filter = (obj, predicate) =>
       .filter( key => predicate(obj[key]) )
       .reduce( (res, key) => (res[key] = obj[key], res), {} );
 
+// The language, notifications and profile dropdowns stay in the top bar on mobile.
+// Close the hamburger menu when one opens, or the menu would cover the dropdown.
+document.addEventListener('show.bs.dropdown', event => {
+    if (!event.target.closest('.navbar-nav-persistent')) {
+        return;
+    }
+    const navbarContent = document.getElementById('navbarContent');
+    if (navbarContent && navbarContent.classList.contains('show')) {
+        bootstrap.Collapse.getOrCreateInstance(navbarContent, { toggle: false }).hide();
+    }
+});
+
 $(document).on('click', '.sidebarToggle', event => {
     event.preventDefault();
     // Only toggle icon direction for buttons with angle icons (sidebar bottom button)

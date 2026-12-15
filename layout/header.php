@@ -89,14 +89,12 @@ asort($langsAssoc);
         <!-- Profile menu: login, or the signed-in user's name, profile link and logout.
              Server renders the initial state; includes/login-modal.php updates it after auth changes -->
         <?php
-        // Determine if OIDC is enabled for inline onclick handlers
-        $oidcEnabled = \LiturgicalCalendar\Frontend\OidcClient::isConfigured();
         // A first name reads better than the username, which under Zitadel can be very long;
         // the full username is shown on the profile page
         $displayName  = $authHelper->givenName ?? $authHelper->name ?? $authHelper->username;
         $accountLabel = _('Account');
-        // json_encode for JavaScript string escaping, then escaped again for the HTML attribute
-        $logoutConfirmMsg = htmlspecialchars((string) json_encode(_('Are you sure you want to logout?')), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        // Login and logout clicks are handled by includes/login-modal.php (OIDC and legacy alike):
+        // the dropdown cannot open before Bootstrap's script, which the footer loads alongside it
         ?>
         <li class="nav-item dropdown" id="profileMenuContainer">
             <a class="nav-link dropdown-toggle" href="#" id="profileDropdown" role="button"
@@ -117,19 +115,13 @@ asort($langsAssoc);
                             <i class="fas fa-id-card fa-fw me-2"></i><?php echo htmlspecialchars(_('View Profile'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                         </a>
                         <div class="dropdown-divider"></div>
-                        <button type="button" class="dropdown-item text-danger" id="logoutBtn"
-                                <?php if ($oidcEnabled) : ?>
-                                onclick="if(confirm(<?php echo $logoutConfirmMsg; ?>)){window.location.href='/auth/logout.php?zitadel=true&return_to='+encodeURIComponent(window.location.href)}"
-                                <?php endif; ?>>
+                        <button type="button" class="dropdown-item text-danger" id="logoutBtn">
                             <i class="fas fa-sign-out-alt fa-fw me-2"></i><?php echo htmlspecialchars(_('Logout'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                         </button>
                     </div>
                 </div>
                 <div class="<?php echo $authHelper->isAuthenticated ? 'd-none' : ''; ?>" id="loginBtnContainer" data-requires-no-auth>
-                    <button type="button" class="dropdown-item" id="loginBtn"
-                            <?php if ($oidcEnabled) : ?>
-                            onclick="window.location.href='/auth/login.php?return_to='+encodeURIComponent(window.location.href)"
-                            <?php endif; ?>>
+                    <button type="button" class="dropdown-item" id="loginBtn">
                         <i class="fas fa-sign-in-alt fa-fw me-2"></i><?php echo htmlspecialchars(_('Login'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     </button>
                 </div>
