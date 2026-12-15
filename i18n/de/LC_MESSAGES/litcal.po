@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-15 10:26+0000\n"
-"PO-Revision-Date: 2026-12-15 05:42+0000\n"
+"PO-Revision-Date: 2026-12-15 14:55+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: German <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/de/>\n"
@@ -1347,7 +1347,7 @@ msgstr "Alle Anfragen ansehen"
 
 #: layout/header.php:99
 msgid "Account"
-msgstr ""
+msgstr "Konto"
 
 #: layout/header.php:119
 msgid "View Profile"
