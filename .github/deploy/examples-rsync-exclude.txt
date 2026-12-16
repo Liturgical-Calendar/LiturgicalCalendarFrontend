@@ -18,7 +18,8 @@
 .env.*
 
 # --- Runtime state the PHP example creates as the php-fpm user; excluded so
-#     --delete preserves it server-side ---
-logs/
-cache/
+#     --delete preserves it server-side. Anchored with a leading slash: a bare
+#     "cache/" also matches php/vendor/symfony/cache/, which must ship ---
+/php/logs/
+/php/cache/
 *.log
