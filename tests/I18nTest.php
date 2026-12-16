@@ -6,6 +6,7 @@ namespace LiturgicalCalendar\Frontend\Tests;
 
 use LiturgicalCalendar\Frontend\I18n;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(I18n::class)]
@@ -55,11 +56,9 @@ final class I18nTest extends TestCase
 
     public function testAMalformedLanguageIsNeitherLoggedNorUsed(): void
     {
-        $_COOKIE['currentLocale'] = "la\nFORGED";
-        $log                      = (string) tempnam(sys_get_temp_dir(), 'i18n');
-        $errorLog                 = (string) ini_set('error_log', $log);
+        $log      = (string) tempnam(sys_get_temp_dir(), 'i18n');
+        $errorLog = (string) ini_set('error_log', $log);
         try {
-            new I18n();
             I18n::activate(['xx_XX.utf8'], "la\nFORGED");
             $this->assertSame('en', getenv('LANGUAGE'));
             $this->assertStringNotContainsString('FORGED', (string) file_get_contents($log));
@@ -67,5 +66,58 @@ final class I18nTest extends TestCase
             ini_set('error_log', $errorLog);
             unlink($log);
         }
+    }
+
+    /**
+     * @return array<string, array{mixed}>
+     */
+    public static function malformedCookies(): array
+    {
+        return [
+            'too long'          => [str_repeat('a', 200)],
+            'region too long'   => ['en_' . str_repeat('b', 200)],
+            'too many subtags'  => ['en' . str_repeat('_US', 100)],
+            'array'             => [['la']],
+            'line break'        => ["la\nFORGED"],
+            'trailing newline'  => ["la\n"],
+            'markup'            => ['la"><script>'],
+            'path'              => ['../la'],
+            'separator only'    => ['_'],
+            'invalid UTF-8'     => ["\xff\xfe"],
+        ];
+    }
+
+    #[DataProvider('malformedCookies')]
+    public function testAMalformedCookieIsIgnored(mixed $cookie): void
+    {
+        $_COOKIE['currentLocale'] = $cookie;
+        $i18n                     = new I18n();
+        $this->assertSame('en', $i18n->LOCALE);
+        $this->assertSame('en_US', $i18n->LOCALE_WITH_REGION);
+    }
+
+    #[DataProvider('validCookies')]
+    public function testAValidCookieIsKept(string $cookie, string $withRegion): void
+    {
+        $_COOKIE['currentLocale'] = $cookie;
+        $i18n                     = new I18n();
+        $this->assertSame($cookie, $i18n->LOCALE);
+        $this->assertSame($withRegion, $i18n->LOCALE_WITH_REGION);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function validCookies(): array
+    {
+        return [
+            'language'              => ['it', 'it_IT'],
+            'Latin'                 => ['la', 'la_VA'],
+            'uppercase Latin'       => ['LA', 'la_VA'],
+            'region, underscore'    => ['pt_BR', 'pt_BR'],
+            'region, hyphen'        => ['en-US', 'en_US'],
+            'script and region'     => ['zh_Hant_TW', 'zh_TW'],
+            'three letter language' => ['fil_PH', 'fil_PH'],
+        ];
     }
 }

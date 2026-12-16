@@ -21,8 +21,10 @@ class I18n
     public function __construct()
     {
 
-        if (!empty($_COOKIE['currentLocale'])) {
-            $this->LOCALE = $_COOKIE['currentLocale'];
+        $cookieLocale = $_COOKIE['currentLocale'] ?? null;
+        // The cookie can hold anything, and the locale is written into pages: ignore what is not shaped like one.
+        if (is_string($cookieLocale) && preg_match('/^[a-z]{2,3}(?:[_-][a-z0-9]{2,8}){0,3}\z/i', $cookieLocale) === 1) {
+            $this->LOCALE = $cookieLocale;
         } elseif (isset($_SERVER['HTTP_ACCEPT_LANGUAGE'])) {
             $acceptedLocale = \Locale::acceptFromHttp($_SERVER['HTTP_ACCEPT_LANGUAGE']);
             $this->LOCALE   = $acceptedLocale !== false ? $acceptedLocale : 'en';
@@ -71,7 +73,7 @@ class I18n
      */
     public static function activate(array $locales, string $language): void
     {
-        // The language may come from a cookie, and ends up in the environment and in the log.
+        // The language ends up in the environment and in the log.
         if (preg_match('/^[a-z]{2,3}\z/', $language) !== 1) {
             $language = 'en';
         }
