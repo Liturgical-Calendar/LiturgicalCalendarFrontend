@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 21:43+0000\n"
+"POT-Creation-Date: 2026-12-16 08:24+0000\n"
 "PO-Revision-Date: 2026-12-15 23:41+0000\n"
 "Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Croatian <https://translate.johnromanodorazio.com/projects/"
@@ -637,19 +637,19 @@ msgid ""
 "baptism."
 msgstr "Na primjer, možeš pronaći liturgiju dana s dana tvojeg krštenja."
 
-#: easter.php:63
+#: easter.php:62
 msgid "Date of Easter from 1583 to 9999"
 msgstr "Datum Uskrsa od 1583. do 9999"
 
-#: easter.php:83
+#: easter.php:82
 msgid "Go back"
 msgstr "Vrati se"
 
-#: easter.php:98
+#: easter.php:97
 msgid "Century"
 msgstr "Stoljeće"
 
-#: easter.php:105
+#: easter.php:104
 msgid ""
 "Easter Day Calculation in PHP (Years in which Julian and Gregorian easter "
 "coincide are marked in yellow)"
@@ -657,19 +657,19 @@ msgstr ""
 "Izračunavanje Uskrsne nedjelje u PHP-u (Godine u kojima se julijanski i "
 "gregorijanski Uskrs podudaraju su označene žutom bojom)"
 
-#: easter.php:110
+#: easter.php:109
 msgid "Gregorian Easter"
 msgstr "Gregorijanski Uskrs"
 
-#: easter.php:111
+#: easter.php:110
 msgid "Julian Easter"
 msgstr "Julijanski Uskrs"
 
-#: easter.php:112
+#: easter.php:111
 msgid "Julian Easter in Gregorian Calendar"
 msgstr "Julijanski Uskrs u gregorijanskom kalendaru"
 
-#: easter.php:133
+#: easter.php:132
 msgid "The last coinciding Easter will be:"
 msgstr "Posljednje podudaranje Uskrsa bit će:"
 

@@ -9,9 +9,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 21:43+0000\n"
-"PO-Revision-Date: 2026-12-15 22:40+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"POT-Creation-Date: 2026-12-16 08:24+0000\n"
+"PO-Revision-Date: 2026-12-16 03:40+0000\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Polish <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/pl/>\n"
 "Language: pl\n"
@@ -643,19 +643,19 @@ msgid ""
 "baptism."
 msgstr "Na przykład, możesz znaleźć liturgię dnia z dnia twojego chrztu."
 
-#: easter.php:63
+#: easter.php:62
 msgid "Date of Easter from 1583 to 9999"
 msgstr "Data Wielkanocy od 1583 do 9999"
 
-#: easter.php:83
+#: easter.php:82
 msgid "Go back"
 msgstr "Wróć"
 
-#: easter.php:98
+#: easter.php:97
 msgid "Century"
 msgstr "Wiek"
 
-#: easter.php:105
+#: easter.php:104
 msgid ""
 "Easter Day Calculation in PHP (Years in which Julian and Gregorian easter "
 "coincide are marked in yellow)"
@@ -663,19 +663,19 @@ msgstr ""
 "Obliczanie Wielkanocy w PHP (Lata, w których Wielkanoc juliańska i "
 "gregoriańska się pokrywają, są zaznaczone na żółto)"
 
-#: easter.php:110
+#: easter.php:109
 msgid "Gregorian Easter"
 msgstr "Wielkanoc gregoriańska"
 
-#: easter.php:111
+#: easter.php:110
 msgid "Julian Easter"
 msgstr "Wielkanoc juliańska"
 
-#: easter.php:112
+#: easter.php:111
 msgid "Julian Easter in Gregorian Calendar"
 msgstr "Wielkanoc juliańska w kalendarzu gregoriańskim"
 
-#: easter.php:133
+#: easter.php:132
 msgid "The last coinciding Easter will be:"
 msgstr "Ostatnia zbieżna Wielkanoc przypada na:"
 
@@ -1578,7 +1578,7 @@ msgstr "Logowanie nieudane. Proszę sprawdzić swoje dane."
 msgid "Your session will expire in less than %1$d minute."
 msgid_plural "Your session will expire in less than %1$d minutes."
 msgstr[0] "Sesja wygaśnie za mniej niż %1$d minutę."
-msgstr[1] ""
+msgstr[1] "Sesja wygaśnie za mniej niż %1$d minuty."
 msgstr[2] "Sesja wygaśnie za mniej niż %1$d minut."
 
 #: includes/login-modal.php:604
