@@ -4,6 +4,7 @@ ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
 use LiturgicalCalendar\Frontend\ApiClient;
+use LiturgicalCalendar\Frontend\I18n;
 use LiturgicalCalendar\Frontend\Utilities;
 
 include_once 'includes/common.php';
@@ -37,9 +38,7 @@ $localeArray = [
     $baseLocale . '.UTF-8',
     $baseLocale
 ];
-setlocale(LC_ALL, $localeArray);
-bindtextdomain('litcal', 'i18n');
-textdomain('litcal');
+I18n::activate($localeArray, (string) $baseLocale);
 
 $c = new Collator($currentLocale);
 $c->asort($AvailableLocalesWithRegion);

@@ -56,8 +56,35 @@ class I18n
             $LOCALE . '.UTF-8',
             $LOCALE
         ];
-        setlocale(LC_ALL, $localeArray);
+        self::activate($localeArray, $LOCALE);
+    }
+
+    /**
+     * Selects the language of the gettext translations.
+     *
+     * gettext only translates while a locale that is installed on the system is active, and no system
+     * ships one for Latin. When none of the given locales is installed, any installed one is activated
+     * for messages alone, and LANGUAGE tells gettext which catalog to read instead of that locale's own.
+     *
+     * @param list<string> $locales  System locale names to try, in order of preference.
+     * @param string       $language Language code of the catalog, as in the i18n folder.
+     */
+    public static function activate(array $locales, string $language): void
+    {
+        // LANGUAGE takes precedence over the locale, so one set earlier in the request must not linger.
+        putenv('LANGUAGE');
+        if (setlocale(LC_ALL, $locales) === false) {
+            $installed = [];
+            foreach (self::PRIMARY_REGIONS as $lang => $region) {
+                $installed[] = "{$lang}_{$region}.utf8";
+                $installed[] = "{$lang}_{$region}.UTF-8";
+            }
+            setlocale(LC_MESSAGES, $installed);
+            putenv("LANGUAGE={$language}");
+        }
         bindtextdomain('litcal', 'i18n');
+        // Without this the active locale decides the encoding, and may lose letters such as "æ".
+        bind_textdomain_codeset('litcal', 'UTF-8');
         textdomain('litcal');
     }
 }
