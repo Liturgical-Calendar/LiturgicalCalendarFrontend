@@ -5,18 +5,32 @@ declare(strict_types=1);
 namespace LiturgicalCalendar\Frontend\Tests;
 
 use LiturgicalCalendar\Frontend\I18n;
+use PHPUnit\Framework\Attributes\BackupGlobals;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+// The locale, the environment and the text domain belong to the process: every test puts them back.
+#[BackupGlobals(true)]
 #[CoversClass(I18n::class)]
 final class I18nTest extends TestCase
 {
     private string $cwd;
+    /** @var array<int, string> */
+    private array $locales = [];
+    private string|false $language;
+    private string $textDomain;
 
     protected function setUp(): void
     {
-        $this->cwd = (string) getcwd();
+        $this->cwd        = (string) getcwd();
+        $this->language   = getenv('LANGUAGE');
+        $this->textDomain = (string) textdomain(null);
+        // One by one: setlocale() rejects the long name that LC_ALL has when the categories differ.
+        foreach ([LC_CTYPE, LC_NUMERIC, LC_TIME, LC_COLLATE, LC_MONETARY, LC_MESSAGES] as $category) {
+            $this->locales[$category] = (string) setlocale($category, '0');
+        }
+        unset($_COOKIE['currentLocale'], $_SERVER['HTTP_ACCEPT_LANGUAGE']);
         chdir(dirname(__DIR__));
         if (setlocale(LC_ALL, ['en_US.utf8', 'en_US.UTF-8']) === false) {
             $this->markTestSkipped('The en_US locale is not installed.');
@@ -26,9 +40,11 @@ final class I18nTest extends TestCase
 
     protected function tearDown(): void
     {
-        unset($_COOKIE['currentLocale']);
-        putenv('LANGUAGE');
-        setlocale(LC_ALL, 'C');
+        putenv($this->language === false ? 'LANGUAGE' : "LANGUAGE={$this->language}");
+        foreach ($this->locales as $category => $locale) {
+            setlocale($category, $locale);
+        }
+        textdomain($this->textDomain);
         chdir($this->cwd);
     }
 
