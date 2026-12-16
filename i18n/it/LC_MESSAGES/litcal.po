@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 21:43+0000\n"
+"POT-Creation-Date: 2026-12-16 08:24+0000\n"
 "PO-Revision-Date: 2026-12-15 22:40+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Italian <https://translate.johnromanodorazio.com/projects/"
@@ -655,19 +655,19 @@ msgstr ""
 "Per esempio, puoi cercare la liturgia del giorno dal giorno del tuo "
 "battesimo."
 
-#: easter.php:63
+#: easter.php:62
 msgid "Date of Easter from 1583 to 9999"
 msgstr "Data della Pasqua dal 1583 al 9999"
 
-#: easter.php:83
+#: easter.php:82
 msgid "Go back"
 msgstr "Torna indietro"
 
-#: easter.php:98
+#: easter.php:97
 msgid "Century"
 msgstr "Secolo"
 
-#: easter.php:105
+#: easter.php:104
 msgid ""
 "Easter Day Calculation in PHP (Years in which Julian and Gregorian easter "
 "coincide are marked in yellow)"
@@ -675,19 +675,19 @@ msgstr ""
 "Calcolo del giorno della Pasqua utilizzando PHP (Anni nei quali la pasqua "
 "gregoriana e quella giuliana coincidono sono evidenziati in giallo)"
 
-#: easter.php:110
+#: easter.php:109
 msgid "Gregorian Easter"
 msgstr "Pasqua Gregoriana"
 
-#: easter.php:111
+#: easter.php:110
 msgid "Julian Easter"
 msgstr "Pasqua Giuliana"
 
-#: easter.php:112
+#: easter.php:111
 msgid "Julian Easter in Gregorian Calendar"
 msgstr "Pasqua Giuliana nel Calendario Gregoriano"
 
-#: easter.php:133
+#: easter.php:132
 msgid "The last coinciding Easter will be:"
 msgstr "L'ultima Pasqua coincidente sarà:"
 
