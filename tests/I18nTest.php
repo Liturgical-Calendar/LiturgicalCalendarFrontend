@@ -52,4 +52,20 @@ final class I18nTest extends TestCase
         I18n::activate(['en_US.utf8', 'en_US.UTF-8'], 'en');
         $this->assertSame('Calendar Options', _('Calendar Options'));
     }
+
+    public function testAMalformedLanguageIsNeitherLoggedNorUsed(): void
+    {
+        $_COOKIE['currentLocale'] = "la\nFORGED";
+        $log                      = (string) tempnam(sys_get_temp_dir(), 'i18n');
+        $errorLog                 = (string) ini_set('error_log', $log);
+        try {
+            new I18n();
+            I18n::activate(['xx_XX.utf8'], "la\nFORGED");
+            $this->assertSame('en', getenv('LANGUAGE'));
+            $this->assertStringNotContainsString('FORGED', (string) file_get_contents($log));
+        } finally {
+            ini_set('error_log', $errorLog);
+            unlink($log);
+        }
+    }
 }

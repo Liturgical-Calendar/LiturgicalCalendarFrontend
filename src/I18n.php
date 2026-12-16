@@ -71,6 +71,10 @@ class I18n
      */
     public static function activate(array $locales, string $language): void
     {
+        // The language may come from a cookie, and ends up in the environment and in the log.
+        if (preg_match('/^[a-z]{2,3}\z/', $language) !== 1) {
+            $language = 'en';
+        }
         // LANGUAGE takes precedence over the locale, so one set earlier in the request must not linger.
         putenv('LANGUAGE');
         if (setlocale(LC_ALL, $locales) === false) {
