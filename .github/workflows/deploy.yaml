@@ -143,7 +143,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Liturgical-Calendar/examples
-          ref: 6b924c78805642b0c96af85325f639dc23d869c4 # main @ 2026-12-15
+          ref: ed7bbbaffe4f4f17599c0d6fb4e4e33d77d72819 # main @ 2026-12-16
           path: examples-src
           persist-credentials: false
 
