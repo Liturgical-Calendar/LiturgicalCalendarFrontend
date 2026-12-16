@@ -74,6 +74,8 @@ Main PHP files: index.php, extending.php, admin.php, etc.
 
 - PHP >= 8.4
 - Composer
+- The system locales of the interface languages (the Docker image installs `locales-all`). Latin has no system locale and
+  borrows any of the others, so at least one is needed, such as `en_US.UTF-8`
 - Node.js and Yarn (for E2E tests and markdown linting)
 - Access to LiturgicalCalendar API (default: <http://localhost:8000>)
 

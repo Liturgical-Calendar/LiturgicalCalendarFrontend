@@ -79,7 +79,9 @@ class I18n
                 $installed[] = "{$lang}_{$region}.utf8";
                 $installed[] = "{$lang}_{$region}.UTF-8";
             }
-            setlocale(LC_MESSAGES, $installed);
+            if (setlocale(LC_MESSAGES, $installed) === false && $language !== 'en') {
+                error_log("No translations for '{$language}': gettext needs an installed UTF-8 locale, such as en_US.UTF-8.");
+            }
             putenv("LANGUAGE={$language}");
         }
         bindtextdomain('litcal', 'i18n');
