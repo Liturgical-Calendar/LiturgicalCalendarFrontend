@@ -26,6 +26,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Deploy keeps server-only files
+        run: ./.github/deploy/check-rsync-exclude.sh
+
       - name: Set up PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
