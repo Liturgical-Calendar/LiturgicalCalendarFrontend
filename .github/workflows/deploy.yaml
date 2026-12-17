@@ -164,6 +164,11 @@ jobs:
       - name: Install examples PHP-example dependencies
         run: composer install --no-dev --optimize-autoloader --no-interaction --no-progress --no-scripts --no-plugins --prefer-dist --working-dir=examples-src/php
 
+      # Last gate before the wire: rsync runs with --delete, and the production
+      # folder holds things this repository doesn't know about.
+      - name: Verify the deploy keeps server-only files
+        run: ./.github/deploy/check-rsync-exclude.sh
+
       - name: Configure SSH
         env:
           SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
