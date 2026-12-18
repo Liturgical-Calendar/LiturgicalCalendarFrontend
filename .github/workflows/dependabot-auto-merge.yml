@@ -25,13 +25,23 @@ jobs:
       # fetch-metadata verifies only the PR's first commit, and when it refuses it
       # only warns and leaves its outputs empty. So check every commit here, name
       # the update types that may merge rather than excluding major, and pin the
-      # merge to the head that was checked.
+      # merge to the head that was checked. Dependabot's commits are authored by
+      # dependabot[bot] and committed and signed by GitHub (web-flow); a commit
+      # signed with anyone else's key has another committer. The commits endpoint
+      # lists at most 250, so a PR with more is refused rather than half-checked.
       - name: Check every commit is Dependabot's own
         id: commits
         run: |
+          total=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}" --jq '.commits')
+          listed=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/commits" --paginate --jq '.[].sha' | wc -l)
           others=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/commits" --paginate \
-            --jq '.[] | select(.author.login != "dependabot[bot]" or (.commit.verification.verified | not)) | .sha')
-          if [ -n "$others" ]; then
+            --jq '.[] | select(.author.login != "dependabot[bot]"
+                               or .committer.login != "web-flow"
+                               or (.commit.verification.verified | not)) | .sha')
+          if [ "$listed" -ne "$total" ]; then
+            echo "::warning::Not auto-merging: the PR has ${total} commits and only ${listed} could be checked"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          elif [ -n "$others" ]; then
             echo "::warning::Not auto-merging: commits not made and signed by Dependabot: ${others//$'\n'/ }"
             echo "ok=false" >> "$GITHUB_OUTPUT"
           else
