@@ -20,7 +20,7 @@
 # The keys are test keys for this local stack only; they are not valid anywhere else.
 #
 # Usage:
-#   ./scripts/setup-api-keys.sh        # also run by ./scripts/setup-zitadel.sh --update-env
+#   ./scripts/setup-api-keys.sh        # also run by ./scripts/setup-zitadel.sh --update-env or --docker-init
 
 set -euo pipefail
 
@@ -37,31 +37,53 @@ KEYS=(
     "LITCAL_EXAMPLES_CLIENT_KEY:litclient_test_:32"
 )
 
+# The format the API accepts for a key of this kind (system or client).
+key_format() {
+    case "$1" in
+        litcal_test_) echo '^litcal_(live|test)_[0-9a-f]{32}$' ;;
+        litclient_test_) echo '^litclient_(live|test)_[0-9a-f]{64}$' ;;
+    esac
+}
+
 if ! command -v openssl >/dev/null 2>&1; then
     echo "Error: openssl is needed to generate the keys." >&2
     exit 1
 fi
 
-# The value of KEY in FILE (last assignment wins, as in compose), without surrounding quotes.
+# The value of KEY in FILE as compose reads it: the last assignment wins, an `export ` prefix is
+# allowed, surrounding quotes are removed, and an unquoted ` #...` tail is a comment, so
+# `KEY=   # comment` is empty.
 read_env_value() {
     local file="$1" key="$2" line val
     [ -f "$file" ] || return 0
-    line=$(grep -E "^[[:space:]]*${key}=" "$file" 2>/dev/null | tail -n 1) || return 0
+    line=$(grep -E "^[[:space:]]*(export[[:space:]]+)?${key}[[:space:]]*=" "$file" 2>/dev/null | tail -n 1) || return 0
     val="${line#*=}"
     val="${val%$'\r'}"
-    if [[ $val == '"'*'"' || $val == "'"*"'" ]]; then
-        val="${val:1:${#val}-2}"
+    val="${val#"${val%%[![:space:]]*}"}"
+    if [[ $val == '"'* ]]; then
+        val="${val#\"}"
+        val="${val%%\"*}"
+    elif [[ $val == "'"* ]]; then
+        val="${val#\'}"
+        val="${val%%\'*}"
+    else
+        if [[ $val == '#'* ]]; then
+            val=""
+        elif [[ $val =~ ^(.*[^[:space:]])[[:space:]]+#.*$ ]]; then
+            val="${BASH_REMATCH[1]}"
+        fi
+        val="${val%"${val##*[![:space:]]}"}"
     fi
     printf '%s' "$val"
 }
 
-# Set KEY=VALUE in FILE, replacing an existing assignment or appending one. The values written
+# Set KEY=VALUE in FILE, replacing an existing assignment (an `export ` one included) or appending one. The values written
 # here are generated keys ([a-z0-9_] only), so no sed escaping is needed.
 write_env_value() {
     local file="$1" key="$2" value="$3"
     [ -f "$file" ] || touch "$file"
-    if grep -qE "^[[:space:]]*${key}=" "$file"; then
-        sed -i.bak -E "s|^[[:space:]]*${key}=.*|${key}=${value}|" "$file" && rm -f "${file}.bak"
+    if grep -qE "^[[:space:]]*(export[[:space:]]+)?${key}[[:space:]]*=" "$file"; then
+        sed -i.bak -E "s|^[[:space:]]*(export[[:space:]]+)?${key}[[:space:]]*=.*|${key}=${value}|" "$file" && rm -f "${file}.bak"
     else
         # Start on a new line even when the file does not end with one.
         if [ -s "$file" ] && [ -n "$(tail -c 1 "$file")" ]; then
@@ -81,6 +103,9 @@ for entry in "${KEYS[@]}"; do
         echo "Generated ${key} in .env (${prefix}...)"
     else
         echo "Kept ${key} already set in .env"
+        if [[ ! $value =~ $(key_format "$prefix") ]]; then
+            echo "  Warning: ${key} in .env is not a well-formed key (${prefix%test_}(live|test)_ + hex); the API will refuse it." >&2
+        fi
     fi
 
     if [ -f "$DEV_ENV" ]; then

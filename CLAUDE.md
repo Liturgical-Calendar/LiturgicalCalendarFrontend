@@ -552,17 +552,20 @@ re-evaluates env from `.env` on container creation, not restart.
 
 The stack makes its own test keys, so it works with the API's `REQUIRE_API_KEY` switch on or off:
 
-- `./scripts/setup-zitadel.sh --update-env` first runs `./scripts/setup-api-keys.sh` (it also runs alone), which writes
+- `./scripts/setup-zitadel.sh` with `--update-env` or `--docker-init` first runs `./scripts/setup-api-keys.sh` (it also
+  runs alone), which writes
   `LITCAL_API_KEY` and `WS_API_KEY` (`litcal_test_` + 32 hex) and `LITCAL_CLIENT_KEY` and `LITCAL_EXAMPLES_CLIENT_KEY`
   (`litclient_test_` + 64 hex) into `.env`, **only where missing or empty**, and copies them into `.env.development`
   where that file lacks them, so Playwright expects the keys the containers send. Running it again keeps every key,
-  and `--force-secrets` does not regenerate them either: to change one, edit it in `.env`.
+  and `--force-secrets` does not regenerate them either: to change one, edit it in `.env`. A key already there that is
+  not well formed is kept, with a warning.
 - The one-shot `litcal-keys` service registers them in the API database on **every** start (after `litcal-migrate`;
   `litcal-api` waits for it) with the API's `mint-official-key.php` / `mint-client-key.php --key=… --if-absent`, so a
   key already registered is success and a wiped database gets them back. An empty key is skipped. It needs an API
-  image with `--if-absent` (LiturgicalCalendarAPI #1187); an older image fails `litcal-keys`, and so the start, with a
-  message saying to rebuild it. A key revoked by hand, or registered under another application/component, also fails
-  it, with the reason: `docker compose logs litcal-keys`.
+  image with `--if-absent` (LiturgicalCalendarAPI #1187). On an older image it registers nothing: with `REQUIRE_API_KEY`
+  on it fails, and so does the start, saying to rebuild the image (`docker compose build litcal-api`); with the switch
+  off it only warns and exits 0, since the API then lets every request through. A key revoked by hand, or registered
+  under another application/component, fails it with the reason: `docker compose logs litcal-keys`.
 - **Turning the switch on locally:** `REQUIRE_API_KEY=true` in `.env`, then
   `docker compose up -d --force-recreate litcal-api`. Then `GET /calendars` without a key answers 401, the pages keep
   working (the frontend sends its keys), and `GET /health` reports `"api_keys": {"required": true, …}`. Remove the
