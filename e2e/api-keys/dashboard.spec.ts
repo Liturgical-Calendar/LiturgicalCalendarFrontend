@@ -16,13 +16,13 @@ import type { RbacUser } from '../rbac/support/users';
 const FRONTEND = process.env.FRONTEND_URL || 'http://localhost:3000';
 const authFile = path.join(__dirname, '..', '.auth', 'e2e-developer.json');
 
-const DEVELOPER = {
+const DEVELOPER: RbacUser = {
     id: 'e2e-api-keys-developer',
     email: 'e2e-api-keys-developer+e2e@litcal.test',
     password: 'E2e-Test-Passw0rd!',
     role: 'developer',
     fga: null,
-} as unknown as RbacUser;
+};
 
 test.describe('api keys - developer dashboard explanation', () => {
     test.beforeAll(async () => {

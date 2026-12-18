@@ -56,6 +56,7 @@ if (!$isDeveloper) {
         <ul class="mb-0">
             <li><?php
                 echo sprintf(
+                    /*translators: %1$s is the term "project key", in bold; %2$s is the HTTP header name X-Api-Key, which must not be translated */
                     _('A %1$s is secret. Use it in servers and scripts, and send it in the %2$s header.'),
                     '<strong>' . htmlspecialchars(_('project key'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</strong>',
                     '<code>X-Api-Key</code>'
@@ -63,6 +64,7 @@ if (!$isDeveloper) {
             ?></li>
             <li><?php
                 echo sprintf(
+                    /*translators: %1$s is the term "client key", in bold; %2$s is the query parameter name client_key, which must not be translated */
                     _('A %1$s is public. Use it in code that runs in a web page, and send it as the %2$s parameter. The component libraries carry one already.'),
                     '<strong>' . htmlspecialchars(_('client key'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</strong>',
                     '<code>client_key</code>'
