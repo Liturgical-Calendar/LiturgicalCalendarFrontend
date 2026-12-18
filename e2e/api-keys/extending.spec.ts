@@ -30,7 +30,7 @@ test.describe('api keys - extending.php (Request objects and signed-in writes)',
             // The API is the page's other local origin (CDNs are not local); matching on loopback host rather than an
             // exact base URL means 127.0.0.1 vs localhost can never hide a request.
             const u = new URL(r.url());
-            if (u.origin !== new URL(FRONTEND).origin && ['localhost', '127.0.0.1'].includes(u.hostname)) seen.push({ method: r.method(), url: r.url() });
+            if (u.origin !== new URL(FRONTEND).origin && ['localhost', '127.0.0.1'].includes(u.hostname) && u.port === (process.env.API_PORT || '8000')) seen.push({ method: r.method(), url: r.url() });
         });
 
         // Stub every write to the data endpoint: the save is real (driven through the UI),
