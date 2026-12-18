@@ -47,7 +47,7 @@ $esc = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SU
     </h1>
 
     <p class="text-muted">
-        <?php echo $esc(_('Websites that use the API through the browser components, recorded from the client key each component sends.')); ?>
+        <?php echo $esc(_('Websites that use the API through the browser components, recorded from the client key each component sends, and the applications that use it, with their requests.')); ?>
     </p>
 
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
@@ -130,11 +130,11 @@ $esc = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SU
                 activeWebsites:  <?php echo json_encode(_('Active in the period'), JSON_HEX_TAG); ?>,
                 newWebsites:     <?php echo json_encode(_('New in the period'), JSON_HEX_TAG); ?>,
                 blockedWebsites: <?php echo json_encode(_('Blocked'), JSON_HEX_TAG); ?>,
-                requests:        <?php echo json_encode(_('Requests in the period'), JSON_HEX_TAG); ?>,
+                requests:        <?php echo json_encode(_('Website requests in the period'), JSON_HEX_TAG); ?>,
                 noComponents:    <?php echo json_encode(_('No client keys have been minted yet.'), JSON_HEX_TAG); ?>,
                 never:           <?php echo json_encode(_('Never'), JSON_HEX_TAG); ?>,
                 system:          <?php echo json_encode(_('System'), JSON_HEX_TAG); ?>,
-                noApplications:  <?php echo json_encode(_('No application has made a request in this period.'), JSON_HEX_TAG); ?>,
+                noApplications:  <?php echo json_encode(_('No applications yet.'), JSON_HEX_TAG); ?>,
                 <?php // translators: %1$s subscription requests, %2$s requests made without a key, %3$s requests made with a deleted key (all counts) ?>
                 usageNote:       <?php echo json_encode(_('Also %1$s subscription requests, %2$s without a key and %3$s from deleted keys.'), JSON_HEX_TAG); ?>,
                 loading:         <?php echo json_encode(_('Loading…'), JSON_HEX_TAG); ?>,

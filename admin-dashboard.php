@@ -147,7 +147,7 @@ if (!$hasCalendarRole) {
                     </div>
                     <h5 class="card-title"><?php echo htmlspecialchars(_('Statistics'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h5>
                     <p class="card-text text-muted small flex-grow-1">
-                        <?php echo htmlspecialchars(_('See how many websites use the API, and with which component'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                        <?php echo htmlspecialchars(_('See how many websites and applications use the API, and how much'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     </p>
                     <div class="admin-block-actions mt-auto">
                         <a href="admin-statistics.php" class="btn btn-success btn-sm">

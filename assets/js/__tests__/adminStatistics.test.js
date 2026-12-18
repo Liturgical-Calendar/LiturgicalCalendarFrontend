@@ -4,7 +4,7 @@
  * Totals and component rows come from GET /admin/installations/summary. Component
  * names are set by whoever mints a key, so they are escaped like any other text.
  */
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { renderTotals, renderComponentRows, renderApplicationRows, renderUsageNote, escapeHtml } from '../admin-statistics-render.js';
 
 const i18n = {
@@ -17,7 +17,7 @@ const i18n = {
     noComponents: 'No components yet',
     never: 'Never',
     system: 'System',
-    noApplications: 'No application has made a request in this period.',
+    noApplications: 'No applications yet.',
     usageNote: 'Also %1$s subscription requests, %2$s without a key and %3$s from deleted keys.',
 };
 
@@ -73,6 +73,13 @@ describe('escapeHtml', () => {
 });
 
 describe('the page module', () => {
+    const originalFetch = globalThis.fetch;
+    const originalConfig = window.AdminStatisticsConfig;
+    afterEach(() => {
+        globalThis.fetch = originalFetch;
+        window.AdminStatisticsConfig = originalConfig;
+    });
+
     const page = `
         <select id="daysSelect"><option value="7">7</option><option value="30" selected>30</option></select>
         <span id="sinceNote"></span><button id="refreshBtn"></button>
@@ -146,9 +153,15 @@ describe('the page module', () => {
         }), { status: 200 });
         let releaseSlow;
         await loadPage(async (url) => (url.includes('/admin/statistics') ? stats() : answer(30, 1)));
-        globalThis.fetch = vi.fn(async (url) => (url.includes('/admin/statistics') ? stats() : url.endsWith('days=365')
-            ? new Promise((resolve) => { releaseSlow = () => resolve(answer(365, 365)); })
-            : answer(7, 7)));
+        globalThis.fetch = vi.fn(async (url) => {
+            if (url.includes('/admin/statistics')) {
+                return stats();
+            }
+            if (url.endsWith('days=365')) {
+                return new Promise((resolve) => { releaseSlow = () => resolve(answer(365, 365)); });
+            }
+            return answer(7, 7);
+        });
         const select = document.getElementById('daysSelect');
         select.innerHTML = '<option value="7">7</option><option value="365">365</option>';
         select.value = '365';
@@ -173,13 +186,21 @@ describe('renderApplicationRows', () => {
         expect(html).toContain('4,200');
         expect(html).toContain('Never');
     });
+    it('formats the last use and lists an idle application with 0 requests', () => {
+        const iso = '2026-12-17T10:00:00+00:00';
+        const html = renderApplicationRows([{ id: 'i', name: 'Idle', owner_id: 'u', is_system: false, requests: 0, last_used_at: iso }], i18n);
+        expect(html).toContain(new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso)));
+        expect(html).not.toContain('Never');
+        expect(html).toContain('Idle');
+        expect(html).toContain('<td class="text-end">0</td>');
+    });
     it('marks our own applications', () => {
         const html = renderApplicationRows([{ id: 's', name: 'Frontend', owner_id: 'u', is_system: true, requests: 1, last_used_at: null }], i18n);
         expect(html).toContain('System');
     });
     it('says so when no application made a request', () => {
         expect(renderApplicationRows([], i18n)).toContain('colspan="4"');
-        expect(renderApplicationRows([], i18n)).toContain('No application has made a request');
+        expect(renderApplicationRows([], i18n)).toContain('No applications yet.');
     });
 });
 

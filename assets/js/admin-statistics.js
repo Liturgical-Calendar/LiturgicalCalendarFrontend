@@ -99,7 +99,7 @@ async function load() {
             headers: { Accept: 'application/json' },
         });
         const [response, statsResponse] = await Promise.all([get('/admin/installations/summary'), get('/admin/statistics')]);
-        const failed = !response.ok ? response : (!statsResponse.ok ? statsResponse : null);
+        const failed = [response, statsResponse].find((r) => !r.ok);
         if (failed) {
             const reason = await failureReason(failed);
             if (isLatest()) {
