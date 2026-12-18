@@ -187,7 +187,9 @@ export default defineConfig({
             // For Windows, use cross-env or set the env var separately
             command: `PHP_CLI_SERVER_WORKERS=6 php -S ${process.env.API_HOST || 'localhost'}:${process.env.API_PORT || '8000'} -t public`,
             cwd: process.env.API_REPO_PATH || path.resolve(__dirname, '../LiturgicalCalendarAPI'),
-            url: `${process.env.API_PROTOCOL || 'http'}://${process.env.API_HOST || 'localhost'}:${process.env.API_PORT || '8000'}/health`,
+            // /calendars, not /health: Playwright counts 2xx, 3xx and 400-403 as ready, so the 401 it answers with
+            // REQUIRE_API_KEY on is fine, while /health is 503 whenever a configured database is unreachable.
+            url: `${process.env.API_PROTOCOL || 'http'}://${process.env.API_HOST || 'localhost'}:${process.env.API_PORT || '8000'}/calendars`,
             reuseExistingServer: !process.env.CI,
             timeout: 120 * 1000,
             stdout: 'pipe',
