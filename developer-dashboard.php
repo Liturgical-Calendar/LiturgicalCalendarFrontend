@@ -51,6 +51,27 @@ if (!$isDeveloper) {
         <?php echo htmlspecialchars(_('Register applications and manage API keys for accessing the Liturgical Calendar API.'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
     </p>
 
+    <!-- The two kinds of key -->
+    <div class="alert alert-info mb-4" id="apiKeyKinds">
+        <ul class="mb-0">
+            <li><?php
+                echo sprintf(
+                    _('A %1$s is secret. Use it in servers and scripts, and send it in the %2$s header.'),
+                    '<strong>' . htmlspecialchars(_('project key'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</strong>',
+                    '<code>X-Api-Key</code>'
+                );
+            ?></li>
+            <li><?php
+                echo sprintf(
+                    _('A %1$s is public. Use it in code that runs in a web page, and send it as the %2$s parameter. The component libraries carry one already.'),
+                    '<strong>' . htmlspecialchars(_('client key'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</strong>',
+                    '<code>client_key</code>'
+                );
+            ?></li>
+            <li><?php echo htmlspecialchars(_('Calendar subscriptions need no key.'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></li>
+        </ul>
+    </div>
+
     <!-- Applications Section -->
     <div class="card shadow mb-4">
         <div class="card-header py-3 d-flex justify-content-between align-items-center">

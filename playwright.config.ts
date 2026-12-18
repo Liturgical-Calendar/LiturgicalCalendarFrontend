@@ -105,7 +105,7 @@ export default defineConfig({
         // unauthenticated request to index.php before any markup renders.
         {
             name: 'chromium-ci-auth',
-            testMatch: /(diocesan-calendar|national-calendar|wider-region-calendar|admin-tests|sanctorale-editor|permission-pickers|particular-calendars-navigator|api-keys\/extending)\.spec\.ts/,
+            testMatch: /(diocesan-calendar|national-calendar|wider-region-calendar|admin-tests|sanctorale-editor|permission-pickers|particular-calendars-navigator|api-keys\/extending|api-keys\/dashboard)\.spec\.ts/,
             use: {
                 ...devices['Desktop Chrome'],
                 storageState: 'e2e/.auth/user.json',

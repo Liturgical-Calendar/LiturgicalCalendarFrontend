@@ -117,6 +117,17 @@ $formLabelB = sprintf(
                     </div>
                     <?php echo $foldOnMobile('basePathDetails', $firstAfter); ?>
                     <div id="pathBuilderComponent"></div>
+                    <div class="row mb-2" id="apiKeyNote">
+                        <small class="text-muted">
+                            <?php
+                            echo sprintf(
+                                /*translators: %1$s is a link to the developer dashboard, with the text "developer dashboard" */
+                                _('Requests to the API need a key. Get one from the %1$s.'),
+                                '<a href="developer-dashboard.php">' . htmlspecialchars(_('developer dashboard'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</a>'
+                            );
+                            ?>
+                        </small>
+                    </div>
                     <div class="row mb-4">
                         <small class="text-muted">
                             <i><?php echo _('URL of the API request based on selected options. The button is set to the same URL, click on it to see results.'); ?></i>

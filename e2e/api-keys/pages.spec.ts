@@ -81,4 +81,18 @@ test.describe('api keys - pages send the client key on keyed reads', () => {
         });
         assertKeyRule(seen);
     });
+
+    test('index.php explorer: the shown address is keyless, the button carries the key, a note points to the dashboard', async ({ page }) => {
+        await page.goto(`${BASE}/index.php`);
+        const builder = page.locator('#requestUrlBuilder');
+        await builder.waitFor({ state: 'attached', timeout: 20000 });
+        const shown = (await builder.innerText()).trim();
+        expect(shown).toContain('/calendar');
+        expect(shown).not.toContain('client_key');
+        const href = (await builder.locator('a').first().getAttribute('href')) ?? '';
+        expect(new URL(href).searchParams.get('client_key')).toBe(CLIENT_KEY);
+        const note = page.locator('#apiKeyNote');
+        await expect(note).toContainText('Requests to the API need a key.');
+        await expect(note.locator('a')).toHaveAttribute('href', /developer-dashboard\.php$/);
+    });
 });
