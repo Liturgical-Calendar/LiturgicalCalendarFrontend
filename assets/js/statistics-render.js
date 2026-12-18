@@ -75,9 +75,7 @@ const card = (label, value, note = '') =>
 export const renderFigures = (summary, i18n) => {
     const { locale } = i18n;
     const monthly = summary.requests?.monthly ?? [];
-    if (!summary.since && monthly.length === 0) {
-        return `<p class="stat-empty text-muted">${escapeHtml(i18n.nothingCounted)}</p>`;
-    }
+    const empty = !summary.since && monthly.length === 0;
     const totals = sumRequests(monthly);
     const cards =
         card(i18n.applications, number(summary.applications, locale)) +
@@ -87,8 +85,10 @@ export const renderFigures = (summary, i18n) => {
             number(totals.external, locale),
             summary.since ? fill(i18n.since, formatMonth(summary.since, locale, { month: 'long', year: 'numeric' })) : ''
         );
-    const apart = fill(i18n.ownAndSubscriptions, number(totals.own, locale), number(totals.subscriptions, locale));
-    return `<div class="row">${cards}</div><p class="stat-apart text-muted">${escapeHtml(apart)}</p>`;
+    const line = empty
+        ? `<p class="stat-empty text-muted">${escapeHtml(i18n.nothingCounted)}</p>`
+        : `<p class="stat-apart text-muted">${escapeHtml(fill(i18n.ownAndSubscriptions, number(totals.own, locale), number(totals.subscriptions, locale)))}</p>`;
+    return `<div class="row">${cards}</div>${line}`;
 };
 
 export const renderLegend = (i18n) =>
@@ -117,7 +117,8 @@ export const renderMonthlyChart = (monthly, i18n) => {
     const barWidth = slot * 0.7;
     const y = (v) => top + plotHeight - (v / axisMax) * plotHeight;
 
-    const grid = [0, axisMax / 2, axisMax]
+    const tickValues = maxTotal === 0 ? [0] : [0, ...(Number.isInteger(axisMax / 2) ? [axisMax / 2] : []), axisMax];
+    const grid = tickValues
         .map(
             (v) =>
                 `<line x1="${left}" x2="${W - 8}" y1="${y(v).toFixed(2)}" y2="${y(v).toFixed(2)}" stroke="${GRID_COLOR}" stroke-width="1"/>` +
@@ -125,6 +126,7 @@ export const renderMonthlyChart = (monthly, i18n) => {
         )
         .join('');
 
+    const nextJanuary = monthly.findIndex((m, i) => i > 0 && m.month.endsWith('-01'));
     const groups = monthly
         .map((m, i) => {
             const x = left + i * slot;
@@ -138,7 +140,8 @@ export const renderMonthlyChart = (monthly, i18n) => {
                 acc += value;
                 return `<rect x="${barX.toFixed(2)}" y="${yTop.toFixed(2)}" width="${barWidth.toFixed(2)}" height="${height.toFixed(2)}" fill="${s.color}" stroke="#fff" stroke-width="2"/>`;
             }).join('');
-            const labelled = monthly.length <= 12 || i === 0 || m.month.endsWith('-01');
+            const firstFits = i === 0 && (m.month.endsWith('-01') || nextJanuary - i >= 3);
+            const labelled = monthly.length <= 12 || firstFits || m.month.endsWith('-01');
             const label = labelled
                 ? `<text class="stat-x-label" x="${(x + slot / 2).toFixed(2)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="${TEXT_COLOR}">${escapeHtml(
                       formatMonth(m.month, locale, { month: 'short', year: 'numeric' })
