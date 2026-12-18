@@ -11,6 +11,7 @@ use GuzzleHttp\Psr7\Response;
 use LiturgicalCalendar\Frontend\ApiClient;
 use LiturgicalCalendar\Frontend\ApiConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ApiClient::class)]
@@ -33,6 +34,66 @@ final class ApiClientKeyTest extends TestCase
         ApiConfig::reset();
         putenv('LITCAL_API_KEY');
         unset($_ENV['LITCAL_API_KEY']);
+        foreach (['LITCAL_CLIENT_KEY', 'LITCAL_EXAMPLES_CLIENT_KEY'] as $name) {
+            putenv($name);
+            unset($_ENV[$name]);
+        }
+    }
+
+    /**
+     * @return array<string, array{string, string}> [method, variable]
+     */
+    public static function clientKeyReaders(): array
+    {
+        return [
+            'client'   => ['defaultClientKey', 'LITCAL_CLIENT_KEY'],
+            'examples' => ['defaultExamplesClientKey', 'LITCAL_EXAMPLES_CLIENT_KEY'],
+        ];
+    }
+
+    #[DataProvider('clientKeyReaders')]
+    public function testWellFormedClientKeyIsReturned(string $method, string $name): void
+    {
+        $key = 'litclient_live_' . str_repeat('0a1b', 16);
+        putenv("{$name}= {$key} ");
+        $this->assertSame($key, ApiClient::$method());
+        $test = 'litclient_test_' . str_repeat('f', 64);
+        putenv("{$name}={$test}");
+        $this->assertSame($test, ApiClient::$method());
+    }
+
+    #[DataProvider('clientKeyReaders')]
+    public function testMalformedClientKeyIsNullAndLoggedWithoutTheValue(string $method, string $name): void
+    {
+        $bad  = 'litclient_live_nothex';
+        $log  = tempnam(sys_get_temp_dir(), 'ckl');
+        $prev = ini_set('error_log', (string) $log);
+        try {
+            foreach ([$bad, 'litclient_prod_' . str_repeat('a', 64), 'litclient_live_' . str_repeat('A', 64), 'litclient_live_' . str_repeat('a', 63)] as $value) {
+                putenv("{$name}={$value}");
+                $this->assertNull(ApiClient::$method());
+            }
+        } finally {
+            ini_set('error_log', (string) $prev);
+        }
+        $logged = (string) file_get_contents((string) $log);
+        unlink((string) $log);
+        $this->assertStringContainsString($name, $logged);
+        $this->assertStringNotContainsString($bad, $logged);
+    }
+
+    #[DataProvider('clientKeyReaders')]
+    public function testUnsetClientKeyIsNullWithoutWarning(string $method, string $name): void
+    {
+        $log  = tempnam(sys_get_temp_dir(), 'ckl');
+        $prev = ini_set('error_log', (string) $log);
+        try {
+            $this->assertNull(ApiClient::$method());
+        } finally {
+            ini_set('error_log', (string) $prev);
+        }
+        $this->assertSame('', (string) file_get_contents((string) $log));
+        unlink((string) $log);
     }
 
     private function client(?string $key): ApiClient

@@ -193,7 +193,9 @@ const response = await fetch(apiUrl, {
 **Public endpoints** (MetadataUrl, MissalsUrl, DecreesUrl, TemporaleUrl):
 
 ```javascript
-const response = await fetch(MetadataUrl, {
+import { withClientKey } from './apiKey.js';
+
+const response = await fetch(withClientKey(MetadataUrl), {
     headers: { Accept: 'application/json' },
     credentials: 'omit', // Required: API returns Access-Control-Allow-Origin: *
 });
@@ -202,6 +204,12 @@ const response = await fetch(MetadataUrl, {
 Public API endpoints use wildcard CORS (`Access-Control-Allow-Origin: *`) which is incompatible with
 `credentials: 'include'`. Browsers block credential requests to wildcard-CORS endpoints. Always use
 `credentials: 'omit'` explicitly for these endpoints to make the intent clear.
+
+**API keys.** With the API's `REQUIRE_API_KEY` switch on, GET/HEAD/POST to the API base need a key, except the routes
+`auth`, `admin`, `applications`, `_ops` and `health`; PUT/PATCH/DELETE are never keyed. Pages get the public key as the page
+global `ClientKey` (`layout/footer.php`) and `withClientKey(url, method)` applies that rule. Server-side PHP uses
+`ApiClient::forApi()` (secret `LITCAL_API_KEY`, sent as `X-Api-Key`); top-level links to a keyed route get `client_key` appended in PHP.
+Every `ApiClient.init` must pass `{ clientKey: ClientKey ?? null }`: the library refuses a different key for the same base once set.
 
 ### Internationalization
 

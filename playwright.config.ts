@@ -6,10 +6,10 @@ import path from 'path';
 dotenv.config({ path: path.resolve(__dirname, '.env.development') });
 
 // The api-keys specs read the key the frontend server was started with.
-process.env.LITCAL_CLIENT_KEY ??= 'litclient_test_' + 'e2e0'.repeat(16);
-process.env.LITCAL_EXAMPLES_CLIENT_KEY ??= 'litclient_test_' + 'e2e1'.repeat(16);
+process.env.LITCAL_CLIENT_KEY ||= 'litclient_test_' + 'e2e0'.repeat(16);
+process.env.LITCAL_EXAMPLES_CLIENT_KEY ||= 'litclient_test_' + 'e2e1'.repeat(16);
 // The secret system key the server holds; the examples spec asserts it never reaches a browser.
-process.env.LITCAL_API_KEY ??= 'litcal_test_' + 'a1b2'.repeat(8);
+process.env.LITCAL_API_KEY ||= 'litcal_test_' + 'a1b2'.repeat(8);
 
 /**
  * Playwright configuration for LiturgicalCalendarFrontend

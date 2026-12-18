@@ -63,7 +63,7 @@ class ApiClient
      */
     public static function defaultClientKey(): ?string
     {
-        return self::readEnv('LITCAL_CLIENT_KEY');
+        return self::readClientKeyEnv('LITCAL_CLIENT_KEY');
     }
 
     /**
@@ -72,7 +72,24 @@ class ApiClient
      */
     public static function defaultExamplesClientKey(): ?string
     {
-        return self::readEnv('LITCAL_EXAMPLES_CLIENT_KEY');
+        return self::readClientKeyEnv('LITCAL_EXAMPLES_CLIENT_KEY');
+    }
+
+    /**
+     * A public client key from the environment, or null (with a logged warning naming the
+     * variable, never the value) when it does not have the shape of a client key.
+     */
+    private static function readClientKeyEnv(string $name): ?string
+    {
+        $value = self::readEnv($name);
+        if ($value === null) {
+            return null;
+        }
+        if (preg_match('/^litclient_(live|test)_[0-9a-f]{64}$/', $value) !== 1) {
+            error_log("{$name} is set but is not a valid client key (expected litclient_(live|test)_ plus 64 hex characters); ignoring it.");
+            return null;
+        }
+        return $value;
     }
 
     /**

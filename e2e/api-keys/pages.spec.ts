@@ -95,4 +95,12 @@ test.describe('api keys - pages send the client key on keyed reads', () => {
         await expect(note).toContainText('Requests to the API need a key.');
         await expect(note.locator('a')).toHaveAttribute('href', /developer-dashboard\.php$/);
     });
+
+    test('index.php: the Dates of Easter button carries the key (a top-level link cannot add a header)', async ({ page }) => {
+        await page.goto(`${BASE}/index.php`);
+        const href = (await page.locator('#easterApiLink').getAttribute('href')) ?? '';
+        const url = new URL(href);
+        expect(url.pathname).toMatch(/\/easter\/?$/);
+        expect(url.searchParams.get('client_key')).toBe(CLIENT_KEY);
+    });
 });

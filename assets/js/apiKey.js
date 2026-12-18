@@ -56,6 +56,7 @@ export function withClientKey(input, method = 'GET') {
 }
 
 /**
+ * Not used by production code yet: kept as the planned interface for callers that hand `fetch()` a Request.
  * Usage: `fetch(await keyedRequest(request))`.
  *
  * The body of a request that may carry one is buffered, because browsers reject or restrict stream bodies

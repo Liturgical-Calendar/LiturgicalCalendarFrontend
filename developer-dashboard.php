@@ -11,9 +11,12 @@
 include_once 'includes/common.php';
 include_once 'includes/messages.php';
 
-// Require authentication - redirect to home if not logged in
+// Require authentication - send anonymous visitors to sign in, returning here afterwards
+// (home page when OIDC login is not available)
 if (!$authHelper->isAuthenticated) {
-    header('Location: index.php');
+    header('Location: ' . ( \LiturgicalCalendar\Frontend\OidcClient::isConfigured()
+        ? '/auth/login.php?return_to=' . rawurlencode('/developer-dashboard.php')
+        : 'index.php' ));
     exit;
 }
 
