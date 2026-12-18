@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 21:41+0000\n"
-"PO-Revision-Date: 2026-12-18 21:41+0000\n"
+"PO-Revision-Date: 2026-12-18 23:44+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Slovak <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/sk/>\n"
@@ -1390,10 +1390,8 @@ msgstr "Panel"
 
 #: layout/header.php:263 admin-dashboard.php:148 admin-statistics.php:36
 #: admin-statistics.php:46
-#, fuzzy
-#| msgid "Status"
 msgid "Statistics"
-msgstr "Stav"
+msgstr "Statistiky"
 
 #: layout/header.php:280 includes/admin-blocks.php:19 admin-permissions.php:425
 #: permission-requests.php:295 temporale.php:24 temporale.php:37
@@ -4533,10 +4531,8 @@ msgid "Period"
 msgstr ""
 
 #: admin-statistics.php:56
-#, fuzzy
-#| msgid "Last Used"
 msgid "Last 7 days"
-msgstr "Posledné použitie"
+msgstr "Posledných 7 dní"
 
 #: admin-statistics.php:57
 msgid "Last 30 days"
@@ -4559,38 +4555,28 @@ msgid "Component"
 msgstr ""
 
 #: admin-statistics.php:81
-#, fuzzy
-#| msgid "Permissions"
 msgid "Versions"
-msgstr "Povolenia"
+msgstr "Verzie"
 
 #: admin-statistics.php:82 admin-statistics.php:129
-#, fuzzy
-#| msgid "Website"
 msgid "Websites"
-msgstr "Webová stránka"
+msgstr "Weby"
 
 #: admin-statistics.php:83
-#, fuzzy
-#| msgid "Action"
 msgid "Active"
-msgstr "Akcia"
+msgstr "Aktívne"
 
 #: admin-statistics.php:84
 msgid "New"
 msgstr ""
 
 #: admin-statistics.php:85 admin-statistics.php:110
-#, fuzzy
-#| msgid "Requested"
 msgid "Requests"
-msgstr "Požadované"
+msgstr "Požiadavky"
 
 #: admin-statistics.php:86
-#, fuzzy
-#| msgid "client key"
 msgid "Active keys"
-msgstr "kľúč klienta"
+msgstr "Aktívne kľúce"
 
 #: admin-statistics.php:94
 msgid ""
@@ -4609,10 +4595,8 @@ msgid "Owner"
 msgstr ""
 
 #: admin-statistics.php:111
-#, fuzzy
-#| msgid "Last Used"
 msgid "Last used"
-msgstr "Posledné použitie"
+msgstr "Naposledy použité"
 
 #: admin-statistics.php:130
 msgid "Active in the period"
@@ -4631,10 +4615,8 @@ msgid "Website requests in the period"
 msgstr ""
 
 #: admin-statistics.php:134
-#, fuzzy
-#| msgid "No API keys generated yet."
 msgid "No client keys have been minted yet."
-msgstr "Ešte neboli vygenerované žiadne API kľúče."
+msgstr "Zatiaľ neboli vytvorené žiadne klúče pre klientov."
 
 #: admin-statistics.php:135 developer-dashboard.php:302
 msgid "Never"
@@ -4645,10 +4627,8 @@ msgid "System"
 msgstr ""
 
 #: admin-statistics.php:137
-#, fuzzy
-#| msgid "No applications found."
 msgid "No applications yet."
-msgstr "Nenašli sa žiadne aplikácie."
+msgstr "Zatiaľ nie sú žiadne aplikácie."
 
 #. translators: %1$s subscription requests, %2$s requests made without a key, %3$s requests made with a deleted key (all counts)
 #: admin-statistics.php:139
@@ -4660,10 +4640,9 @@ msgstr ""
 
 #. translators: %s is the error reported by the API or the browser
 #: admin-statistics.php:144
-#, fuzzy, php-format
-#| msgid "Could not load locales: %s"
+#, php-format
 msgid "Could not load statistics: %s"
-msgstr "Nepodarilo sa načítať lokality: %s"
+msgstr "Nepodarilo sa načítať štatistiky: %s"
 
 #: change-requests.php:56
 msgid ""
