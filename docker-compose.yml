@@ -444,6 +444,10 @@ services:
       FRONTEND_URL: http://localhost:${FRONTEND_PORT:-3000}
       # Public client key printed into every page; empty means none (the API-key e2e specs set it)
       LITCAL_CLIENT_KEY: ${LITCAL_CLIENT_KEY:-}
+      # The JavaScript examples' own public client key, and the secret system key the PHP server
+      # sends as X-Api-Key (never printed into a page)
+      LITCAL_EXAMPLES_CLIENT_KEY: ${LITCAL_EXAMPLES_CLIENT_KEY:-}
+      LITCAL_API_KEY: ${LITCAL_API_KEY:-}
       ACCURACY_TESTS_URL: http://localhost:${TESTS_PORT:-3003}
       ZITADEL_ISSUER: ${ZITADEL_ISSUER:-http://localhost:${ZITADEL_PORT:-8080}}
       ZITADEL_INTERNAL_URL: http://zitadel:8080

@@ -7,6 +7,9 @@ dotenv.config({ path: path.resolve(__dirname, '.env.development') });
 
 // The api-keys specs read the key the frontend server was started with.
 process.env.LITCAL_CLIENT_KEY ??= 'litclient_test_' + 'e2e0'.repeat(16);
+process.env.LITCAL_EXAMPLES_CLIENT_KEY ??= 'litclient_test_' + 'e2e1'.repeat(16);
+// The secret system key the server holds; the examples spec asserts it never reaches a browser.
+process.env.LITCAL_API_KEY ??= 'litcal_test_' + 'a1b2'.repeat(8);
 
 /**
  * Playwright configuration for LiturgicalCalendarFrontend
@@ -76,7 +79,7 @@ export default defineConfig({
         // a spec belongs here ONLY if its page renders without authentication.
         {
             name: 'chromium-ci',
-            testMatch: /(usage|liturgyOfAnyDay|api-keys\/pages)\.spec\.ts/,
+            testMatch: /(usage|liturgyOfAnyDay|api-keys\/pages|api-keys\/examples)\.spec\.ts/,
             use: {
                 ...devices['Desktop Chrome'],
             },
@@ -204,6 +207,8 @@ export default defineConfig({
             // The frontend's dotenv is immutable, so this wins over any .env file.
             env: {
                 LITCAL_CLIENT_KEY: process.env.LITCAL_CLIENT_KEY || 'litclient_test_' + 'e2e0'.repeat(16),
+                LITCAL_EXAMPLES_CLIENT_KEY: process.env.LITCAL_EXAMPLES_CLIENT_KEY || 'litclient_test_' + 'e2e1'.repeat(16),
+                LITCAL_API_KEY: process.env.LITCAL_API_KEY || 'litcal_test_' + 'a1b2'.repeat(8),
             },
         },
     ],

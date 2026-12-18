@@ -67,6 +67,15 @@ class ApiClient
     }
 
     /**
+     * Read the examples' public client key (LITCAL_EXAMPLES_CLIENT_KEY) from the environment:
+     * getenv first, then $_ENV. Trimmed; empty means no key. Safe to print in a page.
+     */
+    public static function defaultExamplesClientKey(): ?string
+    {
+        return self::readEnv('LITCAL_EXAMPLES_CLIENT_KEY');
+    }
+
+    /**
      * An environment value: getenv first, then $_ENV. Trimmed; empty means null.
      */
     private static function readEnv(string $name): ?string
