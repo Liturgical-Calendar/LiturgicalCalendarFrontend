@@ -570,6 +570,15 @@ The stack makes its own test keys, so it works with the API's `REQUIRE_API_KEY` 
   `docker compose up -d --force-recreate litcal-api`. Then `GET /calendars` without a key answers 401, the pages keep
   working (the frontend sends its keys), and `GET /health` reports `"api_keys": {"required": true, …}`. Remove the
   line (or set it to `false`) and recreate again to turn it off.
+- **Rate limits.** Once its client key is registered, every page read counts against the API's client-key buckets
+  (by default 300 per IP and 5000 per website, per hour), which a suite run exhausts: the pages then get 429 and render
+  nothing. `litcal-api` therefore sets `CLIENT_KEY_PER_IP_LIMIT`, `CLIENT_KEY_PER_SITE_LIMIT` and
+  `SUBSCRIPTION_RATE_LIMIT` as high as `UNAUTHENTICATED_RATE_LIMIT`.
+- **E2E with the switch on.** CI runs `chromium-ci` a second time with the switch on (the `on` leg of the `suite`
+  matrix in `.github/workflows/e2e.yml`, added once the API's `development` has #1187). A spec's own reads of the API,
+  made from the test process rather than a page, send `API_KEY_HEADERS` from `e2e/support/apiKey.ts` (the system key;
+  never give it to a page). A `page.route()` stub for a keyed GET must match a query string, since the page adds
+  `?client_key=…`: use a regex, as a glob such as `'**/tests'` misses `/tests?client_key=…`.
 - The healthcheck of `litcal-api` is `GET /health`, which stays open with the switch on (when a keyless `/calendars`
   answers 401) and fails only when the database is unreachable.
 - These are test keys for this stack's database only. Calling **staging** from a local machine needs a system key
