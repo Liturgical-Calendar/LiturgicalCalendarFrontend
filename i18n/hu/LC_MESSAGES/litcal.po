@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 21:41+0000\n"
-"PO-Revision-Date: 2026-12-18 21:41+0000\n"
+"PO-Revision-Date: 2026-12-18 23:44+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Hungarian <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/hu/>\n"
@@ -1398,10 +1398,8 @@ msgstr "Irányítópult"
 
 #: layout/header.php:263 admin-dashboard.php:148 admin-statistics.php:36
 #: admin-statistics.php:46
-#, fuzzy
-#| msgid "Status"
 msgid "Statistics"
-msgstr "Állapot"
+msgstr "Statisztikák"
 
 #: layout/header.php:280 includes/admin-blocks.php:19 admin-permissions.php:425
 #: permission-requests.php:295 temporale.php:24 temporale.php:37
@@ -4251,6 +4249,7 @@ msgstr ""
 #: admin-dashboard.php:150
 msgid "See how many websites and applications use the API, and how much"
 msgstr ""
+"Nézd meg, hány weboldal és alkalmazás használja az API-t, és hogy mennyit"
 
 #: admin-dashboard.php:203
 msgid "Access Requests to Review"
@@ -4555,114 +4554,106 @@ msgid ""
 "client key each component sends, and the applications that use it, with "
 "their requests."
 msgstr ""
+"Azok a weboldalak, amelyek az API-t a böngésző komponenseken keresztül "
+"használják, komponensenként rögzítve, hogy a küldött klienskulcsokból mit, "
+"és az álkalmazások, amelyek használják, a kéréseikkel együtt."
 
 #: admin-statistics.php:54
 msgid "Period"
-msgstr ""
+msgstr "Időszak"
 
 #: admin-statistics.php:56
-#, fuzzy
-#| msgid "Last Used"
 msgid "Last 7 days"
-msgstr "Utoljára használt"
+msgstr "Utolóbbi 7 nap"
 
 #: admin-statistics.php:57
 msgid "Last 30 days"
-msgstr ""
+msgstr "Utolsó 30 nap"
 
 #: admin-statistics.php:58
 msgid "Last 90 days"
-msgstr ""
+msgstr "Utolsó 90 nap"
 
 #: admin-statistics.php:59
 msgid "Last 365 days"
-msgstr ""
+msgstr "Utolsó 365 nap"
 
 #: admin-statistics.php:73
 msgid "Websites per component"
-msgstr ""
+msgstr "Weboldalak komponensenként"
 
 #: admin-statistics.php:80
 msgid "Component"
-msgstr ""
+msgstr "Komponens"
 
 #: admin-statistics.php:81
-#, fuzzy
-#| msgid "Permissions"
 msgid "Versions"
-msgstr "Engedélyek"
+msgstr "Verziók"
 
 #: admin-statistics.php:82 admin-statistics.php:129
-#, fuzzy
-#| msgid "Website"
 msgid "Websites"
-msgstr "Weboldal"
+msgstr "Weboldalak"
 
 #: admin-statistics.php:83
-#, fuzzy
-#| msgid "Action"
 msgid "Active"
-msgstr "Művelet"
+msgstr "Aktív"
 
 #: admin-statistics.php:84
 msgid "New"
-msgstr ""
+msgstr "Új"
 
 #: admin-statistics.php:85 admin-statistics.php:110
-#, fuzzy
-#| msgid "Requested"
 msgid "Requests"
-msgstr "Kérve"
+msgstr "Kérelmek"
 
 #: admin-statistics.php:86
-#, fuzzy
-#| msgid "client key"
 msgid "Active keys"
-msgstr "kliens kulcs"
+msgstr "Aktív kulcsok"
 
 #: admin-statistics.php:94
 msgid ""
 "A website that uses several components is counted under each of them, so the "
 "rows can add up to more than the total."
 msgstr ""
+"Egy weboldal, amely több komponenst használ, mindegyiknél számít, ezért a "
+"sorok összege többet mutathat, mint a teljes összeg."
 
 #: admin-statistics.php:95
 msgid ""
 "Request counts are collected only when the API has Redis. Without it, a "
 "website is active only under the component of the last key it used."
 msgstr ""
+"A kérések száma csak akkor kerül rögzítésre, ha az API-nak van Redis-e. "
+"Nélküle csak az a weboldal aktív, amelyiknél az utoljár használt kulcs "
+"komponense alatt van."
 
 #: admin-statistics.php:109
 msgid "Owner"
-msgstr ""
+msgstr "Tulajdonos"
 
 #: admin-statistics.php:111
-#, fuzzy
-#| msgid "Last Used"
 msgid "Last used"
 msgstr "Utoljára használt"
 
 #: admin-statistics.php:130
 msgid "Active in the period"
-msgstr ""
+msgstr "Aktív az időszakban"
 
 #: admin-statistics.php:131
 msgid "New in the period"
-msgstr ""
+msgstr "Új az időszakban"
 
 #: admin-statistics.php:132
 msgid "Blocked"
-msgstr ""
+msgstr "Blokkolt"
 
 #: admin-statistics.php:133
 msgid "Website requests in the period"
-msgstr ""
+msgstr "Weboldal-kérések az időszakban"
 
 #: admin-statistics.php:134
-#, fuzzy
-#| msgid "No API keys generated yet."
 msgid "No client keys have been minted yet."
-msgstr "Még nem lett API kulcs generálva."
+msgstr "Még nem lettek létrehozva ügyfél kulcsok."
 
 #: admin-statistics.php:135 developer-dashboard.php:302
 msgid "Never"
@@ -4670,13 +4661,11 @@ msgstr "Soha"
 
 #: admin-statistics.php:136
 msgid "System"
-msgstr ""
+msgstr "Rendszer"
 
 #: admin-statistics.php:137
-#, fuzzy
-#| msgid "No applications found."
 msgid "No applications yet."
-msgstr "Nincsenek alkalmazások."
+msgstr "Még nincs alkalmazás."
 
 #. translators: %1$s subscription requests, %2$s requests made without a key, %3$s requests made with a deleted key (all counts)
 #: admin-statistics.php:139
@@ -4685,13 +4674,14 @@ msgid ""
 "Also %1$s subscription requests, %2$s without a key and %3$s from deleted "
 "keys."
 msgstr ""
+"Továbbá %1$s előfizetési kérések, %2$s kulcs nélkül, és %3$s törölt "
+"kulcsokból."
 
 #. translators: %s is the error reported by the API or the browser
 #: admin-statistics.php:144
-#, fuzzy, php-format
-#| msgid "Could not load locales: %s"
+#, php-format
 msgid "Could not load statistics: %s"
-msgstr "A nyelvek betöltése nem sikerült: %s"
+msgstr "A statisztikák betöltése nem sikerült: %s"
 
 #: change-requests.php:56
 msgid ""
