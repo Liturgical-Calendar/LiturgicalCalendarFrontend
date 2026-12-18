@@ -360,29 +360,37 @@ services:
       - -c
       - |
         set -euo pipefail
+        # A failure stops the stack only while keys are required; with the switch off it is a warning.
+        case "$$(printf '%s' "$${REQUIRE_API_KEY:-}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')" in
+          true|1|yes|on) required=1 ;;
+          *) required=0 ;;
+        esac
         if ! grep -q -- '--if-absent' scripts/mint-official-key.php 2>/dev/null || ! grep -q -- '--if-absent' scripts/mint-client-key.php 2>/dev/null; then
-          case "$$(printf '%s' "$${REQUIRE_API_KEY:-}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')" in
-            true|1|yes|on)
-              echo 'litcal-keys: this litcal-api image predates --if-absent on the mint scripts (LiturgicalCalendarAPI #1187).' >&2
-              echo 'litcal-keys: rebuild it: docker compose build litcal-api' >&2
-              exit 1
-              ;;
-          esac
+          if [ "$$required" = 1 ]; then
+            echo 'litcal-keys: this litcal-api image predates --if-absent on the mint scripts (LiturgicalCalendarAPI #1187).' >&2
+            echo 'litcal-keys: rebuild it: docker compose build litcal-api' >&2
+            exit 1
+          fi
           echo 'litcal-keys: keys not registered: rebuild litcal-api; fine while REQUIRE_API_KEY is off' >&2
           exit 0
         fi
+        failed=0
         official() {  # official NAME VARIABLE
           if [ -z "$${!2}" ]; then echo "litcal-keys: $$2 is empty, skipped"; return 0; fi
-          php scripts/mint-official-key.php --name="$$1" --key="$${!2}" --owner=local-stack --if-absent
+          php scripts/mint-official-key.php --name="$$1" --key="$${!2}" --owner=local-stack --if-absent || { echo "litcal-keys: $$2 was not registered" >&2; failed=1; }
         }
         client() {  # client COMPONENT VARIABLE
           if [ -z "$${!2}" ]; then echo "litcal-keys: $$2 is empty, skipped"; return 0; fi
-          php scripts/mint-client-key.php --component="$$1" --version=local --key="$${!2}" --if-absent
+          php scripts/mint-client-key.php --component="$$1" --version=local --key="$${!2}" --if-absent || { echo "litcal-keys: $$2 was not registered" >&2; failed=1; }
         }
         official local-frontend LITCAL_API_KEY
         official local-ws WS_API_KEY
         client frontend LITCAL_CLIENT_KEY
         client examples LITCAL_EXAMPLES_CLIENT_KEY
+        if [ "$$failed" = 1 ]; then
+          if [ "$$required" = 1 ]; then exit 1; fi
+          echo 'litcal-keys: some keys were not registered; fine while REQUIRE_API_KEY is off' >&2
+        fi
     depends_on:
       litcal-migrate:
         condition: service_completed_successfully

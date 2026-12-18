@@ -62,8 +62,8 @@ The `docker-compose.yml` stack (Postgres, Zitadel, OpenFGA, the API and this fro
   and `LITCAL_EXAMPLES_CLIENT_KEY` in `.env`, only where they are missing, so running it again (with
   `--force-secrets` too) keeps the same keys;
 - the one-shot `litcal-keys` service registers them with the API on every start, before `litcal-api` serves. It needs
-  an API image with `--if-absent` on the mint scripts; on an older one it registers nothing and stops the start only
-  when the switch is on (rebuild with `docker compose build litcal-api`).
+  an API image with `--if-absent` on the mint scripts; on an older one it registers nothing (rebuild with
+  `docker compose build litcal-api`). Either failure, or a key the API refuses, stops the start only when the switch is on.
 
 The switch is off by default. To turn it on locally, set `REQUIRE_API_KEY=true` in `.env` and run
 `docker compose up -d --force-recreate litcal-api`; `GET /health` then reports `"required": true` under `api_keys`.

@@ -579,7 +579,8 @@ The stack makes its own test keys, so it works with the API's `REQUIRE_API_KEY` 
   image with `--if-absent` (LiturgicalCalendarAPI #1187). On an older image it registers nothing: with `REQUIRE_API_KEY`
   on it fails, and so does the start, saying to rebuild the image (`docker compose build litcal-api`); with the switch
   off it only warns and exits 0, since the API then lets every request through. A key revoked by hand, or registered
-  under another application/component, fails it with the reason: `docker compose logs litcal-keys`.
+  under another application/component, is not registered, with the reason in `docker compose logs litcal-keys`; the
+  service still tries the other keys, and fails the start only when the switch is on.
 - **Turning the switch on locally:** `REQUIRE_API_KEY=true` in `.env`, then
   `docker compose up -d --force-recreate litcal-api`. Then `GET /calendars` without a key answers 401, the pages keep
   working (the frontend sends its keys), and `GET /health` reports `"api_keys": {"required": true, …}`. Remove the
