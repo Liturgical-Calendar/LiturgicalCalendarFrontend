@@ -31,7 +31,7 @@ $statisticsConfig = [
     /** translators: note under the requests figure. %1$s = a month and year, e.g. "January 2027" */
     'since'               => _('Counting since %1$s'),
     /** translators: shown when the statistics could not be loaded */
-    'notAvailable'        => _('The statistics are not available at the moment. Please try again later.'),
+    'notAvailable'        => _('Statistics are not available right now.'),
 ];
 
 ?><!doctype html>
@@ -63,7 +63,7 @@ $statisticsConfig = [
 
         <div id="statisticsFigures" aria-live="polite"></div>
 
-        <div class="card mb-4">
+        <div class="card mb-4" id="statisticsChartCard">
             <div class="card-header"><?php
                 /** translators: heading of the card with the monthly chart */
                 echo _('Requests by month');
@@ -71,11 +71,11 @@ $statisticsConfig = [
             <div class="card-body position-relative">
                 <div id="statisticsLegend"></div>
                 <div id="statisticsChart"></div>
-                <div id="statisticsTooltip" class="stat-tooltip d-none" role="status"></div>
+                <div id="statisticsTooltip" class="stat-tooltip d-none" aria-hidden="true"></div>
             </div>
         </div>
 
-        <div class="card mb-4">
+        <div class="card mb-4" id="statisticsYearsCard">
             <div class="card-header"><?php
                 /** translators: heading of the card with the table of requests per year */
                 echo _('Requests by year');
@@ -100,7 +100,7 @@ $statisticsConfig = [
             </div>
         </div>
 
-        <details class="mb-4">
+        <details class="mb-4" id="statisticsMonthsDetails">
             <summary><?php
                 /** translators: summary of a collapsed section that lists the requests of every month */
                 echo _('Show every month');

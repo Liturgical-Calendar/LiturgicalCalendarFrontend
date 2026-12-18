@@ -23,6 +23,9 @@ const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&
  */
 export const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ESCAPES[c]);
 
+/** A count from the API as a number; anything else is 0, so a string never concatenates. */
+const count = (value) => Number(value) || 0;
+
 const number = (value, locale, options = {}) => new Intl.NumberFormat(locale, options).format(value);
 
 /** Fills `%1$s`, `%2$s` … in a translated string. */
@@ -37,7 +40,7 @@ const formatMonth = (month, locale, options) =>
  */
 export const sumRequests = (monthly) =>
     monthly.reduce(
-        (sum, m) => ({ external: sum.external + m.external, own: sum.own + m.own, subscriptions: sum.subscriptions + m.subscriptions }),
+        (sum, m) => ({ external: sum.external + count(m.external), own: sum.own + count(m.own), subscriptions: sum.subscriptions + count(m.subscriptions) }),
         { external: 0, own: 0, subscriptions: 0 }
     );
 
@@ -46,9 +49,9 @@ export const yearlyTotals = (monthly) => {
     for (const m of monthly) {
         const year = m.month.slice(0, 4);
         const row = byYear.get(year) ?? { year, external: 0, own: 0, subscriptions: 0 };
-        row.external += m.external;
-        row.own += m.own;
-        row.subscriptions += m.subscriptions;
+        row.external += count(m.external);
+        row.own += count(m.own);
+        row.subscriptions += count(m.subscriptions);
         byYear.set(year, row);
     }
     return [...byYear.values()].sort((a, b) => a.year.localeCompare(b.year));
@@ -108,13 +111,13 @@ export const renderMonthlyChart = (monthly, i18n) => {
     const top = 16;
     const bottom = 32;
     const plotHeight = H - top - bottom;
-    const maxTotal = Math.max(...monthly.map((m) => m.external + m.own + m.subscriptions));
+    const maxTotal = Math.max(...monthly.map((m) => count(m.external) + count(m.own) + count(m.subscriptions)));
     const axisMax = niceMax(maxTotal);
     const fmt = (v) => number(v, locale, { maximumFractionDigits: 1 });
     const left = 16 + fmt(axisMax).length * 7;
     const plotWidth = W - left - 8;
     const slot = plotWidth / monthly.length;
-    const barWidth = slot * 0.7;
+    const barWidth = Math.min(slot * 0.7, 40);
     const y = (v) => top + plotHeight - (v / axisMax) * plotHeight;
 
     const tickValues = maxTotal === 0 ? [0] : [0, ...(Number.isInteger(axisMax / 2) ? [axisMax / 2] : []), axisMax];
@@ -133,7 +136,7 @@ export const renderMonthlyChart = (monthly, i18n) => {
             const barX = x + (slot - barWidth) / 2;
             let acc = 0;
             const rects = SERIES.map((s) => {
-                const value = m[s.key];
+                const value = count(m[s.key]);
                 if (!(value > 0)) return '';
                 const yTop = y(acc + value);
                 const height = y(acc) - yTop;
@@ -147,8 +150,11 @@ export const renderMonthlyChart = (monthly, i18n) => {
                       formatMonth(m.month, locale, { month: 'short', year: 'numeric' })
                   )}</text>`
                 : '';
+            const name = formatMonth(m.month, locale, { month: 'long', year: 'numeric' });
+            const summary = `${name}: ${SERIES.map((s) => `${i18n[s.key]} ${number(count(m[s.key]), locale)}`).join('; ')}`;
             return (
-                `<g class="stat-month" data-month="${escapeHtml(m.month)}" data-external="${m.external}" data-own="${m.own}" data-subscriptions="${m.subscriptions}" tabindex="0">` +
+                `<g class="stat-month" data-month="${escapeHtml(m.month)}" data-external="${count(m.external)}" data-own="${count(m.own)}" data-subscriptions="${count(m.subscriptions)}" ` +
+                `role="img" aria-label="${escapeHtml(summary)}" tabindex="0">` +
                 rects +
                 `<rect class="stat-hit" x="${x.toFixed(2)}" y="${top}" width="${slot.toFixed(2)}" height="${plotHeight}" fill="transparent"/>` +
                 label +
@@ -158,7 +164,7 @@ export const renderMonthlyChart = (monthly, i18n) => {
         .join('');
 
     return (
-        `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-labelledby="stat-chart-title" xmlns="http://www.w3.org/2000/svg">` +
+        `<svg viewBox="0 0 ${W} ${H}" width="100%" role="group" aria-labelledby="stat-chart-title" xmlns="http://www.w3.org/2000/svg">` +
         `<title id="stat-chart-title">${escapeHtml(i18n.chartTitle)}</title>` +
         grid +
         groups +
@@ -168,7 +174,7 @@ export const renderMonthlyChart = (monthly, i18n) => {
 
 const row = (period, r, locale) =>
     `<tr><th scope="row">${escapeHtml(period)}</th>` +
-    SERIES.map((s) => `<td class="text-end">${escapeHtml(number(r[s.key], locale))}</td>`).join('') +
+    SERIES.map((s) => `<td class="text-end">${escapeHtml(number(count(r[s.key]), locale))}</td>`).join('') +
     `</tr>`;
 
 export const renderYearRows = (yearly, i18n) => yearly.map((y) => row(y.year, y, i18n.locale)).join('');

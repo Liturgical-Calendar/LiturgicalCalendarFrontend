@@ -12,11 +12,16 @@
     outline: none;
 }
 
-.stat-month:hover .stat-hit,
-.stat-month:focus .stat-hit {
+.stat-month:hover .stat-hit {
     fill: rgba(0, 0, 0, 0.05);
-    stroke: #4a5568;
-    stroke-width: 1;
+}
+
+/* A clearly visible 2px keyboard focus indication (the group's own outline is off). */
+.stat-month:focus .stat-hit,
+.stat-month:focus-visible .stat-hit {
+    fill: rgba(0, 0, 0, 0.05);
+    stroke: #1a202c;
+    stroke-width: 2;
 }
 
 .stat-tooltip {

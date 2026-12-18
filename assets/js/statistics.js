@@ -10,6 +10,12 @@ const tooltip = document.getElementById('statisticsTooltip');
 const years = document.getElementById('statisticsYears');
 const months = document.getElementById('statisticsMonths');
 const error = document.getElementById('statisticsError');
+// The three blocks that only make sense once something has been counted.
+const history = ['statisticsChartCard', 'statisticsYearsCard', 'statisticsMonthsDetails'].map((id) => document.getElementById(id));
+
+const showHistory = (shown) => {
+    for (const block of history) block.classList.toggle('d-none', !shown);
+};
 
 const showError = () => {
     error.textContent = i18n.notAvailable;
@@ -17,6 +23,7 @@ const showError = () => {
     for (const target of [figures, legend, chart, years, months]) {
         target.innerHTML = '';
     }
+    showHistory(false);
 };
 
 const number = (value) => new Intl.NumberFormat(i18n.locale).format(value);
@@ -58,7 +65,11 @@ chart.addEventListener('focusin', (event) => {
     if (group) showTooltip(group);
 });
 chart.addEventListener('pointerout', (event) => {
-    if (monthGroup(event)) hideTooltip();
+    const group = monthGroup(event);
+    if (!group) return;
+    // Moving between the rects of one month is not leaving it.
+    if (event.relatedTarget instanceof Node && group.contains(event.relatedTarget)) return;
+    hideTooltip();
 });
 chart.addEventListener('focusout', hideTooltip);
 document.addEventListener('keydown', (event) => {
@@ -79,7 +90,8 @@ const load = async () => {
         const summary = await response.json();
         const monthly = summary.requests?.monthly ?? [];
         figures.innerHTML = renderFigures(summary, i18n);
-        legend.innerHTML = renderLegend(i18n);
+        legend.innerHTML = monthly.length > 0 ? renderLegend(i18n) : '';
+        showHistory(monthly.length > 0);
         chart.innerHTML = renderMonthlyChart(monthly, i18n);
         years.innerHTML = renderYearRows(yearlyTotals(monthly), i18n);
         months.innerHTML = renderMonthRows(monthly, i18n);

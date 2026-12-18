@@ -103,4 +103,26 @@ describe('statistics renderers', () => {
         expect(labels(renderMonthlyChart(months(14, [2026, 12]), i18n))).toEqual(['Jan 2027', 'Jan 2028']);
         expect(labels(renderMonthlyChart(months(36, [2026, 11]), i18n))).toEqual(['Jan 2027', 'Jan 2028', 'Jan 2029']);
     });
+
+    it('caps the bar width so one month is not a block', () => {
+        const svg = renderMonthlyChart(months(1), i18n);
+        const widths = [...svg.matchAll(/<rect x="[^"]+" y="[^"]+" width="([\d.]+)" height="[^"]+" fill="#/g)].map((m) => Number(m[1]));
+        expect(widths.length).toBeGreaterThan(0);
+        for (const w of widths) expect(w).toBeLessThanOrEqual(40);
+        expect(svg).toMatch(/class="stat-hit"[^>]*width="[\d.]{4,}/); // the hit rect keeps the full slot
+    });
+    it('exposes the chart as a group of labelled images', () => {
+        const svg = renderMonthlyChart(months(2), i18n);
+        expect(svg).toContain('role="group"');
+        expect(svg).not.toContain('role="img" aria-labelledby');
+        expect(svg).toContain('role="img" aria-label="January 2027: External 10; Our own websites 5; Subscriptions 1"');
+    });
+    it('coerces string counts so they never concatenate or print NaN', () => {
+        const m = [{ month: '2027-01', external: '7', own: null, subscriptions: undefined }, { month: '2027-02', external: '3', own: 1, subscriptions: 1 }];
+        expect(sumRequests(m)).toEqual({ external: 10, own: 1, subscriptions: 1 });
+        expect(yearlyTotals(m)[0].external).toBe(10);
+        const svg = renderMonthlyChart(m, i18n);
+        expect(svg).toContain('data-external="7" data-own="0" data-subscriptions="0"');
+        expect(svg).not.toContain('NaN');
+    });
 });
