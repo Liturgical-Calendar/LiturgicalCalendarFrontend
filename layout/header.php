@@ -162,6 +162,13 @@ asort($langsAssoc);
                     <i class="fas fa-language me-1"></i><span class="nav-text"><?php echo $translationsLabel; ?></span>
                 </a>
             </li>
+            <?php $statisticsLabel = _('Statistics'); ?>
+            <li class="nav-item<?php echo $currentPage === 'statistics' ? ' bg-info' : ''; ?>" id="topNavBar_Statistics">
+                <a class="nav-link<?php echo $currentPage === 'statistics' ? ' active' : ''; ?>" href="./statistics.php"
+                   title="<?php echo htmlspecialchars($statisticsLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
+                    <i class="fas fa-chart-bar me-1"></i><span class="nav-text"><?php echo $statisticsLabel; ?></span>
+                </a>
+            </li>
             <?php $aboutUsLabel = _('About us'); ?>
             <li class="nav-item<?php echo $currentPage === 'about' ? ' bg-info' : ''; ?>" id="topNavBar_AboutUs">
                 <a class="nav-link<?php echo $currentPage === 'about' ? ' active' : ''; ?>" href="./about.php"
