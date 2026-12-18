@@ -36,7 +36,7 @@
         {
             "label": "php-server",
             "type": "shell",
-            "command": "php -S ${APP_HOST}:${APP_PORT}",
+            "command": "php -S ${APP_HOST}:${APP_PORT} router.php",
             "group": {
                 "kind": "build",
                 "isDefault": true

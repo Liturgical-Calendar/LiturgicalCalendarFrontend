@@ -39,8 +39,12 @@ Then copy `.env.example` to `.env.development`. You shouldn't have to change any
 Finally, launch PHP's built-in server from a separate terminal instance than the one on which you are running the local API instance:
 
 ```console
-php -S localhost:3000
+php -S localhost:3000 router.php
 ```
+
+> [!WARNING]
+> Always pass `router.php`, and keep the server bound to `localhost`. PHP's built-in server serves dotfiles, so without the router
+> `/.env.development` (which holds `LITCAL_API_KEY`) is readable by anyone who can reach the port. The router answers 404 for any path with a dot-prefixed segment.
 
 Then navigate to `localhost:3000` in your browser, and you should see a running instance of the frontend website that is fully communicational with the backend API.
 

@@ -6,6 +6,10 @@ import path from 'path';
 dotenv.config({ path: path.resolve(__dirname, '.env.development') });
 
 // The api-keys specs read the key the frontend server was started with.
+// Record which keys are only these fallbacks: they configure a server Playwright starts itself, but a
+// reused, manually started `php -S` without the keys reports null, and the specs then skip the equality check.
+if (!process.env.LITCAL_CLIENT_KEY) process.env.E2E_CLIENT_KEY_IS_FALLBACK = '1';
+if (!process.env.LITCAL_EXAMPLES_CLIENT_KEY) process.env.E2E_EXAMPLES_KEY_IS_FALLBACK = '1';
 process.env.LITCAL_CLIENT_KEY ||= 'litclient_test_' + 'e2e0'.repeat(16);
 process.env.LITCAL_EXAMPLES_CLIENT_KEY ||= 'litclient_test_' + 'e2e1'.repeat(16);
 // The secret system key the server holds; the examples spec asserts it never reaches a browser.
@@ -198,7 +202,8 @@ export default defineConfig({
         {
             // Start frontend server
             // Extract host:port from FRONTEND_URL or use defaults
-            command: `php -S ${new URL(process.env.FRONTEND_URL || 'http://localhost:3000').host}`,
+            // router.php refuses dotfiles (.env.development holds the system key); keep the server bound to localhost.
+            command: `php -S ${new URL(process.env.FRONTEND_URL || 'http://localhost:3000').host} router.php`,
             url: process.env.FRONTEND_URL || 'http://localhost:3000',
             reuseExistingServer: !process.env.CI,
             timeout: 60 * 1000,

@@ -1,4 +1,5 @@
 import { test, expect, Page, Request } from '@playwright/test';
+import { clientKeyMissingReason } from '../support/serverKeys';
 
 /**
  * Every browser read of a keyed API route carries the public client key
@@ -46,8 +47,13 @@ function assertKeyRule(seen: Request[]): void {
 }
 
 test.describe('api keys - pages send the client key on keyed reads', () => {
-    test.beforeAll(() => {
+    let skipReason: string | null = null;
+    test.beforeAll(async ({ request }) => {
         expect(CLIENT_KEY, 'LITCAL_CLIENT_KEY must be set for the e2e run').toMatch(/^litclient_(live|test)_[0-9a-f]{64}$/);
+        skipReason = await clientKeyMissingReason(request);
+    });
+    test.beforeEach(() => {
+        test.skip(skipReason !== null, skipReason ?? '');
     });
 
     test('the page configuration carries the key', async ({ page }) => {

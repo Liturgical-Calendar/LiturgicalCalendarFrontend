@@ -66,6 +66,8 @@ final class ApiClientKeyTest extends TestCase
     public function testMalformedClientKeyIsNullAndLoggedWithoutTheValue(string $method, string $name): void
     {
         $bad  = 'litclient_live_nothex';
+        putenv($name);
+        unset($_ENV[$name], $_SERVER[$name]);
         $log  = tempnam(sys_get_temp_dir(), 'ckl');
         $prev = ini_set('error_log', (string) $log);
         try {
@@ -85,6 +87,8 @@ final class ApiClientKeyTest extends TestCase
     #[DataProvider('clientKeyReaders')]
     public function testUnsetClientKeyIsNullWithoutWarning(string $method, string $name): void
     {
+        putenv($name);
+        unset($_ENV[$name], $_SERVER[$name]);
         $log  = tempnam(sys_get_temp_dir(), 'ckl');
         $prev = ini_set('error_log', (string) $log);
         try {
@@ -188,5 +192,34 @@ final class ApiClientKeyTest extends TestCase
         $stack->push(Middleware::history($this->history));
         (new ApiClient(null, 10, 5, self::KEY, $stack))->fetchJson('http://localhost:8000/calendars');
         $this->assertSame(self::KEY, $this->history[1]['request']->getHeaderLine('X-Api-Key'));
+    }
+
+    public function testDefaultPortInTheBaseDoesNotLoseTheKeyOnARelativeRedirect(): void
+    {
+        ApiConfig::reset();
+        ApiConfig::getInstance('https://API.Example.org:443', 'https://API.Example.org:443');
+        $mock  = new MockHandler([
+            new Response(301, ['Location' => '/calendars/']),
+            new Response(200, [], '{"ok":true}'),
+        ]);
+        $stack = HandlerStack::create($mock);
+        $stack->push(Middleware::history($this->history));
+        (new ApiClient(null, 10, 5, self::KEY, $stack))->fetchJson('https://api.example.org:443/calendars');
+        $this->assertSame(self::KEY, $this->history[1]['request']->getHeaderLine('X-Api-Key'));
+    }
+
+    public function testADifferentPortDoesNotCarryTheKey(): void
+    {
+        ApiConfig::reset();
+        ApiConfig::getInstance('https://api.example.org:443', 'https://api.example.org:443');
+        $mock  = new MockHandler([
+            new Response(301, ['Location' => 'https://api.example.org:8443/calendars']),
+            new Response(200, [], '{"ok":true}'),
+        ]);
+        $stack = HandlerStack::create($mock);
+        $stack->push(Middleware::history($this->history));
+        (new ApiClient(null, 10, 5, self::KEY, $stack))->fetchJson('https://api.example.org/calendars');
+        $this->assertSame(self::KEY, $this->history[0]['request']->getHeaderLine('X-Api-Key'));
+        $this->assertFalse($this->history[1]['request']->hasHeader('X-Api-Key'));
     }
 }

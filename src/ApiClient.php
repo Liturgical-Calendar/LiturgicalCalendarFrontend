@@ -119,11 +119,17 @@ class ApiClient
 
     /**
      * True when $url lies under the API's public or internal base URL.
+     *
+     * Both sides are normalised first (lowercase scheme and host, default port
+     * dropped), because Guzzle's Uri drops `:443`/`:80` when it resolves a redirect
+     * while a configured base may still carry it.
      */
     private function isApiUrl(string $url): bool
     {
         $config = ApiConfig::getInstance();
+        $url    = self::normalizeUrl($url);
         foreach ([$config->apiBaseUrl, $config->internalBaseUrl] as $base) {
+            $base = self::normalizeUrl($base);
             if ($base === '' || !str_starts_with($url, $base)) {
                 continue;
             }
@@ -133,6 +139,33 @@ class ApiClient
             }
         }
         return false;
+    }
+
+    /**
+     * Lowercase the scheme and host and drop the scheme's default port, so two
+     * spellings of one origin compare equal. Returns the input unchanged when it
+     * has no scheme and host, and '' for ''.
+     */
+    private static function normalizeUrl(string $url): string
+    {
+        $parts = parse_url($url);
+        if ($parts === false || !isset($parts['scheme'], $parts['host'])) {
+            return $url;
+        }
+        $scheme = strtolower($parts['scheme']);
+        $port   = $parts['port'] ?? null;
+        if (( $scheme === 'https' && $port === 443 ) || ( $scheme === 'http' && $port === 80 )) {
+            $port = null;
+        }
+        $out  = $scheme . '://' . strtolower($parts['host']) . ( $port !== null ? ':' . $port : '' );
+        $out .= $parts['path'] ?? '';
+        if (isset($parts['query'])) {
+            $out .= '?' . $parts['query'];
+        }
+        if (isset($parts['fragment'])) {
+            $out .= '#' . $parts['fragment'];
+        }
+        return $out;
     }
 
     /**

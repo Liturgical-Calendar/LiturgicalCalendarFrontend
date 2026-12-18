@@ -1,6 +1,7 @@
 import { test, expect, Request } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
+import { examplesKeyMissingReason } from '../support/serverKeys';
 
 /**
  * examples.php: the JavaScript examples send their own public client key, and the secret
@@ -31,6 +32,8 @@ const examplesCheckedOut = fs.existsSync(path.resolve(__dirname, '../../examples
 // Whether the frontend server serves them: checked out here is not enough when the server is the
 // docker stack's frontend, whose image does not hold the (symlinked) examples/. Set in beforeAll.
 let examplesPresent = false;
+// Set when the server holds no examples client key and the spec's is only the config fallback.
+let examplesKeySkip: string | null = null;
 const EXAMPLES = ['JavaScript', 'FullCalendar', 'FullCalendarMessages', 'PHP'];
 
 test.describe('api keys - examples', () => {
@@ -40,6 +43,7 @@ test.describe('api keys - examples', () => {
             const script = await request.get(`${BASE}/examples/javascript/main.js`);
             examplesPresent = script.ok() && (script.headers()['content-type'] || '').includes('javascript');
         }
+        examplesKeySkip = await examplesKeyMissingReason(request);
         expect(EXAMPLES_CLIENT_KEY, 'LITCAL_EXAMPLES_CLIENT_KEY must be set for the e2e run').toMatch(/^litclient_(live|test)_[0-9a-f]{64}$/);
         expect(SYSTEM_KEY, 'LITCAL_API_KEY must be set for the e2e run').toMatch(/^litcal_(live|test)_[0-9a-f]{32}$/);
         expect(EXAMPLES_CLIENT_KEY).not.toMatch(SYSTEM_KEY_SHAPE);
@@ -71,6 +75,7 @@ test.describe('api keys - examples', () => {
     }
 
     test('the page carries the examples client key, not the site one', async ({ page }) => {
+        test.skip(examplesKeySkip !== null, examplesKeySkip ?? '');
         await page.goto(`${BASE}/examples.php?example=JavaScript`);
         expect(await page.evaluate('ExamplesClientKey')).toBe(EXAMPLES_CLIENT_KEY);
         expect(await page.content()).toContain('const ExamplesClientKey');
@@ -79,6 +84,7 @@ test.describe('api keys - examples', () => {
     for (const example of ['JavaScript', 'FullCalendar']) {
         test(`${example}: keyed API requests carry the examples client key`, async ({ page }) => {
             test.skip(!examplesPresent, 'examples/ is not served by the frontend server');
+            test.skip(examplesKeySkip !== null, examplesKeySkip ?? '');
             const seen: Request[] = [];
             page.on('request', request => {
                 if (isApi(request.url())) seen.push(request);

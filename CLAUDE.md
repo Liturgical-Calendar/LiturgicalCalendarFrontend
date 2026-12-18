@@ -101,8 +101,11 @@ FRONTEND_URL=http://localhost:3000
 ### Running the Development Server
 
 ```bash
-php -S localhost:3000
+php -S localhost:3000 router.php
 ```
+
+Always pass `router.php` and keep the server bound to `localhost`: the built-in server serves dotfiles, so without the router
+`/.env.development` (which holds `LITCAL_API_KEY`) is readable by anyone who can reach the port.
 
 ### Using Local liturgy-components-js Library
 
@@ -565,7 +568,10 @@ The stack makes its own test keys, so it works with the API's `REQUIRE_API_KEY` 
   `LITCAL_API_KEY` and `WS_API_KEY` (`litcal_test_` + 32 hex) and `LITCAL_CLIENT_KEY` and `LITCAL_EXAMPLES_CLIENT_KEY`
   (`litclient_test_` + 64 hex) into `.env`, **only where missing or empty**, and copies them into `.env.development`
   where that file lacks them, so Playwright expects the keys the containers send. Running it again keeps every key,
-  and `--force-secrets` does not regenerate them either: to change one, edit it in `.env`. A key already there that is
+  and `--force-secrets` does not regenerate them either: to change one, edit it in `.env`, then update the same key in
+  `.env.development` (the script keeps a different value there and warns), and recreate the containers with
+  `docker compose up -d --force-recreate litcal-keys litcal-api litcal-frontend` (compose reads `.env` only when a container is created;
+  registration happens each time `litcal-keys` starts). A key already there that is
   not well formed is kept, with a warning.
 - The one-shot `litcal-keys` service registers them in the API database on **every** start (after `litcal-migrate`;
   `litcal-api` waits for it) with the API's `mint-official-key.php` / `mint-client-key.php --key=… --if-absent`, so a

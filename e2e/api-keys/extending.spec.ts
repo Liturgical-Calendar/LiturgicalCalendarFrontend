@@ -1,5 +1,6 @@
 import { test, expect } from '../fixtures';
 import type { Route } from '@playwright/test';
+import { clientKeyMissingReason } from '../support/serverKeys';
 
 /**
  * extending.js builds its reads as `new Request(...)` objects, not `fetch(url)`:
@@ -20,8 +21,13 @@ const WRITE_METHODS = ['PUT', 'PATCH', 'DELETE'];
 const hasKey = (url: string): boolean => new URL(url).searchParams.has('client_key');
 
 test.describe('api keys - extending.php (Request objects and signed-in writes)', () => {
-    test.beforeAll(() => {
+    let skipReason: string | null = null;
+    test.beforeAll(async ({ request }) => {
         expect(CLIENT_KEY, 'LITCAL_CLIENT_KEY must be set for the e2e run').toMatch(/^litclient_(live|test)_[0-9a-f]{64}$/);
+        skipReason = await clientKeyMissingReason(request);
+    });
+    test.beforeEach(() => {
+        test.skip(skipReason !== null, skipReason ?? '');
     });
 
     test('Request-object reads carry the key, writes and /auth do not', async ({ page, extendingPage }) => {

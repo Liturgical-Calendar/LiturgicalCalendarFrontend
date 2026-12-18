@@ -50,14 +50,14 @@ if ! command -v openssl >/dev/null 2>&1; then
     exit 1
 fi
 
-# The value of KEY in FILE as compose reads it: the last assignment wins, an `export ` prefix is
+# The value of KEY in FILE as compose reads it (`KEY=value` or the dotenv colon form `KEY: value`): the last assignment wins, an `export ` prefix is
 # allowed, surrounding quotes are removed, and an unquoted ` #...` tail is a comment, so
 # `KEY=   # comment` is empty.
 read_env_value() {
     local file="$1" key="$2" line val
     [ -f "$file" ] || return 0
-    line=$(grep -E "^[[:space:]]*(export[[:space:]]+)?${key}[[:space:]]*=" "$file" 2>/dev/null | tail -n 1) || return 0
-    val="${line#*=}"
+    line=$(grep -E "^[[:space:]]*(export[[:space:]]+)?${key}[[:space:]]*[=:]" "$file" 2>/dev/null | tail -n 1) || return 0
+    val="${line#*[=:]}"
     val="${val%$'\r'}"
     val="${val#"${val%%[![:space:]]*}"}"
     if [[ $val == '"'* ]]; then
@@ -77,13 +77,14 @@ read_env_value() {
     printf '%s' "$val"
 }
 
-# Set KEY=VALUE in FILE, replacing an existing assignment (an `export ` one included) or appending one. The values written
-# here are generated keys ([a-z0-9_] only), so no sed escaping is needed.
+# Set KEY=VALUE in FILE, replacing an existing assignment (an `export ` one included) in the syntax it already uses (`KEY=value`
+# or `KEY: value`), or appending a `KEY=value` one. The values written here are generated keys ([a-z0-9_] only), so no sed
+# escaping is needed.
 write_env_value() {
     local file="$1" key="$2" value="$3"
     [ -f "$file" ] || touch "$file"
-    if grep -qE "^[[:space:]]*(export[[:space:]]+)?${key}[[:space:]]*=" "$file"; then
-        sed -i.bak -E "s|^[[:space:]]*(export[[:space:]]+)?${key}[[:space:]]*=.*|${key}=${value}|" "$file" && rm -f "${file}.bak"
+    if grep -qE "^[[:space:]]*(export[[:space:]]+)?${key}[[:space:]]*[=:]" "$file"; then
+        sed -i.bak -E "s|^[[:space:]]*(export[[:space:]]+)?${key}[[:space:]]*=.*|${key}=${value}|; s|^[[:space:]]*(export[[:space:]]+)?${key}[[:space:]]*:.*|${key}: ${value}|" "$file" && rm -f "${file}.bak"
     else
         # Start on a new line even when the file does not end with one.
         if [ -s "$file" ] && [ -n "$(tail -c 1 "$file")" ]; then
