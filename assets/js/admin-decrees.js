@@ -17,6 +17,7 @@
 
 import { DecreeAction, buildDecreePayload, validateDecreePayload, deriveDecreeId, isFestiveGrade } from './DecreePayload.js';
 import { describeWriteOutcome } from './writeDisposition.js';
+import { withClientKey } from './apiKey.js';
 
 const config = window.AdminDecreesConfig;
 
@@ -49,7 +50,7 @@ async function fetchJson(method, path, body, extraHeaders, credentials = 'includ
     const timeoutId = setTimeout(() => controller.abort(), 15000);
     let res;
     try {
-        res = await fetch(config.apiUrl + path, { ...opts, signal: controller.signal });
+        res = await fetch(withClientKey(config.apiUrl + path, opts.method), { ...opts, signal: controller.signal });
     } finally {
         clearTimeout(timeoutId);
     }
@@ -1217,7 +1218,7 @@ async function loadDecrees(container, capabilities) {
             // labels agree (without this the browser's own Accept-Language drives
             // the response and the request-locale label can mismatch the value).
             fetchJson('GET', '/decrees', undefined, { 'Accept-Language': config.locale }, 'omit'),
-            fetch(config.apiUrl + '/calendars', {
+            fetch(withClientKey(config.apiUrl + '/calendars'), {
                 credentials: 'omit',
                 headers:     { Accept: 'application/json' },
                 signal:      metaController.signal,

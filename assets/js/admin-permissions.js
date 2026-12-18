@@ -29,7 +29,7 @@ import {
 // false, so the `instanceof` check it used to need is gone: the fulfilled value
 // is always a client. The catch still maps failure to false, which is what the
 // `if (!client)` guards below test for.
-const apiClientReady = ApiClient.init(BaseUrl)
+const apiClientReady = ApiClient.init(BaseUrl, { clientKey: ClientKey ?? null })
     .catch(function(err) {
         console.error('Failed to initialize ApiClient for permission fields:', err);
         return false;

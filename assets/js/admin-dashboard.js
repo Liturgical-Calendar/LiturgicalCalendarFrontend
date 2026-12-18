@@ -5,6 +5,8 @@
  * for the unified admin dashboard.
  */
 
+import { withClientKey } from './apiKey.js';
+
 /**
  * API endpoint configurations for fetching counts
  * Each entry maps a block ID to its API endpoint and the key containing the countable array
@@ -54,7 +56,7 @@ async function fetchMetadataCounts() {
     try {
         // Public endpoint - credentials explicitly omitted to avoid CORS error
         // (API returns Access-Control-Allow-Origin: * which is incompatible with credentials)
-        const response = await fetch(MetadataUrl, {
+        const response = await fetch(withClientKey(MetadataUrl), {
             headers: { 'Accept': 'application/json' },
             credentials: 'omit'
         });
@@ -92,7 +94,7 @@ async function fetchIndividualCounts() {
         try {
             // Public endpoint - credentials explicitly omitted to avoid CORS error
             // (API returns Access-Control-Allow-Origin: * which is incompatible with credentials)
-            const response = await fetch(config.url, {
+            const response = await fetch(withClientKey(config.url), {
                 headers: { 'Accept': 'application/json' },
                 credentials: 'omit'
             });

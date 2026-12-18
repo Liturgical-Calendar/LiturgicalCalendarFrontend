@@ -187,6 +187,9 @@ jobs:
         run: |
           cp .env.example .env
           cp .env.example .env.development
+          # A well-formed dummy public client key: the api-keys specs assert pages send it as
+          # client_key, and with the API's key switch off any key is let through.
+          printf "\nLITCAL_CLIENT_KEY=litclient_test_%s\n" "$(printf 'e2e0%.0s' $(seq 16))" | tee -a .env >> .env.development
 
       - name: Build app images (sequential)
         # litcal-api and litcal-frontend share a BuildKit `type=cache` apt mount;

@@ -5,6 +5,9 @@ import path from 'path';
 // Load environment variables from .env.development (same as the app)
 dotenv.config({ path: path.resolve(__dirname, '.env.development') });
 
+// The api-keys specs read the key the frontend server was started with.
+process.env.LITCAL_CLIENT_KEY ??= 'litclient_test_' + 'e2e0'.repeat(16);
+
 /**
  * Playwright configuration for LiturgicalCalendarFrontend
  * Tests the extending.php forms that submit PUT/PATCH requests to the API
@@ -73,7 +76,7 @@ export default defineConfig({
         // a spec belongs here ONLY if its page renders without authentication.
         {
             name: 'chromium-ci',
-            testMatch: /(usage|liturgyOfAnyDay)\.spec\.ts/,
+            testMatch: /(usage|liturgyOfAnyDay|api-keys\/pages)\.spec\.ts/,
             use: {
                 ...devices['Desktop Chrome'],
             },
@@ -102,7 +105,7 @@ export default defineConfig({
         // unauthenticated request to index.php before any markup renders.
         {
             name: 'chromium-ci-auth',
-            testMatch: /(diocesan-calendar|national-calendar|wider-region-calendar|admin-tests|sanctorale-editor|permission-pickers|particular-calendars-navigator)\.spec\.ts/,
+            testMatch: /(diocesan-calendar|national-calendar|wider-region-calendar|admin-tests|sanctorale-editor|permission-pickers|particular-calendars-navigator|api-keys\/extending)\.spec\.ts/,
             use: {
                 ...devices['Desktop Chrome'],
                 storageState: 'e2e/.auth/user.json',
@@ -196,6 +199,12 @@ export default defineConfig({
             timeout: 60 * 1000,
             stdout: 'pipe',
             stderr: 'pipe',
+            // The public client key the pages must send (api-keys specs). A fixed,
+            // well-formed dummy: with the API's key switch off any key is let through.
+            // The frontend's dotenv is immutable, so this wins over any .env file.
+            env: {
+                LITCAL_CLIENT_KEY: process.env.LITCAL_CLIENT_KEY || 'litclient_test_' + 'e2e0'.repeat(16),
+            },
         },
     ],
 

@@ -5,6 +5,7 @@
  */
 
 import { escapeHtml } from './templates.js';
+import { withClientKey } from './apiKey.js';
 
 /**
  * Grade labels for display
@@ -79,7 +80,7 @@ async function fetchAvailableLocales() {
     try {
         // Public metadata endpoint - credentials explicitly omitted to avoid CORS error
         // (API returns Access-Control-Allow-Origin: * which is incompatible with credentials)
-        const response = await fetch(MetadataUrl, {
+        const response = await fetch(withClientKey(MetadataUrl), {
             headers: { 'Accept': 'application/json' },
             credentials: 'omit'
         });
@@ -158,7 +159,7 @@ async function fetchTemporaleEvents() {
             headers['Accept-Language'] = selectedLocale;
         }
 
-        const response = await fetch(TemporaleUrl, {
+        const response = await fetch(withClientKey(TemporaleUrl), {
             headers,
             credentials: 'include'
         });
