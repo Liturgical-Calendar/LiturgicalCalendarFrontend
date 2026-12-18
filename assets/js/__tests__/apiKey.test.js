@@ -64,23 +64,47 @@ describe('keyedRequest', () => {
         delete globalThis.BaseUrl;
     });
 
-    it('keeps method, headers and body', async () => {
+    it('keeps method, headers, credentials and the exact body', async () => {
         const req = new Request(`${BASE}/calendars`, {
             method: 'POST',
             headers: { 'X-Test': '1', 'Content-Type': 'application/json' },
+            credentials: 'include',
             body: '{"a":1}'
         });
-        const out = keyedRequest(req);
+        const out = await keyedRequest(req);
         expect(out).not.toBe(req);
         expect(out.url).toBe(`${BASE}/calendars?client_key=${K}`);
         expect(out.method).toBe('POST');
         expect(out.headers.get('X-Test')).toBe('1');
+        expect(out.credentials).toBe('include');
         expect(await out.text()).toBe('{"a":1}');
     });
-    it('returns the same request when no key applies', () => {
+    it('keys a bodyless GET', async () => {
+        const out = await keyedRequest(new Request(`${BASE}/calendars`));
+        expect(out.url).toBe(`${BASE}/calendars?client_key=${K}`);
+        expect(out.method).toBe('GET');
+    });
+    it('returns the same request when no key applies', async () => {
         const put = new Request(`${BASE}/calendars`, { method: 'PUT', body: 'x' });
-        expect(keyedRequest(put)).toBe(put);
+        expect(await keyedRequest(put)).toBe(put);
         const auth = new Request(`${BASE}/auth/me`);
-        expect(keyedRequest(auth)).toBe(auth);
+        expect(await keyedRequest(auth)).toBe(auth);
+    });
+});
+
+describe('withClientKey extras', () => {
+    afterEach(() => {
+        delete globalThis.ClientKey;
+        delete globalThis.BaseUrl;
+    });
+    it('accepts a URL object and returns a string', () => {
+        globalThis.ClientKey = K;
+        globalThis.BaseUrl = BASE;
+        expect(withClientKey(new URL(`${BASE}/calendars`))).toBe(`${BASE}/calendars?client_key=${K}`);
+    });
+    it('handles a base with a trailing slash', () => {
+        globalThis.ClientKey = K;
+        globalThis.BaseUrl = `${BASE}/`;
+        expect(withClientKey(`${BASE}/calendars`)).toBe(`${BASE}/calendars?client_key=${K}`);
     });
 });

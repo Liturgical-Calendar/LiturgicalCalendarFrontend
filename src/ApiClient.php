@@ -54,15 +54,7 @@ class ApiClient
      */
     public static function defaultApiKey(): ?string
     {
-        $value = getenv('LITCAL_API_KEY');
-        if (!is_string($value) || trim($value) === '') {
-            $value = $_ENV['LITCAL_API_KEY'] ?? null;
-        }
-        if (!is_string($value)) {
-            return null;
-        }
-        $value = trim($value);
-        return $value === '' ? null : $value;
+        return self::readEnv('LITCAL_API_KEY');
     }
 
     /**
@@ -71,9 +63,17 @@ class ApiClient
      */
     public static function defaultClientKey(): ?string
     {
-        $value = getenv('LITCAL_CLIENT_KEY');
+        return self::readEnv('LITCAL_CLIENT_KEY');
+    }
+
+    /**
+     * An environment value: getenv first, then $_ENV. Trimmed; empty means null.
+     */
+    private static function readEnv(string $name): ?string
+    {
+        $value = getenv($name);
         if (!is_string($value) || trim($value) === '') {
-            $value = $_ENV['LITCAL_CLIENT_KEY'] ?? null;
+            $value = $_ENV[$name] ?? null;
         }
         if (!is_string($value)) {
             return null;

@@ -12,14 +12,15 @@ const readClientKey = () => (typeof ClientKey !== 'undefined' ? ClientKey : null
 const readBaseUrl = () => (typeof BaseUrl !== 'undefined' ? BaseUrl : null);
 
 /**
- * @param {string} url
+ * @param {string|URL} url
  * @param {string} [method='GET']
  * @returns {string} the url with `client_key` added when the rule allows, otherwise the input unchanged
  */
-export function withClientKey(url, method = 'GET') {
+export function withClientKey(input, method = 'GET') {
+    const url = String(input);
     const key = readClientKey();
     const base = readBaseUrl();
-    if (!key || !base || typeof url !== 'string') {
+    if (!key || !base) {
         return url;
     }
     if (!KEYED_METHODS.includes(String(method).toUpperCase())) {
@@ -55,16 +56,19 @@ export function withClientKey(url, method = 'GET') {
 }
 
 /**
+ * Usage: `fetch(await keyedRequest(request))`.
+ *
+ * The body of a request that may carry one is buffered, because browsers reject or restrict stream bodies
+ * (Firefox and Safari throw; Chrome needs HTTP/2+).
+ *
  * @param {Request} request
- * @returns {Request} a new Request with the keyed url, or the same one when no key applies
+ * @returns {Promise<Request>} a new Request with the keyed url, or the same one when no key applies
  */
-export function keyedRequest(request) {
+export async function keyedRequest(request) {
     const keyed = withClientKey(request.url, request.method);
     if (keyed === request.url) {
         return request;
     }
-    // Copy the fields explicitly: `new Request(keyed, request)` drops some of them in some runtimes.
-    const hasBody = !['GET', 'HEAD'].includes(request.method) && request.body !== null;
     const init = {
         method: request.method,
         headers: request.headers,
@@ -78,9 +82,8 @@ export function keyedRequest(request) {
         keepalive: request.keepalive,
         signal: request.signal
     };
-    if (hasBody) {
-        init.body = request.body;
-        init.duplex = 'half';
+    if (!['GET', 'HEAD'].includes(request.method.toUpperCase())) {
+        init.body = await request.clone().arrayBuffer();
     }
     return new Request(keyed, init);
 }
