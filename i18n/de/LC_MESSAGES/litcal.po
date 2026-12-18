@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 21:41+0000\n"
-"PO-Revision-Date: 2026-12-18 21:41+0000\n"
+"PO-Revision-Date: 2026-12-18 23:44+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: German <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/de/>\n"
@@ -1422,10 +1422,8 @@ msgstr "Dashboard"
 
 #: layout/header.php:263 admin-dashboard.php:148 admin-statistics.php:36
 #: admin-statistics.php:46
-#, fuzzy
-#| msgid "Status"
 msgid "Statistics"
-msgstr "Status"
+msgstr "Statistiken"
 
 #: layout/header.php:280 includes/admin-blocks.php:19 admin-permissions.php:425
 #: permission-requests.php:295 temporale.php:24 temporale.php:37
@@ -4298,6 +4296,7 @@ msgstr ""
 #: admin-dashboard.php:150
 msgid "See how many websites and applications use the API, and how much"
 msgstr ""
+"Sieh dir an, wie viele Websites und Anwendungen die API nutzen und wie viel"
 
 #: admin-dashboard.php:203
 msgid "Access Requests to Review"
@@ -4602,114 +4601,106 @@ msgid ""
 "client key each component sends, and the applications that use it, with "
 "their requests."
 msgstr ""
+"Websites, die die API über die Browser-Komponenten nutzen, die anhand des "
+"Client-Schlüssels erfasst werden, den jede Komponente sendet, sowie die "
+"Anwendungen, die sie nutzen – inklusive ihrer Anfragen."
 
 #: admin-statistics.php:54
 msgid "Period"
-msgstr ""
+msgstr "Zeitraum"
 
 #: admin-statistics.php:56
-#, fuzzy
-#| msgid "Last Used"
 msgid "Last 7 days"
-msgstr "Zuletzt verwendet"
+msgstr "Letzte 7 Tage"
 
 #: admin-statistics.php:57
 msgid "Last 30 days"
-msgstr ""
+msgstr "Letzte 30 Tage"
 
 #: admin-statistics.php:58
 msgid "Last 90 days"
-msgstr ""
+msgstr "Letzte 90 Tage"
 
 #: admin-statistics.php:59
 msgid "Last 365 days"
-msgstr ""
+msgstr "Letzte 365 Tage"
 
 #: admin-statistics.php:73
 msgid "Websites per component"
-msgstr ""
+msgstr "Websites pro Komponente"
 
 #: admin-statistics.php:80
 msgid "Component"
-msgstr ""
+msgstr "Komponente"
 
 #: admin-statistics.php:81
-#, fuzzy
-#| msgid "Permissions"
 msgid "Versions"
-msgstr "Berechtigungen"
+msgstr "Versionen"
 
 #: admin-statistics.php:82 admin-statistics.php:129
-#, fuzzy
-#| msgid "Website"
 msgid "Websites"
-msgstr "Webseite"
+msgstr "Websites"
 
 #: admin-statistics.php:83
-#, fuzzy
-#| msgid "Action"
 msgid "Active"
-msgstr "Aktion"
+msgstr "Aktiv"
 
 #: admin-statistics.php:84
 msgid "New"
-msgstr ""
+msgstr "Neu"
 
 #: admin-statistics.php:85 admin-statistics.php:110
-#, fuzzy
-#| msgid "Requested"
 msgid "Requests"
-msgstr "Angefordert"
+msgstr "Anfragen"
 
 #: admin-statistics.php:86
-#, fuzzy
-#| msgid "client key"
 msgid "Active keys"
-msgstr "Client-Schlüssel"
+msgstr "Aktive Schlüssel"
 
 #: admin-statistics.php:94
 msgid ""
 "A website that uses several components is counted under each of them, so the "
 "rows can add up to more than the total."
 msgstr ""
+"Eine Website, die mehrere Komponenten nutzt, wird bei jeder von ihnen "
+"mitgezählt, sodass die Zeilen mehr ergeben können als das Gesamt."
 
 #: admin-statistics.php:95
 msgid ""
 "Request counts are collected only when the API has Redis. Without it, a "
 "website is active only under the component of the last key it used."
 msgstr ""
+"Anzahl der Anfragen wird nur dann erfasst, wenn die API über Redis verfügt. "
+"Ohne Redis ist eine Website nur unter der Komponente aktiv, die der letzte "
+"Schlüssel verwendet hat."
 
 #: admin-statistics.php:109
 msgid "Owner"
-msgstr ""
+msgstr "Inhaber:in"
 
 #: admin-statistics.php:111
-#, fuzzy
-#| msgid "Last Used"
 msgid "Last used"
 msgstr "Zuletzt verwendet"
 
 #: admin-statistics.php:130
 msgid "Active in the period"
-msgstr ""
+msgstr "Im Zeitraum aktiv"
 
 #: admin-statistics.php:131
 msgid "New in the period"
-msgstr ""
+msgstr "Neu im Zeitraum"
 
 #: admin-statistics.php:132
 msgid "Blocked"
-msgstr ""
+msgstr "Blockiert"
 
 #: admin-statistics.php:133
 msgid "Website requests in the period"
-msgstr ""
+msgstr "Website-Anfragen im Zeitraum"
 
 #: admin-statistics.php:134
-#, fuzzy
-#| msgid "No API keys generated yet."
 msgid "No client keys have been minted yet."
-msgstr "Noch keine API-Schlüssel generiert."
+msgstr "Bisher wurden noch keine Client-Schlüssel ausgegeben."
 
 #: admin-statistics.php:135 developer-dashboard.php:302
 msgid "Never"
@@ -4717,13 +4708,11 @@ msgstr "Nie"
 
 #: admin-statistics.php:136
 msgid "System"
-msgstr ""
+msgstr "System"
 
 #: admin-statistics.php:137
-#, fuzzy
-#| msgid "No applications found."
 msgid "No applications yet."
-msgstr "Keine Anwendungen gefunden."
+msgstr "Noch keine Bewerbungen."
 
 #. translators: %1$s subscription requests, %2$s requests made without a key, %3$s requests made with a deleted key (all counts)
 #: admin-statistics.php:139
@@ -4732,13 +4721,14 @@ msgid ""
 "Also %1$s subscription requests, %2$s without a key and %3$s from deleted "
 "keys."
 msgstr ""
+"Enthält auch %1$s-Abonnementanfragen, %2$s ohne Schlüssel und %3$s von "
+"gelöschten Schlüsseln."
 
 #. translators: %s is the error reported by the API or the browser
 #: admin-statistics.php:144
-#, fuzzy, php-format
-#| msgid "Could not load locales: %s"
+#, php-format
 msgid "Could not load statistics: %s"
-msgstr "Locales konnten nicht geladen werden: %s"
+msgstr "Statistiken konnten nicht geladen werden: %s"
 
 #: change-requests.php:56
 msgid ""
