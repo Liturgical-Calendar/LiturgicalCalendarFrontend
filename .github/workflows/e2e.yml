@@ -101,6 +101,7 @@ jobs:
   changes:
     name: Detect frontend changes
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       # paths-filter has no checkout to diff against, so it reads the PR's file
       # list from the API. Without this the step 403s and the gate never resolves.
@@ -128,7 +129,9 @@ jobs:
           base=https://raw.githubusercontent.com/Liturgical-Calendar/LiturgicalCalendarAPI/development/scripts
           supported=true
           for script in mint-official-key.php mint-client-key.php; do
-            code=$(curl -sS -o "$RUNNER_TEMP/$script" -w '%{http_code}' "$base/$script" || echo 000)
+            # curl prints 000 itself when it cannot connect; `|| true` keeps that from becoming 000000.
+            code=$(curl -sS --retry 2 --max-time 20 -o "$RUNNER_TEMP/$script" -w '%{http_code}' "$base/$script" || true)
+            code=${code:-000}
             if [ "$code" = 200 ]; then
               grep -q -- '--if-absent' "$RUNNER_TEMP/$script" || supported=false
             elif [ "$code" = 404 ]; then
