@@ -426,6 +426,13 @@ services:
       # rather than ${VAR:-999999} on purpose: the seeded .env carries the
       # production default of 10, which compose substitution would otherwise win.
       UNAUTHENTICATED_RATE_LIMIT: "999999"
+      # The same, for requests carrying a valid client key. Once litcal-keys has registered the
+      # pages' client key, every page read the suite makes counts against these instead, and their
+      # defaults (300 per IP, 5000 per website, per hour) run out partway through a run: the pages
+      # then get 429 and render nothing. Subscriptions (ICS without a key) have their own bucket.
+      CLIENT_KEY_PER_IP_LIMIT: "999999"
+      CLIENT_KEY_PER_SITE_LIMIT: "999999"
+      SUBSCRIPTION_RATE_LIMIT: "999999"
       # Source-data write mode (LiturgicalCalendarAPI #902). `false` — the default —
       # writes /data, /decrees and /tests edits straight to disk, which is what every
       # e2e project except `rbac-queue` asserts. Set to `true` in .env to put the stack
