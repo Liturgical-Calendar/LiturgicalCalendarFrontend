@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 20:50+0000\n"
-"PO-Revision-Date: 2026-12-15 22:40+0000\n"
+"PO-Revision-Date: 2026-12-18 21:41+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: German <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/de/>\n"
@@ -162,10 +162,10 @@ msgstr "Pfad-Builder"
 #, php-format
 msgid "Requests to the API need a key. Get one from the %1$s."
 msgstr ""
+"Anforderungen an die API brauchen einen Schlüssel. Holen Sie sich einen von "
+"der %1$s."
 
 #: index.php:126
-#, fuzzy
-#| msgid "Developer Dashboard"
 msgid "developer dashboard"
 msgstr "Entwickler-Dashboard"
 
@@ -4653,12 +4653,12 @@ msgid ""
 "A %1$s is secret. Use it in servers and scripts, and send it in the %2$s "
 "header."
 msgstr ""
+"Ein %1$s ist geheim. Verwenden Sie ihn in Servern und Skripten und senden "
+"Sie ihn im %2$s-Header."
 
 #: developer-dashboard.php:64
-#, fuzzy
-#| msgid "Project website"
 msgid "project key"
-msgstr "Projekt-Website"
+msgstr "Projekt-Schlüssel"
 
 #. translators: %1$s is the term "client key", in bold; %2$s is the query parameter name client_key, which must not be translated
 #: developer-dashboard.php:71
@@ -4667,18 +4667,17 @@ msgid ""
 "A %1$s is public. Use it in code that runs in a web page, and send it as the "
 "%2$s parameter. The component libraries carry one already."
 msgstr ""
+"Ein %1$s ist öffentlich. Verwenden Sie ihn in Code, der in einer Web-Seite "
+"läuft, und senden Sie ihn als den %2$s-Parameter. Die Component Libraries "
+"haben bereits einen."
 
 #: developer-dashboard.php:72
-#, fuzzy
-#| msgid "Event key"
 msgid "client key"
-msgstr "Ereignisschlüssel"
+msgstr "Client-Schlüssel"
 
 #: developer-dashboard.php:76
-#, fuzzy
-#| msgid "Calendar subscription"
 msgid "Calendar subscriptions need no key."
-msgstr "Kalenderabonnement"
+msgstr "Kalenderabonnements brauchen keinen Schlüssel."
 
 #: developer-dashboard.php:84
 msgid "My Applications"
