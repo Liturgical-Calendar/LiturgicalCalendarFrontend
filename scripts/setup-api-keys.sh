@@ -138,6 +138,19 @@ check_frontend_hides_dotfiles() {
     fi
 }
 
+# docker compose prefers a variable exported in the shell to the one in .env, so a key exported
+# under one of these names (a staging system key, say) would reach the local containers in place of
+# the generated one. Stop while that is so.
+for entry in "${KEYS[@]}"; do
+    IFS=: read -r key _ <<< "$entry"
+    exported="${!key:-}"
+    if [ -n "$exported" ] && [ "$exported" != "$(read_env_value "$COMPOSE_ENV" "$key")" ]; then
+        echo "Error: this shell exports ${key} with a value that differs from .env's, and docker compose would use it." >&2
+        echo "Unset it (keep a staging key under another name, such as LITCAL_STAGING_API_KEY), then run this again." >&2
+        exit 1
+    fi
+done
+
 # Only a run that writes a key needs the check: one that finds every key in place goes on, so the
 # rest of the setup is not held up by a frontend that cannot answer.
 for entry in "${KEYS[@]}"; do

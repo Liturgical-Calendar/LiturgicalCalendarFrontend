@@ -71,7 +71,9 @@ The switch is off by default. To turn it on locally, set `REQUIRE_API_KEY=true` 
 `docker compose up -d --force-recreate litcal-api`; `GET /health` then reports `"required": true` under `api_keys`.
 
 These keys are valid in the local stack only. To call the staging API from a local machine you need a system key minted
-for that purpose; keep it outside the repositories, never in a committed file.
+for that purpose; keep it outside the repositories, never in a committed file. Do not export it as `LITCAL_API_KEY` (or
+any of the stack's key names) in a shell that runs `docker compose`: compose prefers an exported variable to `.env`, so the
+local containers would get it. Use another name, such as `LITCAL_STAGING_API_KEY`.
 
 ## Production Deployment
 

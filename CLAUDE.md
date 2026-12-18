@@ -601,8 +601,11 @@ The stack makes its own test keys, so it works with the API's `REQUIRE_API_KEY` 
 - The healthcheck of `litcal-api` is `GET /health`, which stays open with the switch on (when a keyless `/calendars`
   answers 401) and fails only when the database is unreachable.
 - These are test keys for this stack's database only. Calling **staging** from a local machine needs a system key
-  minted on staging for that purpose; keep it outside the repositories (an exported variable or an untracked env
-  file of your own), never in a committed file.
+  minted on staging for that purpose; keep it outside the repositories (an untracked env file of your own, or a
+  variable with a name of its own such as `LITCAL_STAGING_API_KEY`), never in a committed file. Never export it as
+  `LITCAL_API_KEY` or another of the stack's key names in a shell that runs `docker compose`: compose prefers an
+  exported variable to `.env`, so the local containers would get it. `setup-api-keys.sh` stops while one is exported
+  with a value different from `.env`'s.
 
 ### Single-file bind-mount inode-pinning gotcha
 
