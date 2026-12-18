@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 08:24+0000\n"
+"POT-Creation-Date: 2026-12-18 20:50+0000\n"
 "PO-Revision-Date: 2026-12-15 23:41+0000\n"
 "Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Hungarian <https://translate.johnromanodorazio.com/projects/"
@@ -136,7 +136,7 @@ msgstr "Általános római naptár"
 #: admin-permissions.php:40 admin-tests.php:48 permission-requests.php:36
 #: admin-applications.php:34 admin-dashboard.php:40 admin-users.php:34
 #: admin-locales.php:39 admin-changes.php:46 change-requests.php:38
-#: developer-dashboard.php:35 temporale.php:25 sanctorale.php:61
+#: developer-dashboard.php:38 temporale.php:25 sanctorale.php:61
 #: user-profile.php:24
 msgid "Catholic Liturgical Calendar"
 msgstr "Katolikus liturgikus naptár"
@@ -151,7 +151,19 @@ msgstr "API %1$s végpont"
 msgid "Path builder"
 msgstr "Útvonal készítő"
 
-#: index.php:122
+#. translators: %1$s is a link to the developer dashboard, with the text "developer dashboard"
+#: index.php:125
+#, php-format
+msgid "Requests to the API need a key. Get one from the %1$s."
+msgstr ""
+
+#: index.php:126
+#, fuzzy
+#| msgid "Developer Dashboard"
+msgid "developer dashboard"
+msgstr "Fejlesztői Irányítópult"
+
+#: index.php:133
 msgid ""
 "URL of the API request based on selected options. The button is set to the "
 "same URL, click on it to see results."
@@ -159,11 +171,11 @@ msgstr ""
 "Az API kérés URL-je a kiválasztott lehetőségek alapján. A gomb ugyanahhoz az "
 "URL-hez van beállítva, kattints rá, hogy lásd az eredményeket."
 
-#: index.php:132 index.php:139
+#: index.php:143 index.php:150
 msgid "Liturgical Calendar Validator"
 msgstr "Liturgikus naptár érvényesítő"
 
-#: index.php:138
+#: index.php:149
 msgid ""
 "In order to verify that the liturgical data produced by the API is correct, "
 "there is a Unit Test interface that can run predefined tests against the "
@@ -175,7 +187,7 @@ msgstr ""
 "teszteket futtathat az API által előállított JSON válaszok ellen 1970-től a "
 "jelenlegi évtől számított 25 évig."
 
-#: index.php:143
+#: index.php:154
 #, php-format
 msgid ""
 "The unit tests are defined in the %s folder in the Liturgical Calendar API "
@@ -184,28 +196,28 @@ msgstr ""
 "Az egység tesztek a Liturgikus Naptár API repozitórium %s mappájában vannak "
 "meghatározva."
 
-#: index.php:147
+#: index.php:158
 #, php-format
 msgid "The unit test interface is curated in a repository of its own: %s."
 msgstr "Az egység teszt felület saját repozitóriumában van: %s."
 
-#: index.php:156
+#: index.php:167
 msgid "Translation Tool"
 msgstr "Fordítási eszköz"
 
-#: index.php:162 index.php:165
+#: index.php:173 index.php:176
 msgid "Translations status"
 msgstr "Fordítási állapot"
 
-#: index.php:173
+#: index.php:184
 msgid "Open API Schema"
 msgstr "Nyílt API séma"
 
-#: index.php:176
+#: index.php:187
 msgid "Swagger / Open API Documentation"
 msgstr "Swagger / Nyílt API dokumentáció"
 
-#: index.php:178
+#: index.php:189
 msgid ""
 "All of the available API routes with their supported methods, parameters, "
 "content types and responses are described here."
@@ -214,11 +226,11 @@ msgstr ""
 "paraméterekkel, tartalomtípusokkal és válaszokkal itt van leírva."
 
 #. translators: card header for Easter calculation tool
-#: index.php:185 usage.php:302
+#: index.php:196 usage.php:302
 msgid "Calculation of the Dates of Easter"
 msgstr "A húsvéti időpontok kiszámítása"
 
-#: index.php:190
+#: index.php:201
 msgid ""
 "A simple API endpoint that returns data about the Dates of Easter, both "
 "Gregorian and Julian, from 1583 (year of the adoption of the Gregorian "
@@ -234,11 +246,11 @@ msgstr ""
 "Jones/Butcher algoritmus, a Julián húsvétot (amit az ortodox egyházak "
 "tartanak) pedig a Meeus algoritmus PHP-s adaptációjával."
 
-#: index.php:195
+#: index.php:216
 msgid "Dates of Easter API endpoint"
 msgstr "Húsvét dátumai API végpont"
 
-#: index.php:197
+#: index.php:220
 msgid ""
 "Currently the data can be requested with almost any localization. In any "
 "case, since the API returns a UNIX timestamp for each date of Easter, "
@@ -1322,7 +1334,7 @@ msgstr "Értesítések"
 #: admin-applications.php:163 admin-applications.php:228 admin-users.php:70
 #: admin-users.php:85 admin-users.php:151 admin-changes.php:156
 #: admin-changes.php:165 admin-changes.php:174 admin-changes.php:183
-#: change-requests.php:75 developer-dashboard.php:68 temporale.php:59
+#: change-requests.php:75 developer-dashboard.php:94 temporale.php:59
 #: temporale.php:147
 msgid "Loading..."
 msgstr "Betöltés..."
@@ -1427,72 +1439,72 @@ msgstr "Dokumentáció"
 msgid "Examples of Usage"
 msgstr "Használati példák"
 
-#: layout/footer.php:92
+#: layout/footer.php:94
 msgid "No pending requests"
 msgstr "Nincsenek függőben lévő kérések"
 
-#: layout/footer.php:93
+#: layout/footer.php:95
 msgid "No new notifications"
 msgstr "Nincsenek új értesítések"
 
-#: layout/footer.php:94
+#: layout/footer.php:96
 msgid "Could not load notifications"
 msgstr "Értesítések betöltése nem sikerült"
 
-#: layout/footer.php:95
+#: layout/footer.php:97
 msgid "Just now"
 msgstr "Épp most"
 
-#: layout/footer.php:96 admin-permissions.php:503
+#: layout/footer.php:98 admin-permissions.php:503
 msgid "Requested"
 msgstr "Kérve"
 
-#: layout/footer.php:97
+#: layout/footer.php:99
 msgid "Requested access"
 msgstr "Hozzáférési kérelem"
 
-#: layout/footer.php:98
+#: layout/footer.php:100
 msgid "Your request was approved"
 msgstr "Kérelmed jóváhagyva"
 
-#: layout/footer.php:99
+#: layout/footer.php:101
 msgid "Your request was rejected"
 msgstr "Kérelmed elutasítva"
 
-#: layout/footer.php:100
+#: layout/footer.php:102
 msgid "Your access was revoked"
 msgstr "Hozzáférésed visszavonva"
 
-#: layout/footer.php:101
+#: layout/footer.php:103
 msgid "Request access to start using the system"
 msgstr "Kérj hozzáférést a rendszer használatának megkezdéséhez"
 
-#: layout/footer.php:102
+#: layout/footer.php:104
 msgid "Get started"
 msgstr "Kezdjük el"
 
-#: layout/footer.php:106
+#: layout/footer.php:108
 msgid "Your change request was approved"
 msgstr "A módosítási kérelmed jóváhagyásra került"
 
-#: layout/footer.php:107
+#: layout/footer.php:109
 msgid "Your change request was rejected"
 msgstr "A módosítási kérelmed elutasításra került"
 
-#: layout/footer.php:108
+#: layout/footer.php:110
 msgid "Your change request was published"
 msgstr "A módosítási kérelmet közzétették"
 
-#: layout/footer.php:109
+#: layout/footer.php:111
 msgid "Your change request was closed without merging"
 msgstr "A módosítási kérelmet egyesítés nélkül zárták le"
 
-#: layout/footer.php:110
+#: layout/footer.php:112
 #, php-format
 msgid "Pull request #%1$d"
 msgstr "Pull request #%1$d"
 
-#: layout/footer.php:112
+#: layout/footer.php:114
 #, php-format
 msgid "Change request: %1$s (files: %2$d)"
 msgstr "Módosítási kérelem: %1$s (fájlok: %2$d)"
@@ -1530,8 +1542,8 @@ msgstr "Emlékezz rám"
 #: admin-decrees.php:629 admin-permissions.php:341 admin-permissions.php:367
 #: admin-tests.php:269 admin-tests.php:296 admin-tests.php:323
 #: admin-applications.php:207 admin-users.php:112 admin-changes.php:233
-#: developer-dashboard.php:134 developer-dashboard.php:183
-#: developer-dashboard.php:246 sanctorale.php:169 sanctorale.php:322
+#: developer-dashboard.php:160 developer-dashboard.php:209
+#: developer-dashboard.php:272 sanctorale.php:169 sanctorale.php:322
 msgid "Cancel"
 msgstr "Mégse"
 
@@ -2517,13 +2529,13 @@ msgstr "Még nincs létrehozva"
 
 #. translators: screen reader text of the filled status dot of a calendar that exists
 #: includes/messages.php:445 admin-applications.php:242
-#: developer-dashboard.php:279
+#: developer-dashboard.php:305
 msgid "Created"
 msgstr "Létrehozva"
 
 #. translators: navigator action button - open an existing calendar in its form
 #: includes/messages.php:447 includes/admin-blocks.php:98 admin-decrees.php:711
-#: admin-tests.php:357 developer-dashboard.php:269 sanctorale.php:320
+#: admin-tests.php:357 developer-dashboard.php:295 sanctorale.php:320
 msgid "Edit"
 msgstr "Szerkesztés"
 
@@ -2668,8 +2680,8 @@ msgstr "Irányítsd a liturgiai pontossági teszteket"
 #: admin-permissions.php:294 admin-permissions.php:359 admin-tests.php:141
 #: admin-tests.php:288 admin-tests.php:315 admin-applications.php:184
 #: admin-users.php:104 admin-locales.php:93 admin-changes.php:210
-#: change-requests.php:97 change-requests.php:104 developer-dashboard.php:84
-#: developer-dashboard.php:154 developer-dashboard.php:239 temporale.php:163
+#: change-requests.php:97 change-requests.php:104 developer-dashboard.php:110
+#: developer-dashboard.php:180 developer-dashboard.php:265 temporale.php:163
 #: temporale.php:186 sanctorale.php:160
 msgid "Close"
 msgstr "Bezárás"
@@ -2718,7 +2730,7 @@ msgstr "Javasolt módosítások"
 #: admin-permissions.php:510 permission-requests.php:317
 #: admin-applications.php:68 admin-applications.php:108
 #: admin-applications.php:251 admin-changes.php:88 admin-changes.php:128
-#: developer-dashboard.php:304
+#: developer-dashboard.php:330
 msgid "Approved"
 msgstr "Jóváhagyott"
 
@@ -2726,7 +2738,7 @@ msgstr "Jóváhagyott"
 #: admin-permissions.php:511 permission-requests.php:318
 #: admin-applications.php:79 admin-applications.php:114
 #: admin-applications.php:252 admin-changes.php:99 admin-changes.php:134
-#: developer-dashboard.php:305
+#: developer-dashboard.php:331
 msgid "Rejected"
 msgstr "Elutasított"
 
@@ -2955,7 +2967,7 @@ msgid "Since year"
 msgstr "Kezdő év"
 
 #: admin-decrees.php:258 admin-tests.php:214 admin-applications.php:240
-#: developer-dashboard.php:98
+#: developer-dashboard.php:124
 msgid "Description"
 msgstr "Leírás"
 
@@ -3092,7 +3104,7 @@ msgstr "Szentírási olvasmányok"
 msgid "Add readings for locale"
 msgstr "Olvasmányok hozzáadása a nyelvhez"
 
-#: admin-decrees.php:605 admin-tests.php:272 developer-dashboard.php:323
+#: admin-decrees.php:605 admin-tests.php:272 developer-dashboard.php:349
 #: sanctorale.php:172 sanctorale.php:321
 msgid "Save"
 msgstr "Mentés"
@@ -3102,7 +3114,7 @@ msgid "Delete Decree"
 msgstr "Határozat törlése"
 
 #: admin-decrees.php:632 admin-decrees.php:712 admin-tests.php:326
-#: admin-tests.php:358 developer-dashboard.php:249 developer-dashboard.php:270
+#: admin-tests.php:358 developer-dashboard.php:275 developer-dashboard.php:296
 #: sanctorale.php:166 sanctorale.php:323
 msgid "Delete"
 msgstr "Törlés"
@@ -3444,14 +3456,14 @@ msgstr "Hozzáférési Kérelmek"
 #: admin-permissions.php:171 admin-permissions.php:509
 #: permission-requests.php:316 admin-applications.php:57
 #: admin-applications.php:101 admin-applications.php:250
-#: developer-dashboard.php:303
+#: developer-dashboard.php:329
 msgid "Pending"
 msgstr "Függőben"
 
 #: admin-permissions.php:192 admin-permissions.php:512
 #: permission-requests.php:319 admin-applications.php:90
 #: admin-applications.php:120 admin-applications.php:253
-#: developer-dashboard.php:306
+#: developer-dashboard.php:332
 msgid "Revoked"
 msgstr "Visszavonva"
 
@@ -3481,7 +3493,7 @@ msgid "Reject"
 msgstr "Elutasít"
 
 #: admin-permissions.php:269 admin-permissions.php:411
-#: admin-applications.php:213 developer-dashboard.php:271
+#: admin-applications.php:213 developer-dashboard.php:297
 msgid "Revoke"
 msgstr "Visszavon"
 
@@ -3780,8 +3792,8 @@ msgstr "Tesztek"
 msgid "Event"
 msgstr "Esemény"
 
-#: admin-tests.php:120 admin-tests.php:150 developer-dashboard.php:166
-#: developer-dashboard.php:273
+#: admin-tests.php:120 admin-tests.php:150 developer-dashboard.php:192
+#: developer-dashboard.php:299
 msgid "Scope"
 msgstr "Hatókör"
 
@@ -4012,7 +4024,7 @@ msgid "Any relevant credentials or references..."
 msgstr "Bármilyen releváns hitelesítő adat vagy referencia..."
 
 #: permission-requests.php:185 permission-requests.php:221
-#: developer-dashboard.php:138 developer-dashboard.php:322
+#: developer-dashboard.php:164 developer-dashboard.php:348
 msgid "Submit Request"
 msgstr "Kérelem benyújtása"
 
@@ -4154,11 +4166,11 @@ msgstr "Az alkalmazás elutasítva."
 msgid "Application revoked."
 msgstr "Az alkalmazás visszavonva."
 
-#: admin-applications.php:239 developer-dashboard.php:265
+#: admin-applications.php:239 developer-dashboard.php:291
 msgid "Application"
 msgstr "Alkalmazás"
 
-#: admin-applications.php:241 developer-dashboard.php:299
+#: admin-applications.php:241 developer-dashboard.php:325
 msgid "Website"
 msgstr "Weboldal"
 
@@ -4170,13 +4182,13 @@ msgstr "Átnézve"
 msgid "Requested Scope"
 msgstr "Kért hatókör"
 
-#: admin-applications.php:256 developer-dashboard.php:115
-#: developer-dashboard.php:168 developer-dashboard.php:316
+#: admin-applications.php:256 developer-dashboard.php:141
+#: developer-dashboard.php:194 developer-dashboard.php:342
 msgid "Read-only"
 msgstr "Csak olvasható"
 
-#: admin-applications.php:257 developer-dashboard.php:122
-#: developer-dashboard.php:317
+#: admin-applications.php:257 developer-dashboard.php:148
+#: developer-dashboard.php:343
 msgid "Read & Write"
 msgstr "Olvasás és írás"
 
@@ -4576,11 +4588,11 @@ msgid ""
 msgstr ""
 "Ez a változtatási kérelem már nem vonható vissza — lehet, hogy már átnézték."
 
-#: developer-dashboard.php:34 developer-dashboard.php:47 user-profile.php:257
+#: developer-dashboard.php:37 developer-dashboard.php:50 user-profile.php:257
 msgid "Developer Dashboard"
 msgstr "Fejlesztői Irányítópult"
 
-#: developer-dashboard.php:51
+#: developer-dashboard.php:54
 msgid ""
 "Register applications and manage API keys for accessing the Liturgical "
 "Calendar API."
@@ -4588,52 +4600,86 @@ msgstr ""
 "Alkalmazások regisztrálása és API kulcsok kezelése a Liturgikus Naptár API "
 "eléréséhez."
 
-#: developer-dashboard.php:58
+#. translators: %1$s is the term "project key", in bold; %2$s is the HTTP header name X-Api-Key, which must not be translated
+#: developer-dashboard.php:63
+#, php-format
+msgid ""
+"A %1$s is secret. Use it in servers and scripts, and send it in the %2$s "
+"header."
+msgstr ""
+
+#: developer-dashboard.php:64
+#, fuzzy
+#| msgid "Project website"
+msgid "project key"
+msgstr "Projekt weboldala"
+
+#. translators: %1$s is the term "client key", in bold; %2$s is the query parameter name client_key, which must not be translated
+#: developer-dashboard.php:71
+#, php-format
+msgid ""
+"A %1$s is public. Use it in code that runs in a web page, and send it as the "
+"%2$s parameter. The component libraries carry one already."
+msgstr ""
+
+#: developer-dashboard.php:72
+#, fuzzy
+#| msgid "Event key"
+msgid "client key"
+msgstr "Esemény kulcs"
+
+#: developer-dashboard.php:76
+#, fuzzy
+#| msgid "Calendar subscription"
+msgid "Calendar subscriptions need no key."
+msgstr "Naptár előfizetés"
+
+#: developer-dashboard.php:84
 msgid "My Applications"
 msgstr "Saját Alkalmazások"
 
-#: developer-dashboard.php:61 developer-dashboard.php:82
-#: developer-dashboard.php:297
+#: developer-dashboard.php:87 developer-dashboard.php:108
+#: developer-dashboard.php:323
 msgid "New Application"
 msgstr "Új Alkalmazás"
 
-#: developer-dashboard.php:70
+#: developer-dashboard.php:96
 msgid "Loading applications..."
 msgstr "Alkalmazások betöltése..."
 
-#: developer-dashboard.php:91
+#: developer-dashboard.php:117
 msgid "Application Name"
 msgstr "Alkalmazás neve"
 
-#: developer-dashboard.php:95
+#: developer-dashboard.php:121
 msgid "A descriptive name for your application."
 msgstr "Egy leíró név az alkalmazásod számára."
 
-#: developer-dashboard.php:100
+#: developer-dashboard.php:126
 msgid "Optional description of what your application does."
 msgstr "Opcionális leírás arról, hogy mit csinál az alkalmazásod."
 
-#: developer-dashboard.php:103
+#: developer-dashboard.php:129
 msgid "Website URL"
 msgstr "Weboldal URL"
 
-#: developer-dashboard.php:105
+#: developer-dashboard.php:131
 msgid "Optional URL to your application or project."
 msgstr "Opcionális URL az alkalmazásodhoz vagy projekthez."
 
-#: developer-dashboard.php:109 developer-dashboard.php:315
+#: developer-dashboard.php:135 developer-dashboard.php:341
 msgid "Access Scope"
 msgstr "Hozzáférési Szint"
 
-#: developer-dashboard.php:116 developer-dashboard.php:318
+#: developer-dashboard.php:142 developer-dashboard.php:344
 msgid "Can only read calendar data"
 msgstr "Csak naptáradatok olvasása"
 
-#: developer-dashboard.php:123 developer-dashboard.php:319
+#: developer-dashboard.php:149 developer-dashboard.php:345
 msgid "Can read and modify calendar data"
 msgstr "Naptáradatok olvasása és módosítása"
 
-#: developer-dashboard.php:127
+#: developer-dashboard.php:153
 msgid ""
 "Choose the level of access your application needs. This cannot be changed "
 "after approval."
@@ -4641,137 +4687,137 @@ msgstr ""
 "Válaszd ki, hogy milyen szintű hozzáférésre van szüksége az alkalmazásodnak. "
 "Ez az engedélyezés után nem módosítható."
 
-#: developer-dashboard.php:152
+#: developer-dashboard.php:178
 msgid "Generate API Key"
 msgstr "API Kulcs Generálása"
 
-#: developer-dashboard.php:160
+#: developer-dashboard.php:186
 msgid "Key Name"
 msgstr "Kulcs Neve"
 
-#: developer-dashboard.php:162
+#: developer-dashboard.php:188
 msgid "e.g., Production, Development"
 msgstr "pl.: Production, Fejlesztés"
 
-#: developer-dashboard.php:163
+#: developer-dashboard.php:189
 msgid "Optional name to identify this key."
 msgstr "Opcionális név a kulcs azonosításához."
 
-#: developer-dashboard.php:169
+#: developer-dashboard.php:195
 msgid "Read and Write"
 msgstr "Olvasás és írás"
 
-#: developer-dashboard.php:172
+#: developer-dashboard.php:198
 msgid ""
 "Read-only keys can only access public endpoints. Write keys can modify data."
 msgstr ""
 "Az olvasási kulcsok csak nyilvános végpontokhoz férhetnek hozzá. Az írási "
 "kulcsok módosítani tudják az adatokat."
 
-#: developer-dashboard.php:176
+#: developer-dashboard.php:202
 msgid "Expiration Date"
 msgstr "Lejárati dátum"
 
-#: developer-dashboard.php:178
+#: developer-dashboard.php:204
 msgid "Optional. Leave empty for a key that never expires."
 msgstr ""
 "Opcionális. Hagyja üresen, ha azt szeretné, hogy a kulcs örökké érvényes "
 "legyen."
 
-#: developer-dashboard.php:186 developer-dashboard.php:268
+#: developer-dashboard.php:212 developer-dashboard.php:294
 msgid "Generate Key"
 msgstr "Kulcs generálása"
 
-#: developer-dashboard.php:199
+#: developer-dashboard.php:225
 msgid "API Key Generated"
 msgstr "API kulcs generálva"
 
-#: developer-dashboard.php:205
+#: developer-dashboard.php:231
 msgid "Important:"
 msgstr "Fontos:"
 
-#: developer-dashboard.php:206
+#: developer-dashboard.php:232
 msgid "Copy this key now. For security reasons, it will not be shown again."
 msgstr ""
 "Most másolja le ezt a kulcsot. Biztonsági okokból többször nem lesz látható."
 
-#: developer-dashboard.php:209
+#: developer-dashboard.php:235
 msgid "Your API Key:"
 msgstr "Az Ön API kulcsa:"
 
-#: developer-dashboard.php:212
+#: developer-dashboard.php:238
 msgid "Copy to clipboard"
 msgstr "Másolás vágólapra"
 
-#: developer-dashboard.php:218
+#: developer-dashboard.php:244
 msgid "API key copied to clipboard!"
 msgstr "API kulcs a vágólapra másolva!"
 
-#: developer-dashboard.php:223
+#: developer-dashboard.php:249
 msgid "Done"
 msgstr "Kész"
 
-#: developer-dashboard.php:236
+#: developer-dashboard.php:262
 msgid "Confirm Delete"
 msgstr "Törlés megerősítése"
 
-#: developer-dashboard.php:242
+#: developer-dashboard.php:268
 msgid "Are you sure you want to delete this item?"
 msgstr "Biztosan törölni szeretné ezt az elemet?"
 
-#: developer-dashboard.php:243
+#: developer-dashboard.php:269
 msgid "This action cannot be undone."
 msgstr "Ez a művelet nem vonható vissza."
 
-#: developer-dashboard.php:263
+#: developer-dashboard.php:289
 msgid "You have not registered any applications yet."
 msgstr "Még nem regisztráltál alkalmazásokat."
 
-#: developer-dashboard.php:264
+#: developer-dashboard.php:290
 msgid "Create your first application to get started."
 msgstr "Hozd létre az első alkalmazásodat a kezdéshez."
 
-#: developer-dashboard.php:266
+#: developer-dashboard.php:292
 msgid "API Keys"
 msgstr "API kulcsok"
 
-#: developer-dashboard.php:267
+#: developer-dashboard.php:293
 msgid "No API keys generated yet."
 msgstr "Még nem lett API kulcs generálva."
 
-#: developer-dashboard.php:272
+#: developer-dashboard.php:298
 msgid "Rotate"
 msgstr "Forgatás"
 
-#: developer-dashboard.php:274
+#: developer-dashboard.php:300
 msgid "Rate Limit"
 msgstr "Korlát"
 
-#: developer-dashboard.php:275
+#: developer-dashboard.php:301
 msgid "Expires"
 msgstr "Lejárat"
 
-#: developer-dashboard.php:276
+#: developer-dashboard.php:302
 msgid "Never"
 msgstr "Soha"
 
-#: developer-dashboard.php:277
+#: developer-dashboard.php:303
 msgid "Last Used"
 msgstr "Utoljára használt"
 
-#: developer-dashboard.php:278
+#: developer-dashboard.php:304
 msgid "Never used"
 msgstr "Soha nem használt"
 
-#: developer-dashboard.php:280
+#: developer-dashboard.php:306
 msgid "keys"
 msgstr "kulcsok"
 
-#: developer-dashboard.php:281
+#: developer-dashboard.php:307
 msgid "key"
 msgstr "kulcs"
 
-#: developer-dashboard.php:282
+#: developer-dashboard.php:308
 #, php-format
 msgid ""
 "Are you sure you want to delete the application \"%1$s\"? This will also "
@@ -4780,7 +4826,7 @@ msgstr ""
 "Biztosan törölni szeretnéd az alkalmazást, a(z) \"%1$s\"? Ez az összes "
 "kapcsolódó API kulcs visszavonását is eredményezi."
 
-#: developer-dashboard.php:283
+#: developer-dashboard.php:309
 msgid ""
 "Are you sure you want to revoke this API key? Applications using this key "
 "will no longer be able to authenticate."
@@ -4788,98 +4834,98 @@ msgstr ""
 "Biztosan vissza szeretnéd vonni ezt az API kulcsot? Az ezt a kulcsot "
 "használó alkalmazások többé nem fognak tudni hitelesíteni."
 
-#: developer-dashboard.php:284
+#: developer-dashboard.php:310
 msgid "Failed to load applications. Please try again."
 msgstr "Az alkalmazások betöltése sikertelen. Kérlek, próbáld újra."
 
-#: developer-dashboard.php:285
+#: developer-dashboard.php:311
 msgid "Failed to save application. Please try again."
 msgstr "Az alkalmazás mentése sikertelen. Kérlek, próbáld újra."
 
-#: developer-dashboard.php:286
+#: developer-dashboard.php:312
 msgid "Failed to delete. Please try again."
 msgstr "Törlés sikertelen. Kérlek, próbáld újra."
 
-#: developer-dashboard.php:287
+#: developer-dashboard.php:313
 msgid "Failed to generate API key. Please try again."
 msgstr "API kulcs generálása sikertelen. Kérlek, próbáld újra."
 
-#: developer-dashboard.php:289
+#: developer-dashboard.php:315
 msgid "Application updated successfully."
 msgstr "Az alkalmazás sikeresen frissítve."
 
-#: developer-dashboard.php:290
+#: developer-dashboard.php:316
 msgid "Application created successfully."
 msgstr "Az alkalmazás sikeresen létrehozva."
 
-#: developer-dashboard.php:291
+#: developer-dashboard.php:317
 msgid "Application deleted successfully."
 msgstr "Az alkalmazás sikeresen törölve."
 
-#: developer-dashboard.php:292
+#: developer-dashboard.php:318
 msgid "API key revoked successfully."
 msgstr "Az API kulcs sikeresen visszavonva."
 
-#: developer-dashboard.php:293
+#: developer-dashboard.php:319
 msgid "API key rotated successfully."
 msgstr "Az API kulcs sikeresen megforgatva."
 
-#: developer-dashboard.php:294
+#: developer-dashboard.php:320
 msgid "Read"
 msgstr "Olvasás"
 
-#: developer-dashboard.php:295
+#: developer-dashboard.php:321
 msgid "Write"
 msgstr "Írás"
 
-#: developer-dashboard.php:296
+#: developer-dashboard.php:322
 msgid "requests/hour"
 msgstr "kérések/óra"
 
-#: developer-dashboard.php:298
+#: developer-dashboard.php:324
 msgid "Edit Application"
 msgstr "Alkalmazás szerkesztése"
 
-#: developer-dashboard.php:300
+#: developer-dashboard.php:326
 msgid "View Keys"
 msgstr "Kulcsok megtekintése"
 
-#: developer-dashboard.php:301
+#: developer-dashboard.php:327
 msgid "Hide Keys"
 msgstr "Kulcsok elrejtése"
 
-#: developer-dashboard.php:307
+#: developer-dashboard.php:333
 msgid "Awaiting admin approval"
 msgstr "Adminisztrátori jóváhagyásra vár"
 
-#: developer-dashboard.php:308
+#: developer-dashboard.php:334
 msgid "Rejection Notes"
 msgstr "Elutasítási megjegyzések"
 
-#: developer-dashboard.php:309
+#: developer-dashboard.php:335
 msgid "Resubmit for Review"
 msgstr "Újbóli benyújtás felülvizsgálatra"
 
-#: developer-dashboard.php:310
+#: developer-dashboard.php:336
 msgid "API keys can only be generated for approved applications."
 msgstr "API kulcsok csak jóváhagyott alkalmazásokhoz generálhatók."
 
-#: developer-dashboard.php:311
+#: developer-dashboard.php:337
 msgid ""
 "This application has been revoked. Contact an administrator for assistance."
 msgstr ""
 "Ez az alkalmazás visszavonásra került. Segítségért fordulj egy "
 "adminisztrátorhoz."
 
-#: developer-dashboard.php:312
+#: developer-dashboard.php:338
 msgid "Application resubmitted for review."
 msgstr "Az alkalmazás újra felülvizsgálatra benyújtva."
 
-#: developer-dashboard.php:313
+#: developer-dashboard.php:339
 msgid "Failed to resubmit application. Please try again."
 msgstr "Nem sikerült az alkalmazást újból benyújtani. Kérjük, próbáld újra."
 
-#: developer-dashboard.php:320
+#: developer-dashboard.php:346
 msgid ""
 "This application has read-only access. Only read-scope API keys can be "
 "generated."

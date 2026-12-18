@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 08:24+0000\n"
+"POT-Creation-Date: 2026-12-18 20:50+0000\n"
 "PO-Revision-Date: 2026-12-15 22:40+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Dutch <https://translate.johnromanodorazio.com/projects/"
@@ -138,7 +138,7 @@ msgstr "Algemene Romeinse kalender"
 #: admin-permissions.php:40 admin-tests.php:48 permission-requests.php:36
 #: admin-applications.php:34 admin-dashboard.php:40 admin-users.php:34
 #: admin-locales.php:39 admin-changes.php:46 change-requests.php:38
-#: developer-dashboard.php:35 temporale.php:25 sanctorale.php:61
+#: developer-dashboard.php:38 temporale.php:25 sanctorale.php:61
 #: user-profile.php:24
 msgid "Catholic Liturgical Calendar"
 msgstr "Katholieke Liturgische Kalender"
@@ -153,7 +153,19 @@ msgstr "API %1$s eindpunt"
 msgid "Path builder"
 msgstr "Padbouwer"
 
-#: index.php:122
+#. translators: %1$s is a link to the developer dashboard, with the text "developer dashboard"
+#: index.php:125
+#, php-format
+msgid "Requests to the API need a key. Get one from the %1$s."
+msgstr ""
+
+#: index.php:126
+#, fuzzy
+#| msgid "Developer Dashboard"
+msgid "developer dashboard"
+msgstr "Ontwikkelaarsdashboard"
+
+#: index.php:133
 msgid ""
 "URL of the API request based on selected options. The button is set to the "
 "same URL, click on it to see results."
@@ -161,11 +173,11 @@ msgstr ""
 "URL van het API-verzoek op basis van geselecteerde opties. De knop is "
 "ingesteld op dezelfde URL, klik erop om resultaten te zien."
 
-#: index.php:132 index.php:139
+#: index.php:143 index.php:150
 msgid "Liturgical Calendar Validator"
 msgstr "Validatiehulpmiddel voor de liturgische kalender"
 
-#: index.php:138
+#: index.php:149
 msgid ""
 "In order to verify that the liturgical data produced by the API is correct, "
 "there is a Unit Test interface that can run predefined tests against the "
@@ -178,7 +190,7 @@ msgstr ""
 "worden geproduceerd, beginnend vanaf het jaar 1970 en tot 25 jaar vanaf het "
 "huidige jaar."
 
-#: index.php:143
+#: index.php:154
 #, php-format
 msgid ""
 "The unit tests are defined in the %s folder in the Liturgical Calendar API "
@@ -187,29 +199,29 @@ msgstr ""
 "De unit tests zijn gedefinieerd in de %s map in de repository van de "
 "Liturgische Kalender API."
 
-#: index.php:147
+#: index.php:158
 #, php-format
 msgid "The unit test interface is curated in a repository of its own: %s."
 msgstr ""
 "De interface voor de unit test is samengesteld in een eigen repository: %s."
 
-#: index.php:156
+#: index.php:167
 msgid "Translation Tool"
 msgstr "Vertaalhulpmiddel"
 
-#: index.php:162 index.php:165
+#: index.php:173 index.php:176
 msgid "Translations status"
 msgstr "Vertalingsstatus"
 
-#: index.php:173
+#: index.php:184
 msgid "Open API Schema"
 msgstr "Open API Schema"
 
-#: index.php:176
+#: index.php:187
 msgid "Swagger / Open API Documentation"
 msgstr "Swagger / Open API-documentatie"
 
-#: index.php:178
+#: index.php:189
 msgid ""
 "All of the available API routes with their supported methods, parameters, "
 "content types and responses are described here."
@@ -218,11 +230,11 @@ msgstr ""
 "inhoudstypen en antwoorden worden hier beschreven."
 
 #. translators: card header for Easter calculation tool
-#: index.php:185 usage.php:302
+#: index.php:196 usage.php:302
 msgid "Calculation of the Dates of Easter"
 msgstr "Berekening van de datums van Pasen"
 
-#: index.php:190
+#: index.php:201
 msgid ""
 "A simple API endpoint that returns data about the Dates of Easter, both "
 "Gregorian and Julian, from 1583 (year of the adoption of the Gregorian "
@@ -238,11 +250,11 @@ msgstr ""
 "Gregoriaans Pasen (geobserveerd door de Rooms-Katholieke kerk) en het Meeus-"
 "algoritme voor Juliaans Pasen (geobserveerd door orthodoxe kerken)."
 
-#: index.php:195
+#: index.php:216
 msgid "Dates of Easter API endpoint"
 msgstr "Pasen Data API-endpoint"
 
-#: index.php:197
+#: index.php:220
 msgid ""
 "Currently the data can be requested with almost any localization. In any "
 "case, since the API returns a UNIX timestamp for each date of Easter, "
@@ -1333,7 +1345,7 @@ msgstr "Meldingen"
 #: admin-applications.php:163 admin-applications.php:228 admin-users.php:70
 #: admin-users.php:85 admin-users.php:151 admin-changes.php:156
 #: admin-changes.php:165 admin-changes.php:174 admin-changes.php:183
-#: change-requests.php:75 developer-dashboard.php:68 temporale.php:59
+#: change-requests.php:75 developer-dashboard.php:94 temporale.php:59
 #: temporale.php:147
 msgid "Loading..."
 msgstr "Laden..."
@@ -1438,72 +1450,72 @@ msgstr "Documentatie"
 msgid "Examples of Usage"
 msgstr "Voorbeelden van gebruik"
 
-#: layout/footer.php:92
+#: layout/footer.php:94
 msgid "No pending requests"
 msgstr "Geen openstaande verzoeken"
 
-#: layout/footer.php:93
+#: layout/footer.php:95
 msgid "No new notifications"
 msgstr "Geen nieuwe meldingen"
 
-#: layout/footer.php:94
+#: layout/footer.php:96
 msgid "Could not load notifications"
 msgstr "Kon meldingen niet laden"
 
-#: layout/footer.php:95
+#: layout/footer.php:97
 msgid "Just now"
 msgstr "Zojuist"
 
-#: layout/footer.php:96 admin-permissions.php:503
+#: layout/footer.php:98 admin-permissions.php:503
 msgid "Requested"
 msgstr "Aangevraagd"
 
-#: layout/footer.php:97
+#: layout/footer.php:99
 msgid "Requested access"
 msgstr "Toegang aangevraagd"
 
-#: layout/footer.php:98
+#: layout/footer.php:100
 msgid "Your request was approved"
 msgstr "Je verzoek is goedgekeurd"
 
-#: layout/footer.php:99
+#: layout/footer.php:101
 msgid "Your request was rejected"
 msgstr "Je verzoek is afgewezen"
 
-#: layout/footer.php:100
+#: layout/footer.php:102
 msgid "Your access was revoked"
 msgstr "Je toegang is ingetrokken"
 
-#: layout/footer.php:101
+#: layout/footer.php:103
 msgid "Request access to start using the system"
 msgstr "Vraag toegang aan om het systeem te gebruiken"
 
-#: layout/footer.php:102
+#: layout/footer.php:104
 msgid "Get started"
 msgstr "Aan de slag"
 
-#: layout/footer.php:106
+#: layout/footer.php:108
 msgid "Your change request was approved"
 msgstr "Uw wijzigingsverzoek is goedgekeurd"
 
-#: layout/footer.php:107
+#: layout/footer.php:109
 msgid "Your change request was rejected"
 msgstr "Uw wijzigingsverzoek is afgewezen"
 
-#: layout/footer.php:108
+#: layout/footer.php:110
 msgid "Your change request was published"
 msgstr "Uw wijzigingsverzoek is gepubliceerd"
 
-#: layout/footer.php:109
+#: layout/footer.php:111
 msgid "Your change request was closed without merging"
 msgstr "Uw wijzigingsverzoek is gesloten zonder samen te voegen"
 
-#: layout/footer.php:110
+#: layout/footer.php:112
 #, php-format
 msgid "Pull request #%1$d"
 msgstr "Pull request #%1$d"
 
-#: layout/footer.php:112
+#: layout/footer.php:114
 #, php-format
 msgid "Change request: %1$s (files: %2$d)"
 msgstr "Wijzigingsverzoek: %1$s (bestanden: %2$d)"
@@ -1541,8 +1553,8 @@ msgstr "Onthoud mij"
 #: admin-decrees.php:629 admin-permissions.php:341 admin-permissions.php:367
 #: admin-tests.php:269 admin-tests.php:296 admin-tests.php:323
 #: admin-applications.php:207 admin-users.php:112 admin-changes.php:233
-#: developer-dashboard.php:134 developer-dashboard.php:183
-#: developer-dashboard.php:246 sanctorale.php:169 sanctorale.php:322
+#: developer-dashboard.php:160 developer-dashboard.php:209
+#: developer-dashboard.php:272 sanctorale.php:169 sanctorale.php:322
 msgid "Cancel"
 msgstr "Annuleren"
 
@@ -2535,13 +2547,13 @@ msgstr "Nog niet aangemaakt"
 
 #. translators: screen reader text of the filled status dot of a calendar that exists
 #: includes/messages.php:445 admin-applications.php:242
-#: developer-dashboard.php:279
+#: developer-dashboard.php:305
 msgid "Created"
 msgstr "Gemaakt"
 
 #. translators: navigator action button - open an existing calendar in its form
 #: includes/messages.php:447 includes/admin-blocks.php:98 admin-decrees.php:711
-#: admin-tests.php:357 developer-dashboard.php:269 sanctorale.php:320
+#: admin-tests.php:357 developer-dashboard.php:295 sanctorale.php:320
 msgid "Edit"
 msgstr "Bewerk"
 
@@ -2688,8 +2700,8 @@ msgstr "Beheer liturgische nauwkeurigheidstesten"
 #: admin-permissions.php:294 admin-permissions.php:359 admin-tests.php:141
 #: admin-tests.php:288 admin-tests.php:315 admin-applications.php:184
 #: admin-users.php:104 admin-locales.php:93 admin-changes.php:210
-#: change-requests.php:97 change-requests.php:104 developer-dashboard.php:84
-#: developer-dashboard.php:154 developer-dashboard.php:239 temporale.php:163
+#: change-requests.php:97 change-requests.php:104 developer-dashboard.php:110
+#: developer-dashboard.php:180 developer-dashboard.php:265 temporale.php:163
 #: temporale.php:186 sanctorale.php:160
 msgid "Close"
 msgstr "Sluiten"
@@ -2738,7 +2750,7 @@ msgstr "Voorgestelde wijzigingen"
 #: admin-permissions.php:510 permission-requests.php:317
 #: admin-applications.php:68 admin-applications.php:108
 #: admin-applications.php:251 admin-changes.php:88 admin-changes.php:128
-#: developer-dashboard.php:304
+#: developer-dashboard.php:330
 msgid "Approved"
 msgstr "Goedgekeurd"
 
@@ -2746,7 +2758,7 @@ msgstr "Goedgekeurd"
 #: admin-permissions.php:511 permission-requests.php:318
 #: admin-applications.php:79 admin-applications.php:114
 #: admin-applications.php:252 admin-changes.php:99 admin-changes.php:134
-#: developer-dashboard.php:305
+#: developer-dashboard.php:331
 msgid "Rejected"
 msgstr "Afgewezen"
 
@@ -2977,7 +2989,7 @@ msgid "Since year"
 msgstr "Sinds jaar"
 
 #: admin-decrees.php:258 admin-tests.php:214 admin-applications.php:240
-#: developer-dashboard.php:98
+#: developer-dashboard.php:124
 msgid "Description"
 msgstr "Beschrijving"
 
@@ -3116,7 +3128,7 @@ msgstr "Lectionarium lezingen"
 msgid "Add readings for locale"
 msgstr "Lezingen toevoegen voor taal"
 
-#: admin-decrees.php:605 admin-tests.php:272 developer-dashboard.php:323
+#: admin-decrees.php:605 admin-tests.php:272 developer-dashboard.php:349
 #: sanctorale.php:172 sanctorale.php:321
 msgid "Save"
 msgstr "Opslaan"
@@ -3126,7 +3138,7 @@ msgid "Delete Decree"
 msgstr "Decreet verwijderen"
 
 #: admin-decrees.php:632 admin-decrees.php:712 admin-tests.php:326
-#: admin-tests.php:358 developer-dashboard.php:249 developer-dashboard.php:270
+#: admin-tests.php:358 developer-dashboard.php:275 developer-dashboard.php:296
 #: sanctorale.php:166 sanctorale.php:323
 msgid "Delete"
 msgstr "Verwijderen"
@@ -3470,14 +3482,14 @@ msgstr "Toegangsverzoeken"
 #: admin-permissions.php:171 admin-permissions.php:509
 #: permission-requests.php:316 admin-applications.php:57
 #: admin-applications.php:101 admin-applications.php:250
-#: developer-dashboard.php:303
+#: developer-dashboard.php:329
 msgid "Pending"
 msgstr "In behandeling"
 
 #: admin-permissions.php:192 admin-permissions.php:512
 #: permission-requests.php:319 admin-applications.php:90
 #: admin-applications.php:120 admin-applications.php:253
-#: developer-dashboard.php:306
+#: developer-dashboard.php:332
 msgid "Revoked"
 msgstr "Ingetrokken"
 
@@ -3507,7 +3519,7 @@ msgid "Reject"
 msgstr "Afwijzen"
 
 #: admin-permissions.php:269 admin-permissions.php:411
-#: admin-applications.php:213 developer-dashboard.php:271
+#: admin-applications.php:213 developer-dashboard.php:297
 msgid "Revoke"
 msgstr "Intrekken"
 
@@ -3806,8 +3818,8 @@ msgstr "Tests"
 msgid "Event"
 msgstr "Evenement"
 
-#: admin-tests.php:120 admin-tests.php:150 developer-dashboard.php:166
-#: developer-dashboard.php:273
+#: admin-tests.php:120 admin-tests.php:150 developer-dashboard.php:192
+#: developer-dashboard.php:299
 msgid "Scope"
 msgstr "Scope"
 
@@ -4038,7 +4050,7 @@ msgid "Any relevant credentials or references..."
 msgstr "Eventuele relevante referenties of verwijzingen..."
 
 #: permission-requests.php:185 permission-requests.php:221
-#: developer-dashboard.php:138 developer-dashboard.php:322
+#: developer-dashboard.php:164 developer-dashboard.php:348
 msgid "Submit Request"
 msgstr "Verzoek indienen"
 
@@ -4178,11 +4190,11 @@ msgstr "Aanvraag afgewezen."
 msgid "Application revoked."
 msgstr "Aanvraag ingetrokken."
 
-#: admin-applications.php:239 developer-dashboard.php:265
+#: admin-applications.php:239 developer-dashboard.php:291
 msgid "Application"
 msgstr "Applicatie"
 
-#: admin-applications.php:241 developer-dashboard.php:299
+#: admin-applications.php:241 developer-dashboard.php:325
 msgid "Website"
 msgstr "Website"
 
@@ -4194,13 +4206,13 @@ msgstr "Beoordeeld door"
 msgid "Requested Scope"
 msgstr "Aangevraagde reikwijdte"
 
-#: admin-applications.php:256 developer-dashboard.php:115
-#: developer-dashboard.php:168 developer-dashboard.php:316
+#: admin-applications.php:256 developer-dashboard.php:141
+#: developer-dashboard.php:194 developer-dashboard.php:342
 msgid "Read-only"
 msgstr "Alleen-lezen"
 
-#: admin-applications.php:257 developer-dashboard.php:122
-#: developer-dashboard.php:317
+#: admin-applications.php:257 developer-dashboard.php:148
+#: developer-dashboard.php:343
 msgid "Read & Write"
 msgstr "Lezen & Schrijven"
 
@@ -4594,11 +4606,11 @@ msgstr ""
 "Dit wijzigingsverzoek kan niet langer worden ingetrokken — het is mogelijk "
 "al beoordeeld."
 
-#: developer-dashboard.php:34 developer-dashboard.php:47 user-profile.php:257
+#: developer-dashboard.php:37 developer-dashboard.php:50 user-profile.php:257
 msgid "Developer Dashboard"
 msgstr "Ontwikkelaarsdashboard"
 
-#: developer-dashboard.php:51
+#: developer-dashboard.php:54
 msgid ""
 "Register applications and manage API keys for accessing the Liturgical "
 "Calendar API."
@@ -4606,52 +4618,86 @@ msgstr ""
 "Registreer applicaties en beheer API-sleutels voor toegang tot de "
 "Liturgische Kalender-API."
 
-#: developer-dashboard.php:58
+#. translators: %1$s is the term "project key", in bold; %2$s is the HTTP header name X-Api-Key, which must not be translated
+#: developer-dashboard.php:63
+#, php-format
+msgid ""
+"A %1$s is secret. Use it in servers and scripts, and send it in the %2$s "
+"header."
+msgstr ""
+
+#: developer-dashboard.php:64
+#, fuzzy
+#| msgid "Project website"
+msgid "project key"
+msgstr "Projectwebsite"
+
+#. translators: %1$s is the term "client key", in bold; %2$s is the query parameter name client_key, which must not be translated
+#: developer-dashboard.php:71
+#, php-format
+msgid ""
+"A %1$s is public. Use it in code that runs in a web page, and send it as the "
+"%2$s parameter. The component libraries carry one already."
+msgstr ""
+
+#: developer-dashboard.php:72
+#, fuzzy
+#| msgid "Event key"
+msgid "client key"
+msgstr "Evenementsleutel"
+
+#: developer-dashboard.php:76
+#, fuzzy
+#| msgid "Calendar subscription"
+msgid "Calendar subscriptions need no key."
+msgstr "Kalenderabonnement"
+
+#: developer-dashboard.php:84
 msgid "My Applications"
 msgstr "Mijn applicaties"
 
-#: developer-dashboard.php:61 developer-dashboard.php:82
-#: developer-dashboard.php:297
+#: developer-dashboard.php:87 developer-dashboard.php:108
+#: developer-dashboard.php:323
 msgid "New Application"
 msgstr "Nieuwe applicatie"
 
-#: developer-dashboard.php:70
+#: developer-dashboard.php:96
 msgid "Loading applications..."
 msgstr "Toepassingen laden..."
 
-#: developer-dashboard.php:91
+#: developer-dashboard.php:117
 msgid "Application Name"
 msgstr "Naam van de applicatie"
 
-#: developer-dashboard.php:95
+#: developer-dashboard.php:121
 msgid "A descriptive name for your application."
 msgstr "Een beschrijvende naam voor je applicatie."
 
-#: developer-dashboard.php:100
+#: developer-dashboard.php:126
 msgid "Optional description of what your application does."
 msgstr "Optionele beschrijving van wat je applicatie doet."
 
-#: developer-dashboard.php:103
+#: developer-dashboard.php:129
 msgid "Website URL"
 msgstr "Website URL"
 
-#: developer-dashboard.php:105
+#: developer-dashboard.php:131
 msgid "Optional URL to your application or project."
 msgstr "Optionele URL van je applicatie of project."
 
-#: developer-dashboard.php:109 developer-dashboard.php:315
+#: developer-dashboard.php:135 developer-dashboard.php:341
 msgid "Access Scope"
 msgstr "Toegangsscope"
 
-#: developer-dashboard.php:116 developer-dashboard.php:318
+#: developer-dashboard.php:142 developer-dashboard.php:344
 msgid "Can only read calendar data"
 msgstr "Kan alleen kalendergegevens lezen"
 
-#: developer-dashboard.php:123 developer-dashboard.php:319
+#: developer-dashboard.php:149 developer-dashboard.php:345
 msgid "Can read and modify calendar data"
 msgstr "Kan kalendergegevens lezen en wijzigen"
 
-#: developer-dashboard.php:127
+#: developer-dashboard.php:153
 msgid ""
 "Choose the level of access your application needs. This cannot be changed "
 "after approval."
@@ -4659,136 +4705,136 @@ msgstr ""
 "Kies het toegangsniveau dat je applicatie nodig heeft. Dit kan niet worden "
 "gewijzigd na goedkeuring."
 
-#: developer-dashboard.php:152
+#: developer-dashboard.php:178
 msgid "Generate API Key"
 msgstr "Genereer API-sleutel"
 
-#: developer-dashboard.php:160
+#: developer-dashboard.php:186
 msgid "Key Name"
 msgstr "Sleutelnaam"
 
-#: developer-dashboard.php:162
+#: developer-dashboard.php:188
 msgid "e.g., Production, Development"
 msgstr "bijv. Productie, Ontwikkeling"
 
-#: developer-dashboard.php:163
+#: developer-dashboard.php:189
 msgid "Optional name to identify this key."
 msgstr "Optionele naam om deze sleutel te identificeren."
 
-#: developer-dashboard.php:169
+#: developer-dashboard.php:195
 msgid "Read and Write"
 msgstr "Lezen en schrijven"
 
-#: developer-dashboard.php:172
+#: developer-dashboard.php:198
 msgid ""
 "Read-only keys can only access public endpoints. Write keys can modify data."
 msgstr ""
 "Alleen-lezen-sleutels kunnen alleen openbare eindpunten openen. "
 "Schrijfsleutels kunnen gegevens wijzigen."
 
-#: developer-dashboard.php:176
+#: developer-dashboard.php:202
 msgid "Expiration Date"
 msgstr "Vervaldatum"
 
-#: developer-dashboard.php:178
+#: developer-dashboard.php:204
 msgid "Optional. Leave empty for a key that never expires."
 msgstr "Optioneel. Laat leeg voor een sleutel die nooit verloopt."
 
-#: developer-dashboard.php:186 developer-dashboard.php:268
+#: developer-dashboard.php:212 developer-dashboard.php:294
 msgid "Generate Key"
 msgstr "Sleutel genereren"
 
-#: developer-dashboard.php:199
+#: developer-dashboard.php:225
 msgid "API Key Generated"
 msgstr "API-sleutel gegenereerd"
 
-#: developer-dashboard.php:205
+#: developer-dashboard.php:231
 msgid "Important:"
 msgstr "Belangrijk:"
 
-#: developer-dashboard.php:206
+#: developer-dashboard.php:232
 msgid "Copy this key now. For security reasons, it will not be shown again."
 msgstr ""
 "Kopieer deze sleutel nu. Om veiligheidsredenen zal hij niet opnieuw worden "
 "getoond."
 
-#: developer-dashboard.php:209
+#: developer-dashboard.php:235
 msgid "Your API Key:"
 msgstr "Je API-sleutel:"
 
-#: developer-dashboard.php:212
+#: developer-dashboard.php:238
 msgid "Copy to clipboard"
 msgstr "Kopiëren naar klembord"
 
-#: developer-dashboard.php:218
+#: developer-dashboard.php:244
 msgid "API key copied to clipboard!"
 msgstr "API-sleutel gekopieerd naar klembord!"
 
-#: developer-dashboard.php:223
+#: developer-dashboard.php:249
 msgid "Done"
 msgstr "Klaar"
 
-#: developer-dashboard.php:236
+#: developer-dashboard.php:262
 msgid "Confirm Delete"
 msgstr "Verwijderen bevestigen"
 
-#: developer-dashboard.php:242
+#: developer-dashboard.php:268
 msgid "Are you sure you want to delete this item?"
 msgstr "Weet je zeker dat je dit item wilt verwijderen?"
 
-#: developer-dashboard.php:243
+#: developer-dashboard.php:269
 msgid "This action cannot be undone."
 msgstr "Deze actie kan niet ongedaan gemaakt worden."
 
-#: developer-dashboard.php:263
+#: developer-dashboard.php:289
 msgid "You have not registered any applications yet."
 msgstr "Je hebt nog geen toepassingen geregistreerd."
 
-#: developer-dashboard.php:264
+#: developer-dashboard.php:290
 msgid "Create your first application to get started."
 msgstr "Maak je eerste toepassing om te beginnen."
 
-#: developer-dashboard.php:266
+#: developer-dashboard.php:292
 msgid "API Keys"
 msgstr "API-sleutels"
 
-#: developer-dashboard.php:267
+#: developer-dashboard.php:293
 msgid "No API keys generated yet."
 msgstr "Nog geen API-sleutels gegenereerd."
 
-#: developer-dashboard.php:272
+#: developer-dashboard.php:298
 msgid "Rotate"
 msgstr "Draaien"
 
-#: developer-dashboard.php:274
+#: developer-dashboard.php:300
 msgid "Rate Limit"
 msgstr "Verzoeklimiet"
 
-#: developer-dashboard.php:275
+#: developer-dashboard.php:301
 msgid "Expires"
 msgstr "Verloopt"
 
-#: developer-dashboard.php:276
+#: developer-dashboard.php:302
 msgid "Never"
 msgstr "Nooit"
 
-#: developer-dashboard.php:277
+#: developer-dashboard.php:303
 msgid "Last Used"
 msgstr "Laatst gebruikt"
 
-#: developer-dashboard.php:278
+#: developer-dashboard.php:304
 msgid "Never used"
 msgstr "Nooit gebruikt"
 
-#: developer-dashboard.php:280
+#: developer-dashboard.php:306
 msgid "keys"
 msgstr "sleutels"
 
-#: developer-dashboard.php:281
+#: developer-dashboard.php:307
 msgid "key"
 msgstr "sleutel"
 
-#: developer-dashboard.php:282
+#: developer-dashboard.php:308
 #, php-format
 msgid ""
 "Are you sure you want to delete the application \"%1$s\"? This will also "
@@ -4797,7 +4843,7 @@ msgstr ""
 "Weet je zeker dat je de applicatie \"%1$s\" wilt verwijderen? Hiermee worden "
 "ook alle bijbehorende API-sleutels ingetrokken."
 
-#: developer-dashboard.php:283
+#: developer-dashboard.php:309
 msgid ""
 "Are you sure you want to revoke this API key? Applications using this key "
 "will no longer be able to authenticate."
@@ -4805,99 +4851,99 @@ msgstr ""
 "Weet je zeker dat je deze API-sleutel wilt intrekken? Applicaties die deze "
 "sleutel gebruiken, kunnen zich niet langer authenticeren."
 
-#: developer-dashboard.php:284
+#: developer-dashboard.php:310
 msgid "Failed to load applications. Please try again."
 msgstr "Toepassingen laden is mislukt. Probeer het opnieuw."
 
-#: developer-dashboard.php:285
+#: developer-dashboard.php:311
 msgid "Failed to save application. Please try again."
 msgstr "Het opslaan van de applicatie is mislukt. Probeer het opnieuw."
 
-#: developer-dashboard.php:286
+#: developer-dashboard.php:312
 msgid "Failed to delete. Please try again."
 msgstr "Verwijderen mislukt. Probeer het opnieuw."
 
-#: developer-dashboard.php:287
+#: developer-dashboard.php:313
 msgid "Failed to generate API key. Please try again."
 msgstr "Genereren van API-sleutel mislukt. Probeer het opnieuw."
 
-#: developer-dashboard.php:289
+#: developer-dashboard.php:315
 msgid "Application updated successfully."
 msgstr "Applicatie succesvol bijgewerkt."
 
-#: developer-dashboard.php:290
+#: developer-dashboard.php:316
 msgid "Application created successfully."
 msgstr "Applicatie succesvol aangemaakt."
 
-#: developer-dashboard.php:291
+#: developer-dashboard.php:317
 msgid "Application deleted successfully."
 msgstr "Applicatie succesvol verwijderd."
 
-#: developer-dashboard.php:292
+#: developer-dashboard.php:318
 msgid "API key revoked successfully."
 msgstr "API-sleutel succesvol ingetrokken."
 
-#: developer-dashboard.php:293
+#: developer-dashboard.php:319
 msgid "API key rotated successfully."
 msgstr "API-sleutel succesvol gedraaid."
 
-#: developer-dashboard.php:294
+#: developer-dashboard.php:320
 msgid "Read"
 msgstr "Lezen"
 
-#: developer-dashboard.php:295
+#: developer-dashboard.php:321
 msgid "Write"
 msgstr "Schrijf"
 
-#: developer-dashboard.php:296
+#: developer-dashboard.php:322
 msgid "requests/hour"
 msgstr "verzoeken/uur"
 
-#: developer-dashboard.php:298
+#: developer-dashboard.php:324
 msgid "Edit Application"
 msgstr "Bewerk Applicatie"
 
-#: developer-dashboard.php:300
+#: developer-dashboard.php:326
 msgid "View Keys"
 msgstr "Bekijk Sleutels"
 
-#: developer-dashboard.php:301
+#: developer-dashboard.php:327
 msgid "Hide Keys"
 msgstr "Verberg Sleutels"
 
-#: developer-dashboard.php:307
+#: developer-dashboard.php:333
 msgid "Awaiting admin approval"
 msgstr "In afwachting van goedkeuring door beheerder"
 
-#: developer-dashboard.php:308
+#: developer-dashboard.php:334
 msgid "Rejection Notes"
 msgstr "Afwijzingsnotities"
 
-#: developer-dashboard.php:309
+#: developer-dashboard.php:335
 msgid "Resubmit for Review"
 msgstr "Opnieuw indienen ter beoordeling"
 
-#: developer-dashboard.php:310
+#: developer-dashboard.php:336
 msgid "API keys can only be generated for approved applications."
 msgstr ""
 "API-sleutels kunnen alleen worden gegenereerd voor goedgekeurde applicaties."
 
-#: developer-dashboard.php:311
+#: developer-dashboard.php:337
 msgid ""
 "This application has been revoked. Contact an administrator for assistance."
 msgstr ""
 "Deze applicatie is ingetrokken. Neem contact op met een beheerder voor hulp."
 
-#: developer-dashboard.php:312
+#: developer-dashboard.php:338
 msgid "Application resubmitted for review."
 msgstr "Applicatie opnieuw ingediend voor beoordeling."
 
-#: developer-dashboard.php:313
+#: developer-dashboard.php:339
 msgid "Failed to resubmit application. Please try again."
 msgstr ""
 "Het opnieuw indienen van de applicatie is mislukt. Probeer het opnieuw."
 
-#: developer-dashboard.php:320
+#: developer-dashboard.php:346
 msgid ""
 "This application has read-only access. Only read-scope API keys can be "
 "generated."

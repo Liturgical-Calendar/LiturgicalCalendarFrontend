@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 08:24+0000\n"
+"POT-Creation-Date: 2026-12-18 20:50+0000\n"
 "PO-Revision-Date: 2026-12-15 23:41+0000\n"
 "Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Croatian <https://translate.johnromanodorazio.com/projects/"
@@ -137,7 +137,7 @@ msgstr "Opći rimski kalendar"
 #: admin-permissions.php:40 admin-tests.php:48 permission-requests.php:36
 #: admin-applications.php:34 admin-dashboard.php:40 admin-users.php:34
 #: admin-locales.php:39 admin-changes.php:46 change-requests.php:38
-#: developer-dashboard.php:35 temporale.php:25 sanctorale.php:61
+#: developer-dashboard.php:38 temporale.php:25 sanctorale.php:61
 #: user-profile.php:24
 msgid "Catholic Liturgical Calendar"
 msgstr "Katolički liturgijski kalendar"
@@ -152,7 +152,19 @@ msgstr "API %1$s krajnja točka"
 msgid "Path builder"
 msgstr "Građevnik staza"
 
-#: index.php:122
+#. translators: %1$s is a link to the developer dashboard, with the text "developer dashboard"
+#: index.php:125
+#, php-format
+msgid "Requests to the API need a key. Get one from the %1$s."
+msgstr ""
+
+#: index.php:126
+#, fuzzy
+#| msgid "Developer Dashboard"
+msgid "developer dashboard"
+msgstr "Nadzorna ploča za programere"
+
+#: index.php:133
 msgid ""
 "URL of the API request based on selected options. The button is set to the "
 "same URL, click on it to see results."
@@ -160,11 +172,11 @@ msgstr ""
 "URL API zahtjeva temeljen na odabranim opcijama. Gumb je postavljen na isti "
 "URL, klikni ga da vidiš rezultate."
 
-#: index.php:132 index.php:139
+#: index.php:143 index.php:150
 msgid "Liturgical Calendar Validator"
 msgstr "Validator liturgijskog kalendara"
 
-#: index.php:138
+#: index.php:149
 msgid ""
 "In order to verify that the liturgical data produced by the API is correct, "
 "there is a Unit Test interface that can run predefined tests against the "
@@ -176,7 +188,7 @@ msgstr ""
 "definirane testove protiv JSON odgovora koje proizvodi API počevši od 1970. "
 "godine do 25 godina od tekuće godine."
 
-#: index.php:143
+#: index.php:154
 #, php-format
 msgid ""
 "The unit tests are defined in the %s folder in the Liturgical Calendar API "
@@ -185,28 +197,28 @@ msgstr ""
 "Jedinični testovi su definirani u mapi %s u spremištu API-ja liturgijskog "
 "kalendara."
 
-#: index.php:147
+#: index.php:158
 #, php-format
 msgid "The unit test interface is curated in a repository of its own: %s."
 msgstr "Sučelje za jedinične testove je uređeno u vlastitom spremištu: %s."
 
-#: index.php:156
+#: index.php:167
 msgid "Translation Tool"
 msgstr "Alat za prevođenje"
 
-#: index.php:162 index.php:165
+#: index.php:173 index.php:176
 msgid "Translations status"
 msgstr "Status prijevoda"
 
-#: index.php:173
+#: index.php:184
 msgid "Open API Schema"
 msgstr "Otvoreno API shema"
 
-#: index.php:176
+#: index.php:187
 msgid "Swagger / Open API Documentation"
 msgstr "Swagger / Open API Dokumentacija"
 
-#: index.php:178
+#: index.php:189
 msgid ""
 "All of the available API routes with their supported methods, parameters, "
 "content types and responses are described here."
@@ -215,11 +227,11 @@ msgstr ""
 "sadržaja i odgovorima opisani su ovdje."
 
 #. translators: card header for Easter calculation tool
-#: index.php:185 usage.php:302
+#: index.php:196 usage.php:302
 msgid "Calculation of the Dates of Easter"
 msgstr "Izračun datuma Uskrsa"
 
-#: index.php:190
+#: index.php:201
 msgid ""
 "A simple API endpoint that returns data about the Dates of Easter, both "
 "Gregorian and Julian, from 1583 (year of the adoption of the Gregorian "
@@ -235,11 +247,11 @@ msgstr ""
 "Uskrs (kojeg slavi Rimokatolička crkva) i Meeusov algoritam za julijanski "
 "Uskrs (kojeg slave pravoslavne crkve)."
 
-#: index.php:195
+#: index.php:216
 msgid "Dates of Easter API endpoint"
 msgstr "API krajnja točka za datume Uskrsa"
 
-#: index.php:197
+#: index.php:220
 msgid ""
 "Currently the data can be requested with almost any localization. In any "
 "case, since the API returns a UNIX timestamp for each date of Easter, "
@@ -1313,7 +1325,7 @@ msgstr "Obavijesti"
 #: admin-applications.php:163 admin-applications.php:228 admin-users.php:70
 #: admin-users.php:85 admin-users.php:151 admin-changes.php:156
 #: admin-changes.php:165 admin-changes.php:174 admin-changes.php:183
-#: change-requests.php:75 developer-dashboard.php:68 temporale.php:59
+#: change-requests.php:75 developer-dashboard.php:94 temporale.php:59
 #: temporale.php:147
 msgid "Loading..."
 msgstr "Učitavam..."
@@ -1418,72 +1430,72 @@ msgstr "Dokumentacija"
 msgid "Examples of Usage"
 msgstr "Primjeri uporabe"
 
-#: layout/footer.php:92
+#: layout/footer.php:94
 msgid "No pending requests"
 msgstr "Nema zahtjeva na čekanju"
 
-#: layout/footer.php:93
+#: layout/footer.php:95
 msgid "No new notifications"
 msgstr "Nema novih obavijesti"
 
-#: layout/footer.php:94
+#: layout/footer.php:96
 msgid "Could not load notifications"
 msgstr "Nije moguće učitati obavijesti"
 
-#: layout/footer.php:95
+#: layout/footer.php:97
 msgid "Just now"
 msgstr "Upravo sada"
 
-#: layout/footer.php:96 admin-permissions.php:503
+#: layout/footer.php:98 admin-permissions.php:503
 msgid "Requested"
 msgstr "Zahtjev poslano"
 
-#: layout/footer.php:97
+#: layout/footer.php:99
 msgid "Requested access"
 msgstr "Zahtjev za pristupom poslan"
 
-#: layout/footer.php:98
+#: layout/footer.php:100
 msgid "Your request was approved"
 msgstr "Tvoj zahtjev je odobren"
 
-#: layout/footer.php:99
+#: layout/footer.php:101
 msgid "Your request was rejected"
 msgstr "Tvoj zahtjev je odbijen"
 
-#: layout/footer.php:100
+#: layout/footer.php:102
 msgid "Your access was revoked"
 msgstr "Tvoj pristup je ukinut"
 
-#: layout/footer.php:101
+#: layout/footer.php:103
 msgid "Request access to start using the system"
 msgstr "Zatraži pristup za početak korištenja sustava"
 
-#: layout/footer.php:102
+#: layout/footer.php:104
 msgid "Get started"
 msgstr "Započni"
 
-#: layout/footer.php:106
+#: layout/footer.php:108
 msgid "Your change request was approved"
 msgstr "Vaš zahtjev za promjenu je odobren."
 
-#: layout/footer.php:107
+#: layout/footer.php:109
 msgid "Your change request was rejected"
 msgstr "Vaš zahtjev za promjenu je odbijen."
 
-#: layout/footer.php:108
+#: layout/footer.php:110
 msgid "Your change request was published"
 msgstr "Vaš zahtjev za promjenu je objavljen."
 
-#: layout/footer.php:109
+#: layout/footer.php:111
 msgid "Your change request was closed without merging"
 msgstr "Vaš zahtjev za promjenu zatvoren bez spajanja."
 
-#: layout/footer.php:110
+#: layout/footer.php:112
 #, php-format
 msgid "Pull request #%1$d"
 msgstr "Pull request #%1$d"
 
-#: layout/footer.php:112
+#: layout/footer.php:114
 #, php-format
 msgid "Change request: %1$s (files: %2$d)"
 msgstr "Zahtjev za promjenu: %1$s (datoteke: %2$d)"
@@ -1521,8 +1533,8 @@ msgstr "Zapamti me"
 #: admin-decrees.php:629 admin-permissions.php:341 admin-permissions.php:367
 #: admin-tests.php:269 admin-tests.php:296 admin-tests.php:323
 #: admin-applications.php:207 admin-users.php:112 admin-changes.php:233
-#: developer-dashboard.php:134 developer-dashboard.php:183
-#: developer-dashboard.php:246 sanctorale.php:169 sanctorale.php:322
+#: developer-dashboard.php:160 developer-dashboard.php:209
+#: developer-dashboard.php:272 sanctorale.php:169 sanctorale.php:322
 msgid "Cancel"
 msgstr "Odustani"
 
@@ -2504,13 +2516,13 @@ msgstr "Još nije kreirano"
 
 #. translators: screen reader text of the filled status dot of a calendar that exists
 #: includes/messages.php:445 admin-applications.php:242
-#: developer-dashboard.php:279
+#: developer-dashboard.php:305
 msgid "Created"
 msgstr "Stvoreno"
 
 #. translators: navigator action button - open an existing calendar in its form
 #: includes/messages.php:447 includes/admin-blocks.php:98 admin-decrees.php:711
-#: admin-tests.php:357 developer-dashboard.php:269 sanctorale.php:320
+#: admin-tests.php:357 developer-dashboard.php:295 sanctorale.php:320
 msgid "Edit"
 msgstr "Uredi"
 
@@ -2654,8 +2666,8 @@ msgstr "Upravljaj testovima liturgijske preciznosti"
 #: admin-permissions.php:294 admin-permissions.php:359 admin-tests.php:141
 #: admin-tests.php:288 admin-tests.php:315 admin-applications.php:184
 #: admin-users.php:104 admin-locales.php:93 admin-changes.php:210
-#: change-requests.php:97 change-requests.php:104 developer-dashboard.php:84
-#: developer-dashboard.php:154 developer-dashboard.php:239 temporale.php:163
+#: change-requests.php:97 change-requests.php:104 developer-dashboard.php:110
+#: developer-dashboard.php:180 developer-dashboard.php:265 temporale.php:163
 #: temporale.php:186 sanctorale.php:160
 msgid "Close"
 msgstr "Zatvori"
@@ -2704,7 +2716,7 @@ msgstr "Predložene promjene"
 #: admin-permissions.php:510 permission-requests.php:317
 #: admin-applications.php:68 admin-applications.php:108
 #: admin-applications.php:251 admin-changes.php:88 admin-changes.php:128
-#: developer-dashboard.php:304
+#: developer-dashboard.php:330
 msgid "Approved"
 msgstr "Odobreno"
 
@@ -2712,7 +2724,7 @@ msgstr "Odobreno"
 #: admin-permissions.php:511 permission-requests.php:318
 #: admin-applications.php:79 admin-applications.php:114
 #: admin-applications.php:252 admin-changes.php:99 admin-changes.php:134
-#: developer-dashboard.php:305
+#: developer-dashboard.php:331
 msgid "Rejected"
 msgstr "Odbijeno"
 
@@ -2940,7 +2952,7 @@ msgid "Since year"
 msgstr "Od godine"
 
 #: admin-decrees.php:258 admin-tests.php:214 admin-applications.php:240
-#: developer-dashboard.php:98
+#: developer-dashboard.php:124
 msgid "Description"
 msgstr "Opis"
 
@@ -3078,7 +3090,7 @@ msgstr "Čitanja lekcionara"
 msgid "Add readings for locale"
 msgstr "Dodaj čitanja za jezik"
 
-#: admin-decrees.php:605 admin-tests.php:272 developer-dashboard.php:323
+#: admin-decrees.php:605 admin-tests.php:272 developer-dashboard.php:349
 #: sanctorale.php:172 sanctorale.php:321
 msgid "Save"
 msgstr "Spremi"
@@ -3088,7 +3100,7 @@ msgid "Delete Decree"
 msgstr "Izbriši dekret"
 
 #: admin-decrees.php:632 admin-decrees.php:712 admin-tests.php:326
-#: admin-tests.php:358 developer-dashboard.php:249 developer-dashboard.php:270
+#: admin-tests.php:358 developer-dashboard.php:275 developer-dashboard.php:296
 #: sanctorale.php:166 sanctorale.php:323
 msgid "Delete"
 msgstr "Izbriši"
@@ -3429,14 +3441,14 @@ msgstr "Zahtjevi za pristup"
 #: admin-permissions.php:171 admin-permissions.php:509
 #: permission-requests.php:316 admin-applications.php:57
 #: admin-applications.php:101 admin-applications.php:250
-#: developer-dashboard.php:303
+#: developer-dashboard.php:329
 msgid "Pending"
 msgstr "Na čekanju"
 
 #: admin-permissions.php:192 admin-permissions.php:512
 #: permission-requests.php:319 admin-applications.php:90
 #: admin-applications.php:120 admin-applications.php:253
-#: developer-dashboard.php:306
+#: developer-dashboard.php:332
 msgid "Revoked"
 msgstr "Povučeno"
 
@@ -3466,7 +3478,7 @@ msgid "Reject"
 msgstr "Odbij"
 
 #: admin-permissions.php:269 admin-permissions.php:411
-#: admin-applications.php:213 developer-dashboard.php:271
+#: admin-applications.php:213 developer-dashboard.php:297
 msgid "Revoke"
 msgstr "Povuci"
 
@@ -3766,8 +3778,8 @@ msgstr "Testovi"
 msgid "Event"
 msgstr "Događaj"
 
-#: admin-tests.php:120 admin-tests.php:150 developer-dashboard.php:166
-#: developer-dashboard.php:273
+#: admin-tests.php:120 admin-tests.php:150 developer-dashboard.php:192
+#: developer-dashboard.php:299
 msgid "Scope"
 msgstr "Opseg"
 
@@ -3996,7 +4008,7 @@ msgid "Any relevant credentials or references..."
 msgstr "Sve relevantne vjerodajnice ili reference..."
 
 #: permission-requests.php:185 permission-requests.php:221
-#: developer-dashboard.php:138 developer-dashboard.php:322
+#: developer-dashboard.php:164 developer-dashboard.php:348
 msgid "Submit Request"
 msgstr "Pošalji zahtjev"
 
@@ -4134,11 +4146,11 @@ msgstr "Aplikacija odbijena."
 msgid "Application revoked."
 msgstr "Aplikacija opozvana."
 
-#: admin-applications.php:239 developer-dashboard.php:265
+#: admin-applications.php:239 developer-dashboard.php:291
 msgid "Application"
 msgstr "Aplikacija"
 
-#: admin-applications.php:241 developer-dashboard.php:299
+#: admin-applications.php:241 developer-dashboard.php:325
 msgid "Website"
 msgstr "Web stranica"
 
@@ -4150,13 +4162,13 @@ msgstr "Pregledao"
 msgid "Requested Scope"
 msgstr "Zatraženi opseg"
 
-#: admin-applications.php:256 developer-dashboard.php:115
-#: developer-dashboard.php:168 developer-dashboard.php:316
+#: admin-applications.php:256 developer-dashboard.php:141
+#: developer-dashboard.php:194 developer-dashboard.php:342
 msgid "Read-only"
 msgstr "Samo za čitanje"
 
-#: admin-applications.php:257 developer-dashboard.php:122
-#: developer-dashboard.php:317
+#: admin-applications.php:257 developer-dashboard.php:148
+#: developer-dashboard.php:343
 msgid "Read & Write"
 msgstr "Čitanje i pisanje"
 
@@ -4543,11 +4555,11 @@ msgid ""
 msgstr ""
 "Ovaj zahtjev za promjenu se više ne može povući — možda je već pregledan."
 
-#: developer-dashboard.php:34 developer-dashboard.php:47 user-profile.php:257
+#: developer-dashboard.php:37 developer-dashboard.php:50 user-profile.php:257
 msgid "Developer Dashboard"
 msgstr "Nadzorna ploča za programere"
 
-#: developer-dashboard.php:51
+#: developer-dashboard.php:54
 msgid ""
 "Register applications and manage API keys for accessing the Liturgical "
 "Calendar API."
@@ -4555,52 +4567,86 @@ msgstr ""
 "Registrirajte aplikacije i upravljajte API ključevima za pristup API-ju "
 "Liturgijskog kalendara."
 
-#: developer-dashboard.php:58
+#. translators: %1$s is the term "project key", in bold; %2$s is the HTTP header name X-Api-Key, which must not be translated
+#: developer-dashboard.php:63
+#, php-format
+msgid ""
+"A %1$s is secret. Use it in servers and scripts, and send it in the %2$s "
+"header."
+msgstr ""
+
+#: developer-dashboard.php:64
+#, fuzzy
+#| msgid "Project website"
+msgid "project key"
+msgstr "Web stranica projekta"
+
+#. translators: %1$s is the term "client key", in bold; %2$s is the query parameter name client_key, which must not be translated
+#: developer-dashboard.php:71
+#, php-format
+msgid ""
+"A %1$s is public. Use it in code that runs in a web page, and send it as the "
+"%2$s parameter. The component libraries carry one already."
+msgstr ""
+
+#: developer-dashboard.php:72
+#, fuzzy
+#| msgid "Event key"
+msgid "client key"
+msgstr "Ključ događaja"
+
+#: developer-dashboard.php:76
+#, fuzzy
+#| msgid "Calendar subscription"
+msgid "Calendar subscriptions need no key."
+msgstr "Pretplata na kalendar"
+
+#: developer-dashboard.php:84
 msgid "My Applications"
 msgstr "Moje aplikacije"
 
-#: developer-dashboard.php:61 developer-dashboard.php:82
-#: developer-dashboard.php:297
+#: developer-dashboard.php:87 developer-dashboard.php:108
+#: developer-dashboard.php:323
 msgid "New Application"
 msgstr "Nova aplikacija"
 
-#: developer-dashboard.php:70
+#: developer-dashboard.php:96
 msgid "Loading applications..."
 msgstr "Učitavanje aplikacija..."
 
-#: developer-dashboard.php:91
+#: developer-dashboard.php:117
 msgid "Application Name"
 msgstr "Naziv aplikacije"
 
-#: developer-dashboard.php:95
+#: developer-dashboard.php:121
 msgid "A descriptive name for your application."
 msgstr "Opisni naziv za tvoju aplikaciju."
 
-#: developer-dashboard.php:100
+#: developer-dashboard.php:126
 msgid "Optional description of what your application does."
 msgstr "Neobavezni opis onoga što tvoja aplikacija radi."
 
-#: developer-dashboard.php:103
+#: developer-dashboard.php:129
 msgid "Website URL"
 msgstr "URL web stranice"
 
-#: developer-dashboard.php:105
+#: developer-dashboard.php:131
 msgid "Optional URL to your application or project."
 msgstr "Neobavezni URL tvoje aplikacije ili projekta."
 
-#: developer-dashboard.php:109 developer-dashboard.php:315
+#: developer-dashboard.php:135 developer-dashboard.php:341
 msgid "Access Scope"
 msgstr "Razina pristupa"
 
-#: developer-dashboard.php:116 developer-dashboard.php:318
+#: developer-dashboard.php:142 developer-dashboard.php:344
 msgid "Can only read calendar data"
 msgstr "Može samo čitati podatke kalendara"
 
-#: developer-dashboard.php:123 developer-dashboard.php:319
+#: developer-dashboard.php:149 developer-dashboard.php:345
 msgid "Can read and modify calendar data"
 msgstr "Može čitati i mijenjati podatke kalendara"
 
-#: developer-dashboard.php:127
+#: developer-dashboard.php:153
 msgid ""
 "Choose the level of access your application needs. This cannot be changed "
 "after approval."
@@ -4608,135 +4654,135 @@ msgstr ""
 "Odaberi razinu pristupa koju tvoja aplikacija treba. Ovo se ne može "
 "promijeniti nakon odobrenja."
 
-#: developer-dashboard.php:152
+#: developer-dashboard.php:178
 msgid "Generate API Key"
 msgstr "Generiraj API ključ"
 
-#: developer-dashboard.php:160
+#: developer-dashboard.php:186
 msgid "Key Name"
 msgstr "Naziv ključa"
 
-#: developer-dashboard.php:162
+#: developer-dashboard.php:188
 msgid "e.g., Production, Development"
 msgstr "npr., Produkcija, Razvoj"
 
-#: developer-dashboard.php:163
+#: developer-dashboard.php:189
 msgid "Optional name to identify this key."
 msgstr "Neobavezni naziv za identifikaciju ovog ključa."
 
-#: developer-dashboard.php:169
+#: developer-dashboard.php:195
 msgid "Read and Write"
 msgstr "Čitanje i pisanje"
 
-#: developer-dashboard.php:172
+#: developer-dashboard.php:198
 msgid ""
 "Read-only keys can only access public endpoints. Write keys can modify data."
 msgstr ""
 "Ključevi samo za čitanje mogu pristupiti javnim krajnjim točkama. Ključevi "
 "za pisanje mogu mijenjati podatke."
 
-#: developer-dashboard.php:176
+#: developer-dashboard.php:202
 msgid "Expiration Date"
 msgstr "Datum isteka"
 
-#: developer-dashboard.php:178
+#: developer-dashboard.php:204
 msgid "Optional. Leave empty for a key that never expires."
 msgstr "Opcionalno. Ostavi prazno za ključ koji nikada ne ističe."
 
-#: developer-dashboard.php:186 developer-dashboard.php:268
+#: developer-dashboard.php:212 developer-dashboard.php:294
 msgid "Generate Key"
 msgstr "Generiraj ključ"
 
-#: developer-dashboard.php:199
+#: developer-dashboard.php:225
 msgid "API Key Generated"
 msgstr "API ključ generiran"
 
-#: developer-dashboard.php:205
+#: developer-dashboard.php:231
 msgid "Important:"
 msgstr "Važno:"
 
-#: developer-dashboard.php:206
+#: developer-dashboard.php:232
 msgid "Copy this key now. For security reasons, it will not be shown again."
 msgstr ""
 "Kopiraj ovaj ključ sada. Iz sigurnosnih razloga, neće biti ponovno prikazan."
 
-#: developer-dashboard.php:209
+#: developer-dashboard.php:235
 msgid "Your API Key:"
 msgstr "Tvoj API ključ:"
 
-#: developer-dashboard.php:212
+#: developer-dashboard.php:238
 msgid "Copy to clipboard"
 msgstr "Kopiraj u međuspremnik"
 
-#: developer-dashboard.php:218
+#: developer-dashboard.php:244
 msgid "API key copied to clipboard!"
 msgstr "API ključ kopiran u međuspremnik!"
 
-#: developer-dashboard.php:223
+#: developer-dashboard.php:249
 msgid "Done"
 msgstr "Gotovo"
 
-#: developer-dashboard.php:236
+#: developer-dashboard.php:262
 msgid "Confirm Delete"
 msgstr "Potvrdi brisanje"
 
-#: developer-dashboard.php:242
+#: developer-dashboard.php:268
 msgid "Are you sure you want to delete this item?"
 msgstr "Jesi li siguran da želiš izbrisati ovu stavku?"
 
-#: developer-dashboard.php:243
+#: developer-dashboard.php:269
 msgid "This action cannot be undone."
 msgstr "Ova akcija se ne može poništiti."
 
-#: developer-dashboard.php:263
+#: developer-dashboard.php:289
 msgid "You have not registered any applications yet."
 msgstr "Još niste registrirali nijednu aplikaciju."
 
-#: developer-dashboard.php:264
+#: developer-dashboard.php:290
 msgid "Create your first application to get started."
 msgstr "Kreiraj svoju prvu aplikaciju da započneš."
 
-#: developer-dashboard.php:266
+#: developer-dashboard.php:292
 msgid "API Keys"
 msgstr "API Ključevi"
 
-#: developer-dashboard.php:267
+#: developer-dashboard.php:293
 msgid "No API keys generated yet."
 msgstr "Još nije generiran nijedan API ključ."
 
-#: developer-dashboard.php:272
+#: developer-dashboard.php:298
 msgid "Rotate"
 msgstr "Rotiraj"
 
-#: developer-dashboard.php:274
+#: developer-dashboard.php:300
 msgid "Rate Limit"
 msgstr "Ograničenje broja zahtjeva"
 
-#: developer-dashboard.php:275
+#: developer-dashboard.php:301
 msgid "Expires"
 msgstr "Ističe"
 
-#: developer-dashboard.php:276
+#: developer-dashboard.php:302
 msgid "Never"
 msgstr "Nikad"
 
-#: developer-dashboard.php:277
+#: developer-dashboard.php:303
 msgid "Last Used"
 msgstr "Zadnje korišteno"
 
-#: developer-dashboard.php:278
+#: developer-dashboard.php:304
 msgid "Never used"
 msgstr "Nikad korišteno"
 
-#: developer-dashboard.php:280
+#: developer-dashboard.php:306
 msgid "keys"
 msgstr "ključevi"
 
-#: developer-dashboard.php:281
+#: developer-dashboard.php:307
 msgid "key"
 msgstr "ključ"
 
-#: developer-dashboard.php:282
+#: developer-dashboard.php:308
 #, php-format
 msgid ""
 "Are you sure you want to delete the application \"%1$s\"? This will also "
@@ -4745,7 +4791,7 @@ msgstr ""
 "Jesi li siguran da želiš izbrisati aplikaciju \"%1$s\"? Ovo će također "
 "opozvati sve povezane API ključeve."
 
-#: developer-dashboard.php:283
+#: developer-dashboard.php:309
 msgid ""
 "Are you sure you want to revoke this API key? Applications using this key "
 "will no longer be able to authenticate."
@@ -4753,96 +4799,96 @@ msgstr ""
 "Jesi li siguran da želiš opozvati ovaj API ključ? Aplikacije koje koriste "
 "ovaj ključ više se neće moći autentificirati."
 
-#: developer-dashboard.php:284
+#: developer-dashboard.php:310
 msgid "Failed to load applications. Please try again."
 msgstr "Neuspjelo učitavanje aplikacija. Molimo pokušaj ponovno."
 
-#: developer-dashboard.php:285
+#: developer-dashboard.php:311
 msgid "Failed to save application. Please try again."
 msgstr "Neuspjelo spremanje aplikacije. Molimo pokušaj ponovno."
 
-#: developer-dashboard.php:286
+#: developer-dashboard.php:312
 msgid "Failed to delete. Please try again."
 msgstr "Neuspjelo brisanje. Molimo pokušaj ponovno."
 
-#: developer-dashboard.php:287
+#: developer-dashboard.php:313
 msgid "Failed to generate API key. Please try again."
 msgstr "Neuspjelo generiranje API ključa. Molimo pokušaj ponovno."
 
-#: developer-dashboard.php:289
+#: developer-dashboard.php:315
 msgid "Application updated successfully."
 msgstr "Aplikacija uspješno ažurirana."
 
-#: developer-dashboard.php:290
+#: developer-dashboard.php:316
 msgid "Application created successfully."
 msgstr "Aplikacija uspješno stvorena."
 
-#: developer-dashboard.php:291
+#: developer-dashboard.php:317
 msgid "Application deleted successfully."
 msgstr "Aplikacija uspješno obrisana."
 
-#: developer-dashboard.php:292
+#: developer-dashboard.php:318
 msgid "API key revoked successfully."
 msgstr "API ključ uspješno opozvan."
 
-#: developer-dashboard.php:293
+#: developer-dashboard.php:319
 msgid "API key rotated successfully."
 msgstr "API ključ uspješno rotiran."
 
-#: developer-dashboard.php:294
+#: developer-dashboard.php:320
 msgid "Read"
 msgstr "Pročitaj"
 
-#: developer-dashboard.php:295
+#: developer-dashboard.php:321
 msgid "Write"
 msgstr "Napiši"
 
-#: developer-dashboard.php:296
+#: developer-dashboard.php:322
 msgid "requests/hour"
 msgstr "zahtjeva/sat"
 
-#: developer-dashboard.php:298
+#: developer-dashboard.php:324
 msgid "Edit Application"
 msgstr "Uredi aplikaciju"
 
-#: developer-dashboard.php:300
+#: developer-dashboard.php:326
 msgid "View Keys"
 msgstr "Pregledaj ključeve"
 
-#: developer-dashboard.php:301
+#: developer-dashboard.php:327
 msgid "Hide Keys"
 msgstr "Sakrij ključeve"
 
-#: developer-dashboard.php:307
+#: developer-dashboard.php:333
 msgid "Awaiting admin approval"
 msgstr "Čeka odobrenje administratora"
 
-#: developer-dashboard.php:308
+#: developer-dashboard.php:334
 msgid "Rejection Notes"
 msgstr "Bilješke o odbijanju"
 
-#: developer-dashboard.php:309
+#: developer-dashboard.php:335
 msgid "Resubmit for Review"
 msgstr "Ponovno pošalji na pregled"
 
-#: developer-dashboard.php:310
+#: developer-dashboard.php:336
 msgid "API keys can only be generated for approved applications."
 msgstr "API ključevi mogu se generirati samo za odobrene aplikacije."
 
-#: developer-dashboard.php:311
+#: developer-dashboard.php:337
 msgid ""
 "This application has been revoked. Contact an administrator for assistance."
 msgstr "Ova aplikacija je opozvana. Kontaktiraj administratora za pomoć."
 
-#: developer-dashboard.php:312
+#: developer-dashboard.php:338
 msgid "Application resubmitted for review."
 msgstr "Aplikacija ponovno poslana na pregled."
 
-#: developer-dashboard.php:313
+#: developer-dashboard.php:339
 msgid "Failed to resubmit application. Please try again."
 msgstr "Neuspjelo ponovno slanje aplikacije. Pokušaj ponovno."
 
-#: developer-dashboard.php:320
+#: developer-dashboard.php:346
 msgid ""
 "This application has read-only access. Only read-scope API keys can be "
 "generated."
