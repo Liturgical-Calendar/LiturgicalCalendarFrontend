@@ -43,7 +43,7 @@ I18n::activate($localeArray, (string) $baseLocale);
 $c = new Collator($currentLocale);
 $c->asort($AvailableLocalesWithRegion);
 
-$apiClient = new ApiClient($currentLocale);
+$apiClient = ApiClient::forApi($currentLocale);
 
 try {
     $responseData  = $apiClient->fetchJsonWithKey(

@@ -3,6 +3,7 @@ import { WIDER_REGION_ID_PATTERN } from './constants';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expectApplied } from './support/writeMode';
+import { API_KEY_HEADERS } from './support/apiKey';
 
 type ProspectiveRegion = {
     id: string;
@@ -118,12 +119,13 @@ test.describe('Wider Region Calendar Form', () => {
             return typeof BaseUrl !== 'undefined' ? BaseUrl : 'http://localhost:8000';
         });
         const americasMetadata = (
-            await (await page.request.get(`${apiBaseUrl}/calendars`)).json()
+            await (await page.request.get(`${apiBaseUrl}/calendars`, { headers: API_KEY_HEADERS })).json()
         ).litcal_metadata.wider_regions.find(
             (r: { id?: string; name?: string }) => (r.id ?? r.name) === 'americas',
         );
         const storedLabelsResponse = await page.request.get(
             `${apiBaseUrl}/data/widerregion/americas?locale=${americasMetadata.locales[0]}`,
+            { headers: API_KEY_HEADERS },
         );
         const storedLabels: Record<string, string> = (await storedLabelsResponse.json()).metadata?.labels ?? {};
         expect(
@@ -305,7 +307,7 @@ test.describe('Wider Region Calendar Form', () => {
             return typeof BaseUrl !== 'undefined' ? BaseUrl : 'http://localhost:8000';
         });
 
-        const calendarsResponse = await page.request.get(`${apiBaseUrl}/calendars`);
+        const calendarsResponse = await page.request.get(`${apiBaseUrl}/calendars`, { headers: API_KEY_HEADERS });
         const calendarsData = await calendarsResponse.json();
         const existingRegionIds: string[] = calendarsData.litcal_metadata?.wider_regions_keys || [];
         console.log(`Found ${existingRegionIds.length} existing wider regions: ${existingRegionIds.join(', ')}`);

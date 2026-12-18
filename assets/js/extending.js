@@ -39,6 +39,7 @@ import {
 import { holydaysOfObligationSetting } from './Settings.js';
 import { emptyTranslations } from './calendarTranslations.js';
 import { fetchWithRetry, mapWithConcurrency } from './boundedFetch.js';
+import { withClientKey } from './apiKey.js';
 import { editsWholeWiderRegion, editsWiderRegionLocale, localeWrites } from './widerRegionEditRights.js';
 import { widerRegionsForNation } from './widerRegionForNation.js';
 import { eligibleWiderRegions, nationWiderRegions, widerRegionKey, widerRegionLabelById, widerRegionRoster, widerRegionsByNation } from './widerRegions.js';
@@ -588,7 +589,7 @@ const makeAuthenticatedRequest = async (method, url, options = {}) => {
     return fetch(new Request(url, fetchOptions));
 };
 
-const missalsRequest = new Request(`${MissalsUrl}?include_empty=true`, {
+const missalsRequest = new Request(withClientKey(`${MissalsUrl}?include_empty=true`), {
     method: 'GET',
     headers: initialHeaders
 });
@@ -2299,7 +2300,7 @@ const fetchRegionalCalendarData = (headers) => {
     if (calendarExists) {
         console.log('Calendar exists, fetching data...');
         API.method = 'GET';
-        const request = new Request(API.path, {
+        const request = new Request(withClientKey(API.path, API.method), {
             method: API.method,
             headers
         });
@@ -2726,7 +2727,7 @@ const fetchEventsAndCalendarData = () => {
             console.log(`fetchEventsAndCalendarData: using base locale <${baseLocale}> for General Roman Calendar events fetch`);
         }
 
-        fetch(new Request(eventsUrlForCategory, { method: 'GET', headers: eventsHeaders }))
+        fetch(new Request(withClientKey(eventsUrlForCategory), { method: 'GET', headers: eventsHeaders }))
             .then(response => response.ok ? response.json() : Promise.reject(response))
             .then(json => processEventsResponse(json, eventsUrlForCategory))
             .catch(error => console.error(error))
@@ -4058,7 +4059,7 @@ const populateRowWithEventData = (row, liturgical_event, metadata) => {
  * @param {string} localization - The locale to fetch, e.g. `fr_CA`.
  * @returns {Promise<Object>} The parsed localization data.
  */
-const fetchLocalization = (path, localization) => fetchWithRetry(`${path}/${localization}`, {
+const fetchLocalization = (path, localization) => fetchWithRetry(withClientKey(`${path}/${localization}`), {
     credentials: 'omit'
 }).then(response => {
     // A locale the calendar declares but that has no translation file yet (Europe's
@@ -4096,7 +4097,7 @@ const loadDiocesanCalendarData = () => {
     if (API.locale) {
         headers.append('Accept-Language', API.locale.replaceAll('_', '-'));
     }
-    const request = new Request(API.path, {
+    const request = new Request(withClientKey(API.path), {
         method: 'GET',
         headers
     });

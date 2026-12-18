@@ -92,7 +92,7 @@ const handleCardHeaderClick = (ev) => {
  * `ApiConfig::$calSubscriptionUrl` renders server-side for the placeholder.
  */
 const buildCalendarControls = async () => {
-    const apiClient = await ApiClient.init(BaseUrl);
+    const apiClient = await ApiClient.init(BaseUrl, { clientKey: ClientKey ?? null });
 
     const subscriptionBuilder = await SubscriptionBuilder.mountInto(
         {

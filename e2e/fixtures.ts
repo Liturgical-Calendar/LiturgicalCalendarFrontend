@@ -3,6 +3,7 @@ import { execFile } from 'child_process';
 import * as path from 'path';
 import * as fs from 'fs';
 import { queueModeSkipsGitRestore } from './support/writeMode';
+import { API_KEY_HEADERS } from './support/apiKey';
 
 /**
  * Test fixtures for LiturgicalCalendar extending.php form tests.
@@ -324,7 +325,7 @@ export class ExtendingPageHelper {
      */
     async getExistingDiocesanCalendarIds(nationFilter?: string): Promise<string[]> {
         const apiBaseUrl = await this.getApiBaseUrl();
-        const response = await this.page.request.get(`${apiBaseUrl}/calendars`);
+        const response = await this.page.request.get(`${apiBaseUrl}/calendars`, { headers: API_KEY_HEADERS });
         const data = await response.json();
 
         // API returns diocesan_calendars nested under litcal_metadata
@@ -353,7 +354,7 @@ export class ExtendingPageHelper {
      */
     async getExistingDiocesanCalendars(): Promise<Array<{ calendar_id: string; nation: string; locales: string[] }>> {
         const apiBaseUrl = await this.getApiBaseUrl();
-        const response = await this.page.request.get(`${apiBaseUrl}/calendars`);
+        const response = await this.page.request.get(`${apiBaseUrl}/calendars`, { headers: API_KEY_HEADERS });
         const data = await response.json();
 
         const diocesanCalendars: Array<{ calendar_id: string; nation: string; locales?: string[] }> =
@@ -372,7 +373,7 @@ export class ExtendingPageHelper {
      */
     async getNationsWithExistingDiocesanCalendars(): Promise<string[]> {
         const apiBaseUrl = await this.getApiBaseUrl();
-        const response = await this.page.request.get(`${apiBaseUrl}/calendars`);
+        const response = await this.page.request.get(`${apiBaseUrl}/calendars`, { headers: API_KEY_HEADERS });
         const data = await response.json();
 
         const diocesanCalendars: Array<{ calendar_id: string; nation: string }> =

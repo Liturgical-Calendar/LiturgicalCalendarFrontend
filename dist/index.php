@@ -74,6 +74,15 @@ $isLocalhost = $_ENV['API_HOST'] === 'localhost' || $_ENV['API_HOST'] === '127.0
             }
           }
           url.pathname = path;
+          // Public client key for the API's REQUIRE_API_KEY switch. Same rule as withClientKey() in
+          // assets/js/apiKey.js (this page does not load that module): GET/HEAD/POST, except the unkeyed routes.
+          const clientKey = <?php echo json_encode(\LiturgicalCalendar\Frontend\ApiClient::defaultClientKey()); ?>;
+          const route = url.pathname.slice(currentBasePath.length).replace(/^\/+/, '').split('/')[0];
+          if (clientKey && ['GET', 'HEAD', 'POST'].includes(String(req.method || 'GET').toUpperCase())
+              && !['auth', 'admin', 'applications', '_ops', 'health'].includes(route)
+              && !url.searchParams.has('client_key')) {
+            url.searchParams.set('client_key', clientKey);
+          }
           req.url = url.toString();
           return req;
         },
