@@ -4,11 +4,16 @@ import path from 'path';
 
 /**
  * examples.php: the JavaScript examples send their own public client key, and the secret
- * system key (LITCAL_API_KEY) never reaches a browser, neither in the page's HTML nor in any
- * script it loads.
+ * system key (LITCAL_API_KEY) never reaches a browser.
+ *
+ * Runs everywhere (CI included, which has no `examples/` checkout): examples.php's own output,
+ * its HTML and the same-origin scripts it loads, holds no system key and prints ExamplesClientKey.
+ * Runs only with `examples/` checked out (a local run, symlinked or mounted): the examples'
+ * own scripts and the PHP include are scanned for the system key, and the JavaScript examples'
+ * API requests are asserted to carry the examples client key. Those tests skip otherwise.
  *
  * Needs LITCAL_EXAMPLES_CLIENT_KEY and LITCAL_API_KEY in the frontend server's environment
- * (playwright.config.ts, .github/workflows/e2e.yml) and an `examples/` checkout.
+ * (playwright.config.ts, .github/workflows/e2e.yml).
  */
 
 const BASE = process.env.FRONTEND_URL || 'http://localhost:3000';
@@ -33,16 +38,19 @@ test.describe('api keys - examples', () => {
 
     for (const example of EXAMPLES) {
         test(`${example}: neither the page nor any script it loads contains a system key`, async ({ page }) => {
-            const bodies: Array<{ url: string; text: string }> = [];
-            page.on('response', async response => {
+            // Without examples/ only the JavaScript case is checked: it is examples.php's own output.
+            test.skip(!examplesPresent && example !== 'JavaScript', 'examples/ is not checked out: its scripts and the PHP include are not served');
+            const pending: Array<Promise<{ url: string; text: string }>> = [];
+            page.on('response', response => {
                 const type = response.headers()['content-type'] || '';
                 const url = response.url();
                 if (url.startsWith(BASE) && (type.includes('javascript') || type.includes('html'))) {
-                    bodies.push({ url, text: await response.text().catch(() => '') });
+                    pending.push(response.text().then(text => ({ url, text }), () => ({ url, text: '' })));
                 }
             });
             await page.goto(`${BASE}/examples.php?example=${example}`);
             await page.waitForLoadState('networkidle');
+            const bodies = await Promise.all(pending);
             bodies.push({ url: 'rendered DOM', text: await page.content() });
 
             expect(bodies.length).toBeGreaterThan(1);
@@ -56,6 +64,7 @@ test.describe('api keys - examples', () => {
     test('the page carries the examples client key, not the site one', async ({ page }) => {
         await page.goto(`${BASE}/examples.php?example=JavaScript`);
         expect(await page.evaluate('ExamplesClientKey')).toBe(EXAMPLES_CLIENT_KEY);
+        expect(await page.content()).toContain('const ExamplesClientKey');
     });
 
     for (const example of ['JavaScript', 'FullCalendar']) {
