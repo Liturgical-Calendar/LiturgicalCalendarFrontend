@@ -6,6 +6,8 @@
  * the `external` kind only; `own` and `subscriptions` are always shown apart.
  */
 
+import { escapeHtml } from './escapeHtml.js';
+
 const SERIES = [
     { key: 'external', color: '#257de0' },
     { key: 'own', color: '#f47230' },
@@ -15,13 +17,7 @@ const SERIES = [
 const TEXT_COLOR = '#4a5568';
 const GRID_COLOR = '#e2e8f0';
 
-const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-
-/**
- * @param {unknown} value
- * @returns {string}
- */
-export const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ESCAPES[c]);
+export { escapeHtml };
 
 /** A count from the API as a number; anything else is 0, so a string never concatenates. */
 const count = (value) => Number(value) || 0;

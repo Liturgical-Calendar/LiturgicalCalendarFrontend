@@ -120,6 +120,7 @@ api/*
 !admin-changes.php
 !admin-dashboard.php
 !admin-permissions.php
+!admin-statistics.php
 !admin-decrees.php
 !admin-locales.php
 !admin-tests.php
