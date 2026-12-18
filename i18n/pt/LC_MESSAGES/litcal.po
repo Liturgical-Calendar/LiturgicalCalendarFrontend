@@ -12,7 +12,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 20:50+0000\n"
-"PO-Revision-Date: 2026-12-15 22:40+0000\n"
+"PO-Revision-Date: 2026-12-18 21:41+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Portuguese <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/pt/>\n"
@@ -157,13 +157,11 @@ msgstr "Construtor de caminhos"
 #: index.php:125
 #, php-format
 msgid "Requests to the API need a key. Get one from the %1$s."
-msgstr ""
+msgstr "As solicitações para a API precisam de uma chave. Pegue uma em %1$s."
 
 #: index.php:126
-#, fuzzy
-#| msgid "Developer Dashboard"
 msgid "developer dashboard"
-msgstr "Painel do Desenvolvedor"
+msgstr "painel de controlo do desenvolvedor"
 
 #: index.php:133
 msgid ""
@@ -4607,12 +4605,11 @@ msgid ""
 "A %1$s is secret. Use it in servers and scripts, and send it in the %2$s "
 "header."
 msgstr ""
+"Uma %1$s é secreta. Use-a em servidores e scripts e envie no cabeçalho %2$s."
 
 #: developer-dashboard.php:64
-#, fuzzy
-#| msgid "Project website"
 msgid "project key"
-msgstr "Site do projeto"
+msgstr "chave do projeto"
 
 #. translators: %1$s is the term "client key", in bold; %2$s is the query parameter name client_key, which must not be translated
 #: developer-dashboard.php:71
@@ -4621,18 +4618,16 @@ msgid ""
 "A %1$s is public. Use it in code that runs in a web page, and send it as the "
 "%2$s parameter. The component libraries carry one already."
 msgstr ""
+"Uma %1$s é pública. Use-a em código que roda numa página da web e envie como "
+"o parâmetro %2$s. As bibliotecas de componentes já trazem uma."
 
 #: developer-dashboard.php:72
-#, fuzzy
-#| msgid "Event key"
 msgid "client key"
-msgstr "Chave do evento"
+msgstr "chave do cliente"
 
 #: developer-dashboard.php:76
-#, fuzzy
-#| msgid "Calendar subscription"
 msgid "Calendar subscriptions need no key."
-msgstr "Assinatura de calendário"
+msgstr "As subscrições do calendário não precisam de chave."
 
 #: developer-dashboard.php:84
 msgid "My Applications"
