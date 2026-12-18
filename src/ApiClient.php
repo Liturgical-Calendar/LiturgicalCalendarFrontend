@@ -108,14 +108,44 @@ class ApiClient
             $requestHeaders['Accept-Language'] = $this->locale;
         }
 
-        if ($this->apiKey !== null && $this->apiKey !== '' && $this->isApiUrl($url)) {
-            $requestHeaders['X-Api-Key'] = $this->apiKey;
-        }
-
         $requestHeaders = array_merge($requestHeaders, $headers);
 
+        // Header names are case-insensitive: pull any caller-supplied key out so
+        // we never send two, and so it is re-applied per hop like our own.
+        $callerKey = null;
+        foreach (array_keys($requestHeaders) as $name) {
+            if (strtolower((string) $name) === 'x-api-key') {
+                $callerKey = (string) $requestHeaders[$name];
+                unset($requestHeaders[$name]);
+            }
+        }
+        $key = $callerKey ?? $this->apiKey;
+
         try {
-            $response = $this->client->get($url, ['headers' => $requestHeaders]);
+            if ($key === null || $key === '') {
+                $response = $this->client->get($url, ['headers' => $requestHeaders]);
+            } else {
+                // Redirects are followed by hand so the key is attached to a hop
+                // only when that hop is under the API base: Guzzle would carry a
+                // custom header to any host an API URL redirected to.
+                $response = null;
+                for ($hop = 0; $hop <= 5; $hop++) {
+                    $hopHeaders = $requestHeaders;
+                    if ($this->isApiUrl($url)) {
+                        $hopHeaders['X-Api-Key'] = $key;
+                    }
+                    $response = $this->client->get($url, ['headers' => $hopHeaders, 'allow_redirects' => false]);
+                    $status   = $response->getStatusCode();
+                    $location = $response->getHeaderLine('Location');
+                    if ($status < 300 || $status >= 400 || $location === '') {
+                        break;
+                    }
+                    $url = (string) \GuzzleHttp\Psr7\UriResolver::resolve(new \GuzzleHttp\Psr7\Uri($url), new \GuzzleHttp\Psr7\Uri($location));
+                }
+                if ($response->getStatusCode() >= 300 && $response->getStatusCode() < 400) {
+                    throw new \RuntimeException('Too many redirects or missing Location for ' . $url);
+                }
+            }
 
             $body = (string) $response->getBody();
 

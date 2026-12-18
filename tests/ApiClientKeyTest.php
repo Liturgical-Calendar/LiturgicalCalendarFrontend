@@ -95,4 +95,37 @@ final class ApiClientKeyTest extends TestCase
         $_ENV['LITCAL_API_KEY'] = self::KEY;
         $this->assertSame(self::KEY, ApiClient::defaultApiKey());
     }
+
+    public function testCallerKeyMatchedCaseInsensitivelySendsOneKey(): void
+    {
+        $this->client(self::KEY)->fetchJson('http://localhost:8000/calendars', ['x-api-key' => 'other']);
+        $this->assertSame(['other'], $this->history[0]['request']->getHeader('X-Api-Key'));
+    }
+
+    public function testRedirectOffSiteDoesNotCarryTheKey(): void
+    {
+        $mock  = new MockHandler([
+            new Response(302, ['Location' => 'https://evil.example/x']),
+            new Response(200, [], '{"ok":true}'),
+        ]);
+        $stack = HandlerStack::create($mock);
+        $stack->push(Middleware::history($this->history));
+        (new ApiClient(null, 10, 5, self::KEY, $stack))->fetchJson('http://localhost:8000/calendars');
+        $this->assertCount(2, $this->history);
+        $this->assertSame(self::KEY, $this->history[0]['request']->getHeaderLine('X-Api-Key'));
+        $this->assertSame('evil.example', $this->history[1]['request']->getUri()->getHost());
+        $this->assertFalse($this->history[1]['request']->hasHeader('X-Api-Key'));
+    }
+
+    public function testSameOriginRedirectKeepsTheKey(): void
+    {
+        $mock  = new MockHandler([
+            new Response(301, ['Location' => '/calendars/']),
+            new Response(200, [], '{"ok":true}'),
+        ]);
+        $stack = HandlerStack::create($mock);
+        $stack->push(Middleware::history($this->history));
+        (new ApiClient(null, 10, 5, self::KEY, $stack))->fetchJson('http://localhost:8000/calendars');
+        $this->assertSame(self::KEY, $this->history[1]['request']->getHeaderLine('X-Api-Key'));
+    }
 }
