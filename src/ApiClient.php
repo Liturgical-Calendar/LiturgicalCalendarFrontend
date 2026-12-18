@@ -6,6 +6,7 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Exception\BadResponseException;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\RequestException;
+use Psr\Http\Message\ResponseInterface;
 
 /**
  * HTTP client wrapper for API requests
@@ -178,68 +179,14 @@ class ApiClient
      */
     public function fetchJson(string $url, array $headers = []): array
     {
-        $requestHeaders = ['Accept' => 'application/json'];
-
-        if ($this->locale !== null) {
-            $requestHeaders['Accept-Language'] = $this->locale;
-        }
-
-        $requestHeaders = array_merge($requestHeaders, $headers);
-
-        // Header names are case-insensitive: pull any caller-supplied key out so
-        // we never send two, and so it is re-applied per hop like our own.
-        $callerKey = null;
-        foreach (array_keys($requestHeaders) as $name) {
-            if (strtolower((string) $name) === 'x-api-key') {
-                $callerKey = (string) $requestHeaders[$name];
-                unset($requestHeaders[$name]);
-            }
-        }
-        $key = $callerKey ?? $this->apiKey;
+        [$requestHeaders, $key] = $this->prepareHeaders($headers);
 
         try {
-            if ($key === null || $key === '') {
-                $response = $this->client->get($url, ['headers' => $requestHeaders]);
-            } else {
-                // Redirects are followed by hand so the key is attached to a hop
-                // only when that hop is under the API base: Guzzle would carry a
-                // custom header to any host an API URL redirected to.
-                $response = null;
-                for ($hop = 0; $hop <= 5; $hop++) {
-                    $hopHeaders = $requestHeaders;
-                    if ($this->isApiUrl($url)) {
-                        $hopHeaders['X-Api-Key'] = $key;
-                    }
-                    $response = $this->client->get($url, ['headers' => $hopHeaders, 'allow_redirects' => false]);
-                    $status   = $response->getStatusCode();
-                    $location = $response->getHeaderLine('Location');
-                    if ($status < 300 || $status >= 400 || $location === '') {
-                        break;
-                    }
-                    $url = (string) \GuzzleHttp\Psr7\UriResolver::resolve(new \GuzzleHttp\Psr7\Uri($url), new \GuzzleHttp\Psr7\Uri($location));
-                }
-                if ($response->getStatusCode() >= 300 && $response->getStatusCode() < 400) {
-                    throw new \RuntimeException('Too many redirects or missing Location for ' . $url);
-                }
-            }
+            $response = ( $key === null || $key === '' )
+                ? $this->client->get($url, ['headers' => $requestHeaders])
+                : $this->getWithKey($url, $requestHeaders, $key);
 
-            $body = (string) $response->getBody();
-
-            $data = json_decode($body, true);
-
-            if (json_last_error() !== JSON_ERROR_NONE) {
-                throw new \RuntimeException(
-                    'Error decoding JSON from ' . $url . ': ' . json_last_error_msg()
-                );
-            }
-
-            if (!is_array($data)) {
-                throw new \RuntimeException(
-                    'Invalid JSON response from ' . $url . ': expected array'
-                );
-            }
-
-            return $data;
+            return self::decodeJson((string) $response->getBody(), $url);
         // BadResponseException covers the "server answered, but with 4xx/5xx" case and
         // is the only RequestException subclass that carries a response. Guzzle 8
         // removed hasResponse()/getResponse() from RequestException itself, so the two
@@ -247,36 +194,7 @@ class ApiClient
         // RequestException, so it must be caught first. This shape works on Guzzle 7
         // and 8 alike.
         } catch (BadResponseException $e) {
-            $response   = $e->getResponse();
-            $statusCode = $response->getStatusCode();
-
-            // Build a safe, sanitized error message without leaking sensitive response data
-            $safeMessage = 'HTTP request failed for ' . $url . ' (status ' . $statusCode . ')';
-
-            $responseBody = (string) $response->getBody();
-
-            // Log full response body for debugging (capped at 2KB to prevent log flooding)
-            $logBody = strlen($responseBody) > 2048
-                ? substr($responseBody, 0, 2048) . '... [truncated]'
-                : $responseBody;
-            error_log('ApiClient error response from ' . $url . ': ' . $logBody);
-
-            // Create sanitized preview for exception message
-            // Strip HTML tags and collapse whitespace
-            $preview = strip_tags($responseBody);
-            $preview = preg_replace('/\s+/', ' ', $preview);
-            $preview = trim($preview ?? '');
-
-            // Truncate to ~200 chars
-            if (strlen($preview) > 200) {
-                $preview = substr($preview, 0, 197) . '...';
-            }
-
-            if ($preview !== '') {
-                $safeMessage .= ': ' . $preview;
-            }
-
-            throw new \RuntimeException($safeMessage, $statusCode, $e);
+            throw self::badResponseError($e, $url);
         } catch (RequestException $e) {
             // No response was ever received (DNS, connect, TLS, timeout). Status 0
             // preserves what hasResponse() === false previously reported.
@@ -292,6 +210,116 @@ class ApiClient
                 $e
             );
         }
+    }
+
+    /**
+     * The request headers, and the API key to send with them.
+     *
+     * Header names are case-insensitive: any caller-supplied X-Api-Key is pulled out,
+     * so two are never sent, and becomes the key, re-applied per hop like our own.
+     *
+     * @param array<string, string> $headers Additional headers to send
+     * @return array{0: array<string, string>, 1: ?string}
+     */
+    private function prepareHeaders(array $headers): array
+    {
+        $requestHeaders = ['Accept' => 'application/json'];
+        if ($this->locale !== null) {
+            $requestHeaders['Accept-Language'] = $this->locale;
+        }
+        $requestHeaders = array_merge($requestHeaders, $headers);
+
+        $callerKey = null;
+        foreach (array_keys($requestHeaders) as $name) {
+            if (strtolower((string) $name) === 'x-api-key') {
+                $callerKey = (string) $requestHeaders[$name];
+                unset($requestHeaders[$name]);
+            }
+        }
+        return [$requestHeaders, $callerKey ?? $this->apiKey];
+    }
+
+    /**
+     * GET $url sending $key, following redirects by hand so the key is attached to a
+     * hop only when that hop is under the API base: Guzzle would carry a custom header
+     * to any host an API URL redirected to. $url is left at the last hop requested, so
+     * errors name it.
+     *
+     * @param array<string, string> $requestHeaders
+     * @throws GuzzleException
+     */
+    private function getWithKey(string &$url, array $requestHeaders, string $key): ResponseInterface
+    {
+        for ($hop = 0; $hop <= 5; $hop++) {
+            $hopHeaders = $requestHeaders;
+            if ($this->isApiUrl($url)) {
+                $hopHeaders['X-Api-Key'] = $key;
+            }
+            $response = $this->client->get($url, ['headers' => $hopHeaders, 'allow_redirects' => false]);
+            $status   = $response->getStatusCode();
+            $location = $response->getHeaderLine('Location');
+            if ($status < 300 || $status >= 400) {
+                return $response;
+            }
+            if ($location === '') {
+                break;
+            }
+            $url = (string) \GuzzleHttp\Psr7\UriResolver::resolve(new \GuzzleHttp\Psr7\Uri($url), new \GuzzleHttp\Psr7\Uri($location));
+        }
+        throw new \RuntimeException('Too many redirects or missing Location for ' . $url);
+    }
+
+    /**
+     * @return array<string, mixed>
+     * @throws \RuntimeException If $body is not a JSON object or array
+     */
+    private static function decodeJson(string $body, string $url): array
+    {
+        $data = json_decode($body, true);
+
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            throw new \RuntimeException(
+                'Error decoding JSON from ' . $url . ': ' . json_last_error_msg()
+            );
+        }
+
+        if (!is_array($data)) {
+            throw new \RuntimeException(
+                'Invalid JSON response from ' . $url . ': expected array'
+            );
+        }
+
+        return $data;
+    }
+
+    /**
+     * A safe error for a 4xx/5xx answer: the full body (up to 2KB) goes to the log, and
+     * the message carries only a short, tag-free preview of it.
+     */
+    private static function badResponseError(BadResponseException $e, string $url): \RuntimeException
+    {
+        $response     = $e->getResponse();
+        $statusCode   = $response->getStatusCode();
+        $safeMessage  = 'HTTP request failed for ' . $url . ' (status ' . $statusCode . ')';
+        $responseBody = (string) $response->getBody();
+
+        // Capped at 2KB to prevent log flooding
+        $logBody = strlen($responseBody) > 2048
+            ? substr($responseBody, 0, 2048) . '... [truncated]'
+            : $responseBody;
+        error_log('ApiClient error response from ' . $url . ': ' . $logBody);
+
+        // Strip HTML tags, collapse whitespace, truncate to ~200 chars
+        $preview = preg_replace('/\s+/', ' ', strip_tags($responseBody));
+        $preview = trim($preview ?? '');
+        if (strlen($preview) > 200) {
+            $preview = substr($preview, 0, 197) . '...';
+        }
+        if ($preview !== '') {
+            $safeMessage .= ': ' . $preview;
+        }
+
+        return new \RuntimeException($safeMessage, $statusCode, $e);
     }
 
     /**

@@ -224,4 +224,55 @@ final class ApiClientKeyTest extends TestCase
         $this->assertSame(self::KEY, $this->history[0]['request']->getHeaderLine('X-Api-Key'));
         $this->assertFalse($this->history[1]['request']->hasHeader('X-Api-Key'));
     }
+
+    private function keyedClientAnswering(Response ...$responses): ApiClient
+    {
+        $stack = HandlerStack::create(new MockHandler($responses));
+        $stack->push(Middleware::history($this->history));
+        return new ApiClient(null, 10, 5, self::KEY, $stack);
+    }
+
+    public function testEndlessRedirectsStopAfterSixHops(): void
+    {
+        $client = $this->keyedClientAnswering(...array_fill(0, 7, new Response(302, ['Location' => '/calendars'])));
+        try {
+            $client->fetchJson('http://localhost:8000/calendars');
+            $this->fail('Expected a RuntimeException');
+        } catch (\RuntimeException $e) {
+            $this->assertStringStartsWith('Too many redirects or missing Location for ', $e->getMessage());
+        }
+        $this->assertCount(6, $this->history);
+    }
+
+    public function testRedirectWithoutLocationIsAnError(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Too many redirects or missing Location for http://localhost:8000/calendars');
+        $this->keyedClientAnswering(new Response(302))->fetchJson('http://localhost:8000/calendars');
+    }
+
+    public function testErrorAfterARedirectNamesTheLastHopAndHidesMarkup(): void
+    {
+        $client = $this->keyedClientAnswering(
+            new Response(301, ['Location' => '/calendars/']),
+            new Response(404, [], "<h1>Not\n  found</h1>")
+        );
+        $prev = ini_set('error_log', '/dev/null');
+        try {
+            $client->fetchJson('http://localhost:8000/calendars');
+            $this->fail('Expected a RuntimeException');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('HTTP request failed for http://localhost:8000/calendars/ (status 404): Not found', $e->getMessage());
+            $this->assertSame(404, $e->getCode());
+        } finally {
+            ini_set('error_log', (string) $prev);
+        }
+    }
+
+    public function testNonArrayJsonIsAnError(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Invalid JSON response from http://localhost:8000/calendars: expected array');
+        $this->keyedClientAnswering(new Response(200, [], '"text"'))->fetchJson('http://localhost:8000/calendars');
+    }
 }
