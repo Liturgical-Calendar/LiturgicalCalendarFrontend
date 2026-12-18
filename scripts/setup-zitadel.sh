@@ -12,12 +12,25 @@
 #   ./scripts/setup-zitadel.sh --update-env --docker-init
 #   ./scripts/setup-zitadel.sh --force-secrets
 #   ./scripts/setup-zitadel.sh --show-secrets
+#
+# With --update-env it first runs ./scripts/setup-api-keys.sh, which generates the local
+# stack's API keys in .env where they are missing (never replacing one, --force-secrets
+# included), so a --docker-init start registers them through the litcal-keys service.
 
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 API_IMAGE="${API_IMAGE:-litcal-api:latest}"
+
+# The API keys live in this repo's .env only, so they are generated here rather than by the
+# canonical script. Before it runs, so that --docker-init's first start already has them.
+for arg in "$@"; do
+    if [ "$arg" = "--update-env" ]; then
+        bash "${SCRIPT_DIR}/setup-api-keys.sh"
+        break
+    fi
+done
 
 if ! docker image inspect "$API_IMAGE" >/dev/null 2>&1; then
     echo "API image $API_IMAGE not found locally — building..."

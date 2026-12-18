@@ -328,6 +328,59 @@ services:
       - litcal
     restart: "no"
 
+  # One-shot: registers the stack's own API keys (generated into .env by
+  # ./scripts/setup-api-keys.sh, which ./scripts/setup-zitadel.sh --update-env runs) with the
+  # API's database, so the stack works with the API's REQUIRE_API_KEY switch on or off. Runs on
+  # every start after litcal-migrate; litcal-api waits for it, and the services that wait for
+  # litcal-api therefore start only once the keys are registered. Every command is --if-absent:
+  # a key already registered for the same application/component is success, so a second start
+  # exits 0 too. Anything else (a revoked key, one registered elsewhere, a database error) fails
+  # the start with the script's reason, never the key itself. An empty key is skipped, so a
+  # checkout that never ran the setup still starts (with the switch off).
+  #
+  # Needs an API image with `--key`/`--if-absent` on both mint scripts
+  # (LiturgicalCalendarAPI #1187); an older image fails here, saying to rebuild it.
+  litcal-keys:
+    image: litcal-api:latest
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: litcal
+      DB_USER: litcal
+      DB_PASSWORD: litcal_secure_password
+      LITCAL_API_KEY: ${LITCAL_API_KEY:-}
+      WS_API_KEY: ${WS_API_KEY:-}
+      LITCAL_CLIENT_KEY: ${LITCAL_CLIENT_KEY:-}
+      LITCAL_EXAMPLES_CLIENT_KEY: ${LITCAL_EXAMPLES_CLIENT_KEY:-}
+    entrypoint:
+      - bash
+      - -c
+      - |
+        set -euo pipefail
+        if ! grep -q -- '--if-absent' scripts/mint-official-key.php || ! grep -q -- '--if-absent' scripts/mint-client-key.php; then
+          echo 'litcal-keys: this litcal-api image predates --if-absent on the mint scripts (LiturgicalCalendarAPI #1187).' >&2
+          echo 'litcal-keys: rebuild it: docker compose build litcal-api' >&2
+          exit 1
+        fi
+        official() {  # official NAME VARIABLE
+          if [ -z "$${!2}" ]; then echo "litcal-keys: $$2 is empty, skipped"; return 0; fi
+          php scripts/mint-official-key.php --name="$$1" --key="$${!2}" --owner=local-stack --if-absent
+        }
+        client() {  # client COMPONENT VARIABLE
+          if [ -z "$${!2}" ]; then echo "litcal-keys: $$2 is empty, skipped"; return 0; fi
+          php scripts/mint-client-key.php --component="$$1" --version=local --key="$${!2}" --if-absent
+        }
+        official local-frontend LITCAL_API_KEY
+        official local-ws WS_API_KEY
+        client frontend LITCAL_CLIENT_KEY
+        client examples LITCAL_EXAMPLES_CLIENT_KEY
+    depends_on:
+      litcal-migrate:
+        condition: service_completed_successfully
+    networks:
+      - litcal
+    restart: "no"
+
   # Cache backend for the WebSocket test server's API-response cache (see litcal-api below).
   redis:
     image: redis:7-alpine
@@ -345,7 +398,9 @@ services:
     build: https://github.com/Liturgical-Calendar/LiturgicalCalendarAPI.git#development
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://localhost:8000/calendars > /dev/null"]
+      # /health, not /calendars: with REQUIRE_API_KEY on, a keyless /calendars is 401. /health stays
+      # open and answers 503 only when the database is unreachable.
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/health > /dev/null"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -378,6 +433,13 @@ services:
       # flag unless Postgres and OpenFGA are both reachable — it falls back to disk and
       # says so in GET /health, which is what e2e/rbac/queue/ asserts before running.
       SOURCEDATA_CHANGE_REQUESTS: ${SOURCEDATA_CHANGE_REQUESTS:-false}
+      # Require a key on data requests (LiturgicalCalendarAPI #707). Empty — the default — leaves
+      # them open. To turn it on locally: REQUIRE_API_KEY=true in .env, then
+      # `docker compose up -d --force-recreate litcal-api` (compose re-reads .env on create only).
+      # The stack's own keys are registered by litcal-keys, so it keeps working either way.
+      REQUIRE_API_KEY: ${REQUIRE_API_KEY:-}
+      # The WebSocket test server's system key, sent as X-Api-Key on its own API calls.
+      WS_API_KEY: ${WS_API_KEY:-}
       API_PROTOCOL: http
       API_HOST: localhost
       API_PORT: ${API_PORT:-8000}
@@ -420,6 +482,8 @@ services:
       openfga-setup:
         condition: service_completed_successfully
       litcal-migrate:
+        condition: service_completed_successfully
+      litcal-keys:
         condition: service_completed_successfully
       redis:
         condition: service_healthy
@@ -496,6 +560,10 @@ services:
       # re-provisioned booting, but that value is the Frontend's client and its login will fail with
       # "The requested redirect_uri is missing in the client configuration".
       ZITADEL_CLIENT_ID: ${ZITADEL_TESTS_CLIENT_ID:-${ZITADEL_CLIENT_ID:-}}
+      # The test interface reaches the API through its own server-side proxy, which sends this
+      # system key as X-Api-Key; the browser never sees it.
+      LITCAL_API_KEY: ${LITCAL_API_KEY:-}
+      API_PROXY_ENABLED: "true"
       ZITADEL_PROJECT_ID: ${ZITADEL_PROJECT_ID:-}
     ports:
       - "127.0.0.1:${TESTS_PORT:-3003}:3003"

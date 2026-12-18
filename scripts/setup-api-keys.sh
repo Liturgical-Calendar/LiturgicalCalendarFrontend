@@ -1,0 +1,95 @@
+#!/bin/bash
+# Generate the local Docker stack's API keys, once.
+#
+# The stack's litcal-keys service registers these keys with the API on every start
+# (docker-compose.yml), so the stack works whether the API's REQUIRE_API_KEY switch is on or off:
+#
+#   LITCAL_API_KEY              the frontend's secret system key   litcal_test_    + 32 hex
+#   WS_API_KEY                  the WebSocket test server's key    litcal_test_    + 32 hex
+#   LITCAL_CLIENT_KEY           the frontend's public client key   litclient_test_ + 64 hex
+#   LITCAL_EXAMPLES_CLIENT_KEY  the examples' public client key    litclient_test_ + 64 hex
+#
+# A key is generated only when it is missing or empty in .env (which docker compose reads), so
+# running this again keeps every key, and so does setup-zitadel.sh --force-secrets, which calls
+# it. A key already set in .env is kept as it is: replacing one by hand is how you change it.
+#
+# When .env.development exists (read by the host Playwright process and by `php -S`), each key
+# is copied there too, where it is missing or empty, so the e2e specs expect the keys the
+# containers actually send. A different value already there is kept and reported.
+#
+# The keys are test keys for this local stack only; they are not valid anywhere else.
+#
+# Usage:
+#   ./scripts/setup-api-keys.sh        # also run by ./scripts/setup-zitadel.sh --update-env
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+COMPOSE_ENV="${PROJECT_DIR}/.env"
+DEV_ENV="${PROJECT_DIR}/.env.development"
+
+# KEY:prefix:number of random bytes (hex doubles it)
+KEYS=(
+    "LITCAL_API_KEY:litcal_test_:16"
+    "WS_API_KEY:litcal_test_:16"
+    "LITCAL_CLIENT_KEY:litclient_test_:32"
+    "LITCAL_EXAMPLES_CLIENT_KEY:litclient_test_:32"
+)
+
+if ! command -v openssl >/dev/null 2>&1; then
+    echo "Error: openssl is needed to generate the keys." >&2
+    exit 1
+fi
+
+# The value of KEY in FILE (last assignment wins, as in compose), without surrounding quotes.
+read_env_value() {
+    local file="$1" key="$2" line val
+    [ -f "$file" ] || return 0
+    line=$(grep -E "^[[:space:]]*${key}=" "$file" 2>/dev/null | tail -n 1) || return 0
+    val="${line#*=}"
+    val="${val%$'\r'}"
+    if [[ $val == '"'*'"' || $val == "'"*"'" ]]; then
+        val="${val:1:${#val}-2}"
+    fi
+    printf '%s' "$val"
+}
+
+# Set KEY=VALUE in FILE, replacing an existing assignment or appending one. The values written
+# here are generated keys ([a-z0-9_] only), so no sed escaping is needed.
+write_env_value() {
+    local file="$1" key="$2" value="$3"
+    [ -f "$file" ] || touch "$file"
+    if grep -qE "^[[:space:]]*${key}=" "$file"; then
+        sed -i.bak -E "s|^[[:space:]]*${key}=.*|${key}=${value}|" "$file" && rm -f "${file}.bak"
+    else
+        # Start on a new line even when the file does not end with one.
+        if [ -s "$file" ] && [ -n "$(tail -c 1 "$file")" ]; then
+            echo >> "$file"
+        fi
+        echo "${key}=${value}" >> "$file"
+    fi
+}
+
+for entry in "${KEYS[@]}"; do
+    IFS=: read -r key prefix bytes <<< "$entry"
+
+    value=$(read_env_value "$COMPOSE_ENV" "$key")
+    if [ -z "$value" ]; then
+        value="${prefix}$(openssl rand -hex "$bytes")"
+        write_env_value "$COMPOSE_ENV" "$key" "$value"
+        echo "Generated ${key} in .env (${prefix}...)"
+    else
+        echo "Kept ${key} already set in .env"
+    fi
+
+    if [ -f "$DEV_ENV" ]; then
+        dev_value=$(read_env_value "$DEV_ENV" "$key")
+        if [ -z "$dev_value" ]; then
+            write_env_value "$DEV_ENV" "$key" "$value"
+            echo "  copied to .env.development"
+        elif [ "$dev_value" != "$value" ]; then
+            echo "  Warning: .env.development sets a different ${key}; left as it is." >&2
+        fi
+    fi
+done

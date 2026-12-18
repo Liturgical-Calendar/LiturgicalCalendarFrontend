@@ -527,7 +527,7 @@ Notes:
   tests containers also read `ZITADEL_CLIENT_ID`/`ZITADEL_PROJECT_ID` and will
   serve stale values otherwise — login flow breaks because the OIDC client_id
   doesn't exist in fresh Zitadel.
-- `litcal-api` healthcheck (`GET /calendars`) doesn't depend on Zitadel, so it
+- `litcal-api` healthcheck (`GET /health`) doesn't depend on Zitadel, so it
   reports healthy even when its PAT is invalid. Verify Zitadel auth explicitly:
 
     ```bash
@@ -547,6 +547,31 @@ Notes:
 
 Same recreate step — `litcal-api litcal-frontend litcal-tests`. Compose only
 re-evaluates env from `.env` on container creation, not restart.
+
+### API keys (local stack)
+
+The stack makes its own test keys, so it works with the API's `REQUIRE_API_KEY` switch on or off:
+
+- `./scripts/setup-zitadel.sh --update-env` first runs `./scripts/setup-api-keys.sh` (it also runs alone), which writes
+  `LITCAL_API_KEY` and `WS_API_KEY` (`litcal_test_` + 32 hex) and `LITCAL_CLIENT_KEY` and `LITCAL_EXAMPLES_CLIENT_KEY`
+  (`litclient_test_` + 64 hex) into `.env`, **only where missing or empty**, and copies them into `.env.development`
+  where that file lacks them, so Playwright expects the keys the containers send. Running it again keeps every key,
+  and `--force-secrets` does not regenerate them either: to change one, edit it in `.env`.
+- The one-shot `litcal-keys` service registers them in the API database on **every** start (after `litcal-migrate`;
+  `litcal-api` waits for it) with the API's `mint-official-key.php` / `mint-client-key.php --key=… --if-absent`, so a
+  key already registered is success and a wiped database gets them back. An empty key is skipped. It needs an API
+  image with `--if-absent` (LiturgicalCalendarAPI #1187); an older image fails `litcal-keys`, and so the start, with a
+  message saying to rebuild it. A key revoked by hand, or registered under another application/component, also fails
+  it, with the reason: `docker compose logs litcal-keys`.
+- **Turning the switch on locally:** `REQUIRE_API_KEY=true` in `.env`, then
+  `docker compose up -d --force-recreate litcal-api`. Then `GET /calendars` without a key answers 401, the pages keep
+  working (the frontend sends its keys), and `GET /health` reports `"api_keys": {"required": true, …}`. Remove the
+  line (or set it to `false`) and recreate again to turn it off.
+- The healthcheck of `litcal-api` is `GET /health`, which stays open with the switch on (when a keyless `/calendars`
+  answers 401) and fails only when the database is unreachable.
+- These are test keys for this stack's database only. Calling **staging** from a local machine needs a system key
+  minted on staging for that purpose; keep it outside the repositories (an exported variable or an untracked env
+  file of your own), never in a committed file.
 
 ### Single-file bind-mount inode-pinning gotcha
 
