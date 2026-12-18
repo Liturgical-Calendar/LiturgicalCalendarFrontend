@@ -43,7 +43,7 @@ $c = new Collator($i18n->LOCALE);
 /**
  * Fetch metadata and events from API using Guzzle-based client
  */
-$apiClient = new ApiClient($i18n->LOCALE);
+$apiClient = ApiClient::forApi($i18n->LOCALE);
 
 try {
     $metadataJson   = $apiClient->fetchJsonWithKey($apiConfig->toInternal($apiConfig->metadataUrl), 'litcal_metadata');

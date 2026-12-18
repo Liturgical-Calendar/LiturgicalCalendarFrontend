@@ -17,6 +17,7 @@ class ApiClient
 {
     private Client $client;
     private ?string $locale;
+    private ?string $apiKey;
 
     /**
      * Create a new API client instance
@@ -24,15 +25,71 @@ class ApiClient
      * @param string|null $locale Locale for Accept-Language header
      * @param int $timeout Request timeout in seconds
      * @param int $connectTimeout Connection timeout in seconds
+     * @param string|null $apiKey System key sent as X-Api-Key, and only to the API's own base URLs
+     * @param callable|null $handler Guzzle handler (for tests)
      */
-    public function __construct(?string $locale = null, int $timeout = 10, int $connectTimeout = 5)
-    {
+    public function __construct(
+        ?string $locale = null,
+        int $timeout = 10,
+        int $connectTimeout = 5,
+        ?string $apiKey = null,
+        ?callable $handler = null
+    ) {
         $this->locale = $locale;
-        $this->client = new Client([
+        $this->apiKey = $apiKey;
+        $config       = [
             'timeout'         => $timeout,
             'connect_timeout' => $connectTimeout,
             'http_errors'     => true,
-        ]);
+        ];
+        if ($handler !== null) {
+            $config['handler'] = $handler;
+        }
+        $this->client = new Client($config);
+    }
+
+    /**
+     * Read the system key (LITCAL_API_KEY) from the environment: getenv first,
+     * then $_ENV. Trimmed; empty means no key.
+     */
+    public static function defaultApiKey(): ?string
+    {
+        $value = getenv('LITCAL_API_KEY');
+        if (!is_string($value) || trim($value) === '') {
+            $value = $_ENV['LITCAL_API_KEY'] ?? null;
+        }
+        if (!is_string($value)) {
+            return null;
+        }
+        $value = trim($value);
+        return $value === '' ? null : $value;
+    }
+
+    /**
+     * A client for the Liturgical Calendar API itself: carries the system key.
+     * Never use it for third-party hosts (the key is only attached to API URLs anyway).
+     */
+    public static function forApi(?string $locale = null): self
+    {
+        return new self($locale, 10, 5, self::defaultApiKey());
+    }
+
+    /**
+     * True when $url lies under the API's public or internal base URL.
+     */
+    private function isApiUrl(string $url): bool
+    {
+        $config = ApiConfig::getInstance();
+        foreach ([$config->apiBaseUrl, $config->internalBaseUrl] as $base) {
+            if ($base === '' || !str_starts_with($url, $base)) {
+                continue;
+            }
+            $next = substr($url, strlen($base), 1);
+            if ($next === '' || $next === '/' || $next === '?' || $next === '#') {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -49,6 +106,10 @@ class ApiClient
 
         if ($this->locale !== null) {
             $requestHeaders['Accept-Language'] = $this->locale;
+        }
+
+        if ($this->apiKey !== null && $this->apiKey !== '' && $this->isApiUrl($url)) {
+            $requestHeaders['X-Api-Key'] = $this->apiKey;
         }
 
         $requestHeaders = array_merge($requestHeaders, $headers);
