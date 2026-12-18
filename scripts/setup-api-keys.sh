@@ -50,30 +50,6 @@ if ! command -v openssl >/dev/null 2>&1; then
     exit 1
 fi
 
-# `php -S` started without router.php serves every file in this folder, dotfiles included, so a
-# frontend still running that way would publish the keys written below. Refuse to write them while
-# one answers for .env or .env.development at FRONTEND_URL.
-frontend_url="${FRONTEND_URL:-}"
-for env_file in "$DEV_ENV" "$COMPOSE_ENV"; do
-    if [ -z "$frontend_url" ] && [ -f "$env_file" ]; then
-        frontend_url=$(grep -E '^[[:space:]]*FRONTEND_URL[[:space:]]*=' "$env_file" | tail -n 1 | sed -E 's/^[^=]*=[[:space:]]*//; s/^["'\'']//; s/["'\''][[:space:]]*$//; s/[[:space:]]+#.*$//') || true
-    fi
-done
-frontend_url="${frontend_url:-http://localhost:3000}"
-if command -v curl >/dev/null 2>&1; then
-    for path in .env .env.development; do
-        status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "${frontend_url%/}/${path}" || true)
-        if [ "$status" = "200" ]; then
-            echo "Error: the frontend at ${frontend_url} serves /${path}, so it would publish the keys." >&2
-            echo "Stop it and start it again with the router (php -S localhost:3000 router.php), then run this again." >&2
-            echo "If that server was reachable by others, replace any secret already in .env and .env.development." >&2
-            exit 1
-        fi
-    done
-else
-    echo "Warning: curl is not installed, so this could not check that the frontend at ${frontend_url} hides .env files." >&2
-fi
-
 # The value of KEY in FILE as compose reads it (`KEY=value` or the dotenv colon form `KEY: value`): the last assignment wins, an `export ` prefix is
 # allowed, surrounding quotes are removed, and an unquoted ` #...` tail is a comment, so
 # `KEY=   # comment` is empty.
@@ -117,6 +93,32 @@ write_env_value() {
         echo "${key}=${value}" >> "$file"
     fi
 }
+
+# `php -S` started without router.php serves every file in this folder, dotfiles included, so a
+# frontend still running that way would publish the keys written below. Ask the frontend at
+# FRONTEND_URL for a dotfile made here just for the check: only a server that publishes this folder
+# returns its contents (one without a router answers other missing paths with index.php, so the
+# status code alone proves nothing). Refuse to write the keys if it does.
+frontend_url="${FRONTEND_URL:-}"
+for env_file in "$DEV_ENV" "$COMPOSE_ENV"; do
+    [ -n "$frontend_url" ] || frontend_url=$(read_env_value "$env_file" FRONTEND_URL)
+done
+frontend_url="${frontend_url:-http://localhost:3000}"
+if command -v curl >/dev/null 2>&1; then
+    probe_name=".litcal-keys-probe-$(openssl rand -hex 8)"
+    probe_value=$(openssl rand -hex 16)
+    printf '%s' "$probe_value" > "${PROJECT_DIR}/${probe_name}"
+    served=$(curl -s --max-time 3 "${frontend_url%/}/${probe_name}" || true)
+    rm -f "${PROJECT_DIR}/${probe_name}"
+    if [ "$served" = "$probe_value" ]; then
+        echo "Error: the frontend at ${frontend_url} serves the dotfiles in this folder, so it would publish the keys." >&2
+        echo "Stop it and start it again with the router (php -S localhost:3000 router.php), then run this again." >&2
+        echo "If that server was reachable by others, replace any secret already in .env and .env.development." >&2
+        exit 1
+    fi
+else
+    echo "Warning: curl is not installed, so this could not check that the frontend at ${frontend_url} hides dotfiles." >&2
+fi
 
 for entry in "${KEYS[@]}"; do
     IFS=: read -r key prefix bytes <<< "$entry"
