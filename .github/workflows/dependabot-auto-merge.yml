@@ -10,7 +10,10 @@ permissions:
 jobs:
   dependabot:
     runs-on: ubuntu-latest
-    if: github.actor == 'dependabot[bot]'
+    # The PR's author, not only github.actor: the actor is whoever triggered
+    # this run (a push, a re-run), so a run on a PR someone else opened can
+    # carry Dependabot's name. Both must be Dependabot.
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'
     steps:
       - name: Fetch Dependabot metadata
         id: metadata
