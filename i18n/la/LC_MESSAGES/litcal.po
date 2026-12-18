@@ -11,8 +11,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 20:50+0000\n"
-"PO-Revision-Date: 2026-12-15 23:41+0000\n"
-"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
+"PO-Revision-Date: 2026-12-18 21:41+0000\n"
+"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Latin <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/la/>\n"
 "Language: la\n"
@@ -159,10 +159,8 @@ msgid "Requests to the API need a key. Get one from the %1$s."
 msgstr ""
 
 #: index.php:126
-#, fuzzy
-#| msgid "Developer Dashboard"
 msgid "developer dashboard"
-msgstr "Tabula Ducis Scriptoris"
+msgstr "tabula instrumentorum explicatorum"
 
 #: index.php:133
 msgid ""
@@ -4571,10 +4569,8 @@ msgid ""
 msgstr ""
 
 #: developer-dashboard.php:64
-#, fuzzy
-#| msgid "Project website"
 msgid "project key"
-msgstr "Situs interretialis propositi"
+msgstr "clavis consilii"
 
 #. translators: %1$s is the term "client key", in bold; %2$s is the query parameter name client_key, which must not be translated
 #: developer-dashboard.php:71
@@ -4585,16 +4581,12 @@ msgid ""
 msgstr ""
 
 #: developer-dashboard.php:72
-#, fuzzy
-#| msgid "Event key"
 msgid "client key"
-msgstr "Clavis eventus"
+msgstr "clavis clientis"
 
 #: developer-dashboard.php:76
-#, fuzzy
-#| msgid "Calendar subscription"
 msgid "Calendar subscriptions need no key."
-msgstr "Subscriptio calendarii"
+msgstr "Subscriptiones calendarii clavis non indigent."
 
 #: developer-dashboard.php:84
 msgid "My Applications"
