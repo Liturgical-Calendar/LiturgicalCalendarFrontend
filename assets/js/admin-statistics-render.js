@@ -3,7 +3,8 @@
  *
  * Kept apart from the page module so they can be tested without a DOM to look
  * up, a fetch to stub, or a config global to set. Every value from the API is
- * escaped: component names are chosen by whoever mints a key.
+ * escaped: component names are chosen by whoever mints a key, application names
+ * by their owners.
  *
  * @module admin-statistics-render
  */
@@ -78,4 +79,49 @@ export function renderComponentRows(components, i18n) {
             ${num(c.requests)}
             ${num(c.active_keys)}
         </tr>`).join('');
+}
+
+/**
+ * One table row per application, in the order given (the API sends the heaviest first);
+ * a single explanatory row when there are none.
+ *
+ * Columns: application (with a badge for our own), owner, requests, last used.
+ *
+ * @param {Array<{id: string, name: string, owner_id: string, is_system: boolean, requests: number, last_used_at: string|null}>} applications
+ * @param {Object<string, string>} i18n
+ * @returns {string}
+ */
+export function renderApplicationRows(applications, i18n) {
+    if (!Array.isArray(applications) || applications.length === 0) {
+        return `<tr><td colspan="4" class="text-center text-muted py-4">${escapeHtml(i18n.noApplications)}</td></tr>`;
+    }
+    const dateTime = new Intl.DateTimeFormat(i18n.locale || 'en', { dateStyle: 'medium', timeStyle: 'short' });
+    const lastUsed = (iso) => {
+        const date = iso ? new Date(iso) : null;
+        return date && !Number.isNaN(date.getTime()) ? dateTime.format(date) : i18n.never;
+    };
+    return applications.map((a) => `
+        <tr>
+            <td>${escapeHtml(a.name)}${a.is_system ? ` <span class="badge bg-secondary ms-1">${escapeHtml(i18n.system)}</span>` : ''}</td>
+            <td><code>${escapeHtml(a.owner_id)}</code></td>
+            <td class="text-end">${escapeHtml(formatNumber(a.requests ?? 0, i18n.locale))}</td>
+            <td class="small text-muted">${escapeHtml(lastUsed(a.last_used_at))}</td>
+        </tr>`).join('');
+}
+
+/**
+ * The requests that belong to no application, as one sentence from the `usageNote`
+ * template (`%1$s` subscriptions, `%2$s` anonymous, `%3$s` deleted keys).
+ *
+ * @param {{subscriptions: number, anonymous: number, deleted_keys: number}} usage
+ * @param {Object<string, string>} i18n
+ * @returns {string}
+ */
+export function renderUsageNote(usage, i18n) {
+    const values = {
+        1: formatNumber(usage.subscriptions ?? 0, i18n.locale),
+        2: formatNumber(usage.anonymous ?? 0, i18n.locale),
+        3: formatNumber(usage.deleted_keys ?? 0, i18n.locale),
+    };
+    return (i18n.usageNote ?? '').replace(/%([1-3])\$s/g, (_, n) => values[n]);
 }

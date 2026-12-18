@@ -4,13 +4,14 @@
  * Statistics
  *
  * How many websites use the API through the browser components, and with which
- * component, from `GET /admin/installations/summary` (API, client keys #1090).
+ * component, from `GET /admin/installations/summary` (API, client keys #1090);
+ * and which applications made how many requests, from `GET /admin/statistics`.
  *
  * A website counts under every component it was seen with, so the component rows
  * can add up to more than the total; the page says so under the table. Request
  * counts, and activity under any key but the latest, need Redis on the API.
  *
- * Global-admin only, like the API route it reads.
+ * Global-admin only, like the API routes it reads.
  */
 
 include_once 'includes/common.php';
@@ -95,6 +96,28 @@ $esc = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SU
         </div>
     </div>
 
+    <div class="card shadow mb-4">
+        <div class="card-header">
+            <i class="fas fa-key me-2"></i><?php echo $esc(_('Applications')); ?>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col"><?php echo $esc(_('Application')); ?></th>
+                            <th scope="col"><?php echo $esc(_('Owner')); ?></th>
+                            <th scope="col" class="text-end"><?php echo $esc(_('Requests')); ?></th>
+                            <th scope="col"><?php echo $esc(_('Last used')); ?></th>
+                        </tr>
+                    </thead>
+                    <tbody id="applicationsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer small text-muted" id="usageNote"></div>
+    </div>
+
     <?php include_once('./layout/footer.php'); ?>
 
     <!-- Config for JavaScript (assets/js/admin-statistics.js, auto-loaded by layout/footer.php) -->
@@ -109,6 +132,11 @@ $esc = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SU
                 blockedWebsites: <?php echo json_encode(_('Blocked'), JSON_HEX_TAG); ?>,
                 requests:        <?php echo json_encode(_('Requests in the period'), JSON_HEX_TAG); ?>,
                 noComponents:    <?php echo json_encode(_('No client keys have been minted yet.'), JSON_HEX_TAG); ?>,
+                never:           <?php echo json_encode(_('Never'), JSON_HEX_TAG); ?>,
+                system:          <?php echo json_encode(_('System'), JSON_HEX_TAG); ?>,
+                noApplications:  <?php echo json_encode(_('No application has made a request in this period.'), JSON_HEX_TAG); ?>,
+                <?php // translators: %1$s subscription requests, %2$s requests made without a key, %3$s requests made with a deleted key (all counts) ?>
+                usageNote:       <?php echo json_encode(_('Also %1$s subscription requests, %2$s without a key and %3$s from deleted keys.'), JSON_HEX_TAG); ?>,
                 loading:         <?php echo json_encode(_('Loading…'), JSON_HEX_TAG); ?>,
                 <?php // translators: %s is the date the period starts on, e.g. "6 November 2026" ?>
                 since:           <?php echo json_encode(_('Since %s'), JSON_HEX_TAG); ?>,

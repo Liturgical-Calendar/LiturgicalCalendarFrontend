@@ -1,14 +1,15 @@
 /**
  * Admin statistics: websites using the API, per browser component.
  *
- * Reads `GET /admin/installations/summary?days=` (admin only) and renders the
- * totals and the per-component table with the pure renderers in
+ * Reads `GET /admin/installations/summary?days=` (websites per component) and
+ * `GET /admin/statistics?days=` (applications and their requests), both admin
+ * only, and renders the totals and the two tables with the pure renderers in
  * admin-statistics-render.js.
  *
  * @module admin-statistics
  */
 
-import { renderTotals, renderComponentRows } from './admin-statistics-render.js';
+import { renderTotals, renderComponentRows, renderApplicationRows, renderUsageNote } from './admin-statistics-render.js';
 
 const config = window.AdminStatisticsConfig;
 
@@ -22,6 +23,8 @@ const daysSelect = document.getElementById('daysSelect');
 const refreshBtn = document.getElementById('refreshBtn');
 const totalsRow  = document.getElementById('totalsRow');
 const tableBody  = document.getElementById('componentsTableBody');
+const applicationsBody = document.getElementById('applicationsTableBody');
+const usageNote  = document.getElementById('usageNote');
 const loadError  = document.getElementById('loadError');
 const sinceNote  = document.getElementById('sinceNote');
 
@@ -61,6 +64,8 @@ function fill(template, value) {
 function showError(message) {
     totalsRow.innerHTML  = '';
     tableBody.innerHTML  = '';
+    applicationsBody.innerHTML = '';
+    usageNote.textContent = '';
     sinceNote.textContent = '';
     loadError.textContent = fill(i18n.loadFailed, message);
     loadError.classList.remove('d-none');
@@ -89,18 +94,20 @@ async function load() {
     refreshBtn.disabled  = true;
     sinceNote.textContent = i18n.loading ?? '';
     try {
-        const response = await fetch(`${apiUrl}/admin/installations/summary?days=${encodeURIComponent(days)}`, {
+        const get = (path) => fetch(`${apiUrl}${path}?days=${encodeURIComponent(days)}`, {
             credentials: 'include',
             headers: { Accept: 'application/json' },
         });
-        if (!response.ok) {
-            const reason = await failureReason(response);
+        const [response, statsResponse] = await Promise.all([get('/admin/installations/summary'), get('/admin/statistics')]);
+        const failed = !response.ok ? response : (!statsResponse.ok ? statsResponse : null);
+        if (failed) {
+            const reason = await failureReason(failed);
             if (isLatest()) {
                 showError(reason);
             }
             return;
         }
-        const summary = await response.json();
+        const [summary, stats] = await Promise.all([response.json(), statsResponse.json()]);
         if (!isLatest()) {
             return;
         }
@@ -108,6 +115,8 @@ async function load() {
         loadError.textContent = '';
         totalsRow.innerHTML   = renderTotals(summary.totals ?? {}, i18n);
         tableBody.innerHTML   = renderComponentRows(summary.components ?? [], i18n);
+        applicationsBody.innerHTML = renderApplicationRows(stats.applications ?? [], i18n);
+        usageNote.textContent = renderUsageNote(stats, i18n);
         sinceNote.textContent = summary.since ? fill(i18n.since, formatDate(summary.since)) : '';
     } catch (error) {
         if (isLatest()) {
@@ -120,7 +129,7 @@ async function load() {
     }
 }
 
-if (config && daysSelect && refreshBtn && totalsRow && tableBody && loadError && sinceNote) {
+if (config && daysSelect && refreshBtn && totalsRow && tableBody && applicationsBody && usageNote && loadError && sinceNote) {
     daysSelect.addEventListener('change', load);
     refreshBtn.addEventListener('click', load);
     load();

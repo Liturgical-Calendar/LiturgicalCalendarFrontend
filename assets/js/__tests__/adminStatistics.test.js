@@ -5,7 +5,7 @@
  * names are set by whoever mints a key, so they are escaped like any other text.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { renderTotals, renderComponentRows, escapeHtml } from '../admin-statistics-render.js';
+import { renderTotals, renderComponentRows, renderApplicationRows, renderUsageNote, escapeHtml } from '../admin-statistics-render.js';
 
 const i18n = {
     locale: 'en',
@@ -15,6 +15,10 @@ const i18n = {
     blockedWebsites: 'Blocked',
     requests: 'Requests',
     noComponents: 'No components yet',
+    never: 'Never',
+    system: 'System',
+    noApplications: 'No application has made a request in this period.',
+    usageNote: 'Also %1$s subscription requests, %2$s without a key and %3$s from deleted keys.',
 };
 
 const component = (overrides = {}) => ({
@@ -72,7 +76,11 @@ describe('the page module', () => {
     const page = `
         <select id="daysSelect"><option value="7">7</option><option value="30" selected>30</option></select>
         <span id="sinceNote"></span><button id="refreshBtn"></button>
-        <div id="loadError" class="d-none"></div><div id="totalsRow"></div><table><tbody id="componentsTableBody"></tbody></table>`;
+        <div id="loadError" class="d-none"></div><div id="totalsRow"></div><table><tbody id="componentsTableBody"></tbody></table>
+        <table><tbody id="applicationsTableBody"></tbody></table><div id="usageNote"></div>`;
+    const stats = (applications = []) => new Response(JSON.stringify({
+        days: 30, applications, components: [], routes: [], subscriptions: 2, anonymous: 3, deleted_keys: 4,
+    }), { status: 200 });
 
     async function loadPage(fetchImpl) {
         vi.resetModules();
@@ -89,6 +97,16 @@ describe('the page module', () => {
         expect(error.classList.contains('d-none')).toBe(false);
         expect(error.textContent).toBe('Could not load statistics: Invalid or expired token');
         expect(document.getElementById('componentsTableBody').innerHTML).toBe('');
+        expect(document.getElementById('applicationsTableBody').innerHTML).toBe('');
+        expect(document.getElementById('usageNote').textContent).toBe('');
+    });
+
+    it('shows the error when only the applications route fails', async () => {
+        await loadPage(async (url) => (url.includes('/admin/statistics')
+            ? new Response(JSON.stringify({ status: 403, detail: 'Forbidden' }), { status: 403 })
+            : new Response(JSON.stringify({ days: 30, totals: {}, components: [] }), { status: 200 })));
+        expect(document.getElementById('loadError').textContent).toBe('Could not load statistics: Forbidden');
+        expect(document.getElementById('componentsTableBody').innerHTML).toBe('');
     });
 
     it('shows an error text with replacement patterns as written', async () => {
@@ -102,11 +120,17 @@ describe('the page module', () => {
     });
 
     it('asks for the selected period with credentials and renders the result', async () => {
-        await loadPage(async () => new Response(JSON.stringify({
-            days: 30, since: '2026-11-06',
-            totals: { websites: 3, active_websites: 2, new_websites: 1, blocked_websites: 0, requests: 9 },
-            components: [component()],
-        }), { status: 200 }));
+        await loadPage(async (url) => (url.includes('/admin/statistics')
+            ? stats([{ id: 'a', name: 'Parish', owner_id: 'u1', is_system: false, requests: 12, last_used_at: null }])
+            : new Response(JSON.stringify({
+                days: 30, since: '2026-11-06',
+                totals: { websites: 3, active_websites: 2, new_websites: 1, blocked_websites: 0, requests: 9 },
+                components: [component()],
+            }), { status: 200 })));
+        expect(globalThis.fetch).toHaveBeenCalledWith('http://api.test/admin/statistics?days=30',
+            expect.objectContaining({ credentials: 'include' }));
+        expect(document.getElementById('applicationsTableBody').innerHTML).toContain('Parish');
+        expect(document.getElementById('usageNote').textContent).toContain('2 subscription requests');
         expect(globalThis.fetch).toHaveBeenCalledWith('http://api.test/admin/installations/summary?days=30',
             expect.objectContaining({ credentials: 'include' }));
         expect(document.getElementById('loadError').classList.contains('d-none')).toBe(true);
@@ -121,8 +145,8 @@ describe('the page module', () => {
             components: [],
         }), { status: 200 });
         let releaseSlow;
-        await loadPage(async () => answer(30, 1));
-        globalThis.fetch = vi.fn(async (url) => (url.endsWith('days=365')
+        await loadPage(async (url) => (url.includes('/admin/statistics') ? stats() : answer(30, 1)));
+        globalThis.fetch = vi.fn(async (url) => (url.includes('/admin/statistics') ? stats() : url.endsWith('days=365')
             ? new Promise((resolve) => { releaseSlow = () => resolve(answer(365, 365)); })
             : answer(7, 7)));
         const select = document.getElementById('daysSelect');
@@ -135,5 +159,33 @@ describe('the page module', () => {
         releaseSlow();
         await new Promise((resolve) => setTimeout(resolve, 20));
         expect(document.querySelector('#totalsRow .h4').textContent).toBe('7');
+    });
+});
+
+describe('renderApplicationRows', () => {
+    it('renders the heaviest first as given, escaping names', () => {
+        const html = renderApplicationRows([
+            { id: 'a', name: '<b>Parish</b>', owner_id: 'u1', is_system: false, requests: 4200, last_used_at: '2026-12-17T10:00:00+00:00' },
+            { id: 'b', name: 'Quiet', owner_id: 'u2', is_system: false, requests: 3, last_used_at: null },
+        ], i18n);
+        expect(html.indexOf('&lt;b&gt;Parish')).toBeLessThan(html.indexOf('Quiet'));
+        expect(html).not.toContain('<b>Parish');
+        expect(html).toContain('4,200');
+        expect(html).toContain('Never');
+    });
+    it('marks our own applications', () => {
+        const html = renderApplicationRows([{ id: 's', name: 'Frontend', owner_id: 'u', is_system: true, requests: 1, last_used_at: null }], i18n);
+        expect(html).toContain('System');
+    });
+    it('says so when no application made a request', () => {
+        expect(renderApplicationRows([], i18n)).toContain('colspan="4"');
+        expect(renderApplicationRows([], i18n)).toContain('No application has made a request');
+    });
+});
+
+describe('renderUsageNote', () => {
+    it('fills the three numbered placeholders', () => {
+        expect(renderUsageNote({ subscriptions: 1200, anonymous: 5, deleted_keys: 0 }, i18n))
+            .toBe('Also 1,200 subscription requests, 5 without a key and 0 from deleted keys.');
     });
 });
