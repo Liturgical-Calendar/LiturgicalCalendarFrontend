@@ -1,5 +1,6 @@
 import { test, expect, gitRestoreApiData } from './fixtures';
 import { expectApplied } from './support/writeMode';
+import { API_KEY_HEADERS } from './support/apiKey';
 
 /**
  * Tests for the National Calendar form on extending.php
@@ -158,7 +159,7 @@ test.describe('National Calendar Form', () => {
             // The API writes the calendar file wholesale, so a setting missing from
             // the payload is deleted. US stores its holy days of obligation: the save
             // must carry them, exactly as stored, since nothing here changed them.
-            const stored = await (await page.request.get(`${API_BASE_URL}/data/nation/US?locale=en_US`)).json();
+            const stored = await (await page.request.get(`${API_BASE_URL}/data/nation/US?locale=en_US`, { headers: API_KEY_HEADERS })).json();
             expect(stored.settings.holydays_of_obligation).toBeDefined();
             expect(capturedPayload.settings.holydays_of_obligation).toEqual(stored.settings.holydays_of_obligation);
 
@@ -204,7 +205,7 @@ test.describe('National Calendar Form', () => {
             return typeof BaseUrl !== 'undefined' ? BaseUrl : 'http://localhost:8000';
         });
 
-        const calendarsResponse = await page.request.get(`${apiBaseUrl}/calendars`);
+        const calendarsResponse = await page.request.get(`${apiBaseUrl}/calendars`, { headers: API_KEY_HEADERS });
         const calendarsData = await calendarsResponse.json();
         const existingNationIds: string[] = calendarsData.litcal_metadata?.national_calendars?.map(
             (cal: { calendar_id: string }) => cal.calendar_id
@@ -539,7 +540,7 @@ test.describe('National Calendar Form', () => {
         // France has five regional ICU locales (br, ca, fr, gsw, oc); today only French is an
         // officially supported language (issue #566). Expectations follow the live list, so
         // promoting another of them does not break the test.
-        const calendars = await (await page.request.get(`${API_BASE_URL}/calendars`)).json();
+        const calendars = await (await page.request.get(`${API_BASE_URL}/calendars`, { headers: API_KEY_HEADERS })).json();
         const metadata = calendars.litcal_metadata ?? {};
         const official: string[] = metadata.locales ?? [];
         test.skip((metadata.national_calendars_keys ?? []).includes('FR'), 'France already has a national calendar, so it is not created here');
@@ -582,7 +583,7 @@ test.describe('National Calendar Form', () => {
     test('a new national calendar opens in its most spoken officially supported language', async ({ page, extendingPage }) => {
         // German is Switzerland's most spoken language but is not officially supported, so
         // the calendar is created in French rather than blocked on German (issue #566).
-        const calendars = await (await page.request.get(`${API_BASE_URL}/calendars`)).json();
+        const calendars = await (await page.request.get(`${API_BASE_URL}/calendars`, { headers: API_KEY_HEADERS })).json();
         const metadata = calendars.litcal_metadata ?? {};
         test.skip((metadata.national_calendars_keys ?? []).includes('CH'), 'Switzerland already has a national calendar');
         test.skip((metadata.locales ?? []).includes('de'), 'German is officially supported now, so nothing is skipped over');
@@ -794,7 +795,8 @@ test.describe('National Calendar Form - Action Buttons', () => {
         // translation where it becomes a `value="…"` attribute: unescaped, the `"`
         // would end the attribute and truncate the name (or inject markup).
         const quoted = 'Saint André "le frère" Bessette, religieux';
-        await page.route('**/data/nation/CA/fr_CA', async (route) => {
+        // A regex: the GET carries ?client_key=…, which the glob '**/data/nation/CA/fr_CA' would not match.
+        await page.route(/\/data\/nation\/CA\/fr_CA(?:\?|$)/, async (route) => {
             const response = await route.fetch();
             const names = await response.json();
             await route.fulfill({ response, json: { ...names, StAndreBessette: quoted } });
@@ -810,7 +812,7 @@ test.describe('National Calendar Form - Action Buttons', () => {
     test('the holy days of obligation multiselect shows the stored setting', async ({ page, extendingPage }) => {
         await extendingPage.selectCalendar('#nationalCalendarName', 'US');
         await page.waitForLoadState('networkidle');
-        const stored = (await (await page.request.get(`${API_BASE_URL}/data/nation/US?locale=en_US`)).json()).settings.holydays_of_obligation;
+        const stored = (await (await page.request.get(`${API_BASE_URL}/data/nation/US?locale=en_US`, { headers: API_KEY_HEADERS })).json()).settings.holydays_of_obligation;
 
         const select = page.locator('#nationalCalendarSettingHolydays');
         await expect(select).toBeEnabled({ timeout: 15000 });

@@ -8,7 +8,8 @@ import path from 'path';
  *
  * Runs everywhere (CI included, which has no `examples/` checkout): examples.php's own output,
  * its HTML and the same-origin scripts it loads, holds no system key and prints ExamplesClientKey.
- * Runs only with `examples/` checked out (a local run, symlinked or mounted): the examples'
+ * Runs only with `examples/` checked out AND served by the frontend server (a local `php -S` with it
+ * symlinked, or a container with it mounted; the docker image does not hold it): the examples'
  * own scripts and the PHP include are scanned for the system key, and the JavaScript examples'
  * API requests are asserted to carry the examples client key. Those tests skip otherwise.
  *
@@ -26,11 +27,19 @@ const UNKEYED_ROUTES = ['auth', 'admin', 'applications', '_ops', 'health'];
 const routeOf = (url: string): string => new URL(url).pathname.replace(/^\/+/, '').split('/')[0];
 const isApi = (url: string): boolean => url.startsWith(`${API_BASE}/`) || url === API_BASE;
 
-const examplesPresent = fs.existsSync(path.resolve(__dirname, '../../examples/javascript/main.js'));
+const examplesCheckedOut = fs.existsSync(path.resolve(__dirname, '../../examples/javascript/main.js'));
+// Whether the frontend server serves them: checked out here is not enough when the server is the
+// docker stack's frontend, whose image does not hold the (symlinked) examples/. Set in beforeAll.
+let examplesPresent = false;
 const EXAMPLES = ['JavaScript', 'FullCalendar', 'FullCalendarMessages', 'PHP'];
 
 test.describe('api keys - examples', () => {
-    test.beforeAll(() => {
+    test.beforeAll(async ({ request }) => {
+        if (examplesCheckedOut) {
+            // A missing file is answered by the site's own fallback page, so check the type.
+            const script = await request.get(`${BASE}/examples/javascript/main.js`);
+            examplesPresent = script.ok() && (script.headers()['content-type'] || '').includes('javascript');
+        }
         expect(EXAMPLES_CLIENT_KEY, 'LITCAL_EXAMPLES_CLIENT_KEY must be set for the e2e run').toMatch(/^litclient_(live|test)_[0-9a-f]{64}$/);
         expect(SYSTEM_KEY, 'LITCAL_API_KEY must be set for the e2e run').toMatch(/^litcal_(live|test)_[0-9a-f]{32}$/);
         expect(EXAMPLES_CLIENT_KEY).not.toMatch(SYSTEM_KEY_SHAPE);
@@ -39,7 +48,7 @@ test.describe('api keys - examples', () => {
     for (const example of EXAMPLES) {
         test(`${example}: neither the page nor any script it loads contains a system key`, async ({ page }) => {
             // Without examples/ only the JavaScript case is checked: it is examples.php's own output.
-            test.skip(!examplesPresent && example !== 'JavaScript', 'examples/ is not checked out: its scripts and the PHP include are not served');
+            test.skip(!examplesPresent && example !== 'JavaScript', 'examples/ is not served: its scripts and the PHP include are not checked');
             const pending: Array<Promise<{ url: string; text: string }>> = [];
             page.on('response', response => {
                 const type = response.headers()['content-type'] || '';
@@ -69,7 +78,7 @@ test.describe('api keys - examples', () => {
 
     for (const example of ['JavaScript', 'FullCalendar']) {
         test(`${example}: keyed API requests carry the examples client key`, async ({ page }) => {
-            test.skip(!examplesPresent, 'examples/ is not checked out');
+            test.skip(!examplesPresent, 'examples/ is not served by the frontend server');
             const seen: Request[] = [];
             page.on('request', request => {
                 if (isApi(request.url())) seen.push(request);

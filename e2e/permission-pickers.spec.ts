@@ -1,5 +1,6 @@
 import { test, expect } from './fixtures';
 import { isValidWiderRegionId } from '../assets/js/prospectiveWiderRegions.js';
+import { API_KEY_HEADERS } from './support/apiKey';
 
 /**
  * The Calendar ID pickers of the access-request form (permission-requests.php).
@@ -15,7 +16,7 @@ const API_BASE_URL = `${process.env.API_PROTOCOL || 'http'}://${process.env.API_
 
 test.describe('Access request form — diocesan calendar picker', () => {
     test('offers not-yet-created dioceses, only of nations with a national calendar', async ({ page }) => {
-        const metadata = (await (await page.request.get(`${API_BASE_URL}/calendars`)).json()).litcal_metadata;
+        const metadata = (await (await page.request.get(`${API_BASE_URL}/calendars`, { headers: API_KEY_HEADERS })).json()).litcal_metadata;
         const nationalKeys: string[] = metadata.national_calendars_keys;
         const existingDioceses: string[] = metadata.diocesan_calendars_keys;
         test.skip(!nationalKeys.includes('US'), 'The United States has no national calendar on this stack');
@@ -50,7 +51,7 @@ test.describe('Access request form — diocesan calendar picker', () => {
     });
 
     test('says when the dioceses without a calendar could not be loaded, and retries', async ({ page }) => {
-        const metadata = (await (await page.request.get(`${API_BASE_URL}/calendars`)).json()).litcal_metadata;
+        const metadata = (await (await page.request.get(`${API_BASE_URL}/calendars`, { headers: API_KEY_HEADERS })).json()).litcal_metadata;
         test.skip(!metadata.national_calendars_keys.includes('US'), 'The United States has no national calendar on this stack');
         test.skip(metadata.diocesan_calendars_keys.includes('albany_us'), 'Albany already has a diocesan calendar on this stack');
 
@@ -82,7 +83,7 @@ test.describe('Access request form — diocesan calendar picker', () => {
     });
 
     test('offers only existing calendars under the Ambrosian rite, with no nation step', async ({ page }) => {
-        const metadata = (await (await page.request.get(`${API_BASE_URL}/calendars`)).json()).litcal_metadata;
+        const metadata = (await (await page.request.get(`${API_BASE_URL}/calendars`, { headers: API_KEY_HEADERS })).json()).litcal_metadata;
         const ambrosian: string[] = (metadata.diocesan_calendars ?? [])
             .filter((c: { rite?: string }) => c.rite === 'ambrosian')
             .map((c: { calendar_id: string }) => c.calendar_id);
@@ -108,7 +109,7 @@ test.describe('Access request form — wider region picker', () => {
         page,
     }) => {
         const metadata = (
-            await (await page.request.get(`${API_BASE_URL}/calendars`)).json()
+            await (await page.request.get(`${API_BASE_URL}/calendars`, { headers: API_KEY_HEADERS })).json()
         ).litcal_metadata;
         const existingRegions: string[] = (metadata.wider_regions ?? []).map(
             (r: { id?: string; name?: string }) => r.id ?? r.name,
