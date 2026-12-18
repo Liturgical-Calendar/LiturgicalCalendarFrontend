@@ -109,4 +109,15 @@ test.describe('api keys - pages send the client key on keyed reads', () => {
         expect(url.pathname).toMatch(/\/easter\/?$/);
         expect(url.searchParams.get('client_key')).toBe(CLIENT_KEY);
     });
+
+    test('easter.php renders the dates its server fetched with the system key, and shows no system key', async ({ page }) => {
+        // easter.php asks the API for the dates in PHP, before it sends any HTML. With the API's
+        // switch on, that request succeeds only if the frontend server sends its X-Api-Key.
+        const response = await page.request.get(`${BASE}/easter.php`);
+        expect(response.status()).toBe(200);
+        const html = await response.text();
+        expect(html, 'easter.php could not fetch the dates from the API').not.toContain('Error fetching Easter dates');
+        expect(html).toContain('id="EasterTableContainer"');
+        expect(html).not.toMatch(/litcal_(live|test)_[0-9a-f]{32}/);
+    });
 });

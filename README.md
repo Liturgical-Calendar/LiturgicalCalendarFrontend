@@ -62,7 +62,7 @@ The `docker-compose.yml` stack (Postgres, Zitadel, OpenFGA, the API and this fro
   and `LITCAL_EXAMPLES_CLIENT_KEY` in `.env`, only where they are missing, so running it again (with
   `--force-secrets` too) keeps the same keys. It writes nothing while a frontend at `FRONTEND_URL` serves this folder's dotfiles
   (a `php -S` started without `router.php`), or when it cannot tell (no `curl`, or a frontend that does not answer):
-  restart that server with the router first;
+  restart that server with the router first. A run that finds every key in place skips the check;
 - the one-shot `litcal-keys` service registers them with the API on every start, before `litcal-api` serves. It needs
   an API image with `--if-absent` on the mint scripts; on an older one it registers nothing (rebuild with
   `docker compose build litcal-api`). Either failure, or a key the API refuses, stops the start only when the switch is on.

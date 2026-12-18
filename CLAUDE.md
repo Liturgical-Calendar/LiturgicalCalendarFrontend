@@ -570,6 +570,7 @@ The stack makes its own test keys, so it works with the API's `REQUIRE_API_KEY` 
   where that file lacks them, so Playwright expects the keys the containers send. It stops before writing if the
   frontend at `FRONTEND_URL` serves this folder's dotfiles (it asks for a throwaway one, following redirects; a `php -S`
   without `router.php` returns it), and when it cannot tell: no `curl`, or a frontend that connects but does not answer.
+  It checks only when it has a key to write.
   Running it again keeps every key,
   and `--force-secrets` does not regenerate them either: to change one, edit it in `.env`, then update the same key in
   `.env.development` (the script keeps a different value there and warns), and recreate the containers with
