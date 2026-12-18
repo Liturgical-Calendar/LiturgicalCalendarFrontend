@@ -28,7 +28,7 @@ final class DevServerRouter
      * `GET /.git/config` was correctly refused — the check and the resolution
      * disagreed about what the path was.
      *
-     * Decoding before splitting on `/` also means an encoded separator (`%2f`)
+     * Decoding before splitting on `/` and `\` also means an encoded separator (`%2f`, `%5c`)
      * becomes a real segment boundary here, so it cannot smuggle a leading dot
      * past the loop.
      *
@@ -37,15 +37,14 @@ final class DevServerRouter
      */
     public static function isForbidden(string $requestUri): bool
     {
-        $path = parse_url($requestUri, PHP_URL_PATH);
+        // Read the raw path rather than parse_url()'s: for `//.git/config`
+        // parse_url() takes `.git` for a host and returns `/config`, which
+        // hides the dotfile segment. Cut the query string and fragment off by hand.
+        $path = rawurldecode(substr($requestUri, 0, strcspn($requestUri, '?#')));
 
-        // parse_url() returns false on a seriously malformed URI. Refuse rather
-        // than hand something unparseable to the default handler.
-        if (!is_string($path)) {
-            return true;
-        }
-
-        foreach (explode('/', rawurldecode($path)) as $segment) {
+        // Split on backslashes too: PHP on Windows treats `\` as a path
+        // separator, so `/\.env.local` names a dotfile there.
+        foreach (preg_split('#[/\\\\]#', $path) ?: [] as $segment) {
             if ($segment !== '' && str_starts_with($segment, '.')) {
                 return true;
             }
