@@ -66,6 +66,23 @@ class ApiClient
     }
 
     /**
+     * Read the public client key (LITCAL_CLIENT_KEY) from the environment: getenv first,
+     * then $_ENV. Trimmed; empty means no key. Safe to print in a page.
+     */
+    public static function defaultClientKey(): ?string
+    {
+        $value = getenv('LITCAL_CLIENT_KEY');
+        if (!is_string($value) || trim($value) === '') {
+            $value = $_ENV['LITCAL_CLIENT_KEY'] ?? null;
+        }
+        if (!is_string($value)) {
+            return null;
+        }
+        $value = trim($value);
+        return $value === '' ? null : $value;
+    }
+
+    /**
      * A client for the Liturgical Calendar API itself: carries the system key.
      * Never use it for third-party hosts (the key is only attached to API URLs anyway).
      */
