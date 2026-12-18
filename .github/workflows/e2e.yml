@@ -101,6 +101,7 @@ jobs:
   changes:
     name: Detect frontend changes
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       # paths-filter has no checkout to diff against, so it reads the PR's file
       # list from the API. Without this the step 403s and the gate never resolves.
@@ -110,7 +111,42 @@ jobs:
       # 'true' for any non-PR event (schedule / workflow_dispatch always run the
       # suite in full), otherwise whatever the path filter decided.
       frontend: ${{ github.event_name != 'pull_request' || steps.filter.outputs.frontend == 'true' }}
+      # The `suite` matrix: ["off"], or ["off","on"] once the API can register given keys.
+      key-switches: ${{ steps.key-switch.outputs.matrix }}
     steps:
+      - name: Can the API register the stack's keys?
+        # The key-switch-on leg needs the litcal-keys service to register the seeded keys,
+        # which takes `--key ... --if-absent` on the API's mint scripts
+        # (LiturgicalCalendarAPI #1187). Until that is on the API's `development`, the
+        # image this workflow builds cannot do it: litcal-keys fails the start, and the
+        # leg would fail for that reason alone. So the leg is added only when the
+        # scripts on `development` have the flag. Once #1187 is merged this always
+        # picks ["off","on"], and this step can go (leave the matrix as ["off","on"]).
+        # A failed fetch (not a 404) still adds the leg: an outage must not quietly
+        # drop the coverage.
+        id: key-switch
+        run: |
+          base=https://raw.githubusercontent.com/Liturgical-Calendar/LiturgicalCalendarAPI/development/scripts
+          supported=true
+          for script in mint-official-key.php mint-client-key.php; do
+            # curl prints 000 itself when it cannot connect; `|| true` keeps that from becoming 000000.
+            code=$(curl -sS --retry 2 --max-time 20 -o "$RUNNER_TEMP/$script" -w '%{http_code}' "$base/$script" || true)
+            code=${code:-000}
+            if [ "$code" = 200 ]; then
+              grep -q -- '--if-absent' "$RUNNER_TEMP/$script" || supported=false
+            elif [ "$code" = 404 ]; then
+              supported=false
+            else
+              echo "::warning::Could not fetch $script from the API (HTTP $code); running the key-switch-on leg anyway."
+            fi
+          done
+          if [ "$supported" = true ]; then
+            echo 'matrix=["off","on"]' >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::The API's development branch cannot register given keys yet (LiturgicalCalendarAPI #1187): the key-switch-on leg is skipped."
+            echo 'matrix=["off"]' >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Filter frontend-affecting paths
         # The single source of truth for what "frontend-affecting" means.
         # NB: i18n/** is intentionally absent — translation-only PRs (e.g. Weblate)
@@ -142,8 +178,18 @@ jobs:
               - '.github/workflows/e2e.yml'
 
   suite:
-    name: E2E suite
+    # Two legs. `off` is the suite as it always ran: the API's key switch off.
+    # `on` starts the API with REQUIRE_API_KEY=true and the seeded keys registered by
+    # the litcal-keys service, and runs the login-free `chromium-ci` project, whatever
+    # `project` says: it proves the pages and the frontend server work when every keyed
+    # read needs its key. It is added only when the API can register the keys (see the
+    # `changes` job); both legs feed the `required` gate.
+    name: E2E suite${{ matrix.key-switch == 'on' && ' (API key switch on)' || '' }}
     needs: changes
+    strategy:
+      fail-fast: false
+      matrix:
+        key-switch: ${{ fromJSON(needs.changes.outputs.key-switches) }}
     runs-on: ubuntu-latest
     # Skip draft PRs — the heavy full-stack run isn't worth it until ready for review.
     if: >-
@@ -187,6 +233,22 @@ jobs:
         run: |
           cp .env.example .env
           cp .env.example .env.development
+          # A well-formed dummy public client key: the api-keys specs assert pages send it as
+          # client_key, and with the API's key switch off any key is let through.
+          printf "\nLITCAL_CLIENT_KEY=litclient_test_%s\n" "$(printf 'e2e0%.0s' $(seq 16))" | tee -a .env >> .env.development
+          printf "LITCAL_EXAMPLES_CLIENT_KEY=litclient_test_%s\n" "$(printf 'e2e1%.0s' $(seq 16))" | tee -a .env >> .env.development
+          printf "LITCAL_API_KEY=litcal_test_%s\n" "$(printf 'a1b2%.0s' $(seq 8))" | tee -a .env >> .env.development
+          # Generate the one key not seeded above (WS_API_KEY) before the stack first starts, so
+          # litcal-keys finds all four even with the key switch on.
+          bash scripts/setup-api-keys.sh
+
+      - name: Turn the API's key switch on
+        # .env only: compose hands it to litcal-api and to litcal-keys, which then must
+        # register the four keys seeded above. Every container
+        # start re-runs litcal-keys, and with the switch on it fails the start rather
+        # than leave a key unregistered.
+        if: matrix.key-switch == 'on'
+        run: printf "REQUIRE_API_KEY=true\n" >> .env
 
       - name: Build app images (sequential)
         # litcal-api and litcal-frontend share a BuildKit `type=cache` apt mount;
@@ -252,13 +314,14 @@ jobs:
         run: docker compose up -d --wait --force-recreate litcal-api litcal-frontend
 
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
 
       - name: Install dependencies + browsers
         env:
-          PROJECT: ${{ inputs.project || (github.event_name == 'schedule' && 'automated-nightly' || 'automated') }}
+          # The key-switch-on leg runs chromium-ci alone, so chromium is all it needs.
+          PROJECT: ${{ matrix.key-switch == 'on' && 'chromium-ci' || inputs.project || (github.event_name == 'schedule' && 'automated-nightly' || 'automated') }}
         run: |
           corepack enable
           yarn install --immutable
@@ -285,8 +348,14 @@ jobs:
         env:
           CI: ""
           PROJECT: ${{ inputs.project || (github.event_name == 'schedule' && 'automated-nightly' || 'automated') }}
+          KEY_SWITCH: ${{ matrix.key-switch }}
           API_REPO_PATH: ${{ github.workspace }}/api-repo
         run: |
+          if [ "$KEY_SWITCH" = on ]; then
+            # The key-switch-on leg: the login-free pages, whatever `project` asked for.
+            yarn playwright test --project=chromium-ci --retries=2 --forbid-only
+            exit
+          fi
           case "$PROJECT" in
             all)
               yarn playwright test --retries=2 --forbid-only
@@ -319,7 +388,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report
+          name: playwright-report${{ matrix.key-switch == 'on' && '-key-switch-on' || '' }}
           path: |
             playwright-report/
             test-results/
@@ -344,7 +413,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: docker-compose-logs
+          name: docker-compose-logs${{ matrix.key-switch == 'on' && '-key-switch-on' || '' }}
           path: docker-logs/
           retention-days: 7
 
@@ -356,6 +425,10 @@ jobs:
     # The ONLY job that reports the required "E2E (Playwright + full docker stack)"
     # context. It always runs, so the context is always reported exactly once —
     # whether the suite ran, was skipped as irrelevant, or was skipped as a draft.
+    # `needs.suite.result` covers every leg of the suite's matrix: a failed key-switch-on
+    # leg fails the gate too. That leg is not in the matrix at all until the API can
+    # register the stack's keys (LiturgicalCalendarAPI #1187, see the `changes` job), so
+    # until then it cannot block a merge.
     name: E2E (Playwright + full docker stack)
     needs: [changes, suite]
     if: always()

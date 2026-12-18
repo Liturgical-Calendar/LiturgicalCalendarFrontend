@@ -123,3 +123,13 @@ logs/
 # ${DEPLOY_PATH}/examples/ in its own dedicated rsync step (see deploy.yaml).
 # Exclude it here so THIS rsync's --delete never wipes that server-side dir.
 /examples/
+
+# --- Other things living in the production folder (not in this repo) ---
+# The API is deployed from its own repository into api/{dev,vN}/ inside the
+# production frontend's folder. Staging uses api/dev too. Without this rule
+# a production deploy deletes all of it.
+/api/
+# ACME challenges, used to renew the TLS certificate.
+/.well-known/
+# Google site verification.
+/googleb3119b33b00857c7.html

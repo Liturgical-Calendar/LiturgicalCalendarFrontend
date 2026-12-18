@@ -33,6 +33,7 @@ const DecreesUrl      = <?php echo json_encode($apiConfig->decreesUrl); ?>;
 const TemporaleUrl    = <?php echo json_encode($apiConfig->temporaleUrl); ?>;
 const RegionalDataUrl = <?php echo json_encode($apiConfig->regionalDataUrl); ?>;
 const AdminPages      = <?php echo json_encode($adminPages); ?>;
+const ClientKey       = <?php echo json_encode(\LiturgicalCalendar\Frontend\ApiClient::defaultClientKey()); ?>;
 const OidcEnabled     = <?php echo json_encode(\LiturgicalCalendar\Frontend\OidcClient::isConfigured()); ?>;
 if ( AppEnv === 'development' ) console.info({
     'AppEnv': AppEnv,
@@ -45,6 +46,7 @@ if ( AppEnv === 'development' ) console.info({
     'DecreesUrl': DecreesUrl,
     'TemporaleUrl': TemporaleUrl,
     'RegionalDataUrl': RegionalDataUrl,
+    'ClientKey': ClientKey,
     'OidcEnabled': OidcEnabled
 });
 </script>
@@ -127,7 +129,7 @@ const SourceDataRepoUrl = <?php echo json_encode($notificationsRepoUrl); ?>;
 $isDevelopment   = ( $_ENV['APP_ENV'] ?? 'production' ) === 'development';
 $componentsJsUrl = $isDevelopment
     ? './assets/components-js/index.js'
-    : 'https://cdn.jsdelivr.net/npm/@liturgical-calendar/components-js@2.11.0/+esm';
+    : 'https://cdn.jsdelivr.net/npm/@liturgical-calendar/components-js@2.12.0/+esm';
 
 $componentsJsImportMap = <<<SCRIPT
 <script type="importmap">

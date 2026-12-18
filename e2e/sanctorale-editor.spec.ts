@@ -7,6 +7,7 @@ import { expectWriteApplied } from './support/writeMode';
 // doing into the job log, which is the only place a nightly-only,
 // firefox/webkit-only failure can be read without downloading the report.
 import { test, expect, gitRestoreApiData, setNumberInput } from './fixtures';
+import { API_KEY_HEADERS } from './support/apiKey';
 
 /**
  * `expectWriteApplied()` is typed against Playwright's `APIResponse` (the type
@@ -135,7 +136,7 @@ async function waitForApi(timeoutMs = 30000): Promise<boolean> {
     const deadline = Date.now() + timeoutMs;
     while (Date.now() < deadline) {
         try {
-            const res = await fetch(`${API_BASE}/calendars`);
+            const res = await fetch(`${API_BASE}/calendars`, { headers: API_KEY_HEADERS });
             if (res.ok) return true;
         } catch {
             // keep polling
@@ -381,7 +382,7 @@ test.describe.serial('sanctorale editor write path', () => {
         await expect(page.locator('#entryFormError')).toBeEmpty();
         await expectWriteApplied(asApiResponse(await write), 'PATCH IT_1983 StPeterClaver');
 
-        const stored = await page.request.get(`${API_BASE}/missals/roman/IT_1983`);
+        const stored = await page.request.get(`${API_BASE}/missals/roman/IT_1983`, { headers: API_KEY_HEADERS });
         const entries = await stored.json() as Array<{ event_key: string; grade: number }>;
         expect(entries.find((e) => e.event_key === 'StPeterClaver')?.grade).toBe(3);
     });

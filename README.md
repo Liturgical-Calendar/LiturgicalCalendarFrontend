@@ -39,14 +39,42 @@ Then copy `.env.example` to `.env.development`. You shouldn't have to change any
 Finally, launch PHP's built-in server from a separate terminal instance than the one on which you are running the local API instance:
 
 ```console
-php -S localhost:3000
+php -S localhost:3000 router.php
 ```
+
+> [!WARNING]
+> Always pass `router.php`, and keep the server bound to `localhost`. PHP's built-in server serves dotfiles, so without the router
+> `/.env.development` (which holds `LITCAL_API_KEY`) is readable by anyone who can reach the port. The router answers 404 for any path with a dot-prefixed segment.
 
 Then navigate to `localhost:3000` in your browser, and you should see a running instance of the frontend website that is fully communicational with the backend API.
 
 > [!TIP]
 > For convenience when using VSCode, a `tasks.json` has been defined so that you can simply type <kbd>CTRL</kbd>+<kbd>SHIFT</kbd>+<kbd>B</kbd>
 > (<kbd>CMD</kbd>+<kbd>SHIFT</kbd>+<kbd>B</kbd> on macOS) to start the PHP built-in server and open the browser at `localhost:3000`.
+
+### Local Docker stack and API keys
+
+The `docker-compose.yml` stack (Postgres, Zitadel, OpenFGA, the API and this frontend) is set up with
+`./scripts/setup-zitadel.sh --update-env --docker-init`. The API requires a key on data requests when its
+`REQUIRE_API_KEY` switch is on, so the stack makes and registers its own test keys:
+
+- the setup (or `./scripts/setup-api-keys.sh` alone) generates `LITCAL_API_KEY`, `WS_API_KEY`, `LITCAL_CLIENT_KEY`
+  and `LITCAL_EXAMPLES_CLIENT_KEY` in `.env`, only where they are missing, so running it again (with
+  `--force-secrets` too) keeps the same keys. It writes nothing while a frontend at `FRONTEND_URL` serves this folder's dotfiles
+  (a `php -S` started without `router.php`), or when it cannot tell (no `curl`, or a frontend that does not answer):
+  restart that server with the router first. A run that finds every key in place skips the check;
+- the one-shot `litcal-keys` service registers them with the API on every start, before `litcal-api` serves. It needs
+  an API image with `--if-absent` on the mint scripts; on an older one it registers nothing (rebuild with
+  `docker compose build litcal-api`). Either failure, an empty key, or a key the API refuses stops the start only when the
+  switch is on.
+
+The switch is off by default. To turn it on locally, set `REQUIRE_API_KEY=true` in `.env` and run
+`docker compose up -d --force-recreate litcal-api`; `GET /health` then reports `"required": true` under `api_keys`.
+
+These keys are valid in the local stack only. To call the staging API from a local machine you need a system key minted
+for that purpose; keep it outside the repositories, never in a committed file. Do not export it as `LITCAL_API_KEY` (or
+any of the stack's key names) in a shell that runs `docker compose`: compose prefers an exported variable to `.env`, so the
+local containers would get it. Use another name, such as `LITCAL_STAGING_API_KEY`.
 
 ## Production Deployment
 

@@ -1,5 +1,6 @@
 import { test, expect } from './fixtures';
 import type { Page } from '@playwright/test';
+import { API_KEY_HEADERS } from './support/apiKey';
 
 /**
  * Tests for the particular calendars navigator hub (extending.php with no `choice`, #66) and
@@ -21,13 +22,13 @@ const API_BASE_URL = `${process.env.API_PROTOCOL || 'http'}://${process.env.API_
 
 /** `litcal_metadata.national_calendars_keys` from `GET /calendars`. */
 async function nationalCalendarKeys(page: Page): Promise<string[]> {
-    const metadata = (await (await page.request.get(`${API_BASE_URL}/calendars`)).json()).litcal_metadata;
+    const metadata = (await (await page.request.get(`${API_BASE_URL}/calendars`, { headers: API_KEY_HEADERS })).json()).litcal_metadata;
     return metadata.national_calendars_keys ?? [];
 }
 
 /** The `region` codes with a published edition in `GET /missals/roman`. */
 async function missalRegions(page: Page): Promise<string[]> {
-    const missals = (await (await page.request.get(`${API_BASE_URL}/missals/roman`)).json()).litcal_missals ?? [];
+    const missals = (await (await page.request.get(`${API_BASE_URL}/missals/roman`, { headers: API_KEY_HEADERS })).json()).litcal_missals ?? [];
     return missals.map((m: { region: string }) => m.region);
 }
 

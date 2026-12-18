@@ -17,6 +17,7 @@
 
 import { DecreeAction, buildDecreePayload, validateDecreePayload, deriveDecreeId, isFestiveGrade } from './DecreePayload.js';
 import { describeWriteOutcome } from './writeDisposition.js';
+import { withClientKey } from './apiKey.js';
 
 const config = window.AdminDecreesConfig;
 
@@ -49,7 +50,7 @@ async function fetchJson(method, path, body, extraHeaders, credentials = 'includ
     const timeoutId = setTimeout(() => controller.abort(), 15000);
     let res;
     try {
-        res = await fetch(config.apiUrl + path, { ...opts, signal: controller.signal });
+        res = await fetch(withClientKey(config.apiUrl + path, opts.method), { ...opts, signal: controller.signal });
     } finally {
         clearTimeout(timeoutId);
     }
@@ -1217,7 +1218,7 @@ async function loadDecrees(container, capabilities) {
             // labels agree (without this the browser's own Accept-Language drives
             // the response and the request-locale label can mismatch the value).
             fetchJson('GET', '/decrees', undefined, { 'Accept-Language': config.locale }, 'omit'),
-            fetch(config.apiUrl + '/calendars', {
+            fetch(withClientKey(config.apiUrl + '/calendars'), {
                 credentials: 'omit',
                 headers:     { Accept: 'application/json' },
                 signal:      metaController.signal,
@@ -1414,15 +1415,16 @@ function applyDecreeFilters(container) {
 
 /**
  * Visibility matrix: for each action, which blocks are shown.
- * keys: i18n (needs-i18n block), common (needs-common block), readingsOnCreate (needs-readings block).
+ * keys: i18n (needs-i18n block), common (needs-common block), readingsOnCreate (needs-readings block),
+ * gender (needs-gender block: the saint's grammatical gender, which a Doctor decree requires, API #1109).
  *
- * @type {Record<string, {i18n: boolean, common: boolean, readingsOnCreate: boolean}>}
+ * @type {Record<string, {i18n: boolean, common: boolean, readingsOnCreate: boolean, gender: boolean}>}
  */
 const MATRIX = {
-    [DecreeAction.CreateNew]:        { i18n: true,  common: true,  readingsOnCreate: true  },
-    [DecreeAction.MakeDoctor]:       { i18n: true,  common: true,  readingsOnCreate: false },
-    [DecreeAction.SetPropertyName]:  { i18n: true,  common: false, readingsOnCreate: false },
-    [DecreeAction.SetPropertyGrade]: { i18n: false, common: false, readingsOnCreate: false },
+    [DecreeAction.CreateNew]:        { i18n: true,  common: true,  readingsOnCreate: true,  gender: false },
+    [DecreeAction.MakeDoctor]:       { i18n: true,  common: true,  readingsOnCreate: false, gender: true  },
+    [DecreeAction.SetPropertyName]:  { i18n: true,  common: false, readingsOnCreate: false, gender: false },
+    [DecreeAction.SetPropertyGrade]: { i18n: false, common: false, readingsOnCreate: false, gender: false },
 };
 
 /**
@@ -1434,7 +1436,7 @@ const MATRIX = {
  * @param {HTMLElement} form  The form element containing the blocks
  */
 export function applyActionVisibility(action, form) {
-    const rule = MATRIX[action] ?? { i18n: false, common: false, readingsOnCreate: false };
+    const rule = MATRIX[action] ?? { i18n: false, common: false, readingsOnCreate: false, gender: false };
 
     // createNew-only event details block
     const createNewBlocks = form.querySelectorAll('.action-createNew');
@@ -1452,6 +1454,11 @@ export function applyActionVisibility(action, form) {
     const commonBlocks = form.querySelectorAll('.needs-common');
     commonBlocks.forEach((el) => {
         el.classList.toggle('d-none', !rule.common);
+    });
+
+    // gender block (needs-gender) — shown for makeDoctor
+    form.querySelectorAll('.needs-gender').forEach((el) => {
+        el.classList.toggle('d-none', !rule.gender);
     });
 
     // i18n block (needs-i18n)
@@ -2150,6 +2157,7 @@ function addReadingsGroup(container, locale) {
  *   grade: string,
  *   color: string[],
  *   common: string[],
+ *   gender: string,
  *   i18n: Record<string, string>,
  *   readings: Record<string, {first_reading: string, responsorial_psalm: string, second_reading?: string, gospel_acclamation: string, gospel: string}>
  * }}
@@ -2334,6 +2342,7 @@ export function collectFormValues(root) {
         grade,
         color,
         common,
+        gender:          val('gender'),
         i18n:            Object.keys(i18n).length > 0 ? i18n : undefined,
         readings:        Object.keys(readings).length > 0 ? readings : undefined,
     };
@@ -2856,6 +2865,20 @@ function prefillUrlLangMap(form, decree) {
 }
 
 /**
+ * Pre-fill the saint's gender (makeDoctor, API #1109); a decree without one leaves the empty choice, so a
+ * previously edited decree's gender is never carried over.
+ *
+ * @param {HTMLFormElement} form
+ * @param {object}          ev    `decree.liturgical_event`
+ */
+function prefillGender(form, ev) {
+    const genderEl = form.querySelector('[name="gender"]');
+    if (genderEl) {
+        genderEl.value = typeof ev.gender === 'string' ? ev.gender : '';
+    }
+}
+
+/**
  * Pre-fill the liturgical-event fields of the editor form (event_key value,
  * grade/grade_set, color multi-select, day/month, strtotime with JSON round-trip,
  * event_type radio, and the common multi-select).
@@ -2898,6 +2921,8 @@ function prefillEventFields(form, ev, setVal) {
     const eventType = ev.type === 'mobile' ? 'mobile' : 'fixed';
     const radioToCheck = form.querySelector(`[name="event_type"][value="${eventType}"]`);
     if (radioToCheck) radioToCheck.checked = true;
+
+    prefillGender(form, ev);
 
     // Pre-fill common (multi-select): mirror the stored array exactly, so a
     // decree without a common clears the markup's default "Proper" selection.

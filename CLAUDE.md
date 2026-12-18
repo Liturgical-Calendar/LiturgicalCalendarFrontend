@@ -74,6 +74,9 @@ Main PHP files: index.php, extending.php, admin.php, etc.
 
 - PHP >= 8.4
 - Composer
+- The system locales of the interface languages (the Docker image installs `locales-all`). Latin has no system locale and
+  borrows another one, so at least one of these is needed, in UTF-8: `en_US`, `es_ES`, `pt_PT`, `fr_FR`, `it_IT`, `de_DE`,
+  `nl_NL`, `sk_SK` (the regions in `I18n::PRIMARY_REGIONS`)
 - Node.js and Yarn (for E2E tests and markdown linting)
 - Access to LiturgicalCalendar API (default: <http://localhost:8000>)
 
@@ -98,8 +101,11 @@ FRONTEND_URL=http://localhost:3000
 ### Running the Development Server
 
 ```bash
-php -S localhost:3000
+php -S localhost:3000 router.php
 ```
+
+Always pass `router.php` and keep the server bound to `localhost`: the built-in server serves dotfiles, so without the router
+`/.env.development` (which holds `LITCAL_API_KEY`) is readable by anyone who can reach the port.
 
 ### Using Local liturgy-components-js Library
 
@@ -190,7 +196,9 @@ const response = await fetch(apiUrl, {
 **Public endpoints** (MetadataUrl, MissalsUrl, DecreesUrl, TemporaleUrl):
 
 ```javascript
-const response = await fetch(MetadataUrl, {
+import { withClientKey } from './apiKey.js';
+
+const response = await fetch(withClientKey(MetadataUrl), {
     headers: { Accept: 'application/json' },
     credentials: 'omit', // Required: API returns Access-Control-Allow-Origin: *
 });
@@ -199,6 +207,12 @@ const response = await fetch(MetadataUrl, {
 Public API endpoints use wildcard CORS (`Access-Control-Allow-Origin: *`) which is incompatible with
 `credentials: 'include'`. Browsers block credential requests to wildcard-CORS endpoints. Always use
 `credentials: 'omit'` explicitly for these endpoints to make the intent clear.
+
+**API keys.** With the API's `REQUIRE_API_KEY` switch on, GET/HEAD/POST to the API base need a key, except the routes
+`auth`, `admin`, `applications`, `_ops` and `health`; PUT/PATCH/DELETE are never keyed. Pages get the public key as the page
+global `ClientKey` (`layout/footer.php`) and `withClientKey(url, method)` applies that rule. Server-side PHP uses
+`ApiClient::forApi()` (secret `LITCAL_API_KEY`, sent as `X-Api-Key`); top-level links to a keyed route get `client_key` appended in PHP.
+Every `ApiClient.init` must pass `{ clientKey: ClientKey ?? null }`: the library refuses a different key for the same base once set.
 
 ### Internationalization
 
@@ -524,7 +538,7 @@ Notes:
   tests containers also read `ZITADEL_CLIENT_ID`/`ZITADEL_PROJECT_ID` and will
   serve stale values otherwise — login flow breaks because the OIDC client_id
   doesn't exist in fresh Zitadel.
-- `litcal-api` healthcheck (`GET /calendars`) doesn't depend on Zitadel, so it
+- `litcal-api` healthcheck (`GET /health`) doesn't depend on Zitadel, so it
   reports healthy even when its PAT is invalid. Verify Zitadel auth explicitly:
 
     ```bash
@@ -544,6 +558,55 @@ Notes:
 
 Same recreate step — `litcal-api litcal-frontend litcal-tests`. Compose only
 re-evaluates env from `.env` on container creation, not restart.
+
+### API keys (local stack)
+
+The stack makes its own test keys, so it works with the API's `REQUIRE_API_KEY` switch on or off:
+
+- `./scripts/setup-zitadel.sh` with `--update-env` or `--docker-init` first runs `./scripts/setup-api-keys.sh` (it also
+  runs alone), which writes
+  `LITCAL_API_KEY` and `WS_API_KEY` (`litcal_test_` + 32 hex) and `LITCAL_CLIENT_KEY` and `LITCAL_EXAMPLES_CLIENT_KEY`
+  (`litclient_test_` + 64 hex) into `.env`, **only where missing or empty**, and copies them into `.env.development`
+  where that file lacks them, so Playwright expects the keys the containers send. It stops before writing if the
+  frontend at `FRONTEND_URL` serves this folder's dotfiles (it asks for a throwaway one, following redirects; a `php -S`
+  without `router.php` returns it), and when it cannot tell: no `curl`, or a frontend that connects but does not answer.
+  It checks only when it has a key to write.
+  Running it again keeps every key,
+  and `--force-secrets` does not regenerate them either: to change one, edit it in `.env`, then update the same key in
+  `.env.development` (the script keeps a different value there and warns), and recreate the containers with
+  `docker compose up -d --force-recreate litcal-keys litcal-api litcal-frontend litcal-tests` (compose reads `.env` only when a container is created;
+  registration happens each time `litcal-keys` starts). A key already there that is
+  not well formed is kept, with a warning.
+- The one-shot `litcal-keys` service registers them in the API database on **every** start (after `litcal-migrate`;
+  `litcal-api` waits for it) with the API's `mint-official-key.php` / `mint-client-key.php --key=… --if-absent`, so a
+  key already registered is success and a wiped database gets them back. An empty key is skipped while the switch is off
+  and fails the start while it is on (run `setup-api-keys.sh`). It needs an API
+  image with `--if-absent` (LiturgicalCalendarAPI #1187). On an older image it registers nothing: with `REQUIRE_API_KEY`
+  on it fails, and so does the start, saying to rebuild the image (`docker compose build litcal-api`); with the switch
+  off it only warns and exits 0, since the API then lets every request through. A key revoked by hand, or registered
+  under another application/component, is not registered, with the reason in `docker compose logs litcal-keys`; the
+  service still tries the other keys, and fails the start only when the switch is on.
+- **Turning the switch on locally:** `REQUIRE_API_KEY=true` in `.env`, then
+  `docker compose up -d --force-recreate litcal-api`. Then `GET /calendars` without a key answers 401, the pages keep
+  working (the frontend sends its keys), and `GET /health` reports `"api_keys": {"required": true, …}`. Remove the
+  line (or set it to `false`) and recreate again to turn it off.
+- **Rate limits.** Once its client key is registered, every page read counts against the API's client-key buckets
+  (by default 300 per IP and 5000 per website, per hour), which a suite run exhausts: the pages then get 429 and render
+  nothing. `litcal-api` therefore sets `CLIENT_KEY_PER_IP_LIMIT`, `CLIENT_KEY_PER_SITE_LIMIT` and
+  `SUBSCRIPTION_RATE_LIMIT` as high as `UNAUTHENTICATED_RATE_LIMIT`.
+- **E2E with the switch on.** CI runs `chromium-ci` a second time with the switch on (the `on` leg of the `suite`
+  matrix in `.github/workflows/e2e.yml`, added once the API's `development` has #1187). A spec's own reads of the API,
+  made from the test process rather than a page, send `API_KEY_HEADERS` from `e2e/support/apiKey.ts` (the system key;
+  never give it to a page). A `page.route()` stub for a keyed GET must match a query string, since the page adds
+  `?client_key=…`: use a regex, as a glob such as `'**/tests'` misses `/tests?client_key=…`.
+- The healthcheck of `litcal-api` is `GET /health`, which stays open with the switch on (when a keyless `/calendars`
+  answers 401) and fails only when the database is unreachable.
+- These are test keys for this stack's database only. Calling **staging** from a local machine needs a system key
+  minted on staging for that purpose; keep it outside the repositories (an untracked env file of your own, or a
+  variable with a name of its own such as `LITCAL_STAGING_API_KEY`), never in a committed file. Never export it as
+  `LITCAL_API_KEY` or another of the stack's key names in a shell that runs `docker compose`: compose prefers an
+  exported variable to `.env`, so the local containers would get it. `setup-api-keys.sh` stops while one is exported
+  with a value different from `.env`'s.
 
 ### Single-file bind-mount inode-pinning gotcha
 

@@ -3,7 +3,7 @@ import { ApiClient, CalendarSelect, RiteSelect, ApiOptions, Input, ApiOptionsFil
 Input.setGlobalInputClass('form-select');
 Input.setGlobalLabelClass('form-label mb-1');
 Input.setGlobalWrapper('div');
-Input.setGlobalWrapperClass('form-group col col-md-3');
+Input.setGlobalWrapperClass('form-group col-12 col-md-3');
 
 
 if (!BaseUrl) {
@@ -13,7 +13,7 @@ if (!BaseUrl) {
     // init() only for its side effect of loading the calendar metadata that
     // CalendarSelect and ApiOptions read. The client itself was previously
     // referenced solely by the instanceof guard removed below.
-    ApiClient.init(BaseUrl).then(() => {
+    ApiClient.init(BaseUrl, { clientKey: ClientKey ?? null }).then(() => {
         const apiOptions = (new ApiOptions( LITCAL_LOCALE ));
         apiOptions._localeInput.defaultValue('la').class('form-select requestOption').id('RequestOptionLocale');
         apiOptions._acceptHeaderInput.asReturnTypeParam().id('RequestOptionReturnType');
@@ -24,9 +24,16 @@ if (!BaseUrl) {
         apiOptions._ascensionInput.id('RequestOptionAscension').class('form-select requestOption');
         apiOptions._corpusChristiInput.id('RequestOptionCorpusChristi').class('form-select requestOption');
         apiOptions._eternalHighPriestInput.id('RequestOptionEternalHighPriest').class('form-select requestOption');
-        apiOptions._ascensionInput.wrapperClass('form-group col col-md-2');
-        apiOptions._corpusChristiInput.wrapperClass('form-group col col-md-2');
-        apiOptions._eternalHighPriestInput.wrapperClass('form-group col col-md-2');
+        // Below md each field gets a width that suits its content: equal columns
+        // would squeeze the selects until their values are unreadable
+        apiOptions._calendarPathInput.wrapperClass('form-group col-12 col-sm-6 col-md-3');
+        apiOptions._yearInput.wrapperClass('form-group col-4 col-md-3');
+        apiOptions._yearTypeInput.wrapperClass('form-group col-7 col-md-3');
+        apiOptions._acceptHeaderInput.wrapperClass('form-group col-5 col-md-3');
+        apiOptions._ascensionInput.wrapperClass('form-group col-6 col-md-2');
+        apiOptions._corpusChristiInput.wrapperClass('form-group col-6 col-md-2');
+        apiOptions._eternalHighPriestInput.wrapperClass('form-group col-12 col-md-2');
+        apiOptions._holydaysOfObligationInput.wrapperClass('form-group col-12 col-md-3');
         apiOptions.filter( ApiOptionsFilter.PATH_BUILDER ).appendTo('#pathBuilder');
 
         const calendarSelect = (new CalendarSelect( LITCAL_LOCALE )).allowNull();
@@ -35,7 +42,7 @@ if (!BaseUrl) {
             id: 'calendarSelectLabel',
             text: 'Select a calendar'
         }).wrapper({
-            class: 'form-group col col-md-3',
+            class: 'form-group col-8 col-md-3',
             id: 'calendarSelectWrapper'
         }).id('APICalendarSelect')
         .class('form-select')

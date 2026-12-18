@@ -507,6 +507,27 @@ $formControls = new \LiturgicalCalendar\Frontend\FormControls($i18n);
                             </div>
                         </fieldset>
 
+                        <!-- ── gender block (makeDoctor) ──────────────────── -->
+                        <fieldset class="border rounded p-3 mb-3 action-block needs-gender d-none">
+                            <legend class="float-none w-auto px-2 fs-6 fw-semibold">
+                                <?php
+                                    /* translators: the grammatical gender of the saint declared a Doctor of the Church, so that
+                                       the calendar's message about the declaration agrees with it in gendered languages */
+                                    echo htmlspecialchars(_('Gender'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                                ?>
+                            </legend>
+                            <div class="col-md-4">
+                                <label for="eventGender" class="form-label">
+                                    <?php echo htmlspecialchars(_('The saint is'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                                </label>
+                                <select class="form-select" id="eventGender" name="gender">
+                                    <option value=""></option>
+                                    <option value="feminine"><?php echo htmlspecialchars(_('a woman (feminine)'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></option>
+                                    <option value="masculine"><?php echo htmlspecialchars(_('a man (masculine)'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></option>
+                                </select>
+                            </div>
+                        </fieldset>
+
                         <!-- ── setProperty:grade-only block ──────────────── -->
                         <fieldset class="border rounded p-3 mb-3 action-block action-setPropertyGrade d-none">
                             <legend class="float-none w-auto px-2 fs-6 fw-semibold">

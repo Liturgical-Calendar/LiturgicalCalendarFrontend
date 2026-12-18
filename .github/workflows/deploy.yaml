@@ -143,7 +143,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Liturgical-Calendar/examples
-          ref: 57dba2f527ffc10a903a967ceb815fc8ed30e9e0 # main @ 2026-08-14
+          ref: 14a54af7ada82471886769acc48da87c6026f53b # main @ 2026-12-18 (examples #55: client key)
           path: examples-src
           persist-credentials: false
 
@@ -163,6 +163,11 @@ jobs:
       # in the examples repo — so build it here before deploying.
       - name: Install examples PHP-example dependencies
         run: composer install --no-dev --optimize-autoloader --no-interaction --no-progress --no-scripts --no-plugins --prefer-dist --working-dir=examples-src/php
+
+      # Last gate before the wire: rsync runs with --delete, and the production
+      # folder holds things this repository doesn't know about.
+      - name: Verify the deploy keeps server-only files
+        run: ./.github/deploy/check-rsync-exclude.sh
 
       - name: Configure SSH
         env:

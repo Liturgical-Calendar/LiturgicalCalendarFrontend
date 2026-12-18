@@ -97,6 +97,22 @@ function buildCreateNewEvent(form) {
 }
 
 /**
+ * Build the liturgical_event shape for the makeDoctor action: event_key, calendar, common, and the saint's
+ * grammatical gender (API #1109).
+ *
+ * @param {object} form  Form values bag from collectFormValues()
+ * @returns {object}
+ */
+function buildMakeDoctorEvent(form) {
+    return {
+        event_key: form.event_key,
+        calendar: 'GENERAL ROMAN',
+        ...(form.common && form.common.length > 0 ? { common: form.common } : {}),
+        ...(form.gender ? { gender: form.gender } : {}),
+    };
+}
+
+/**
  * Build the per-action liturgical_event shape.
  *
  * @param {object} form        Form values bag from collectFormValues()
@@ -126,12 +142,7 @@ function buildLiturgicalEvent(form, fullAction) {
     }
 
     if (fullAction === DecreeAction.MakeDoctor) {
-        // makeDoctor: ONLY event_key, calendar, common
-        return {
-            event_key: form.event_key,
-            calendar: 'GENERAL ROMAN',
-            ...(form.common && form.common.length > 0 ? { common: form.common } : {}),
-        };
+        return buildMakeDoctorEvent(form);
     }
 
     // Fallback for unknown actions
@@ -326,6 +337,23 @@ function validateUrlOverrideRules(payload, errors) {
     });
 }
 
+/**
+ * makeDoctor rules (DTO: DecreeItemMakeDoctor): a non-empty common array, and the saint's grammatical gender,
+ * which makes the calendar's Doctor message agree with the saint (API #1109).
+ *
+ * @param {object}   payload
+ * @param {string[]} errors  Collected error messages, appended to
+ */
+function validateMakeDoctorRules(payload, errors) {
+    const ev = payload.liturgical_event ?? {};
+    if (!Array.isArray(ev.common) || ev.common.length === 0) {
+        errors.push('Action "makeDoctor" requires at least one common value (e.g. "Doctors")');
+    }
+    if (ev.gender !== 'feminine' && ev.gender !== 'masculine') {
+        errors.push('Action "makeDoctor" requires the saint\'s gender (feminine or masculine)');
+    }
+}
+
 export const validateDecreePayload = (payload, baseLocale, isCreate) => {
     const errors = [];
     const { action, property } = payload.metadata;
@@ -337,14 +365,8 @@ export const validateDecreePayload = (payload, baseLocale, isCreate) => {
     validateUrlOverrideRules(payload, errors);
     validateReadingsShape(payload, errors);
 
-    // makeDoctor requires a non-empty common array (DTO: DecreeItemMakeDoctor requires common)
     if (action === 'makeDoctor') {
-        const hasCommon = payload.liturgical_event
-            && Array.isArray(payload.liturgical_event.common)
-            && payload.liturgical_event.common.length > 0;
-        if (!hasCommon) {
-            errors.push('Action "makeDoctor" requires at least one common value (e.g. "Doctors")');
-        }
+        validateMakeDoctorRules(payload, errors);
     }
 
     // createNew requires non-empty color and common arrays (DTO: DecreeItemCreateNew requires both)

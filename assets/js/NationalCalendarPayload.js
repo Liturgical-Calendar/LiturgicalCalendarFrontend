@@ -452,6 +452,16 @@ class LitCalMakePatronData extends LitCalEventData {
         super(liturgical_event.event_key);
         /** @type {LitGrade} */
         this.grade = LitGrade.from(liturgical_event.grade);
+        // Optional: the i18n key of this row's name, when it is not the event_key. It lets two
+        // rows for one event carry different names in different years (Italy's St Catherine of
+        // Siena is named without the Doctor title until 1970). Dropping it would rename the row.
+        if (liturgical_event.hasOwnProperty('name_key')) {
+            if (typeof liturgical_event.name_key !== 'string' || liturgical_event.name_key === '') {
+                throw new Error('`liturgical_event.name_key` must be a non-empty string');
+            }
+            /** @type {string} */
+            this.name_key = liturgical_event.name_key;
+        }
         Object.freeze(this);
     }
 }
@@ -577,6 +587,17 @@ const needsTranslatedName = (metadata) => ['createNew', 'makePatron'].includes(m
     || (metadata.action === 'setProperty' && metadata.property === 'name');
 
 /**
+ * The i18n key of a row's name: its `name_key` when it has one (only `makePatron` rows do), else its `event_key`.
+ * @param {Object} liturgicalEvent - The row's liturgical event
+ * @returns {string} The key under which the row's name is stored in the i18n data
+ */
+const nameKeyOf = (liturgicalEvent) => (
+    typeof liturgicalEvent.name_key === 'string' && liturgicalEvent.name_key !== ''
+        ? liturgicalEvent.name_key
+        : liturgicalEvent.event_key
+);
+
+/**
  * Throw unless every locale of the i18n data names the row's liturgical event.
  * We no longer use the `name` property, because we have translated strings in the i18n data;
  * it is simply easier to check that here than to pass the i18nData down to each subclass.
@@ -587,9 +608,10 @@ const assertTranslatedName = (liturgicalEvent, i18nData) => {
     if (false === liturgicalEvent.hasOwnProperty('event_key')) {
         throw new Error('litcalItem.liturgical_event must have an `event_key` property');
     }
+    const nameKey = nameKeyOf(liturgicalEvent);
     Object.entries(i18nData).forEach( ([isoCode, translations]) => {
-        if (false === (liturgicalEvent.event_key in translations)) {
-            throw new Error(`The litcalItem.liturgical_event.event_key ${liturgicalEvent.event_key} is missing in i18nData[${isoCode}]: ${JSON.stringify(translations)}`);
+        if (false === (nameKey in translations)) {
+            throw new Error(`The name key ${nameKey} of litcalItem.liturgical_event ${liturgicalEvent.event_key} is missing in i18nData[${isoCode}]: ${JSON.stringify(translations)}`);
         }
     });
 };
@@ -833,5 +855,6 @@ class NationalCalendarPayload {
 
 export {
     NationalCalendarPayload,
-    NationalCalendarPayloadMetadata
+    NationalCalendarPayloadMetadata,
+    nameKeyOf
 }

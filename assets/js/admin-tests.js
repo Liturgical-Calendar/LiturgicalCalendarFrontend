@@ -3,6 +3,7 @@
  * on admin-permissions.js. Internal seam: generic CRUD plumbing vs.
  * test-specific logic, so it can later seed a shared admin-page factory.
  */
+import { withClientKey } from './apiKey.js';
 import {
     ApiClient,
     CalendarSelect,
@@ -86,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const timeoutId = setTimeout(() => controller.abort(), 15000);
         let res;
         try {
-            res = await fetch(apiUrl + path, { ...opts, signal: controller.signal });
+            res = await fetch(withClientKey(apiUrl + path, opts.method), { ...opts, signal: controller.signal });
         } finally {
             clearTimeout(timeoutId);
         }
@@ -405,7 +406,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // The events catalog is public — omit credentials. EventsHandler serves a
         // wildcard Access-Control-Allow-Origin, and browsers reject wildcard ACAO
         // on credentialed requests (breaks the split-origin docker e2e stack).
-        const res = await fetch(apiUrl + eventsPath(appliesTo), {
+        const res = await fetch(withClientKey(apiUrl + eventsPath(appliesTo)), {
             headers: { Accept: 'application/json', 'Accept-Language': config.locale },
         });
         if (!res.ok) {
@@ -688,7 +689,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // permission-requests.js and admin-permissions.js.
             const isStale = () => document.getElementById('testScopeType')?.value !== type;
             try {
-                const client = await ApiClient.init(apiUrl).catch(() => null);
+                const client = await ApiClient.init(apiUrl, { clientKey: ClientKey ?? null }).catch(() => null);
                 if (!client) throw new Error('ApiClient initialization failed');
                 if (isStale()) return;
                 const isNational = type === 'national_calendar';

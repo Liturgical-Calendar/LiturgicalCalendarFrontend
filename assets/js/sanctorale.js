@@ -21,6 +21,7 @@
 
 import { ReadingsRenderer } from '@liturgical-calendar/components-js';
 import { detectMissalCapabilities } from './capabilities.js';
+import { withClientKey } from './apiKey.js';
 import { describeWriteOutcome } from './writeDisposition.js';
 import { setCommonMultiselect, setColorMultiselect, colorsForCommons } from './FormControls.js';
 import {
@@ -216,7 +217,7 @@ class HttpError extends Error {
  * @returns {Promise<object>}
  */
 async function getJson(path, headers = {}, credentials = 'omit') {
-    const response = await fetch(`${apiUrl}${path}`, {
+    const response = await fetch(withClientKey(`${apiUrl}${path}`), {
         headers: { Accept: 'application/json', ...headers },
         credentials
     });
@@ -276,7 +277,7 @@ export function entryPath(rite, missalId, eventKey) {
  * @throws {ApiWriteError}
  */
 export async function writeJson(method, path, body) {
-    const response = await fetch(`${apiUrl}${path}`, {
+    const response = await fetch(withClientKey(`${apiUrl}${path}`, method), {
         method,
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
         credentials: 'include',

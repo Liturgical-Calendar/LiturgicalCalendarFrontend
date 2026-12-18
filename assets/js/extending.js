@@ -13,6 +13,8 @@ import {
     metadataProperties
 } from './FormControls.js';
 
+import { rememberNameKey, rowNameKey, saveNameKey } from './patronNameKey.js';
+
 
 import {
     removeDiocesanCalendarModal,
@@ -37,6 +39,7 @@ import {
 import { holydaysOfObligationSetting } from './Settings.js';
 import { emptyTranslations } from './calendarTranslations.js';
 import { fetchWithRetry, mapWithConcurrency } from './boundedFetch.js';
+import { withClientKey } from './apiKey.js';
 import { editsWholeWiderRegion, editsWiderRegionLocale, localeWrites } from './widerRegionEditRights.js';
 import { widerRegionsForNation } from './widerRegionForNation.js';
 import { eligibleWiderRegions, nationWiderRegions, widerRegionKey, widerRegionLabelById, widerRegionRoster, widerRegionsByNation } from './widerRegions.js';
@@ -586,7 +589,7 @@ const makeAuthenticatedRequest = async (method, url, options = {}) => {
     return fetch(new Request(url, fetchOptions));
 };
 
-const missalsRequest = new Request(`${MissalsUrl}?include_empty=true`, {
+const missalsRequest = new Request(withClientKey(`${MissalsUrl}?include_empty=true`), {
     method: 'GET',
     headers: initialHeaders
 });
@@ -1023,8 +1026,9 @@ const translationTemplate = (path, locale, el) => {
     const region = parts.length > 1 ? parts[1] : localeObj.region;
     const lang = localeObj.language.toUpperCase();
     const langWithRegion = AvailableLocalesWithRegion[locale];
-    const eventKeyEl = el.closest('.row').querySelector('.litEventEventKey');
-    const eventKey = eventKeyEl ? eventKeyEl.value : (el.dataset.hasOwnProperty('valuewas') ? el.dataset.valuewas : '');
+    const row = el.closest('.row');
+    const eventKeyEl = row.querySelector('.litEventEventKey');
+    const eventKey = eventKeyEl ? rowNameKey(row, eventKeyEl.value) : (el.dataset.hasOwnProperty('valuewas') ? el.dataset.valuewas : '');
     // Escaped here, where it becomes markup: names are stored as typed, so a
     // translation containing `"` would otherwise break out of the attribute.
     const value = (TranslationData.has(path) && TranslationData.get(path).has(locale) && TranslationData.get(path).get(locale).hasOwnProperty(eventKey)) ? ` value="${escapeHtml(TranslationData.get(path).get(locale)[eventKey])}"` : '';
@@ -2119,6 +2123,7 @@ const processLitcalFormElement = (el) => {
     if (el.metadata.action === RowAction.SetProperty) {
         controlsRow.setAttribute('data-prop', el.metadata.property);
     }
+    rememberNameKey(controlsRow, el);
 
     addLocalizationInputs(controlsRow, currentUniqid, el.metadata);
     initializeColorMultiselectFromData(controlsRow, el.liturgical_event);
@@ -2295,7 +2300,7 @@ const fetchRegionalCalendarData = (headers) => {
     if (calendarExists) {
         console.log('Calendar exists, fetching data...');
         API.method = 'GET';
-        const request = new Request(API.path, {
+        const request = new Request(withClientKey(API.path, API.method), {
             method: API.method,
             headers
         });
@@ -2722,7 +2727,7 @@ const fetchEventsAndCalendarData = () => {
             console.log(`fetchEventsAndCalendarData: using base locale <${baseLocale}> for General Roman Calendar events fetch`);
         }
 
-        fetch(new Request(eventsUrlForCategory, { method: 'GET', headers: eventsHeaders }))
+        fetch(new Request(withClientKey(eventsUrlForCategory), { method: 'GET', headers: eventsHeaders }))
             .then(response => response.ok ? response.json() : Promise.reject(response))
             .then(json => processEventsResponse(json, eventsUrlForCategory))
             .catch(error => console.error(error))
@@ -3355,6 +3360,7 @@ const buildLitcalDataFromRows = (payload) => {
         if (action === RowAction.SetProperty) {
             rowData.metadata.property = row.dataset.prop;
         }
+        saveNameKey(row, action, rowData.liturgical_event);
 
         console.log('collecting payload properties', payloadProperties[action], ' based on action', action);
         payloadProperties[action].forEach(prop => {
@@ -3378,7 +3384,7 @@ const buildLitcalDataFromRows = (payload) => {
                             action !== RowAction.SetProperty
                             || (action === RowAction.SetProperty && rowData.metadata.property === 'name')
                         ) {
-                            const eventKey = escapeHtml(row.querySelector('.litEventEventKey').value);
+                            const eventKey = escapeHtml(rowNameKey(row, row.querySelector('.litEventEventKey').value));
                             payload.i18n[API.locale][eventKey] = val;
 
                             // Find all input elements with the data-locale attribute
@@ -4053,7 +4059,7 @@ const populateRowWithEventData = (row, liturgical_event, metadata) => {
  * @param {string} localization - The locale to fetch, e.g. `fr_CA`.
  * @returns {Promise<Object>} The parsed localization data.
  */
-const fetchLocalization = (path, localization) => fetchWithRetry(`${path}/${localization}`, {
+const fetchLocalization = (path, localization) => fetchWithRetry(withClientKey(`${path}/${localization}`), {
     credentials: 'omit'
 }).then(response => {
     // A locale the calendar declares but that has no translation file yet (Europe's
@@ -4091,7 +4097,7 @@ const loadDiocesanCalendarData = () => {
     if (API.locale) {
         headers.append('Accept-Language', API.locale.replaceAll('_', '-'));
     }
-    const request = new Request(API.path, {
+    const request = new Request(withClientKey(API.path), {
         method: 'GET',
         headers
     });
@@ -5194,11 +5200,11 @@ function syncExtendingNavbarAuth() {
         loginBtn.classList.add('d-none');
         userMenu.classList.remove('d-none');
 
-        // Display username if available
+        // Display the user's first name if available (falls back to full name, then username)
         if (username) {
-            const usernameFromToken = Auth.getUsername();
-            if (usernameFromToken) {
-                username.textContent = usernameFromToken;
+            const displayName = Auth.getDisplayName();
+            if (displayName) {
+                username.textContent = displayName;
             }
         }
     } else {

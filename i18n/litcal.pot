@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-18 03:07+0000\n"
+"POT-Creation-Date: 2026-12-16 08:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -65,46 +65,50 @@ msgid ""
 "Diocesan calendars do not have these parameters built-in."
 msgstr ""
 
-#: index.php:40
+#: index.php:44 admin-locales.php:79 sanctorale.php:146 sanctorale.php:194
+msgid "Details"
+msgstr ""
+
+#: index.php:51
 msgid ""
 "It is preferable to set the locale using the Accept-Language header rather "
 "than using the locale parameter. N.B. The Accept-Language header will have "
 "no effect when a National or Diocesan calendar is requested."
 msgstr ""
 
-#: index.php:43
+#: index.php:54
 msgid ""
 "It is preferable to request the response content type using the Accept "
 "header rather than using the return_type parameter."
 msgstr ""
 
-#: index.php:46
+#: index.php:57
 msgid ""
 "When not specified, the API will default to the current year. Try "
 "specifically setting the year by changing the value here."
 msgstr ""
 
 #. translators: %s = '/calendar'
-#: index.php:51
+#: index.php:62
 #, php-format
 msgid "Request parameters available on the base %s path"
 msgstr ""
 
 #. translators: 1. /calendar
-#: index.php:57
+#: index.php:68
 #, php-format
 msgid "Request parameters available on all %1$s paths"
 msgstr ""
 
 #. translators: part of page title - refers to the Catholic liturgical calendar
-#: index.php:65 usage.php:35 examples.php:106 liturgyOfAnyDay.php:23
-#: layout/header.php:257 includes/change-request-i18n.php:56
+#: index.php:76 usage.php:35 examples.php:127 liturgyOfAnyDay.php:23
+#: layout/header.php:269 includes/change-request-i18n.php:56
 #: admin-permissions.php:86 admin-permissions.php:421 admin-tests.php:154
 #: admin-tests.php:360 permission-requests.php:291 sanctorale.php:195
 msgid "General Roman Calendar"
 msgstr ""
 
-#: index.php:74 layout/header.php:19 layout/header.php:229 admin-decrees.php:43
+#: index.php:85 layout/header.php:19 layout/header.php:241 admin-decrees.php:43
 #: admin-permissions.php:40 admin-tests.php:48 permission-requests.php:36
 #: admin-applications.php:34 admin-dashboard.php:40 admin-users.php:34
 #: admin-locales.php:39 admin-changes.php:46 change-requests.php:38
@@ -114,26 +118,26 @@ msgid "Catholic Liturgical Calendar"
 msgstr ""
 
 #. translators: 1. /calendar
-#: index.php:84
+#: index.php:95
 #, php-format
 msgid "API %1$s endpoint"
 msgstr ""
 
-#: index.php:93
+#: index.php:104
 msgid "Path builder"
 msgstr ""
 
-#: index.php:111
+#: index.php:122
 msgid ""
 "URL of the API request based on selected options. The button is set to the "
 "same URL, click on it to see results."
 msgstr ""
 
-#: index.php:121 index.php:128
+#: index.php:132 index.php:139
 msgid "Liturgical Calendar Validator"
 msgstr ""
 
-#: index.php:127
+#: index.php:138
 msgid ""
 "In order to verify that the liturgical data produced by the API is correct, "
 "there is a Unit Test interface that can run predefined tests against the "
@@ -141,46 +145,46 @@ msgid ""
 "to 25 years from the current year."
 msgstr ""
 
-#: index.php:132
+#: index.php:143
 #, php-format
 msgid ""
 "The unit tests are defined in the %s folder in the Liturgical Calendar API "
 "repository."
 msgstr ""
 
-#: index.php:136
+#: index.php:147
 #, php-format
 msgid "The unit test interface is curated in a repository of its own: %s."
 msgstr ""
 
-#: index.php:145
+#: index.php:156
 msgid "Translation Tool"
 msgstr ""
 
-#: index.php:151 index.php:154
+#: index.php:162 index.php:165
 msgid "Translations status"
 msgstr ""
 
-#: index.php:162
+#: index.php:173
 msgid "Open API Schema"
 msgstr ""
 
-#: index.php:165
+#: index.php:176
 msgid "Swagger / Open API Documentation"
 msgstr ""
 
-#: index.php:167
+#: index.php:178
 msgid ""
 "All of the available API routes with their supported methods, parameters, "
 "content types and responses are described here."
 msgstr ""
 
 #. translators: card header for Easter calculation tool
-#: index.php:174 usage.php:302
+#: index.php:185 usage.php:302
 msgid "Calculation of the Dates of Easter"
 msgstr ""
 
-#: index.php:179
+#: index.php:190
 msgid ""
 "A simple API endpoint that returns data about the Dates of Easter, both "
 "Gregorian and Julian, from 1583 (year of the adoption of the Gregorian "
@@ -190,11 +194,11 @@ msgid ""
 "Julian easter (observed by orthodox churches)."
 msgstr ""
 
-#: index.php:184
+#: index.php:195
 msgid "Dates of Easter API endpoint"
 msgstr ""
 
-#: index.php:186
+#: index.php:197
 msgid ""
 "Currently the data can be requested with almost any localization. In any "
 "case, since the API returns a UNIX timestamp for each date of Easter, "
@@ -259,7 +263,7 @@ msgid "Example usage of the API"
 msgstr ""
 
 #. translators: accordion section header - examples of web-based calendar displays
-#: usage.php:57 layout/header.php:314
+#: usage.php:57 layout/header.php:326
 msgid "Web calendar"
 msgstr ""
 
@@ -310,7 +314,7 @@ msgid "View FullCalendar (messages first)"
 msgstr ""
 
 #. translators: accordion section header - subscribing to the calendar via iCal/ICS URL
-#: usage.php:131 layout/header.php:318
+#: usage.php:131 layout/header.php:330
 msgid "Calendar subscription"
 msgstr ""
 
@@ -468,7 +472,7 @@ msgid ""
 msgstr ""
 
 #. translators: accordion section header - Easter date calculation tool
-#: usage.php:291 layout/header.php:322
+#: usage.php:291 layout/header.php:334
 msgid "Dates of Easter"
 msgstr ""
 
@@ -488,7 +492,7 @@ msgid "Calculate the Dates of Easter"
 msgstr ""
 
 #. translators: accordion section header - daily liturgy information and apps
-#: usage.php:327 layout/header.php:326
+#: usage.php:327 layout/header.php:338
 msgid "Liturgy of the Day"
 msgstr ""
 
@@ -548,37 +552,37 @@ msgid ""
 "baptism."
 msgstr ""
 
-#: easter.php:63
+#: easter.php:62
 msgid "Date of Easter from 1583 to 9999"
 msgstr ""
 
-#: easter.php:83
+#: easter.php:82
 msgid "Go back"
 msgstr ""
 
-#: easter.php:98
+#: easter.php:97
 msgid "Century"
 msgstr ""
 
-#: easter.php:105
+#: easter.php:104
 msgid ""
 "Easter Day Calculation in PHP (Years in which Julian and Gregorian easter "
 "coincide are marked in yellow)"
 msgstr ""
 
-#: easter.php:110
+#: easter.php:109
 msgid "Gregorian Easter"
 msgstr ""
 
-#: easter.php:111
+#: easter.php:110
 msgid "Julian Easter"
 msgstr ""
 
-#: easter.php:112
+#: easter.php:111
 msgid "Julian Easter in Gregorian Calendar"
 msgstr ""
 
-#: easter.php:133
+#: easter.php:132
 msgid "The last coinciding Easter will be:"
 msgstr ""
 
@@ -596,7 +600,11 @@ msgstr ""
 msgid "Liturgical Calendar as an HTML table produced by Javascript"
 msgstr ""
 
-#: examples.php:144
+#: examples.php:9
+msgid "Calendar Options"
+msgstr ""
+
+#: examples.php:168
 #, php-format
 msgid "Example '%s' not found"
 msgstr ""
@@ -981,7 +989,7 @@ msgstr ""
 #. translators: liturgical grade 1 of 7. These eight labels form a strict precedence ladder; each must be rendered
 #. distinctly and none may reuse another rank's word. Machine translation has shifted this whole ladder
 #. by one rank before
-#: src/LitGrade.php:105 admin-decrees.php:734 sanctorale.php:275
+#: src/LitGrade.php:105 admin-decrees.php:755 sanctorale.php:275
 msgid "Commemoration"
 msgstr ""
 
@@ -994,7 +1002,7 @@ msgstr ""
 #. translators: liturgical grade 3 of 7. These eight labels form a strict precedence ladder; each must be rendered
 #. distinctly and none may reuse another rank's word. Machine translation has shifted this whole ladder
 #. by one rank before
-#: src/LitGrade.php:111 admin-decrees.php:722 sanctorale.php:277
+#: src/LitGrade.php:111 admin-decrees.php:743 sanctorale.php:277
 msgid "Memorial"
 msgstr ""
 
@@ -1101,7 +1109,7 @@ msgid "Name"
 msgstr ""
 
 #: src/Utilities.php:302 src/FormControls.php:320 admin-decrees.php:472
-#: admin-decrees.php:513 temporale.php:75 temporale.php:136 sanctorale.php:264
+#: admin-decrees.php:534 temporale.php:75 temporale.php:136 sanctorale.php:264
 msgid "Grade"
 msgstr ""
 
@@ -1147,36 +1155,11 @@ msgstr ""
 msgid "Toggle sidebar"
 msgstr ""
 
-#: layout/header.php:37
-msgid "API"
-msgstr ""
-
-#: layout/header.php:44
-msgid "Usage"
-msgstr ""
-
-#. translators: link to translations page
-#: layout/header.php:51 includes/messages.php:239 admin-decrees.php:647
-msgid "Translations"
-msgstr ""
-
-#: layout/header.php:58
-msgid "About us"
-msgstr ""
-
-#: layout/header.php:71 layout/header.php:280
-msgid "Accuracy Tests"
-msgstr ""
-
-#: layout/header.php:88
-msgid "See the project repositories on GitHub"
-msgstr ""
-
-#: layout/header.php:128 layout/header.php:136
+#: layout/header.php:67 layout/header.php:75
 msgid "Notifications"
 msgstr ""
 
-#: layout/header.php:140 includes/change-request-i18n.php:19
+#: layout/header.php:79 includes/change-request-i18n.php:19
 #: admin-permissions.php:145 admin-permissions.php:204
 #: admin-permissions.php:211 admin-permissions.php:218
 #: admin-permissions.php:225 admin-permissions.php:388
@@ -1191,80 +1174,103 @@ msgstr ""
 msgid "Loading..."
 msgstr ""
 
-#: layout/header.php:145
+#: layout/header.php:84
 msgid "View all requests"
 msgstr ""
 
-#: layout/header.php:156 layout/header.php:160 includes/login-modal.php:56
+#: layout/header.php:98
+msgid "Account"
+msgstr ""
+
+#: layout/header.php:118
+msgid "View Profile"
+msgstr ""
+
+#: layout/header.php:122 includes/login-modal.php:12 user-profile.php:261
+msgid "Logout"
+msgstr ""
+
+#: layout/header.php:128 includes/login-modal.php:56
 #: includes/login-modal.php:379
 msgid "Login"
 msgstr ""
 
-#: layout/header.php:166
-msgid "View Profile"
+#: layout/header.php:144
+msgid "API"
 msgstr ""
 
-#: layout/header.php:176 includes/login-modal.php:105
-#: includes/login-modal.php:670 user-profile.php:277
-msgid "Are you sure you want to logout?"
+#: layout/header.php:151
+msgid "Usage"
 msgstr ""
 
-#: layout/header.php:179 layout/header.php:183 includes/login-modal.php:12
-#: user-profile.php:261
-msgid "Logout"
+#. translators: link to translations page
+#: layout/header.php:158 includes/messages.php:239 admin-decrees.php:668
+msgid "Translations"
 msgstr ""
 
-#: layout/header.php:188 layout/header.php:251 admin-permissions.php:507
+#: layout/header.php:165
+msgid "About us"
+msgstr ""
+
+#: layout/header.php:178 layout/header.php:292
+msgid "Accuracy Tests"
+msgstr ""
+
+#: layout/header.php:195
+msgid "See the project repositories on GitHub"
+msgstr ""
+
+#: layout/header.php:200 layout/header.php:263 admin-permissions.php:507
 #: permission-requests.php:94 permission-requests.php:310 admin-users.php:144
 msgid "Developer"
 msgstr ""
 
-#: layout/header.php:200
+#: layout/header.php:212
 msgid "Admin"
 msgstr ""
 
-#: layout/header.php:244
+#: layout/header.php:256
 msgid "Dashboard"
 msgstr ""
 
-#: layout/header.php:261 includes/admin-blocks.php:19 admin-permissions.php:425
+#: layout/header.php:273 includes/admin-blocks.php:19 admin-permissions.php:425
 #: permission-requests.php:295 temporale.php:24 temporale.php:37
 msgid "Temporale"
 msgstr ""
 
-#: layout/header.php:265 includes/admin-blocks.php:32 sanctorale.php:60
+#: layout/header.php:277 includes/admin-blocks.php:32 sanctorale.php:60
 #: sanctorale.php:72
 msgid "Sanctorale"
 msgstr ""
 
-#: layout/header.php:269 includes/admin-blocks.php:44
+#: layout/header.php:281 includes/admin-blocks.php:44
 #: includes/admin-decrees-card.php:22 admin-decrees.php:42 admin-decrees.php:54
 msgid "Decrees"
 msgstr ""
 
 #. translators: first, linked item of the breadcrumb above a particular calendar form; points back to the navigator hub
-#: layout/header.php:274 includes/messages.php:485
+#: layout/header.php:286 includes/messages.php:485
 msgid "Particular Calendars"
 msgstr ""
 
-#: layout/header.php:284 includes/admin-tests-card.php:18 admin-tests.php:47
+#: layout/header.php:296 includes/admin-tests-card.php:18 admin-tests.php:47
 #: admin-tests.php:59
 msgid "Test Definitions"
 msgstr ""
 
-#: layout/header.php:291
+#: layout/header.php:303
 msgid "Back to Website"
 msgstr ""
 
-#: layout/header.php:298
+#: layout/header.php:310
 msgid "Home"
 msgstr ""
 
-#: layout/header.php:306
+#: layout/header.php:318
 msgid "Documentation"
 msgstr ""
 
-#: layout/header.php:310
+#: layout/header.php:322
 msgid "Examples of Usage"
 msgstr ""
 
@@ -1367,13 +1373,18 @@ msgid "Remember me"
 msgstr ""
 
 #. translators: button label for canceling an action
-#: includes/login-modal.php:55 includes/messages.php:174 admin-decrees.php:581
-#: admin-decrees.php:608 admin-permissions.php:341 admin-permissions.php:367
+#: includes/login-modal.php:55 includes/messages.php:174 admin-decrees.php:602
+#: admin-decrees.php:629 admin-permissions.php:341 admin-permissions.php:367
 #: admin-tests.php:269 admin-tests.php:296 admin-tests.php:323
 #: admin-applications.php:207 admin-users.php:112 admin-changes.php:233
 #: developer-dashboard.php:134 developer-dashboard.php:183
 #: developer-dashboard.php:246 sanctorale.php:169 sanctorale.php:322
 msgid "Cancel"
+msgstr ""
+
+#: includes/login-modal.php:105 includes/login-modal.php:670
+#: user-profile.php:277
+msgid "Are you sure you want to logout?"
 msgstr ""
 
 #: includes/login-modal.php:152
@@ -1546,7 +1557,7 @@ msgid ""
 msgstr ""
 
 #. translators: %s is the change request batch id. The changes were queued for review, not saved
-#: includes/messages.php:86 admin-decrees.php:640 admin-tests.php:351
+#: includes/messages.php:86 admin-decrees.php:661 admin-tests.php:351
 #: admin-locales.php:135
 #, php-format
 msgid ""
@@ -1555,7 +1566,7 @@ msgid ""
 msgstr ""
 
 #. translators: %s is the change request batch id. The changes were approved but are not published yet
-#: includes/messages.php:88 admin-decrees.php:641 admin-tests.php:352
+#: includes/messages.php:88 admin-decrees.php:662 admin-tests.php:352
 #: admin-locales.php:136
 #, php-format
 msgid ""
@@ -1564,7 +1575,7 @@ msgid ""
 msgstr ""
 
 #. translators: %s is a comma separated list of change request batch ids folded into the current one
-#: includes/messages.php:90 admin-decrees.php:642 admin-tests.php:353
+#: includes/messages.php:90 admin-decrees.php:663 admin-tests.php:353
 #: admin-locales.php:137
 #, php-format
 msgid ""
@@ -1573,7 +1584,7 @@ msgid ""
 msgstr ""
 
 #. translators: %s is the unrecognized outcome value the server sent
-#: includes/messages.php:92 admin-decrees.php:644 admin-tests.php:354
+#: includes/messages.php:92 admin-decrees.php:665 admin-tests.php:354
 #: admin-locales.php:139
 #, php-format
 msgid ""
@@ -2279,7 +2290,7 @@ msgid "Created"
 msgstr ""
 
 #. translators: navigator action button - open an existing calendar in its form
-#: includes/messages.php:447 includes/admin-blocks.php:98 admin-decrees.php:690
+#: includes/messages.php:447 includes/admin-blocks.php:98 admin-decrees.php:711
 #: admin-tests.php:357 developer-dashboard.php:269 sanctorale.php:320
 msgid "Edit"
 msgstr ""
@@ -2358,7 +2369,7 @@ msgid "Dioceses of %1$s"
 msgstr ""
 
 #. translators: shown while a nation's dioceses are being fetched
-#: includes/messages.php:477 admin-decrees.php:629 admin-locales.php:112
+#: includes/messages.php:477 admin-decrees.php:650 admin-locales.php:112
 #: sanctorale.php:193
 msgid "Loading…"
 msgstr ""
@@ -2419,7 +2430,7 @@ msgid "Manage liturgical accuracy tests"
 msgstr ""
 
 #: includes/change-request-i18n.php:20 admin-decrees.php:157
-#: admin-decrees.php:600 admin-permissions.php:240 admin-permissions.php:272
+#: admin-decrees.php:621 admin-permissions.php:240 admin-permissions.php:272
 #: admin-permissions.php:294 admin-permissions.php:359 admin-tests.php:141
 #: admin-tests.php:288 admin-tests.php:315 admin-applications.php:184
 #: admin-users.php:104 admin-locales.php:93 admin-changes.php:210
@@ -2614,7 +2625,7 @@ msgstr ""
 msgid "Create, edit and delete decrees of the Dicastery for Divine Worship."
 msgstr ""
 
-#: admin-decrees.php:71 admin-decrees.php:649
+#: admin-decrees.php:71 admin-decrees.php:670
 msgid "New Decree"
 msgstr ""
 
@@ -2788,245 +2799,263 @@ msgstr ""
 msgid "Common(s)"
 msgstr ""
 
-#: admin-decrees.php:517
+#. translators: the grammatical gender of the saint declared a Doctor of the Church, so that
+#. the calendar's message about the declaration agrees with it in gendered languages
+#: admin-decrees.php:516
+msgid "Gender"
+msgstr ""
+
+#: admin-decrees.php:521
+msgid "The saint is"
+msgstr ""
+
+#: admin-decrees.php:525
+msgid "a woman (feminine)"
+msgstr ""
+
+#: admin-decrees.php:526
+msgid "a man (masculine)"
+msgstr ""
+
+#: admin-decrees.php:538
 msgid "New grade"
 msgstr ""
 
-#: admin-decrees.php:528
+#: admin-decrees.php:549
 msgid "Translations (i18n)"
 msgstr ""
 
-#: admin-decrees.php:542
+#: admin-decrees.php:563
 msgid "Name in base locale"
 msgstr ""
 
-#: admin-decrees.php:547
+#: admin-decrees.php:568
 msgid "Base locale — cannot be removed"
 msgstr ""
 
-#: admin-decrees.php:554
+#: admin-decrees.php:575
 msgid "Add translation"
 msgstr ""
 
-#: admin-decrees.php:561 admin-decrees.php:648 sanctorale.php:198
+#: admin-decrees.php:582 admin-decrees.php:669 sanctorale.php:198
 msgid "Lectionary readings"
 msgstr ""
 
-#: admin-decrees.php:573
+#: admin-decrees.php:594
 msgid "Add readings for locale"
 msgstr ""
 
-#: admin-decrees.php:584 admin-tests.php:272 developer-dashboard.php:323
+#: admin-decrees.php:605 admin-tests.php:272 developer-dashboard.php:323
 #: sanctorale.php:172 sanctorale.php:321
 msgid "Save"
 msgstr ""
 
-#: admin-decrees.php:597
+#: admin-decrees.php:618
 msgid "Delete Decree"
 msgstr ""
 
-#: admin-decrees.php:611 admin-decrees.php:691 admin-tests.php:326
+#: admin-decrees.php:632 admin-decrees.php:712 admin-tests.php:326
 #: admin-tests.php:358 developer-dashboard.php:249 developer-dashboard.php:270
 #: sanctorale.php:166 sanctorale.php:323
 msgid "Delete"
 msgstr ""
 
-#: admin-decrees.php:630
+#: admin-decrees.php:651
 msgid "You do not have permission to view decrees administration."
 msgstr ""
 
-#: admin-decrees.php:631
+#: admin-decrees.php:652
 msgid "Could not load decrees from the API."
 msgstr ""
 
-#: admin-decrees.php:632
+#: admin-decrees.php:653
 msgid "No decrees found."
 msgstr ""
 
-#: admin-decrees.php:633
+#: admin-decrees.php:654
 msgid ""
 "Are you sure you want to delete this decree? This action cannot be undone."
 msgstr ""
 
-#: admin-decrees.php:634
+#: admin-decrees.php:655
 msgid "Decree created."
 msgstr ""
 
-#: admin-decrees.php:635
+#: admin-decrees.php:656
 msgid "Decree updated."
 msgstr ""
 
-#: admin-decrees.php:636
+#: admin-decrees.php:657
 msgid "Decree deleted."
 msgstr ""
 
-#: admin-decrees.php:650
+#: admin-decrees.php:671
 msgid "Edit Decree"
 msgstr ""
 
-#: admin-decrees.php:651
+#: admin-decrees.php:672
 msgid "Select locale"
 msgstr ""
 
-#: admin-decrees.php:652 permission-requests.php:251
+#: admin-decrees.php:673 permission-requests.php:251
 msgid "Remove"
 msgstr ""
 
-#: admin-decrees.php:653
+#: admin-decrees.php:674
 msgid "First reading"
 msgstr ""
 
-#: admin-decrees.php:654
+#: admin-decrees.php:675
 msgid "Responsorial psalm"
 msgstr ""
 
-#: admin-decrees.php:655
+#: admin-decrees.php:676
 msgid "Second reading"
 msgstr ""
 
-#: admin-decrees.php:658
+#: admin-decrees.php:679
 msgid ""
 "Feast and below take the ferial readings: first reading, responsorial psalm, "
 "gospel acclamation and gospel."
 msgstr ""
 
-#: admin-decrees.php:662
+#: admin-decrees.php:683
 msgid ""
 "Feast of the Lord and above take the festive readings, which also require a "
 "second reading."
 msgstr ""
 
-#: admin-decrees.php:665
+#: admin-decrees.php:686
 msgid "Gospel acclamation"
 msgstr ""
 
-#: admin-decrees.php:666 sanctorale.php:245
+#: admin-decrees.php:687 sanctorale.php:245
 msgid "Gospel"
 msgstr ""
 
-#: admin-decrees.php:667
+#: admin-decrees.php:688
 msgid "No readings defined for this locale yet"
 msgstr ""
 
-#: admin-decrees.php:668
+#: admin-decrees.php:689
 msgid "Vatican URL code (e.g. ge, sp, po)"
 msgstr ""
 
-#: admin-decrees.php:669
+#: admin-decrees.php:690
 msgid "Full URL for this language"
 msgstr ""
 
-#: admin-decrees.php:671 sanctorale.php:288
+#: admin-decrees.php:692 sanctorale.php:288
 msgid "override"
 msgstr ""
 
-#: admin-decrees.php:673
+#: admin-decrees.php:694
 #, php-format
 msgid ""
 "Duplicate language code \"%s\" in the URL overrides — each language may be "
 "overridden only once"
 msgstr ""
 
-#: admin-decrees.php:675
+#: admin-decrees.php:696
 #, php-format
 msgid ""
 "Duplicate language code \"%s\" in the source URL languages — each language "
 "may appear only once"
 msgstr ""
 
-#: admin-decrees.php:676
+#: admin-decrees.php:697
 msgid "Please fix the following errors before saving:"
 msgstr ""
 
-#: admin-decrees.php:677
+#: admin-decrees.php:698
 #, php-format
 msgid "Since %s"
 msgstr ""
 
-#: admin-decrees.php:678
+#: admin-decrees.php:699
 msgid "Source"
 msgstr ""
 
-#: admin-decrees.php:679
+#: admin-decrees.php:700
 msgid "Your session has expired. Please log in again."
 msgstr ""
 
-#: admin-decrees.php:680
+#: admin-decrees.php:701
 msgid "Log in"
 msgstr ""
 
-#: admin-decrees.php:681 admin-tests.php:364
+#: admin-decrees.php:702 admin-tests.php:364
 msgid "You do not have permission to perform this action."
 msgstr ""
 
-#: admin-decrees.php:682
+#: admin-decrees.php:703
 msgid "Not in the General Roman Calendar — a new event will be created."
 msgstr ""
 
-#: admin-decrees.php:684
+#: admin-decrees.php:705
 #, php-format
 msgid ""
 "Already in the General Roman Calendar as \"%s\" — choose a different event "
 "key."
 msgstr ""
 
-#: admin-decrees.php:685
+#: admin-decrees.php:706
 msgid ""
 "Not in the General Roman Calendar — this decree will not match any event."
 msgstr ""
 
-#: admin-decrees.php:687
+#: admin-decrees.php:708
 #, php-format
 msgid "Matches \"%s\" in the General Roman Calendar."
 msgstr ""
 
-#: admin-decrees.php:689
+#: admin-decrees.php:710
 msgid "No decrees match the current search and filters."
 msgstr ""
 
-#: admin-decrees.php:692
+#: admin-decrees.php:713
 msgid "(error)"
 msgstr ""
 
 #. translators: liturgical grade 7 of 7. These eight labels form a strict precedence ladder; each must be rendered
 #. distinctly and none may reuse another rank's word. Machine translation has shifted this whole ladder
 #. by one rank before
-#: admin-decrees.php:698
+#: admin-decrees.php:719
 msgid "Higher Solemnity"
 msgstr ""
 
 #. translators: liturgical grade 6 of 7. These eight labels form a strict precedence ladder; each must be rendered
 #. distinctly and none may reuse another rank's word. Machine translation has shifted this whole ladder
 #. by one rank before
-#: admin-decrees.php:704 sanctorale.php:280
+#: admin-decrees.php:725 sanctorale.php:280
 msgid "Solemnity"
 msgstr ""
 
 #. translators: liturgical grade 5 of 7. These eight labels form a strict precedence ladder; each must be rendered
 #. distinctly and none may reuse another rank's word. Machine translation has shifted this whole ladder
 #. by one rank before
-#: admin-decrees.php:710 sanctorale.php:279
+#: admin-decrees.php:731 sanctorale.php:279
 msgid "Feast of the Lord"
 msgstr ""
 
 #. translators: liturgical grade 4 of 7. These eight labels form a strict precedence ladder; each must be rendered
 #. distinctly and none may reuse another rank's word. Machine translation has shifted this whole ladder
 #. by one rank before
-#: admin-decrees.php:716 sanctorale.php:278
+#: admin-decrees.php:737 sanctorale.php:278
 msgid "Feast"
 msgstr ""
 
 #. translators: liturgical grade 2 of 7. These eight labels form a strict precedence ladder; each must be rendered
 #. distinctly and none may reuse another rank's word. Machine translation has shifted this whole ladder
 #. by one rank before
-#: admin-decrees.php:728
+#: admin-decrees.php:749
 msgid "Optional Memorial"
 msgstr ""
 
 #. translators: liturgical grade 0 of 7. These eight labels form a strict precedence ladder; each must be rendered
 #. distinctly and none may reuse another rank's word. Machine translation has shifted this whole ladder
 #. by one rank before
-#: admin-decrees.php:740 sanctorale.php:274
+#: admin-decrees.php:761 sanctorale.php:274
 msgid "Weekday"
 msgstr ""
 
@@ -4022,10 +4051,6 @@ msgstr ""
 
 #: admin-locales.php:78
 msgid "Readiness"
-msgstr ""
-
-#: admin-locales.php:79 sanctorale.php:146 sanctorale.php:194
-msgid "Details"
 msgstr ""
 
 #: admin-locales.php:107

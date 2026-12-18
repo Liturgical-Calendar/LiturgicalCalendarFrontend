@@ -388,6 +388,7 @@ if ('examples' === basename($_SERVER['SCRIPT_FILENAME'], '.php')) {
     // 4. Initialize ApiClient Singleton
     $apiClient = ApiClient::getInstance([
         'apiUrl'     => $apiConfig->internalBaseUrl,
-        'httpClient' => $httpClient
+        'httpClient' => $httpClient,
+        'apiKey'     => FrontendHttpClient::defaultApiKey()
     ]);
 }

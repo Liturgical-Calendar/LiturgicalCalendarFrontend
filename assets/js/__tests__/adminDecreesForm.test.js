@@ -226,6 +226,31 @@ function buildForm({
 
 // ---- collectFormValues tests -----------------------------------------------
 
+describe('collectFormValues — makeDoctor gender (API #1109)', () => {
+    const withGender = (value) => {
+        const form = buildForm({ action: DecreeAction.MakeDoctor });
+        const select = document.createElement('select');
+        select.name = 'gender';
+        ['', 'feminine', 'masculine'].forEach((v) => {
+            const opt = document.createElement('option');
+            opt.value = v;
+            opt.selected = v === value;
+            select.appendChild(opt);
+        });
+        form.appendChild(select);
+        return form;
+    };
+
+    it('collects the selected gender', () => {
+        expect(collectFormValues(withGender('feminine')).gender).toBe('feminine');
+        expect(collectFormValues(withGender('masculine')).gender).toBe('masculine');
+    });
+
+    it('collects an empty gender when none is chosen', () => {
+        expect(collectFormValues(withGender('')).gender).toBe('');
+    });
+});
+
 describe('collectFormValues — createNew', () => {
     it('collects action, decree_id, event_key', () => {
         const form = buildForm();
@@ -451,6 +476,11 @@ describe('applyActionVisibility', () => {
         readingsBlock.className = 'action-block needs-readings';
         form.appendChild(readingsBlock);
 
+        // gender block
+        const genderBlock = document.createElement('fieldset');
+        genderBlock.className = 'action-block needs-gender d-none';
+        form.appendChild(genderBlock);
+
         return form;
     }
 
@@ -474,6 +504,15 @@ describe('applyActionVisibility', () => {
         expect(form.querySelector('.needs-common').classList.contains('d-none')).toBe(false);
         expect(form.querySelector('.needs-i18n').classList.contains('d-none')).toBe(false);
         expect(form.querySelector('.needs-readings').classList.contains('d-none')).toBe(true);
+        expect(form.querySelector('.needs-gender').classList.contains('d-none')).toBe(false);
+    });
+
+    it('only makeDoctor shows the gender block (API #1109)', () => {
+        for (const action of [DecreeAction.CreateNew, DecreeAction.SetPropertyName, DecreeAction.SetPropertyGrade]) {
+            const form = buildBlockForm();
+            applyActionVisibility(action, form);
+            expect(form.querySelector('.needs-gender').classList.contains('d-none')).toBe(true);
+        }
     });
 
     it('setProperty:name: shows i18n, hides createNew+grade+common+readings blocks', () => {

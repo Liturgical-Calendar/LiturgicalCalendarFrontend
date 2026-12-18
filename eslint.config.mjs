@@ -32,6 +32,7 @@ export default defineConfig( [
         RegionalDataUrl: "readonly",
         AdminPages: "readonly",
         BaseUrl: "readonly",
+        ClientKey: "readonly",
         toastr: "readonly",
         bootstrap: "readonly",
         Cookies: "readonly",

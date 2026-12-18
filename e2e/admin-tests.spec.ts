@@ -36,10 +36,15 @@ type TestScopes = { is_global_admin: boolean; editor: { object_type: string; obj
  */
 const TESTS_ROUTE = /\/tests(?:\/[^/?#]+){0,2}(?:[?#]|$)/;
 
+/** The `/tests` collection, with or without a query string (the client key). */
+const TESTS_COLLECTION = /\/tests(?:\?|$)/;
+
 async function stub(page: Page, scopes: TestScopes): Promise<void> {
     await page.route('**/auth/test-scopes', (r: Route) => r.fulfill({ json: scopes }));
     await page.route('**/auth/me', (r: Route) => r.fulfill({ json: { authenticated: true, roles: ['test_editor'] } }));
-    await page.route('**/tests', (r: Route) => {
+    // A regex, not the glob '**/tests': the page's GET carries ?client_key=…, and a glob must
+    // match the whole URL, query included, so it would miss it and let the real list through.
+    await page.route(TESTS_COLLECTION, (r: Route) => {
         if (r.request().method() === 'GET') return r.fulfill({ json: sampleTests });
         return r.continue();
     });
@@ -374,7 +379,7 @@ test.describe('admin-tests year grid (stubbed)', () => {
         await stubEditor(page, { is_global_admin: true, editor: [], admin: [] });
         // Register the sparse override AFTER stubEditor so it takes precedence
         // (Playwright uses last-registered-first-matched for route handlers).
-        await page.route('**/tests', (r) => (r.request().method() === 'GET' ? r.fulfill({ json: sparse }) : r.continue()));
+        await page.route(TESTS_COLLECTION, (r) => (r.request().method() === 'GET' ? r.fulfill({ json: sparse }) : r.continue()));
         await page.goto('/admin-tests.php');
         await page.locator('.editTestBtn[data-name="SparseTest"]').click();
         await expect(page.locator('#testEditorModal')).toBeVisible();
