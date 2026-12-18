@@ -43,9 +43,6 @@ function assertKeyRule(seen: Request[]): void {
     for (const request of seen.filter(r => routeOf(r.url()) === 'auth')) {
         expect(new URL(request.url()).searchParams.has('client_key'), `${request.method()} ${request.url()}`).toBe(false);
     }
-    for (const request of seen.filter(r => !['GET', 'HEAD', 'POST'].includes(r.method()) && r.method() !== 'OPTIONS')) {
-        expect(new URL(request.url()).searchParams.has('client_key'), `${request.method()} ${request.url()}`).toBe(false);
-    }
 }
 
 test.describe('api keys - pages send the client key on keyed reads', () => {
@@ -81,14 +78,6 @@ test.describe('api keys - pages send the client key on keyed reads', () => {
         const seen = await observe(page, async () => {
             await page.goto(`${BASE}/liturgyOfAnyDay.php`);
             await page.waitForSelector('#calendarSelect', { state: 'visible', timeout: 20000 });
-        });
-        assertKeyRule(seen);
-    });
-
-    test('extending.php signed out sends no keyed request without the key and no key to /auth', async ({ page }) => {
-        // Signed out, extending.php redirects to index.php; whatever the page requests on the way must still follow the rule.
-        const seen = await observe(page, async () => {
-            await page.goto(`${BASE}/extending.php`);
         });
         assertKeyRule(seen);
     });

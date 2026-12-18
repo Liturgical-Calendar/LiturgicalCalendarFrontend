@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
+import type { Route } from '@playwright/test';
 
 /**
  * extending.js builds its reads as `new Request(...)` objects, not `fetch(url)`:
@@ -6,26 +7,75 @@ import { test, expect } from '@playwright/test';
  * key too, and a signed-in save (PUT/PATCH/DELETE) must not.
  *
  * Runs in `chromium-ci-auth`: extending.php redirects a signed-out visitor.
+ * Writes are stubbed (fulfilled in the browser), so nothing reaches the API's disk.
  */
 
-const BASE = process.env.FRONTEND_URL || 'http://localhost:3000';
+const FRONTEND = process.env.FRONTEND_URL || 'http://localhost:3000';
 const API_BASE = `${process.env.API_PROTOCOL || 'http'}://${process.env.API_HOST || 'localhost'}:${process.env.API_PORT || '8000'}`;
 const CLIENT_KEY = process.env.LITCAL_CLIENT_KEY || '';
 
-test('extending.php?choice=national - Request-object reads carry the key, none sends it to /auth', async ({ page }) => {
-    const seen: { method: string; url: string }[] = [];
-    page.on('request', r => {
-        if (r.url().startsWith(API_BASE)) seen.push({ method: r.method(), url: r.url() });
-    });
-    await page.goto(`${BASE}/extending.php?choice=national&calendar=IT`);
-    await page.waitForLoadState('networkidle');
+const UNKEYED = /^\/(auth|admin|applications|_ops|health)(\/|$)/;
+const READ_METHODS = ['GET', 'HEAD', 'POST'];
+const WRITE_METHODS = ['PUT', 'PATCH', 'DELETE'];
 
-    const missals = seen.filter(r => r.method === 'GET' && new URL(r.url).pathname.startsWith('/missals'));
-    expect(missals.length).toBeGreaterThan(0);
-    for (const r of seen.filter(r => r.method === 'GET' && !/^\/(auth|admin|applications|_ops|health)(\/|$)/.test(new URL(r.url).pathname))) {
-        expect(new URL(r.url).searchParams.get('client_key'), r.url).toBe(CLIENT_KEY);
-    }
-    for (const r of seen.filter(r => new URL(r.url).pathname.startsWith('/auth'))) {
-        expect(new URL(r.url).searchParams.has('client_key'), r.url).toBe(false);
-    }
+const hasKey = (url: string): boolean => new URL(url).searchParams.has('client_key');
+
+test.describe('api keys - extending.php (Request objects and signed-in writes)', () => {
+    test.beforeAll(() => {
+        expect(CLIENT_KEY, 'LITCAL_CLIENT_KEY must be set for the e2e run').toMatch(/^litclient_(live|test)_[0-9a-f]{64}$/);
+    });
+
+    test('Request-object reads carry the key, writes and /auth do not', async ({ page, extendingPage }) => {
+        const seen: { method: string; url: string }[] = [];
+        page.on('request', r => {
+            if (r.url().startsWith(API_BASE)) seen.push({ method: r.method(), url: r.url() });
+        });
+
+        // Stub every write to the data endpoint: the save is real (driven through the UI),
+        // but the API never sees it. A fulfilled cross-origin response still needs CORS headers.
+        const cors = {
+            'access-control-allow-origin': new URL(FRONTEND).origin,
+            'access-control-allow-credentials': 'true',
+            'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+            'access-control-allow-headers': '*',
+        };
+        await page.route(`${API_BASE}/data/**`, async (route: Route) => {
+            const method = route.request().method();
+            if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+            if (WRITE_METHODS.includes(method)) {
+                return route.fulfill({
+                    status: 200,
+                    headers: cors,
+                    contentType: 'application/json',
+                    body: JSON.stringify({ success: 'stubbed', disposition: 'applied' }),
+                });
+            }
+            return route.continue();
+        });
+
+        await extendingPage.goToNationalCalendar();
+        await extendingPage.selectCalendar('#nationalCalendarName', 'US');
+        await page.waitForLoadState('networkidle');
+        const save = page.locator('#serializeNationalCalendarData');
+        await expect(save).toBeEnabled({ timeout: 15000 });
+        await extendingPage.dismissToasts();
+        await save.click();
+        await expect.poll(() => seen.filter(r => WRITE_METHODS.includes(r.method)).length, { timeout: 15000 }).toBeGreaterThan(0);
+
+        // Reads: the missals index and the calendar definition are both `new Request(...)` in extending.js.
+        const keyedReads = seen.filter(r => READ_METHODS.includes(r.method) && !UNKEYED.test(new URL(r.url).pathname));
+        expect(keyedReads.filter(r => new URL(r.url).pathname.startsWith('/missals')).length).toBeGreaterThan(0);
+        expect(keyedReads.filter(r => new URL(r.url).pathname.startsWith('/data')).length).toBeGreaterThan(0);
+        for (const r of keyedReads) {
+            expect(new URL(r.url).searchParams.get('client_key'), `${r.method} ${r.url}`).toBe(CLIENT_KEY);
+        }
+
+        // Writes: the save was a PUT/PATCH and must never carry the key.
+        for (const r of seen.filter(r => WRITE_METHODS.includes(r.method))) {
+            expect(hasKey(r.url), `${r.method} ${r.url}`).toBe(false);
+        }
+        for (const r of seen.filter(r => UNKEYED.test(new URL(r.url).pathname))) {
+            expect(hasKey(r.url), `${r.method} ${r.url}`).toBe(false);
+        }
+    });
 });
