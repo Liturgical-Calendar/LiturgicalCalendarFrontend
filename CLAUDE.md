@@ -579,7 +579,8 @@ The stack makes its own test keys, so it works with the API's `REQUIRE_API_KEY` 
   not well formed is kept, with a warning.
 - The one-shot `litcal-keys` service registers them in the API database on **every** start (after `litcal-migrate`;
   `litcal-api` waits for it) with the API's `mint-official-key.php` / `mint-client-key.php --key=… --if-absent`, so a
-  key already registered is success and a wiped database gets them back. An empty key is skipped. It needs an API
+  key already registered is success and a wiped database gets them back. An empty key is skipped while the switch is off
+  and fails the start while it is on (run `setup-api-keys.sh`). It needs an API
   image with `--if-absent` (LiturgicalCalendarAPI #1187). On an older image it registers nothing: with `REQUIRE_API_KEY`
   on it fails, and so does the start, saying to rebuild the image (`docker compose build litcal-api`); with the switch
   off it only warns and exits 0, since the API then lets every request through. A key revoked by hand, or registered

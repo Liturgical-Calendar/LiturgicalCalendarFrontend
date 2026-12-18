@@ -375,12 +375,20 @@ services:
           exit 0
         fi
         failed=0
+        # An empty key registers nothing. While keys are required, its consumer could not read the
+        # API, so that is a failure: run scripts/setup-api-keys.sh (and unset any empty export).
+        has_value() {  # has_value VARIABLE: returns 1 when it is empty
+          [ -z "$${!1}" ] || return 0
+          if [ "$$required" = 1 ]; then echo "litcal-keys: $$1 is empty; run scripts/setup-api-keys.sh" >&2; failed=1
+          else echo "litcal-keys: $$1 is empty, skipped"; fi
+          return 1
+        }
         official() {  # official NAME VARIABLE
-          if [ -z "$${!2}" ]; then echo "litcal-keys: $$2 is empty, skipped"; return 0; fi
+          has_value "$$2" || return 0
           php scripts/mint-official-key.php --name="$$1" --key="$${!2}" --owner=local-stack --if-absent || { echo "litcal-keys: $$2 was not registered" >&2; failed=1; }
         }
         client() {  # client COMPONENT VARIABLE
-          if [ -z "$${!2}" ]; then echo "litcal-keys: $$2 is empty, skipped"; return 0; fi
+          has_value "$$2" || return 0
           php scripts/mint-client-key.php --component="$$1" --version=local --key="$${!2}" --if-absent || { echo "litcal-keys: $$2 was not registered" >&2; failed=1; }
         }
         official local-frontend LITCAL_API_KEY

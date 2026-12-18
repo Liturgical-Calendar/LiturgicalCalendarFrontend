@@ -143,9 +143,9 @@ check_frontend_hides_dotfiles() {
 # the generated one. Stop while that is so.
 for entry in "${KEYS[@]}"; do
     IFS=: read -r key _ <<< "$entry"
-    exported="${!key:-}"
-    if [ -n "$exported" ] && [ "$exported" != "$(read_env_value "$COMPOSE_ENV" "$key")" ]; then
-        echo "Error: this shell exports ${key} with a value that differs from .env's, and docker compose would use it." >&2
+    # Set, even to nothing: compose would then pass an empty key.
+    if [ -n "${!key+x}" ] && { [ -z "${!key}" ] || [ "${!key}" != "$(read_env_value "$COMPOSE_ENV" "$key")" ]; }; then
+        echo "Error: this shell exports ${key} empty or with a value that differs from .env's, and docker compose would use it." >&2
         echo "Unset it (keep a staging key under another name, such as LITCAL_STAGING_API_KEY), then run this again." >&2
         exit 1
     fi
