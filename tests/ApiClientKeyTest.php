@@ -69,7 +69,7 @@ final class ApiClientKeyTest extends TestCase
 
     public function testLookalikeHostNeverGetsTheKey(): void
     {
-        $this->client(self::KEY)->fetchJson('http://localhost:80001/calendars');
+        $this->client(self::KEY)->fetchJson('http://localhost:8000@evil.example/calendars');
         $this->assertNull($this->sentKey());
     }
 
