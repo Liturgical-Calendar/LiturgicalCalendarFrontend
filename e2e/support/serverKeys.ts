@@ -5,11 +5,12 @@ import type { APIRequestContext } from '@playwright/test';
  * itself. A reused, manually started `php -S` without the keys reports `null` for them, and a spec
  * comparing the page's key to the fallback would then fail for a reason that is not a bug.
  *
- * Returns a skip reason when the page reports no key AND the spec's key is only the fallback; returns
- * null (so the assertions stay strict) when the key was provided in the environment, or the page has it.
+ * Returns a skip reason only when Playwright reused a server it found running (playwright.config.ts records
+ * that before it starts one), the page reports no key AND the spec's key is only the fallback. A server
+ * Playwright started itself was given the keys, so a null there stays a test failure.
  */
 async function missingKeyReason(request: APIRequestContext, path: string, constName: string, fallbackFlag: string): Promise<string | null> {
-    if (process.env[fallbackFlag] !== '1') return null;
+    if (process.env.E2E_FRONTEND_REUSED !== '1' || process.env[fallbackFlag] !== '1') return null;
     const base = process.env.FRONTEND_URL || 'http://localhost:3000';
     const html = await (await request.get(`${base}/${path}`)).text();
     const match = html.match(new RegExp(`const ${constName}\\s*=\\s*(null|"[^"]*")`));

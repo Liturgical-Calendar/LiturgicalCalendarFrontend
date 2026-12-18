@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { spawnSync } from 'child_process';
 import dotenv from 'dotenv';
 import path from 'path';
 
@@ -8,6 +9,17 @@ dotenv.config({ path: path.resolve(__dirname, '.env.development') });
 // The api-keys specs read the key the frontend server was started with.
 // Record which keys are only these fallbacks: they configure a server Playwright starts itself, but a
 // reused, manually started `php -S` without the keys reports null, and the specs then skip the equality check.
+// The skip applies only to a reused server, so record whether a frontend already answers before Playwright starts
+// one. `??=`: workers load this file again once the server runs, and must keep the runner's answer.
+process.env.E2E_FRONTEND_REUSED ??=
+    !process.env.CI &&
+    spawnSync(
+        process.execPath,
+        ['-e', 'fetch(process.argv[1]).then(() => process.exit(0), () => process.exit(1))', process.env.FRONTEND_URL || 'http://localhost:3000'],
+        { timeout: 5000 },
+    ).status === 0
+        ? '1'
+        : '0';
 if (!process.env.LITCAL_CLIENT_KEY) process.env.E2E_CLIENT_KEY_IS_FALLBACK = '1';
 if (!process.env.LITCAL_EXAMPLES_CLIENT_KEY) process.env.E2E_EXAMPLES_KEY_IS_FALLBACK = '1';
 process.env.LITCAL_CLIENT_KEY ||= 'litclient_test_' + 'e2e0'.repeat(16);

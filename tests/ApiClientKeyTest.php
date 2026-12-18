@@ -155,6 +155,8 @@ final class ApiClientKeyTest extends TestCase
         putenv('LITCAL_API_KEY=  ' . self::KEY . ' ');
         $this->assertSame(self::KEY, ApiClient::defaultApiKey());
         putenv('LITCAL_API_KEY=');
+        // An exported LITCAL_API_KEY can also sit in $_ENV, which readEnv() falls back to.
+        unset($_ENV['LITCAL_API_KEY']);
         $this->assertNull(ApiClient::defaultApiKey());
         putenv('LITCAL_API_KEY');
         $_ENV['LITCAL_API_KEY'] = self::KEY;

@@ -570,7 +570,7 @@ The stack makes its own test keys, so it works with the API's `REQUIRE_API_KEY` 
   where that file lacks them, so Playwright expects the keys the containers send. Running it again keeps every key,
   and `--force-secrets` does not regenerate them either: to change one, edit it in `.env`, then update the same key in
   `.env.development` (the script keeps a different value there and warns), and recreate the containers with
-  `docker compose up -d --force-recreate litcal-keys litcal-api litcal-frontend` (compose reads `.env` only when a container is created;
+  `docker compose up -d --force-recreate litcal-keys litcal-api litcal-frontend litcal-tests` (compose reads `.env` only when a container is created;
   registration happens each time `litcal-keys` starts). A key already there that is
   not well formed is kept, with a warning.
 - The one-shot `litcal-keys` service registers them in the API database on **every** start (after `litcal-migrate`;
