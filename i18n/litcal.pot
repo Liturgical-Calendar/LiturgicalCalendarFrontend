@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 20:50+0000\n"
+"POT-Creation-Date: 2026-12-18 21:41+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -102,7 +102,7 @@ msgstr ""
 
 #. translators: part of page title - refers to the Catholic liturgical calendar
 #: index.php:76 usage.php:35 examples.php:127 liturgyOfAnyDay.php:23
-#: layout/header.php:269 includes/change-request-i18n.php:56
+#: layout/header.php:276 includes/change-request-i18n.php:56
 #: admin-permissions.php:86 admin-permissions.php:421 admin-tests.php:154
 #: admin-tests.php:360 permission-requests.php:291 sanctorale.php:195
 msgid "General Roman Calendar"
@@ -111,9 +111,9 @@ msgstr ""
 #: index.php:85 layout/header.php:19 layout/header.php:241 admin-decrees.php:43
 #: admin-permissions.php:40 admin-tests.php:48 permission-requests.php:36
 #: admin-applications.php:34 admin-dashboard.php:40 admin-users.php:34
-#: admin-locales.php:39 admin-changes.php:46 change-requests.php:38
-#: developer-dashboard.php:38 temporale.php:25 sanctorale.php:61
-#: user-profile.php:24
+#: admin-locales.php:39 admin-changes.php:46 admin-statistics.php:37
+#: change-requests.php:38 developer-dashboard.php:38 temporale.php:25
+#: sanctorale.php:61 user-profile.php:24
 msgid "Catholic Liturgical Calendar"
 msgstr ""
 
@@ -273,7 +273,7 @@ msgid "Example usage of the API"
 msgstr ""
 
 #. translators: accordion section header - examples of web-based calendar displays
-#: usage.php:57 layout/header.php:326
+#: usage.php:57 layout/header.php:333
 msgid "Web calendar"
 msgstr ""
 
@@ -324,7 +324,7 @@ msgid "View FullCalendar (messages first)"
 msgstr ""
 
 #. translators: accordion section header - subscribing to the calendar via iCal/ICS URL
-#: usage.php:131 layout/header.php:330
+#: usage.php:131 layout/header.php:337
 msgid "Calendar subscription"
 msgstr ""
 
@@ -482,7 +482,7 @@ msgid ""
 msgstr ""
 
 #. translators: accordion section header - Easter date calculation tool
-#: usage.php:291 layout/header.php:334
+#: usage.php:291 layout/header.php:341
 msgid "Dates of Easter"
 msgstr ""
 
@@ -502,7 +502,7 @@ msgid "Calculate the Dates of Easter"
 msgstr ""
 
 #. translators: accordion section header - daily liturgy information and apps
-#: usage.php:327 layout/header.php:338
+#: usage.php:327 layout/header.php:345
 msgid "Liturgy of the Day"
 msgstr ""
 
@@ -1222,7 +1222,7 @@ msgstr ""
 msgid "About us"
 msgstr ""
 
-#: layout/header.php:178 layout/header.php:292
+#: layout/header.php:178 layout/header.php:299
 msgid "Accuracy Tests"
 msgstr ""
 
@@ -1230,7 +1230,7 @@ msgstr ""
 msgid "See the project repositories on GitHub"
 msgstr ""
 
-#: layout/header.php:200 layout/header.php:263 admin-permissions.php:507
+#: layout/header.php:200 layout/header.php:270 admin-permissions.php:507
 #: permission-requests.php:94 permission-requests.php:310 admin-users.php:144
 msgid "Developer"
 msgstr ""
@@ -1243,44 +1243,49 @@ msgstr ""
 msgid "Dashboard"
 msgstr ""
 
-#: layout/header.php:273 includes/admin-blocks.php:19 admin-permissions.php:425
+#: layout/header.php:263 admin-dashboard.php:148 admin-statistics.php:36
+#: admin-statistics.php:46
+msgid "Statistics"
+msgstr ""
+
+#: layout/header.php:280 includes/admin-blocks.php:19 admin-permissions.php:425
 #: permission-requests.php:295 temporale.php:24 temporale.php:37
 msgid "Temporale"
 msgstr ""
 
-#: layout/header.php:277 includes/admin-blocks.php:32 sanctorale.php:60
+#: layout/header.php:284 includes/admin-blocks.php:32 sanctorale.php:60
 #: sanctorale.php:72
 msgid "Sanctorale"
 msgstr ""
 
-#: layout/header.php:281 includes/admin-blocks.php:44
+#: layout/header.php:288 includes/admin-blocks.php:44
 #: includes/admin-decrees-card.php:22 admin-decrees.php:42 admin-decrees.php:54
 msgid "Decrees"
 msgstr ""
 
 #. translators: first, linked item of the breadcrumb above a particular calendar form; points back to the navigator hub
-#: layout/header.php:286 includes/messages.php:485
+#: layout/header.php:293 includes/messages.php:485
 msgid "Particular Calendars"
 msgstr ""
 
-#: layout/header.php:296 includes/admin-tests-card.php:18 admin-tests.php:47
+#: layout/header.php:303 includes/admin-tests-card.php:18 admin-tests.php:47
 #: admin-tests.php:59
 msgid "Test Definitions"
 msgstr ""
 
-#: layout/header.php:303
+#: layout/header.php:310
 msgid "Back to Website"
 msgstr ""
 
-#: layout/header.php:310
+#: layout/header.php:317
 msgid "Home"
 msgstr ""
 
-#: layout/header.php:318
+#: layout/header.php:325
 msgid "Documentation"
 msgstr ""
 
-#: layout/header.php:322
+#: layout/header.php:329
 msgid "Examples of Usage"
 msgstr ""
 
@@ -2380,7 +2385,7 @@ msgstr ""
 
 #. translators: shown while a nation's dioceses are being fetched
 #: includes/messages.php:477 admin-decrees.php:650 admin-locales.php:112
-#: sanctorale.php:193
+#: admin-statistics.php:140 sanctorale.php:193
 msgid "Loading…"
 msgstr ""
 
@@ -2422,7 +2427,7 @@ msgid "Diocesan calendars by liturgical offices"
 msgstr ""
 
 #: includes/admin-blocks.php:97 includes/change-request-i18n.php:21
-#: admin-dashboard.php:222
+#: admin-dashboard.php:154 admin-dashboard.php:240
 msgid "View"
 msgstr ""
 
@@ -2626,7 +2631,7 @@ msgid ""
 msgstr ""
 
 #: includes/admin-changes-card.php:33 admin-permissions.php:499
-#: admin-applications.php:245 admin-dashboard.php:136 admin-dashboard.php:191
+#: admin-applications.php:245 admin-dashboard.php:136 admin-dashboard.php:209
 #: admin-changes.php:253
 msgid "Review"
 msgstr ""
@@ -2977,7 +2982,8 @@ msgstr ""
 msgid "Please fix the following errors before saving:"
 msgstr ""
 
-#: admin-decrees.php:698
+#. translators: %s is the date the period starts on, e.g. "6 November 2026"
+#: admin-decrees.php:698 admin-statistics.php:142
 #, php-format
 msgid "Since %s"
 msgstr ""
@@ -3175,7 +3181,7 @@ msgstr ""
 
 #: admin-permissions.php:131 admin-permissions.php:160 admin-tests.php:89
 #: admin-applications.php:125 admin-users.php:56 admin-locales.php:68
-#: admin-changes.php:145 change-requests.php:70
+#: admin-changes.php:145 admin-statistics.php:63 change-requests.php:70
 msgid "Refresh"
 msgstr ""
 
@@ -3875,7 +3881,8 @@ msgstr ""
 msgid "Application revoked."
 msgstr ""
 
-#: admin-applications.php:239 developer-dashboard.php:291
+#: admin-applications.php:239 admin-statistics.php:108
+#: developer-dashboard.php:291
 msgid "Application"
 msgstr ""
 
@@ -3911,8 +3918,8 @@ msgid ""
 "calendars."
 msgstr ""
 
-#: admin-dashboard.php:65 admin-dashboard.php:150 admin-dashboard.php:166
-#: admin-dashboard.php:176
+#: admin-dashboard.php:65 admin-dashboard.php:168 admin-dashboard.php:184
+#: admin-dashboard.php:194
 msgid "Administration"
 msgstr ""
 
@@ -3924,7 +3931,7 @@ msgstr ""
 msgid "View users and manage their roles"
 msgstr ""
 
-#: admin-dashboard.php:92
+#: admin-dashboard.php:92 admin-statistics.php:101
 msgid "Applications"
 msgstr ""
 
@@ -3946,24 +3953,28 @@ msgid ""
 "everything it needs"
 msgstr ""
 
-#: admin-dashboard.php:185
-msgid "Access Requests to Review"
-msgstr ""
-
-#: admin-dashboard.php:187
-msgid "Review and approve access requests for the resources you administer"
+#: admin-dashboard.php:150
+msgid "See how many websites and applications use the API, and how much"
 msgstr ""
 
 #: admin-dashboard.php:203
+msgid "Access Requests to Review"
+msgstr ""
+
+#: admin-dashboard.php:205
+msgid "Review and approve access requests for the resources you administer"
+msgstr ""
+
+#: admin-dashboard.php:221
 msgid "Your Contributions"
 msgstr ""
 
-#: admin-dashboard.php:212 admin-changes.php:195 change-requests.php:37
+#: admin-dashboard.php:230 admin-changes.php:195 change-requests.php:37
 #: change-requests.php:50 change-requests.php:66
 msgid "Your Change Requests"
 msgstr ""
 
-#: admin-dashboard.php:216
+#: admin-dashboard.php:234
 msgid ""
 "Track the source data changes you have proposed, read what became of them, "
 "and withdraw one that is still awaiting review"
@@ -4218,6 +4229,131 @@ msgid ""
 "This change request was already decided by someone else. Reloading the list."
 msgstr ""
 
+#: admin-statistics.php:50
+msgid ""
+"Websites that use the API through the browser components, recorded from the "
+"client key each component sends, and the applications that use it, with "
+"their requests."
+msgstr ""
+
+#: admin-statistics.php:54
+msgid "Period"
+msgstr ""
+
+#: admin-statistics.php:56
+msgid "Last 7 days"
+msgstr ""
+
+#: admin-statistics.php:57
+msgid "Last 30 days"
+msgstr ""
+
+#: admin-statistics.php:58
+msgid "Last 90 days"
+msgstr ""
+
+#: admin-statistics.php:59
+msgid "Last 365 days"
+msgstr ""
+
+#: admin-statistics.php:73
+msgid "Websites per component"
+msgstr ""
+
+#: admin-statistics.php:80
+msgid "Component"
+msgstr ""
+
+#: admin-statistics.php:81
+msgid "Versions"
+msgstr ""
+
+#: admin-statistics.php:82 admin-statistics.php:129
+msgid "Websites"
+msgstr ""
+
+#: admin-statistics.php:83
+msgid "Active"
+msgstr ""
+
+#: admin-statistics.php:84
+msgid "New"
+msgstr ""
+
+#: admin-statistics.php:85 admin-statistics.php:110
+msgid "Requests"
+msgstr ""
+
+#: admin-statistics.php:86
+msgid "Active keys"
+msgstr ""
+
+#: admin-statistics.php:94
+msgid ""
+"A website that uses several components is counted under each of them, so the "
+"rows can add up to more than the total."
+msgstr ""
+
+#: admin-statistics.php:95
+msgid ""
+"Request counts are collected only when the API has Redis. Without it, a "
+"website is active only under the component of the last key it used."
+msgstr ""
+
+#: admin-statistics.php:109
+msgid "Owner"
+msgstr ""
+
+#: admin-statistics.php:111
+msgid "Last used"
+msgstr ""
+
+#: admin-statistics.php:130
+msgid "Active in the period"
+msgstr ""
+
+#: admin-statistics.php:131
+msgid "New in the period"
+msgstr ""
+
+#: admin-statistics.php:132
+msgid "Blocked"
+msgstr ""
+
+#: admin-statistics.php:133
+msgid "Website requests in the period"
+msgstr ""
+
+#: admin-statistics.php:134
+msgid "No client keys have been minted yet."
+msgstr ""
+
+#: admin-statistics.php:135 developer-dashboard.php:302
+msgid "Never"
+msgstr ""
+
+#: admin-statistics.php:136
+msgid "System"
+msgstr ""
+
+#: admin-statistics.php:137
+msgid "No applications yet."
+msgstr ""
+
+#. translators: %1$s subscription requests, %2$s requests made without a key, %3$s requests made with a deleted key (all counts)
+#: admin-statistics.php:139
+#, php-format
+msgid ""
+"Also %1$s subscription requests, %2$s without a key and %3$s from deleted "
+"keys."
+msgstr ""
+
+#. translators: %s is the error reported by the API or the browser
+#: admin-statistics.php:144
+#, php-format
+msgid "Could not load statistics: %s"
+msgstr ""
+
 #: change-requests.php:56
 msgid ""
 "Calendar edits you are not yourself an administrator of are recorded as "
@@ -4449,10 +4585,6 @@ msgstr ""
 
 #: developer-dashboard.php:301
 msgid "Expires"
-msgstr ""
-
-#: developer-dashboard.php:302
-msgid "Never"
 msgstr ""
 
 #: developer-dashboard.php:303
