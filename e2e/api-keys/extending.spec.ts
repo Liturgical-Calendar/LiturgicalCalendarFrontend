@@ -11,7 +11,6 @@ import type { Route } from '@playwright/test';
  */
 
 const FRONTEND = process.env.FRONTEND_URL || 'http://localhost:3000';
-const API_BASE = `${process.env.API_PROTOCOL || 'http'}://${process.env.API_HOST || 'localhost'}:${process.env.API_PORT || '8000'}`;
 const CLIENT_KEY = process.env.LITCAL_CLIENT_KEY || '';
 
 const UNKEYED = /^\/(auth|admin|applications|_ops|health)(\/|$)/;
@@ -28,19 +27,23 @@ test.describe('api keys - extending.php (Request objects and signed-in writes)',
     test('Request-object reads carry the key, writes and /auth do not', async ({ page, extendingPage }) => {
         const seen: { method: string; url: string }[] = [];
         page.on('request', r => {
-            if (r.url().startsWith(API_BASE)) seen.push({ method: r.method(), url: r.url() });
+            // The API is the page's other local origin (CDNs are not local); matching on loopback host rather than an
+            // exact base URL means 127.0.0.1 vs localhost can never hide a request.
+            const u = new URL(r.url());
+            if (u.origin !== new URL(FRONTEND).origin && ['localhost', '127.0.0.1'].includes(u.hostname)) seen.push({ method: r.method(), url: r.url() });
         });
 
         // Stub every write to the data endpoint: the save is real (driven through the UI),
         // but the API never sees it. A fulfilled cross-origin response still needs CORS headers.
-        const cors = {
-            'access-control-allow-origin': new URL(FRONTEND).origin,
-            'access-control-allow-credentials': 'true',
-            'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-            'access-control-allow-headers': '*',
-        };
-        await page.route(`${API_BASE}/data/**`, async (route: Route) => {
+        await page.route('**/data/**', async (route: Route) => {
             const method = route.request().method();
+            // For credentialed requests `*` is literal, so echo what the preflight asked for.
+            const cors = {
+                'access-control-allow-origin': new URL(FRONTEND).origin,
+                'access-control-allow-credentials': 'true',
+                'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+                'access-control-allow-headers': route.request().headers()['access-control-request-headers'] ?? 'content-type',
+            };
             if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
             if (WRITE_METHODS.includes(method)) {
                 return route.fulfill({
