@@ -104,21 +104,35 @@ for env_file in "$DEV_ENV" "$COMPOSE_ENV"; do
     [ -n "$frontend_url" ] || frontend_url=$(read_env_value "$env_file" FRONTEND_URL)
 done
 frontend_url="${frontend_url:-http://localhost:3000}"
-if command -v curl >/dev/null 2>&1; then
-    probe_name=".litcal-keys-probe-$(openssl rand -hex 8)"
-    probe_value=$(openssl rand -hex 16)
-    printf '%s' "$probe_value" > "${PROJECT_DIR}/${probe_name}"
-    served=$(curl -s --max-time 3 "${frontend_url%/}/${probe_name}" || true)
-    rm -f "${PROJECT_DIR}/${probe_name}"
-    if [ "$served" = "$probe_value" ]; then
-        echo "Error: the frontend at ${frontend_url} serves the dotfiles in this folder, so it would publish the keys." >&2
-        echo "Stop it and start it again with the router (php -S localhost:3000 router.php), then run this again." >&2
-        echo "If that server was reachable by others, replace any secret already in .env and .env.development." >&2
-        exit 1
-    fi
-else
-    echo "Warning: curl is not installed, so this could not check that the frontend at ${frontend_url} hides dotfiles." >&2
+if ! command -v curl >/dev/null 2>&1; then
+    echo "Error: curl is needed to check that the frontend at ${frontend_url} hides the dotfiles in this folder." >&2
+    echo "Install curl, then run this again." >&2
+    exit 1
 fi
+probe_name=".litcal-keys-probe-$(openssl rand -hex 8)"
+probe_value=$(openssl rand -hex 16)
+printf '%s' "$probe_value" > "${PROJECT_DIR}/${probe_name}"
+# Follow redirects, as a browser would. Exit 6 or 7 means nothing answers at FRONTEND_URL, so
+# nothing can publish the keys; any other failure (a timeout, say) leaves the question open.
+probe_status=0
+served=$(curl -sL --max-redirs 5 --max-time 10 "${frontend_url%/}/${probe_name}") || probe_status=$?
+rm -f "${PROJECT_DIR}/${probe_name}"
+case "$probe_status" in
+    0)
+        if [ "$served" = "$probe_value" ]; then
+            echo "Error: the frontend at ${frontend_url} serves the dotfiles in this folder, so it would publish the keys." >&2
+            echo "Stop it and start it again with the router (php -S localhost:3000 router.php), then run this again." >&2
+            echo "If that server was reachable by others, replace any secret already in .env and .env.development." >&2
+            exit 1
+        fi
+        ;;
+    6 | 7) ;;
+    *)
+        echo "Error: could not tell whether the frontend at ${frontend_url} serves the dotfiles in this folder (curl exit ${probe_status})." >&2
+        echo "Make sure it answers, or stop it, then run this again." >&2
+        exit 1
+        ;;
+esac
 
 for entry in "${KEYS[@]}"; do
     IFS=: read -r key prefix bytes <<< "$entry"

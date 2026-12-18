@@ -568,7 +568,9 @@ The stack makes its own test keys, so it works with the API's `REQUIRE_API_KEY` 
   `LITCAL_API_KEY` and `WS_API_KEY` (`litcal_test_` + 32 hex) and `LITCAL_CLIENT_KEY` and `LITCAL_EXAMPLES_CLIENT_KEY`
   (`litclient_test_` + 64 hex) into `.env`, **only where missing or empty**, and copies them into `.env.development`
   where that file lacks them, so Playwright expects the keys the containers send. It stops before writing if the
-  frontend at `FRONTEND_URL` serves this folder's dotfiles (it asks for a throwaway one; a `php -S` without `router.php` returns it). Running it again keeps every key,
+  frontend at `FRONTEND_URL` serves this folder's dotfiles (it asks for a throwaway one, following redirects; a `php -S`
+  without `router.php` returns it), and when it cannot tell: no `curl`, or a frontend that connects but does not answer.
+  Running it again keeps every key,
   and `--force-secrets` does not regenerate them either: to change one, edit it in `.env`, then update the same key in
   `.env.development` (the script keeps a different value there and warns), and recreate the containers with
   `docker compose up -d --force-recreate litcal-keys litcal-api litcal-frontend litcal-tests` (compose reads `.env` only when a container is created;
