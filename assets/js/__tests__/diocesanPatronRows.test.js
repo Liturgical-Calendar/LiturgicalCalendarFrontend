@@ -48,8 +48,15 @@ describe('addPatronTitles', () => {
     it('never writes the text "undefined", and survives a locale with no titles loaded', () => {
         const i18n = { it_IT: {} };
         addPatronTitles(i18n, [MARTIN, LATERAN], ['it_IT', 'fr_FR'], () => undefined);
-        expect(i18n).toEqual({ it_IT: {} });
+        expect(i18n).toEqual({ it_IT: {}, fr_FR: {} });
         expect(JSON.stringify(i18n)).not.toContain('undefined');
+    });
+
+    it('gives every announced locale a map, even without titles: the API refuses a missing locale', () => {
+        // A calendar of patron rows alone has no other rows to create the maps.
+        const i18n = {};
+        addPatronTitles(i18n, [MARTIN], ['it_IT', 'en_US'], locale => titles[locale]);
+        expect(i18n).toEqual({ it_IT: {}, en_US: {} });
     });
 });
 

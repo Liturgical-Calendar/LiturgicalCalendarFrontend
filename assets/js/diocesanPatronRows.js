@@ -40,7 +40,8 @@ export const ownTitlesOf = patronRows => Object.fromEntries(
  *
  * The API replaces each locale's translation file with the save's `i18n`, so a title left out
  * here would be deleted. A row without a title in a locale gets no key there, which the API
- * accepts for a patron row: the celebration then keeps the name it has.
+ * accepts for a patron row: the celebration then keeps the name it has. Every locale in `locales`
+ * gets a map, empty if it must be.
  *
  * @param {Object<string, Object<string, string>>} i18n - The save's `i18n`, changed in place.
  * @param {Array<{ liturgical_event: { event_key: string } }>} patronRows
@@ -50,11 +51,14 @@ export const ownTitlesOf = patronRows => Object.fromEntries(
  */
 export const addPatronTitles = (i18n, patronRows, locales, titlesFor) => {
     for (const locale of locales) {
+        // Every announced locale gets its map, even an empty one: the API refuses an `i18n` whose
+        // locales differ from `metadata.locales`, and a calendar of patron rows alone has no other
+        // rows to create the map.
+        i18n[locale] ??= {};
         const titles = titlesFor(locale) ?? {};
         for (const { liturgical_event: { event_key } } of patronRows) {
             const title = titles[event_key];
             if (typeof title === 'string' && title !== '') {
-                i18n[locale] ??= {};
                 i18n[locale][event_key] = title;
             }
         }

@@ -117,6 +117,9 @@ const EN_US = {
 /** The bodies of the writes the save sent. */
 let writes;
 
+/** What the stubbed API serves for the diocese: its rows, its en_US file, and whether the next calendar GET fails. */
+const served = { rows: servedRows, enUS: () => EN_US, failNextCalendarGet: false };
+
 function installGlobals() {
     document.body.innerHTML = FIXTURE_HTML;
     globalThis.LitCalMetadata = {
@@ -147,7 +150,8 @@ function installGlobals() {
         writeSubmitted:                'Submitted for review as batch %s.',
         writeApproved:                 'Approved as batch %s, queued for publication.',
         writeSuperseded:               'Folded in: %s',
-        writeUnknown:                  'Unrecognized outcome (%s).'
+        writeUnknown:                  'Unrecognized outcome (%s).',
+        'Calendar not loaded in this language': 'The calendar could not be loaded in this language.'
     };
     globalThis.toastr = { options: {}, success: vi.fn(), info: vi.fn(), warning: vi.fn(), error: vi.fn() };
     globalThis.Auth = { isAuthenticated: () => true, refreshToken: vi.fn() };
@@ -189,10 +193,14 @@ function installGlobals() {
         }
         const { pathname } = new URL(request.url);
         if (pathname.endsWith(`/diocese/${DIOCESE_ID}/en_US`)) {
-            return json(EN_US);
+            return json(served.enUS());
         }
         if (pathname.endsWith(`/diocese/${DIOCESE_ID}`)) {
-            return json({ litcal: servedRows(), metadata: { diocese_id: DIOCESE_ID, locales: ['it_IT', 'en_US'] } });
+            if (served.failNextCalendarGet) {
+                served.failNextCalendarGet = false;
+                return { ok: false, status: 503, statusText: 'Service Unavailable', json: async () => ({}) };
+            }
+            return json({ litcal: served.rows(), metadata: { diocese_id: DIOCESE_ID, locales: ['it_IT', 'en_US'] } });
         }
         return json({});
     });
@@ -294,5 +302,53 @@ describe('extending.js — a diocese with patron rows (issue #702)', () => {
         const list = document.getElementById('diocesanPatronCelebrations');
         expect(list.hidden).toBe(true);
         expect(list.innerHTML).toBe('');
+    });
+});
+
+describe('extending.js — saving a diocese with patron rows, the edge cases (issue #702)', () => {
+    const chooseDiocese = async name => {
+        const input = document.getElementById('diocesanCalendarDioceseName');
+        input.value = name;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+    };
+
+    it('saves a diocese of patron rows alone with a map for every locale, even one without titles', async () => {
+        served.rows = () => servedRows().filter(row => row.metadata.action === 'makePatron' && row.liturgical_event.event_key !== 'StsPeterPaulAp');
+        served.enUS = () => ({});
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(DIOCESE_NAME);
+
+        expect(document.getElementById('diocesanPatronCelebrations').querySelectorAll('tbody tr')).toHaveLength(2);
+        const { method, body } = await save();
+        expect(method).toBe('PATCH');
+        expect(body.litcal).toHaveLength(2);
+        expect(body.i18n).toEqual({ it_IT: {}, en_US: {} });
+    });
+
+    it('refuses to save after a failed reload in another locale, rather than write the old names into it', async () => {
+        served.rows = servedRows;
+        served.enUS = () => EN_US;
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(DIOCESE_NAME);
+        expect((await save()).method).toBe('PATCH');
+        const writesBefore = writes.length;
+
+        served.failNextCalendarGet = true;
+        const localeSelect = document.getElementById('currentLocalizationDiocesan');
+        localeSelect.value = 'en_US';
+        localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        expect(toastr.error).toHaveBeenCalled();
+
+        await save();
+        expect(writes).toHaveLength(writesBefore);
+        expect(toastr.error).toHaveBeenLastCalledWith(Messages['Calendar not loaded in this language'], 'Error');
+
+        // Choosing the locale again, with the API back, loads it and allows the save.
+        localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        expect((await save()).method).toBe('PATCH');
+        expect(writes).toHaveLength(writesBefore + 1);
     });
 });

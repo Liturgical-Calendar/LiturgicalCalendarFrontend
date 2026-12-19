@@ -4217,6 +4217,7 @@ const loadDiocesanCalendarData = () => {
         toastr["success"]("Diocesan Calendar was retrieved successfully", Messages['Success']);
         CalendarData = data;
         CalendarData.i18n = {};
+        DiocesanLoadedLocale = API.locale;
         if (data.hasOwnProperty('settings')) {
             if (data.settings.hasOwnProperty('epiphany')) {
                 document.getElementById('diocesanCalendarOverrideEpiphany').value = data.settings.epiphany;
@@ -4433,6 +4434,15 @@ const fillDiocesanFormWithData = (data) => {
 let DiocesanPatronTitles = {};
 
 /**
+ * The locale the existing diocesan calendar's data was last loaded in, or null when none is
+ * loaded. A save of an existing calendar (PATCH) is refused unless it is the selected locale:
+ * after a failed reload the forms and DiocesanPatronTitles still hold the previous locale's
+ * names, which a save would write into the selected one.
+ * @type {string|null}
+ */
+let DiocesanLoadedLocale = null;
+
+/**
  * The name the events catalog gives a celebration: the diocese's own catalog if loaded, which
  * has its nation's celebrations too, otherwise the General Roman Calendar's.
  *
@@ -4541,6 +4551,7 @@ const resetDiocesanCarouselForms = () => {
         }
     });
     DiocesanPatronTitles = {};
+    DiocesanLoadedLocale = null;
     showDiocesanPatronRows([]);
 };
 
@@ -4657,6 +4668,7 @@ const diocesanCalendarDioceseNameChanged = (ev) => {
     const currentVal = ev.target.value;
     CalendarData = { litcal: [], i18n: {} };
     DiocesanPatronTitles = {};
+    DiocesanLoadedLocale = null;
     showDiocesanPatronRows([]);
     document.querySelectorAll('.carousel-item form').forEach(form => {
         form.reset();
@@ -4837,6 +4849,12 @@ const saveDiocesanCalendar_btnClicked = () => {
     if (saveBlockedForMissingEvents('diocese', diocesanEventCount())) {
         refreshMissingEventsRule();
         toastr['error'](Messages['Add at least one liturgical event before saving'], Messages['Error']);
+        return;
+    }
+
+    // An existing calendar is saved only in the locale its data was loaded in (see DiocesanLoadedLocale).
+    if (API.method === 'PATCH' && DiocesanLoadedLocale !== document.querySelector('.currentLocalizationChoices').value) {
+        toastr['error'](Messages['Calendar not loaded in this language'], Messages['Error']);
         return;
     }
 
@@ -5031,6 +5049,8 @@ const saveDiocesanCalendar_btnClicked = () => {
                 API.method = 'PATCH';
                 API.key = diocese_id;
                 API.locale = document.querySelector('.currentLocalizationChoices').value;
+                // The calendar now exists as saved in this locale, so the next save may be a PATCH in it.
+                DiocesanLoadedLocale = API.locale;
             }
             })
             .catch(error => {
