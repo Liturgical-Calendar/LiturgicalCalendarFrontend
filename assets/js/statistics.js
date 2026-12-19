@@ -1,5 +1,14 @@
 import { withClientKey } from './apiKey.js';
-import { escapeHtml, renderFigures, renderLegend, renderMonthlyChart, renderMonthRows, renderYearRows, yearlyTotals } from './statistics-render.js';
+import {
+    escapeHtml,
+    NARROW_BELOW,
+    renderFigures,
+    renderLegend,
+    renderMonthlyChart,
+    renderMonthRows,
+    renderYearRows,
+    yearlyTotals,
+} from './statistics-render.js';
 
 const { i18n } = window.StatisticsConfig;
 
@@ -76,6 +85,29 @@ document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') hideTooltip();
 });
 
+let chartData = [];
+let chartWidth = 0;
+
+/** Draws the chart for the container's current width (0 while hidden, which draws the wide chart). */
+const drawChart = (monthly) => {
+    chartData = monthly;
+    chartWidth = chart.clientWidth;
+    hideTooltip();
+    chart.innerHTML = renderMonthlyChart(monthly, i18n, chartWidth || undefined);
+};
+
+// A narrow chart is drawn at the container's own width, so redraw it when that width changes
+// (a phone turned sideways, a resized window). A wide chart only scales, so it needs no redraw.
+new ResizeObserver(() => {
+    const width = chart.clientWidth;
+    if (width === chartWidth || chartData.length === 0) return;
+    if (width >= NARROW_BELOW && chartWidth >= NARROW_BELOW) {
+        chartWidth = width;
+        return;
+    }
+    drawChart(chartData);
+}).observe(chart);
+
 const load = async () => {
     try {
         const response = await fetch(withClientKey(`${BaseUrl}/statistics`), {
@@ -92,7 +124,7 @@ const load = async () => {
         figures.innerHTML = renderFigures(summary, i18n);
         legend.innerHTML = monthly.length > 0 ? renderLegend(i18n) : '';
         showHistory(monthly.length > 0);
-        chart.innerHTML = renderMonthlyChart(monthly, i18n);
+        drawChart(monthly);
         years.innerHTML = renderYearRows(yearlyTotals(monthly), i18n);
         months.innerHTML = renderMonthRows(monthly, i18n);
     } catch (e) {

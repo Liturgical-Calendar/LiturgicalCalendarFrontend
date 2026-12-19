@@ -1,10 +1,6 @@
-/* On a narrow screen the chart scrolls sideways instead of shrinking its labels to nothing. */
-#statisticsChart {
-    overflow-x: auto;
-}
-
+/* On a narrow screen the chart is drawn at the screen's own width (statistics-render.js), so it never scrolls sideways. */
 #statisticsChart svg {
-    min-width: 640px;
+    display: block;
     height: auto;
 }
 

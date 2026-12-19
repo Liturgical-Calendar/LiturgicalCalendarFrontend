@@ -99,20 +99,53 @@ export const renderLegend = (i18n) =>
     ).join('') +
     `</ul>`;
 
-export const renderMonthlyChart = (monthly, i18n) => {
-    if (monthly.length === 0) return '';
+/** The width the chart is drawn at, scaled to fit, when its container is at least `NARROW_BELOW` wide. */
+const WIDE_WIDTH = 720;
+/** Below this container width the chart is drawn at the container's own width, so its text keeps its size. */
+export const NARROW_BELOW = 640;
+/** The narrowest a month's column gets in a narrow chart; older months that do not fit are left to the table. */
+const MIN_SLOT = 20;
+/** Room for one month label ("Sept 2026" at 11px). */
+const LABEL_WIDTH = 56;
+
+const monthTotal = (m) => count(m.external) + count(m.own) + count(m.subscriptions);
+const axisLeft = (axisMax, locale) => 16 + number(axisMax, locale, { maximumFractionDigits: 1 }).length * 7;
+
+/**
+ * The months a chart `width` pixels wide shows: all of them when the container is wide,
+ * otherwise the most recent ones whose columns are at least `MIN_SLOT` wide.
+ */
+export const chartMonths = (monthly, width, locale) => {
+    if (!(width < NARROW_BELOW)) return monthly;
+    const W = Math.max(width, 240);
+    const left = axisLeft(niceMax(Math.max(0, ...monthly.map(monthTotal))), locale);
+    const fits = Math.max(1, Math.floor((W - left - 8) / MIN_SLOT));
+    return monthly.length > fits ? monthly.slice(-fits) : monthly;
+};
+
+/**
+ * The monthly chart, for a container `width` pixels wide. A wide container gets the chart drawn
+ * `WIDE_WIDTH` wide and scaled to fit; a narrow one gets it drawn at its own width, with the most
+ * recent months that fit and a note that the table has them all.
+ */
+export const renderMonthlyChart = (allMonths, i18n, width = WIDE_WIDTH) => {
+    if (allMonths.length === 0) return '';
     const { locale } = i18n;
-    const W = 720;
+    const narrow = width < NARROW_BELOW;
+    const monthly = chartMonths(allMonths, width, locale);
+    const W = narrow ? Math.max(width, 240) : WIDE_WIDTH;
     const H = 280;
     const top = 16;
     const bottom = 32;
     const plotHeight = H - top - bottom;
-    const maxTotal = Math.max(...monthly.map((m) => count(m.external) + count(m.own) + count(m.subscriptions)));
+    const maxTotal = Math.max(...monthly.map(monthTotal));
     const axisMax = niceMax(maxTotal);
     const fmt = (v) => number(v, locale, { maximumFractionDigits: 1 });
-    const left = 16 + fmt(axisMax).length * 7;
+    const left = axisLeft(axisMax, locale);
     const plotWidth = W - left - 8;
     const slot = plotWidth / monthly.length;
+    // Within a year, label every `labelStep`-th month counting back from the latest, so labels never overlap.
+    const labelStep = Math.max(1, Math.ceil(LABEL_WIDTH / slot));
     const barWidth = Math.min(slot * 0.7, 40);
     const y = (v) => top + plotHeight - (v / axisMax) * plotHeight;
 
@@ -140,9 +173,12 @@ export const renderMonthlyChart = (monthly, i18n) => {
                 return `<rect x="${barX.toFixed(2)}" y="${yTop.toFixed(2)}" width="${barWidth.toFixed(2)}" height="${height.toFixed(2)}" fill="${s.color}" stroke="#fff" stroke-width="2"/>`;
             }).join('');
             const firstFits = i === 0 && (m.month.endsWith('-01') || nextJanuary - i >= 3);
-            const labelled = monthly.length <= 12 || firstFits || m.month.endsWith('-01');
+            const labelled = monthly.length <= 12 ? (monthly.length - 1 - i) % labelStep === 0 : firstFits || m.month.endsWith('-01');
+            // A label too close to the right edge ends at the edge instead of being cut off.
+            const atEdge = x + slot / 2 + LABEL_WIDTH / 2 > W - 2;
+            const labelX = atEdge ? W - 2 : x + slot / 2;
             const label = labelled
-                ? `<text class="stat-x-label" x="${(x + slot / 2).toFixed(2)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="${TEXT_COLOR}">${escapeHtml(
+                ? `<text class="stat-x-label" x="${labelX.toFixed(2)}" y="${H - 12}" text-anchor="${atEdge ? 'end' : 'middle'}" font-size="11" fill="${TEXT_COLOR}">${escapeHtml(
                       formatMonth(m.month, locale, { month: 'short', year: 'numeric' })
                   )}</text>`
                 : '';
@@ -164,7 +200,10 @@ export const renderMonthlyChart = (monthly, i18n) => {
         `<title id="stat-chart-title">${escapeHtml(i18n.chartTitle)}</title>` +
         grid +
         groups +
-        `</svg>`
+        `</svg>` +
+        (monthly.length < allMonths.length
+            ? `<p class="stat-chart-note small text-muted mb-0">${escapeHtml(fill(i18n.recentMonths, number(monthly.length, locale)))}</p>`
+            : '')
     );
 };
 

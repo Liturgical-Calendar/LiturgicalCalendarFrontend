@@ -89,6 +89,30 @@ test.describe('statistics page', () => {
         );
     });
 
+    test('on a phone the chart fits the screen and redraws when it turns', async ({ page }) => {
+        const monthly = Array.from({ length: 36 }, (_, i) => {
+            const d = new Date(Date.UTC(2027, i, 1));
+            return { month: d.toISOString().slice(0, 7), external: 100 + i, own: 10, subscriptions: 1 };
+        });
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.route(isStatisticsApi, route => route.fulfill({ json: { ...summary, requests: { monthly } } }));
+        await page.goto(`${BASE}/statistics.php`);
+        const chart = page.locator('#statisticsChart');
+        await expect(chart.locator('.stat-chart-note')).toBeVisible();
+        const shown = await chart.locator('.stat-month').count();
+        expect(shown).toBeLessThan(36);
+        await expect(chart.locator('.stat-month').last()).toHaveAttribute('data-month', '2029-12');
+        // Nothing to scroll sideways: the drawing is no wider than its box, and the page no wider than the screen.
+        expect(await chart.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+        // Every month is still in the table.
+        await expect(page.locator('#statisticsMonths tr')).toHaveCount(36);
+
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await expect(chart.locator('.stat-month')).toHaveCount(36);
+        await expect(chart.locator('.stat-chart-note')).toHaveCount(0);
+    });
+
     test('the menu links to it', async ({ page }) => {
         await page.goto(`${BASE}/index.php`);
         await expect(page.locator('#topNavBar_Statistics a')).toHaveAttribute('href', './statistics.php');

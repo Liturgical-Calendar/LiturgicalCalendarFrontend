@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+    chartMonths,
     escapeHtml,
     niceMax,
     renderFigures,
@@ -24,6 +25,7 @@ const i18n = {
     chartTitle: 'Requests by month',
     nothingCounted: 'Nothing has been counted yet.',
     since: 'Counting since %1$s',
+    recentMonths: 'The chart shows the last %1$s months. Every month is in the table below.',
 };
 
 const months = (n, start = [2027, 1]) =>
@@ -124,5 +126,53 @@ describe('statistics renderers', () => {
         const svg = renderMonthlyChart(m, i18n);
         expect(svg).toContain('data-external="7" data-own="0" data-subscriptions="0"');
         expect(svg).not.toContain('NaN');
+    });
+
+    describe('on a narrow screen', () => {
+        const labels = (svg) => [...svg.matchAll(/class="stat-x-label"[^>]*>([^<]+)</g)].map((x) => x[1]);
+        const groups = (svg) => [...svg.matchAll(/data-month="([^"]+)"/g)].map((x) => x[1]);
+
+        it('keeps the wide chart, every month and no note at 640px and above', () => {
+            const svg = renderMonthlyChart(months(36), i18n, 1000);
+            expect(svg).toContain('viewBox="0 0 720 280"');
+            expect(groups(svg)).toHaveLength(36);
+            expect(svg).not.toContain('stat-chart-note');
+            expect(chartMonths(months(36), 640, 'en-US')).toHaveLength(36);
+            expect(renderMonthlyChart(months(36), i18n)).toBe(svg); // the default width is the wide chart
+        });
+        it('draws at the screen width with the latest months that fit, and says so', () => {
+            const svg = renderMonthlyChart(months(36), i18n, 360);
+            expect(svg).toContain('viewBox="0 0 360 280"');
+            const shown = groups(svg);
+            expect(shown.length).toBeLessThan(36);
+            expect(shown.at(-1)).toBe('2029-12'); // the latest month is always there
+            expect(shown).toEqual(months(36).slice(-shown.length).map((m) => m.month));
+            const slot = Number(svg.match(/class="stat-hit" x="[^"]+" y="[^"]+" width="([\d.]+)"/)[1]);
+            expect(slot).toBeGreaterThanOrEqual(20);
+            expect(svg).toContain(`<p class="stat-chart-note small text-muted mb-0">The chart shows the last ${shown.length} months.`);
+        });
+        it('shows every month and no note when they all fit', () => {
+            const svg = renderMonthlyChart(months(6), i18n, 360);
+            expect(groups(svg)).toHaveLength(6);
+            expect(svg).not.toContain('stat-chart-note');
+        });
+        it('spaces month labels so they never overlap, ending on the latest month', () => {
+            const svg = renderMonthlyChart(months(12), i18n, 360);
+            const shown = labels(svg);
+            expect(shown.at(-1)).toBe('Dec 2027');
+            expect(shown.length).toBeLessThan(12);
+            const xs = [...svg.matchAll(/class="stat-x-label" x="([\d.]+)"/g)].map((x) => Number(x[1]));
+            for (let i = 1; i < xs.length; i++) expect(xs[i] - xs[i - 1]).toBeGreaterThanOrEqual(56);
+        });
+        it('ends the latest label at the right edge instead of cutting it off', () => {
+            const svg = renderMonthlyChart(months(12), i18n, 360);
+            const last = [...svg.matchAll(/<text class="stat-x-label" x="([\d.]+)"[^>]*text-anchor="(\w+)"[^>]*>([^<]+)</g)].at(-1);
+            expect(last[3]).toBe('Dec 2027');
+            expect(last[2]).toBe('end');
+            expect(Number(last[1])).toBeLessThanOrEqual(360);
+        });
+        it('never draws narrower than 240px', () => {
+            expect(renderMonthlyChart(months(3), i18n, 100)).toContain('viewBox="0 0 240 280"');
+        });
     });
 });
