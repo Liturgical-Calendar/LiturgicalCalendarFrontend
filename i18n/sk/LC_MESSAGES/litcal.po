@@ -10,9 +10,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 08:24+0000\n"
-"PO-Revision-Date: 2026-12-15 23:41+0000\n"
-"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
+"POT-Creation-Date: 2026-12-19 06:41+0000\n"
+"PO-Revision-Date: 2026-12-19 07:44+0000\n"
+"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Slovak <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/sk/>\n"
 "Language: sk\n"
@@ -126,19 +126,20 @@ msgid "Request parameters available on all %1$s paths"
 msgstr "Parametre požiadaviek dostupné na všetkých cestách %1$s"
 
 #. translators: part of page title - refers to the Catholic liturgical calendar
-#: index.php:76 usage.php:35 examples.php:127 liturgyOfAnyDay.php:23
-#: layout/header.php:269 includes/change-request-i18n.php:56
-#: admin-permissions.php:86 admin-permissions.php:421 admin-tests.php:154
-#: admin-tests.php:360 permission-requests.php:291 sanctorale.php:195
+#: index.php:76 usage.php:35 examples.php:127 statistics.php:44
+#: liturgyOfAnyDay.php:23 layout/header.php:283
+#: includes/change-request-i18n.php:56 admin-permissions.php:86
+#: admin-permissions.php:421 admin-tests.php:154 admin-tests.php:360
+#: permission-requests.php:291 sanctorale.php:195
 msgid "General Roman Calendar"
 msgstr "Všeobecný rímsky kalendár"
 
-#: index.php:85 layout/header.php:19 layout/header.php:241 admin-decrees.php:43
+#: index.php:85 layout/header.php:19 layout/header.php:248 admin-decrees.php:43
 #: admin-permissions.php:40 admin-tests.php:48 permission-requests.php:36
 #: admin-applications.php:34 admin-dashboard.php:40 admin-users.php:34
-#: admin-locales.php:39 admin-changes.php:46 change-requests.php:38
-#: developer-dashboard.php:35 temporale.php:25 sanctorale.php:61
-#: user-profile.php:24
+#: admin-locales.php:39 admin-changes.php:46 admin-statistics.php:37
+#: change-requests.php:38 developer-dashboard.php:38 temporale.php:25
+#: sanctorale.php:61 user-profile.php:24
 msgid "Catholic Liturgical Calendar"
 msgstr "Katolícky liturgický kalendár"
 
@@ -152,7 +153,17 @@ msgstr "API %1$s koncový bod"
 msgid "Path builder"
 msgstr "Staviteľ cesty"
 
-#: index.php:122
+#. translators: %1$s is a link to the developer dashboard, with the text "developer dashboard"
+#: index.php:125
+#, php-format
+msgid "Requests to the API need a key. Get one from the %1$s."
+msgstr "Požiadavky na API potrebujú kľúč. Získaj ho na stránke %1$s."
+
+#: index.php:126
+msgid "developer dashboard"
+msgstr "panel pre vývojárov"
+
+#: index.php:133
 msgid ""
 "URL of the API request based on selected options. The button is set to the "
 "same URL, click on it to see results."
@@ -160,11 +171,11 @@ msgstr ""
 "URL požiadavky API na základe vybraných možností. Tlačidlo je nastavené na "
 "rovnakú URL, klikni naň, aby si videl výsledky."
 
-#: index.php:132 index.php:139
+#: index.php:143 index.php:150
 msgid "Liturgical Calendar Validator"
 msgstr "Overovač liturgického kalendára"
 
-#: index.php:138
+#: index.php:149
 msgid ""
 "In order to verify that the liturgical data produced by the API is correct, "
 "there is a Unit Test interface that can run predefined tests against the "
@@ -176,7 +187,7 @@ msgstr ""
 "JSON odpovediam vytvoreným API od roku 1970 až do 25 rokov od aktuálneho "
 "roku."
 
-#: index.php:143
+#: index.php:154
 #, php-format
 msgid ""
 "The unit tests are defined in the %s folder in the Liturgical Calendar API "
@@ -185,28 +196,28 @@ msgstr ""
 "Jednotkové testy sú definované v priečinku %s v repozitári Liturgického "
 "kalendára API."
 
-#: index.php:147
+#: index.php:158
 #, php-format
 msgid "The unit test interface is curated in a repository of its own: %s."
 msgstr "Rozhranie jednotkového testu je spravované v samostatnom úložisku: %s."
 
-#: index.php:156
+#: index.php:167
 msgid "Translation Tool"
 msgstr "Nástroj na preklad"
 
-#: index.php:162 index.php:165
+#: index.php:173 index.php:176
 msgid "Translations status"
 msgstr "Stav prekladov"
 
-#: index.php:173
+#: index.php:184
 msgid "Open API Schema"
 msgstr "Otvoriť schému API"
 
-#: index.php:176
+#: index.php:187
 msgid "Swagger / Open API Documentation"
 msgstr "Swagger / Open API Dokumentácia"
 
-#: index.php:178
+#: index.php:189
 msgid ""
 "All of the available API routes with their supported methods, parameters, "
 "content types and responses are described here."
@@ -215,11 +226,11 @@ msgstr ""
 "obsahu a odpoveďami sú popísané tu."
 
 #. translators: card header for Easter calculation tool
-#: index.php:185 usage.php:302
+#: index.php:196 usage.php:302
 msgid "Calculation of the Dates of Easter"
 msgstr "Výpočet dátumov Veľkej noci"
 
-#: index.php:190
+#: index.php:201
 msgid ""
 "A simple API endpoint that returns data about the Dates of Easter, both "
 "Gregorian and Julian, from 1583 (year of the adoption of the Gregorian "
@@ -235,11 +246,11 @@ msgstr ""
 "gregoriánsku Veľkú noc (pozorovanú rímskokatolíckou cirkvou) a Meeusovho "
 "algoritmu pre juliánsku Veľkú noc (pozorovanú pravoslávnymi cirkvami)."
 
-#: index.php:195
+#: index.php:216
 msgid "Dates of Easter API endpoint"
 msgstr "API endpoint Dátumy Veľkej noci"
 
-#: index.php:197
+#: index.php:220
 msgid ""
 "Currently the data can be requested with almost any localization. In any "
 "case, since the API returns a UNIX timestamp for each date of Easter, "
@@ -307,7 +318,7 @@ msgid "Example usage of the API"
 msgstr "Príklad použitia API"
 
 #. translators: accordion section header - examples of web-based calendar displays
-#: usage.php:57 layout/header.php:326
+#: usage.php:57 layout/header.php:340
 msgid "Web calendar"
 msgstr "Webový kalendár"
 
@@ -364,7 +375,7 @@ msgid "View FullCalendar (messages first)"
 msgstr "Zobraziť celý kalendár (najprv správy)"
 
 #. translators: accordion section header - subscribing to the calendar via iCal/ICS URL
-#: usage.php:131 layout/header.php:330
+#: usage.php:131 layout/header.php:344
 msgid "Calendar subscription"
 msgstr "Predplatenie kalendára"
 
@@ -553,7 +564,7 @@ msgstr ""
 "viac \"skrášlené\"."
 
 #. translators: accordion section header - Easter date calculation tool
-#: usage.php:291 layout/header.php:334
+#: usage.php:291 layout/header.php:348
 msgid "Dates of Easter"
 msgstr "Dátumy Veľkej noci"
 
@@ -573,7 +584,7 @@ msgid "Calculate the Dates of Easter"
 msgstr "Vypočítaj dátumy Veľkej noci"
 
 #. translators: accordion section header - daily liturgy information and apps
-#: usage.php:327 layout/header.php:338
+#: usage.php:327 layout/header.php:352
 msgid "Liturgy of the Day"
 msgstr "Liturgia dňa"
 
@@ -846,6 +857,112 @@ msgstr "Údaje kalendára"
 #: translations.php:94
 msgid "Project website"
 msgstr "Webová stránka projektu"
+
+#. translators: card label - how many applications are registered with the API
+#: statistics.php:12 admin-dashboard.php:92 admin-statistics.php:101
+msgid "Applications"
+msgstr "Aplikácie"
+
+#. translators: card label - how many websites send requests to the API
+#: statistics.php:14 admin-statistics.php:82 admin-statistics.php:129
+msgid "Websites"
+msgstr "Weby"
+
+#. translators: note under the websites figure. %1$s = a number
+#: statistics.php:16
+#, php-format
+msgid "%1$s active in the last 30 days"
+msgstr "%1$s aktívne v posledných 30 dňoch"
+
+#. translators: card label - the number of requests from websites and applications since counting began
+#: statistics.php:18
+msgid "Requests since the start"
+msgstr "Požiadavky od začiatku"
+
+#. translators: sentence under the figures. %1$s = a number of requests, %2$s = a number of requests
+#: statistics.php:20
+#, php-format
+msgid "Our own websites made %1$s requests and calendar subscriptions %2$s."
+msgstr ""
+"Naše vlastné webové stránky odoslali %1$s požiadaviek a odbery kalendára "
+"%2$s."
+
+#. translators: chart legend and table column - requests from other people's websites and applications
+#: statistics.php:22
+msgid "Websites and applications"
+msgstr "Weby a aplikácie"
+
+#. translators: chart legend and table column - requests from the websites of this project
+#: statistics.php:24
+msgid "Our own websites"
+msgstr "Naše vlastné webové stránky"
+
+#. translators: chart legend and table column - requests from calendar subscriptions in calendar apps
+#: statistics.php:26
+msgid "Calendar subscriptions"
+msgstr "Odbery kalendára"
+
+#. translators: chart title and accessible name of the chart
+#. translators: heading of the card with the monthly chart
+#: statistics.php:28 statistics.php:71
+msgid "Requests by month"
+msgstr "Požiadavky podľa mesiaca"
+
+#. translators: shown when the API has not counted any request yet
+#: statistics.php:30
+msgid "Nothing has been counted yet."
+msgstr "Ešte sa nič nezapočítalo."
+
+#. translators: note under the requests figure. %1$s = a month and year, e.g. "January 2027"
+#: statistics.php:32
+#, php-format
+msgid "Counting since %1$s"
+msgstr "Počítanie od %1$s"
+
+#. translators: note under the chart on a narrow screen. %1$s = a number of months
+#: statistics.php:34
+#, php-format
+msgid ""
+"The chart shows the last %1$s months. Every month is in the table below."
+msgstr ""
+"Graf zobrazuje posledných %1$s mesiacov. Každý mesiac je v tabuľke nižšie."
+
+#. translators: shown when the statistics could not be loaded
+#: statistics.php:36
+msgid "Statistics are not available right now."
+msgstr "Štatistiky práve teraz nie sú dostupné."
+
+#. translators: part of page title - the usage statistics page
+#. translators: main heading of the statistics page
+#: statistics.php:46 statistics.php:57 layout/header.php:165
+#: layout/header.php:270 admin-dashboard.php:148 admin-statistics.php:36
+#: admin-statistics.php:46
+msgid "Statistics"
+msgstr "Statistiky"
+
+#. translators: introduction on the statistics page
+#: statistics.php:61
+msgid ""
+"These figures come from the requests made to the API. They are totals only: "
+"no website and no application is named."
+msgstr ""
+"Tieto údaje pochádzajú z požiadaviek odoslaných na API. Ide len o súčty: nie "
+"je pomenovaná žiadna webová stránka ani aplikácia."
+
+#. translators: heading of the card with the table of requests per year
+#: statistics.php:83
+msgid "Requests by year"
+msgstr "Požiadavky podľa roku"
+
+#. translators: table column heading - a year or a month
+#: statistics.php:92 statistics.php:114 admin-statistics.php:54
+msgid "Period"
+msgstr "Obdobie"
+
+#. translators: summary of a collapsed section that lists the requests of every month
+#: statistics.php:108
+msgid "Show every month"
+msgstr "Zobraziť každý mesiac"
 
 #. translators: error shown when the liturgy page's calendar controls fail to load
 #: liturgyOfAnyDay.php:17
@@ -1305,17 +1422,14 @@ msgid "Notifications"
 msgstr "Oznámenia"
 
 #: layout/header.php:79 includes/change-request-i18n.php:19
-#: admin-permissions.php:145 admin-permissions.php:204
-#: admin-permissions.php:211 admin-permissions.php:218
-#: admin-permissions.php:225 admin-permissions.php:388
-#: admin-permissions.php:471 admin-tests.php:342 permission-requests.php:68
-#: permission-requests.php:215 admin-applications.php:136
-#: admin-applications.php:145 admin-applications.php:154
-#: admin-applications.php:163 admin-applications.php:228 admin-users.php:70
-#: admin-users.php:85 admin-users.php:151 admin-changes.php:156
-#: admin-changes.php:165 admin-changes.php:174 admin-changes.php:183
-#: change-requests.php:75 developer-dashboard.php:68 temporale.php:59
-#: temporale.php:147
+#: includes/admin-status-board.php:77 admin-permissions.php:145
+#: admin-permissions.php:204 admin-permissions.php:211
+#: admin-permissions.php:218 admin-permissions.php:225
+#: admin-permissions.php:388 admin-permissions.php:471 admin-tests.php:342
+#: permission-requests.php:68 permission-requests.php:215
+#: admin-applications.php:116 admin-users.php:70 admin-users.php:85
+#: admin-users.php:151 change-requests.php:75 developer-dashboard.php:94
+#: temporale.php:59 temporale.php:147
 msgid "Loading..."
 msgstr "Načítava sa..."
 
@@ -1353,138 +1467,138 @@ msgstr "Použitie"
 msgid "Translations"
 msgstr "Preklady"
 
-#: layout/header.php:165
+#: layout/header.php:172
 msgid "About us"
 msgstr "O nás"
 
-#: layout/header.php:178 layout/header.php:292
+#: layout/header.php:185 layout/header.php:306
 msgid "Accuracy Tests"
 msgstr "Testy presnosti"
 
-#: layout/header.php:195
+#: layout/header.php:202
 msgid "See the project repositories on GitHub"
 msgstr "Pozri si projektové repozitáre na GitHube"
 
-#: layout/header.php:200 layout/header.php:263 admin-permissions.php:507
+#: layout/header.php:207 layout/header.php:277 admin-permissions.php:507
 #: permission-requests.php:94 permission-requests.php:310 admin-users.php:144
 msgid "Developer"
 msgstr "Vývojár"
 
-#: layout/header.php:212
+#: layout/header.php:219
 msgid "Admin"
 msgstr "Administrátor"
 
-#: layout/header.php:256
+#: layout/header.php:263
 msgid "Dashboard"
 msgstr "Panel"
 
-#: layout/header.php:273 includes/admin-blocks.php:19 admin-permissions.php:425
+#: layout/header.php:287 includes/admin-blocks.php:19 admin-permissions.php:425
 #: permission-requests.php:295 temporale.php:24 temporale.php:37
 msgid "Temporale"
 msgstr "Časové obdobie"
 
-#: layout/header.php:277 includes/admin-blocks.php:32 sanctorale.php:60
+#: layout/header.php:291 includes/admin-blocks.php:32 sanctorale.php:60
 #: sanctorale.php:72
 msgid "Sanctorale"
 msgstr "Sviatky svätých"
 
-#: layout/header.php:281 includes/admin-blocks.php:44
+#: layout/header.php:295 includes/admin-blocks.php:44
 #: includes/admin-decrees-card.php:22 admin-decrees.php:42 admin-decrees.php:54
 msgid "Decrees"
 msgstr "Dekréty"
 
 #. translators: first, linked item of the breadcrumb above a particular calendar form; points back to the navigator hub
-#: layout/header.php:286 includes/messages.php:485
+#: layout/header.php:300 includes/messages.php:485
 msgid "Particular Calendars"
 msgstr "Partikulárne kalendáre"
 
-#: layout/header.php:296 includes/admin-tests-card.php:18 admin-tests.php:47
+#: layout/header.php:310 includes/admin-tests-card.php:18 admin-tests.php:47
 #: admin-tests.php:59
 msgid "Test Definitions"
 msgstr "Definície testov"
 
-#: layout/header.php:303
+#: layout/header.php:317
 msgid "Back to Website"
 msgstr "Späť na webovú stránku"
 
-#: layout/header.php:310
+#: layout/header.php:324
 msgid "Home"
 msgstr "Domov"
 
-#: layout/header.php:318
+#: layout/header.php:332
 msgid "Documentation"
 msgstr "Dokumentácia"
 
-#: layout/header.php:322
+#: layout/header.php:336
 msgid "Examples of Usage"
 msgstr "Príklady použitia"
 
-#: layout/footer.php:92
+#: layout/footer.php:94
 msgid "No pending requests"
 msgstr "Žiadne čakajúce žiadosti"
 
-#: layout/footer.php:93
+#: layout/footer.php:95
 msgid "No new notifications"
 msgstr "Žiadne nové notifikácie"
 
-#: layout/footer.php:94
+#: layout/footer.php:96
 msgid "Could not load notifications"
 msgstr "Nepodarilo sa načítať notifikácie"
 
-#: layout/footer.php:95
+#: layout/footer.php:97
 msgid "Just now"
 msgstr "Práve teraz"
 
-#: layout/footer.php:96 admin-permissions.php:503
+#: layout/footer.php:98 admin-permissions.php:503
 msgid "Requested"
 msgstr "Požadované"
 
-#: layout/footer.php:97
+#: layout/footer.php:99
 msgid "Requested access"
 msgstr "Požadovaný prístup"
 
-#: layout/footer.php:98
+#: layout/footer.php:100
 msgid "Your request was approved"
 msgstr "Tvoja žiadosť bola schválená"
 
-#: layout/footer.php:99
+#: layout/footer.php:101
 msgid "Your request was rejected"
 msgstr "Tvoja žiadosť bola zamietnutá"
 
-#: layout/footer.php:100
+#: layout/footer.php:102
 msgid "Your access was revoked"
 msgstr "Tvoj prístup bol zrušený"
 
-#: layout/footer.php:101
+#: layout/footer.php:103
 msgid "Request access to start using the system"
 msgstr "Požiadaj o prístup na začatie používania systému"
 
-#: layout/footer.php:102
+#: layout/footer.php:104
 msgid "Get started"
 msgstr "Začať"
 
-#: layout/footer.php:106
+#: layout/footer.php:108
 msgid "Your change request was approved"
 msgstr "Vaša žiadosť o zmenu bola schválená"
 
-#: layout/footer.php:107
+#: layout/footer.php:109
 msgid "Your change request was rejected"
 msgstr "Vaša žiadosť o zmenu bola zamietnutá"
 
-#: layout/footer.php:108
+#: layout/footer.php:110
 msgid "Your change request was published"
 msgstr "Vaša žiadosť o zmenu bola uverejnená"
 
-#: layout/footer.php:109
+#: layout/footer.php:111
 msgid "Your change request was closed without merging"
 msgstr "Vaša žiadosť o zmenu bola uzavretá bez zlúčenia"
 
-#: layout/footer.php:110
+#: layout/footer.php:112
 #, php-format
 msgid "Pull request #%1$d"
 msgstr "Pull request #%1$d"
 
-#: layout/footer.php:112
+#: layout/footer.php:114
 #, php-format
 msgid "Change request: %1$s (files: %2$d)"
 msgstr "Žiadosť o zmenu: %1$s (súbory: %2$d)"
@@ -1521,9 +1635,9 @@ msgstr "Zapamätať si ma"
 #: includes/login-modal.php:55 includes/messages.php:174 admin-decrees.php:602
 #: admin-decrees.php:629 admin-permissions.php:341 admin-permissions.php:367
 #: admin-tests.php:269 admin-tests.php:296 admin-tests.php:323
-#: admin-applications.php:207 admin-users.php:112 admin-changes.php:233
-#: developer-dashboard.php:134 developer-dashboard.php:183
-#: developer-dashboard.php:246 sanctorale.php:169 sanctorale.php:322
+#: admin-applications.php:95 admin-users.php:112 admin-changes.php:121
+#: developer-dashboard.php:160 developer-dashboard.php:209
+#: developer-dashboard.php:272 sanctorale.php:169 sanctorale.php:322
 msgid "Cancel"
 msgstr "Zrušiť"
 
@@ -2504,14 +2618,14 @@ msgid "Not yet created"
 msgstr "Ešte nevytvorené"
 
 #. translators: screen reader text of the filled status dot of a calendar that exists
-#: includes/messages.php:445 admin-applications.php:242
-#: developer-dashboard.php:279
+#: includes/messages.php:445 admin-applications.php:130
+#: developer-dashboard.php:305
 msgid "Created"
 msgstr "Vytvorené"
 
 #. translators: navigator action button - open an existing calendar in its form
 #: includes/messages.php:447 includes/admin-blocks.php:98 admin-decrees.php:711
-#: admin-tests.php:357 developer-dashboard.php:269 sanctorale.php:320
+#: admin-tests.php:357 developer-dashboard.php:295 sanctorale.php:320
 msgid "Edit"
 msgstr "Upraviť"
 
@@ -2592,7 +2706,7 @@ msgstr "Diecézy %1$s"
 
 #. translators: shown while a nation's dioceses are being fetched
 #: includes/messages.php:477 admin-decrees.php:650 admin-locales.php:112
-#: sanctorale.php:193
+#: admin-statistics.php:140 sanctorale.php:193
 msgid "Loading…"
 msgstr "Načítavam…"
 
@@ -2634,7 +2748,7 @@ msgid "Diocesan calendars by liturgical offices"
 msgstr "Diecézne kalendáre podľa liturgických kancelárií"
 
 #: includes/admin-blocks.php:97 includes/change-request-i18n.php:21
-#: admin-dashboard.php:222
+#: admin-dashboard.php:154 admin-dashboard.php:240
 msgid "View"
 msgstr "Zobraziť"
 
@@ -2654,22 +2768,22 @@ msgstr "Spravovať testy liturgickej presnosti"
 #: includes/change-request-i18n.php:20 admin-decrees.php:157
 #: admin-decrees.php:621 admin-permissions.php:240 admin-permissions.php:272
 #: admin-permissions.php:294 admin-permissions.php:359 admin-tests.php:141
-#: admin-tests.php:288 admin-tests.php:315 admin-applications.php:184
-#: admin-users.php:104 admin-locales.php:93 admin-changes.php:210
-#: change-requests.php:97 change-requests.php:104 developer-dashboard.php:84
-#: developer-dashboard.php:154 developer-dashboard.php:239 temporale.php:163
+#: admin-tests.php:288 admin-tests.php:315 admin-applications.php:72
+#: admin-users.php:104 admin-locales.php:93 admin-changes.php:98
+#: change-requests.php:97 change-requests.php:104 developer-dashboard.php:110
+#: developer-dashboard.php:180 developer-dashboard.php:265 temporale.php:163
 #: temporale.php:186 sanctorale.php:160
 msgid "Close"
 msgstr "Zatvoriť"
 
 #: includes/change-request-i18n.php:22 admin-permissions.php:410
-#: admin-permissions.php:498 admin-tests.php:123 admin-applications.php:244
+#: admin-permissions.php:498 admin-tests.php:123 admin-applications.php:132
 #: temporale.php:140
 msgid "Actions"
 msgstr "Akcie"
 
 #: includes/change-request-i18n.php:23 admin-permissions.php:502
-#: permission-requests.php:243 admin-applications.php:243 admin-locales.php:77
+#: permission-requests.php:243 admin-applications.php:131 admin-locales.php:77
 msgid "Status"
 msgstr "Stav"
 
@@ -2686,7 +2800,7 @@ msgid "Files"
 msgstr "Súbory"
 
 #: includes/change-request-i18n.php:29 includes/change-request-i18n.php:35
-#: permission-requests.php:246 admin-changes.php:77 admin-changes.php:121
+#: permission-requests.php:246 admin-changes.php:71
 msgid "Submitted"
 msgstr "Odoslané"
 
@@ -2704,22 +2818,19 @@ msgstr "Navrhnuté zmeny"
 
 #: includes/change-request-i18n.php:36 admin-permissions.php:178
 #: admin-permissions.php:510 permission-requests.php:317
-#: admin-applications.php:68 admin-applications.php:108
-#: admin-applications.php:251 admin-changes.php:88 admin-changes.php:128
-#: developer-dashboard.php:304
+#: admin-applications.php:52 admin-applications.php:139 admin-changes.php:72
+#: developer-dashboard.php:330
 msgid "Approved"
 msgstr "Schválené"
 
 #: includes/change-request-i18n.php:37 admin-permissions.php:185
 #: admin-permissions.php:511 permission-requests.php:318
-#: admin-applications.php:79 admin-applications.php:114
-#: admin-applications.php:252 admin-changes.php:99 admin-changes.php:134
-#: developer-dashboard.php:305
+#: admin-applications.php:53 admin-applications.php:140 admin-changes.php:73
+#: developer-dashboard.php:331
 msgid "Rejected"
 msgstr "Zamietnuté"
 
-#: includes/change-request-i18n.php:38 admin-changes.php:110
-#: admin-changes.php:140
+#: includes/change-request-i18n.php:38 admin-changes.php:74
 msgid "Withdrawn"
 msgstr "Stiahnuté"
 
@@ -2845,10 +2956,16 @@ msgstr ""
 "ktoré spravuješ."
 
 #: includes/admin-changes-card.php:33 admin-permissions.php:499
-#: admin-applications.php:245 admin-dashboard.php:136 admin-dashboard.php:191
-#: admin-changes.php:253
+#: admin-applications.php:133 admin-dashboard.php:136 admin-dashboard.php:209
+#: admin-changes.php:141
 msgid "Review"
 msgstr "Kontrola"
+
+#: includes/admin-status-board.php:63 admin-permissions.php:131
+#: admin-permissions.php:160 admin-tests.php:89 admin-users.php:56
+#: admin-locales.php:68 admin-statistics.php:63 change-requests.php:70
+msgid "Refresh"
+msgstr "Obnoviť"
 
 #: admin-decrees.php:59
 msgid "Create, edit and delete decrees of the Dicastery for Divine Worship."
@@ -2941,8 +3058,8 @@ msgstr "Protokol"
 msgid "Since year"
 msgstr "Od roku"
 
-#: admin-decrees.php:258 admin-tests.php:214 admin-applications.php:240
-#: developer-dashboard.php:98
+#: admin-decrees.php:258 admin-tests.php:214 admin-applications.php:128
+#: developer-dashboard.php:124
 msgid "Description"
 msgstr "Popis"
 
@@ -3080,7 +3197,7 @@ msgstr "Čítania lekcionára"
 msgid "Add readings for locale"
 msgstr "Pridať čítania pre jazyk"
 
-#: admin-decrees.php:605 admin-tests.php:272 developer-dashboard.php:323
+#: admin-decrees.php:605 admin-tests.php:272 developer-dashboard.php:349
 #: sanctorale.php:172 sanctorale.php:321
 msgid "Save"
 msgstr "Uložiť"
@@ -3090,7 +3207,7 @@ msgid "Delete Decree"
 msgstr "Zmazať dekrét"
 
 #: admin-decrees.php:632 admin-decrees.php:712 admin-tests.php:326
-#: admin-tests.php:358 developer-dashboard.php:249 developer-dashboard.php:270
+#: admin-tests.php:358 developer-dashboard.php:275 developer-dashboard.php:296
 #: sanctorale.php:166 sanctorale.php:323
 msgid "Delete"
 msgstr "Zmazať"
@@ -3211,7 +3328,8 @@ msgstr ""
 msgid "Please fix the following errors before saving:"
 msgstr "Oprav tieto chyby pred uložením:"
 
-#: admin-decrees.php:698
+#. translators: %s is the date the period starts on, e.g. "6 November 2026"
+#: admin-decrees.php:698 admin-statistics.php:142
 #, php-format
 msgid "Since %s"
 msgstr "Od %s"
@@ -3323,7 +3441,7 @@ msgid "Filters"
 msgstr "Filtre"
 
 #: admin-permissions.php:70 admin-permissions.php:481
-#: admin-applications.php:238 admin-users.php:213 admin-users.php:290
+#: admin-applications.php:126 admin-users.php:213 admin-users.php:290
 msgid "User"
 msgstr "Používateľ"
 
@@ -3412,12 +3530,6 @@ msgstr "Vymazať filtre"
 msgid "Grant Permission"
 msgstr "Udeľ povolenie"
 
-#: admin-permissions.php:131 admin-permissions.php:160 admin-tests.php:89
-#: admin-applications.php:125 admin-users.php:56 admin-locales.php:68
-#: admin-changes.php:145 change-requests.php:70
-msgid "Refresh"
-msgstr "Obnoviť"
-
 #: admin-permissions.php:139
 msgid "Permission Tuples"
 msgstr "N-tice povolení"
@@ -3428,16 +3540,14 @@ msgid "Access Requests"
 msgstr "Žiadosti o prístup"
 
 #: admin-permissions.php:171 admin-permissions.php:509
-#: permission-requests.php:316 admin-applications.php:57
-#: admin-applications.php:101 admin-applications.php:250
-#: developer-dashboard.php:303
+#: permission-requests.php:316 admin-applications.php:51
+#: admin-applications.php:138 developer-dashboard.php:329
 msgid "Pending"
 msgstr "Čakajúce"
 
 #: admin-permissions.php:192 admin-permissions.php:512
-#: permission-requests.php:319 admin-applications.php:90
-#: admin-applications.php:120 admin-applications.php:253
-#: developer-dashboard.php:306
+#: permission-requests.php:319 admin-applications.php:54
+#: admin-applications.php:141 developer-dashboard.php:332
 msgid "Revoked"
 msgstr "Zrušené"
 
@@ -3445,34 +3555,34 @@ msgstr "Zrušené"
 msgid "Review Access Request"
 msgstr "Preskúmať žiadosť o prístup"
 
-#: admin-permissions.php:249 admin-applications.php:193
+#: admin-permissions.php:249 admin-applications.php:81
 msgid "Notes"
 msgstr "Poznámky"
 
 #: admin-permissions.php:250 permission-requests.php:156
-#: admin-applications.php:194 admin-changes.php:220
+#: admin-applications.php:82 admin-changes.php:108
 msgid "optional"
 msgstr "voliteľné"
 
-#: admin-permissions.php:255 admin-applications.php:199
+#: admin-permissions.php:255 admin-applications.php:87
 msgid "Add notes about your decision..."
 msgstr "Pridať poznámky k vášmu rozhodnutiu..."
 
-#: admin-permissions.php:263 admin-applications.php:216 admin-changes.php:239
+#: admin-permissions.php:263 admin-applications.php:104 admin-changes.php:127
 msgid "Approve"
 msgstr "Schváliť"
 
-#: admin-permissions.php:266 admin-applications.php:210 admin-changes.php:236
+#: admin-permissions.php:266 admin-applications.php:98 admin-changes.php:124
 msgid "Reject"
 msgstr "Odmietnuť"
 
 #: admin-permissions.php:269 admin-permissions.php:411
-#: admin-applications.php:213 developer-dashboard.php:271
+#: admin-applications.php:101 developer-dashboard.php:297
 msgid "Revoke"
 msgstr "Zrušiť"
 
-#: admin-permissions.php:281 admin-applications.php:172 admin-users.php:92
-#: admin-changes.php:192 change-requests.php:82
+#: admin-permissions.php:281 admin-applications.php:60 admin-users.php:92
+#: admin-changes.php:80 change-requests.php:82
 msgid "Back to Dashboard"
 msgstr "Späť na informačný panel"
 
@@ -3670,7 +3780,7 @@ msgstr "Žiadne čakajúce žiadosti o prístup. Všetko je vybavené!"
 msgid "Failed to load access requests. Please try again later."
 msgstr "Nepodarilo sa načítať požiadavky na prístup. Skús to znova neskôr."
 
-#: admin-permissions.php:475 admin-applications.php:232 admin-changes.php:259
+#: admin-permissions.php:475 admin-applications.php:120 admin-changes.php:147
 #: change-requests.php:118
 msgid "Processing..."
 msgstr "Spracovanie..."
@@ -3687,7 +3797,7 @@ msgstr "Požiadavka na prístup zamietnutá."
 msgid "Access revoked successfully."
 msgstr "Prístup úspešne odobratý."
 
-#: admin-permissions.php:479 admin-applications.php:236
+#: admin-permissions.php:479 admin-applications.php:124
 msgid "Failed to process request. Please try again."
 msgstr "Nepodarilo sa spracovať požiadavku. Skús to znova."
 
@@ -3713,12 +3823,12 @@ msgstr "Prihlasovacie údaje"
 msgid "Date"
 msgstr "Dátum"
 
-#: admin-permissions.php:500 admin-applications.php:247
+#: admin-permissions.php:500 admin-applications.php:135
 msgid "Reviewed At"
 msgstr "Skontrolované dňa"
 
 #: admin-permissions.php:501 permission-requests.php:245
-#: admin-applications.php:248
+#: admin-applications.php:136
 msgid "Review Notes"
 msgstr "Poznámky ku kontrole"
 
@@ -3764,8 +3874,8 @@ msgstr "Testy"
 msgid "Event"
 msgstr "Udalosť"
 
-#: admin-tests.php:120 admin-tests.php:150 developer-dashboard.php:166
-#: developer-dashboard.php:273
+#: admin-tests.php:120 admin-tests.php:150 developer-dashboard.php:192
+#: developer-dashboard.php:299
 msgid "Scope"
 msgstr "Rozsah"
 
@@ -3996,7 +4106,7 @@ msgid "Any relevant credentials or references..."
 msgstr "Akékoľvek relevantné poverenia alebo odkazy..."
 
 #: permission-requests.php:185 permission-requests.php:221
-#: developer-dashboard.php:138 developer-dashboard.php:322
+#: developer-dashboard.php:164 developer-dashboard.php:348
 msgid "Submit Request"
 msgstr "Odoslať žiadosť"
 
@@ -4106,57 +4216,58 @@ msgstr "Recenzované"
 msgid "Application Management"
 msgstr "Správa aplikácií"
 
-#: admin-applications.php:182
+#: admin-applications.php:70
 msgid "Review Application"
 msgstr "Prehodnotiť aplikáciu"
 
-#: admin-applications.php:229
+#: admin-applications.php:117
 msgid "No applications found."
 msgstr "Nenašli sa žiadne aplikácie."
 
-#: admin-applications.php:230
+#: admin-applications.php:118
 msgid "No pending applications. All caught up!"
 msgstr "Žiadne čakajúce aplikácie. Všetko vybavené!"
 
-#: admin-applications.php:231
+#: admin-applications.php:119
 msgid "Failed to load applications. Please try again later."
 msgstr "Nepodarilo sa načítať aplikácie. Skús to neskôr znova."
 
-#: admin-applications.php:233
+#: admin-applications.php:121
 msgid "Application approved successfully."
 msgstr "Aplikácia úspešne schválená."
 
-#: admin-applications.php:234
+#: admin-applications.php:122
 msgid "Application rejected."
 msgstr "Aplikácia zamietnutá."
 
-#: admin-applications.php:235
+#: admin-applications.php:123
 msgid "Application revoked."
 msgstr "Aplikácia zrušená."
 
-#: admin-applications.php:239 developer-dashboard.php:265
+#: admin-applications.php:127 admin-statistics.php:108
+#: developer-dashboard.php:291
 msgid "Application"
 msgstr "Aplikácia"
 
-#: admin-applications.php:241 developer-dashboard.php:299
+#: admin-applications.php:129 developer-dashboard.php:325
 msgid "Website"
 msgstr "Webová stránka"
 
-#: admin-applications.php:246
+#: admin-applications.php:134
 msgid "Reviewed By"
 msgstr "Recenzované"
 
-#: admin-applications.php:255
+#: admin-applications.php:143
 msgid "Requested Scope"
 msgstr "Požadovaný rozsah"
 
-#: admin-applications.php:256 developer-dashboard.php:115
-#: developer-dashboard.php:168 developer-dashboard.php:316
+#: admin-applications.php:144 developer-dashboard.php:141
+#: developer-dashboard.php:194 developer-dashboard.php:342
 msgid "Read-only"
 msgstr "Iba na čítanie"
 
-#: admin-applications.php:257 developer-dashboard.php:122
-#: developer-dashboard.php:317
+#: admin-applications.php:145 developer-dashboard.php:148
+#: developer-dashboard.php:343
 msgid "Read & Write"
 msgstr "Čítať a písať"
 
@@ -4172,8 +4283,8 @@ msgstr ""
 "Spravovať údaje liturgického kalendára, informácie o Rímskom misáli a "
 "regionálnych kalendároch."
 
-#: admin-dashboard.php:65 admin-dashboard.php:150 admin-dashboard.php:166
-#: admin-dashboard.php:176
+#: admin-dashboard.php:65 admin-dashboard.php:168 admin-dashboard.php:184
+#: admin-dashboard.php:194
 msgid "Administration"
 msgstr "Administrácia"
 
@@ -4184,10 +4295,6 @@ msgstr "Používatelia"
 #: admin-dashboard.php:76
 msgid "View users and manage their roles"
 msgstr "Zobraziť používateľov a spravovať ich úlohy"
-
-#: admin-dashboard.php:92
-msgid "Applications"
-msgstr "Aplikácie"
 
 #: admin-dashboard.php:94
 msgid "Review and approve developer applications"
@@ -4209,24 +4316,29 @@ msgstr ""
 "Pozri si, ktoré jazyky sú oficiálne podporované a či kandidát má všetko, čo "
 "potrebuje"
 
-#: admin-dashboard.php:185
+#: admin-dashboard.php:150
+msgid "See how many websites and applications use the API, and how much"
+msgstr ""
+"Pozri sa, koľko webových stránok a aplikácií používa API, a v akej miere"
+
+#: admin-dashboard.php:203
 msgid "Access Requests to Review"
 msgstr "Žiadosti o prístup na posúdenie"
 
-#: admin-dashboard.php:187
+#: admin-dashboard.php:205
 msgid "Review and approve access requests for the resources you administer"
 msgstr "Posúď a schváľ žiadosti o prístup k zdrojom, ktoré spravuješ"
 
-#: admin-dashboard.php:203
+#: admin-dashboard.php:221
 msgid "Your Contributions"
 msgstr "Vaše príspevky"
 
-#: admin-dashboard.php:212 admin-changes.php:195 change-requests.php:37
+#: admin-dashboard.php:230 admin-changes.php:83 change-requests.php:37
 #: change-requests.php:50 change-requests.php:66
 msgid "Your Change Requests"
 msgstr "Vaše žiadosti o zmeny"
 
-#: admin-dashboard.php:216
+#: admin-dashboard.php:234
 msgid ""
 "Track the source data changes you have proposed, read what became of them, "
 "and withdraw one that is still awaiting review"
@@ -4439,64 +4551,191 @@ msgstr ""
 "Schválenie zmeny je jedinou ľudskou bránou pred zverejnením, takže si "
 "prečítajte, čo navrhuje, ešte pred rozhodnutím."
 
-#: admin-changes.php:206
+#: admin-changes.php:94
 msgid "Review Change Request"
 msgstr "Preskúmať žiadosť o zmenu"
 
-#: admin-changes.php:219
+#: admin-changes.php:107
 msgid "Reason for rejection"
 msgstr "Dôvod zamietnutia"
 
-#: admin-changes.php:225
+#: admin-changes.php:113
 msgid "The submitter will be shown this reason."
 msgstr "Odosielateľovi bude zobrazený tento dôvod."
 
-#: admin-changes.php:251
+#: admin-changes.php:139
 msgid "Submitted by"
 msgstr "Odoslal(a)"
 
-#: admin-changes.php:252
+#: admin-changes.php:140
 msgid "Outcome"
 msgstr "Výsledok"
 
-#: admin-changes.php:254
+#: admin-changes.php:142
 msgid "Reviewer decision"
 msgstr "Rozhodnutie recenzenta"
 
-#: admin-changes.php:255
+#: admin-changes.php:143
 msgid "Reason"
 msgstr "Dôvod"
 
-#: admin-changes.php:256
+#: admin-changes.php:144
 msgid "No change requests are waiting for review. All caught up!"
 msgstr "Žiadne žiadosti o zmenu nečakajú na preskúmanie. Všetko je vybavené!"
 
-#: admin-changes.php:257
+#: admin-changes.php:145
 msgid "No change requests found."
 msgstr "Nenašli sa žiadne žiadosti o zmenu."
 
-#: admin-changes.php:258
+#: admin-changes.php:146
 msgid "Failed to load change requests. Please try again later."
 msgstr "Nepodarilo sa načítať žiadosti o zmenu. Skúste to prosím neskôr."
 
-#: admin-changes.php:260
+#: admin-changes.php:148
 msgid "Change request approved."
 msgstr "Žiadosť o zmenu bola schválená."
 
-#: admin-changes.php:261
+#: admin-changes.php:149
 msgid "Change request rejected."
 msgstr "Žiadosť o zmenu bola zamietnutá."
 
-#: admin-changes.php:262
+#: admin-changes.php:150
 msgid "Failed to process this change request. Please try again."
 msgstr "Nepodarilo sa spracovať túto žiadosť o zmenu. Skúste to prosím znova."
 
-#: admin-changes.php:263
+#: admin-changes.php:151
 msgid ""
 "This change request was already decided by someone else. Reloading the list."
 msgstr ""
 "Táto žiadosť o zmenu už bola rozhodnutá niekým iným. Zoznam sa načítava "
 "znova."
+
+#: admin-statistics.php:50
+msgid ""
+"Websites that use the API through the browser components, recorded from the "
+"client key each component sends, and the applications that use it, with "
+"their requests."
+msgstr ""
+"Webové stránky, ktoré používajú rozhranie API cez komponenty prehliadača, "
+"zaznamenané z klientovho kľúča, ktorý každý komponent posiela, a aplikácie, "
+"ktoré ho používajú, spolu so svojimi požiadavkami."
+
+#: admin-statistics.php:56
+msgid "Last 7 days"
+msgstr "Posledných 7 dní"
+
+#: admin-statistics.php:57
+msgid "Last 30 days"
+msgstr "Posledných 30 dní"
+
+#: admin-statistics.php:58
+msgid "Last 90 days"
+msgstr "Posledných 90 dní"
+
+#: admin-statistics.php:59
+msgid "Last 365 days"
+msgstr "Posledných 365 dní"
+
+#: admin-statistics.php:73
+msgid "Websites per component"
+msgstr "Webové stránky na komponent"
+
+#: admin-statistics.php:80
+msgid "Component"
+msgstr "Komponent"
+
+#: admin-statistics.php:81
+msgid "Versions"
+msgstr "Verzie"
+
+#: admin-statistics.php:83
+msgid "Active"
+msgstr "Aktívne"
+
+#: admin-statistics.php:84
+msgid "New"
+msgstr "Nové"
+
+#: admin-statistics.php:85 admin-statistics.php:110
+msgid "Requests"
+msgstr "Požiadavky"
+
+#: admin-statistics.php:86
+msgid "Active keys"
+msgstr "Aktívne kľúce"
+
+#: admin-statistics.php:94
+msgid ""
+"A website that uses several components is counted under each of them, so the "
+"rows can add up to more than the total."
+msgstr ""
+"Webová stránka, ktorá používa viacero komponentov, sa počíta v každom z "
+"nich, takže riadky môžu spolu dať viac než je celkový súčet."
+
+#: admin-statistics.php:95
+msgid ""
+"Request counts are collected only when the API has Redis. Without it, a "
+"website is active only under the component of the last key it used."
+msgstr ""
+"Počty požiadaviek sa zbierajú iba vtedy, keď má rozhranie API Redis. Bez "
+"neho je webová stránka aktívna iba pre komponent posledného kľúča, ktorý "
+"použila."
+
+#: admin-statistics.php:109
+msgid "Owner"
+msgstr "Vlastník"
+
+#: admin-statistics.php:111
+msgid "Last used"
+msgstr "Naposledy použité"
+
+#: admin-statistics.php:130
+msgid "Active in the period"
+msgstr "Aktívne v období"
+
+#: admin-statistics.php:131
+msgid "New in the period"
+msgstr "Nové v období"
+
+#: admin-statistics.php:132
+msgid "Blocked"
+msgstr "Blokované"
+
+#: admin-statistics.php:133
+msgid "Website requests in the period"
+msgstr "Požiadavky webových stránok v období"
+
+#: admin-statistics.php:134
+msgid "No client keys have been minted yet."
+msgstr "Zatiaľ neboli vytvorené žiadne klientske kľúče."
+
+#: admin-statistics.php:135 developer-dashboard.php:302
+msgid "Never"
+msgstr "Nikdy"
+
+#: admin-statistics.php:136
+msgid "System"
+msgstr "Systém"
+
+#: admin-statistics.php:137
+msgid "No applications yet."
+msgstr "Zatiaľ nie sú žiadne aplikácie."
+
+#. translators: %1$s subscription requests, %2$s requests made without a key, %3$s requests made with a deleted key (all counts)
+#: admin-statistics.php:139
+#, php-format
+msgid ""
+"Also %1$s subscription requests, %2$s without a key and %3$s from deleted "
+"keys."
+msgstr ""
+"Tiež %1$s požiadaviek z odberov kalendára, %2$s bez kľúča a %3$s z "
+"odstránených kľúčov."
+
+#. translators: %s is the error reported by the API or the browser
+#: admin-statistics.php:144
+#, php-format
+msgid "Could not load statistics: %s"
+msgstr "Nepodarilo sa načítať štatistiky: %s"
 
 #: change-requests.php:56
 msgid ""
@@ -4542,11 +4781,11 @@ msgid ""
 msgstr ""
 "Túto žiadosť o zmenu už nie je možné odstúpiť — možno už bola preskúmaná."
 
-#: developer-dashboard.php:34 developer-dashboard.php:47 user-profile.php:257
+#: developer-dashboard.php:37 developer-dashboard.php:50 user-profile.php:257
 msgid "Developer Dashboard"
 msgstr "Dashboard vývojára"
 
-#: developer-dashboard.php:51
+#: developer-dashboard.php:54
 msgid ""
 "Register applications and manage API keys for accessing the Liturgical "
 "Calendar API."
@@ -4554,52 +4793,84 @@ msgstr ""
 "Registruj aplikácie a spravuj API kľúče na prístup k API liturgického "
 "kalendára."
 
-#: developer-dashboard.php:58
+#. translators: %1$s is the term "project key", in bold; %2$s is the HTTP header name X-Api-Key, which must not be translated
+#: developer-dashboard.php:63
+#, php-format
+msgid ""
+"A %1$s is secret. Use it in servers and scripts, and send it in the %2$s "
+"header."
+msgstr ""
+"Každý %1$s je tajný. Používaj ho na serveroch a v skriptoch a posielaj ho v "
+"hlavičke %2$s."
+
+#: developer-dashboard.php:64
+msgid "project key"
+msgstr "projektový kľúč"
+
+#. translators: %1$s is the term "client key", in bold; %2$s is the query parameter name client_key, which must not be translated
+#: developer-dashboard.php:71
+#, php-format
+msgid ""
+"A %1$s is public. Use it in code that runs in a web page, and send it as the "
+"%2$s parameter. The component libraries carry one already."
+msgstr ""
+"Každý %1$s je verejný. Používaj ho v kóde, ktorý beží na webovej stránke, a "
+"posielaj ho ako parameter %2$s. Knižnice komponentov ho už obsahujú."
+
+#: developer-dashboard.php:72
+msgid "client key"
+msgstr "klientsky kľúč"
+
+#: developer-dashboard.php:76
+msgid "Calendar subscriptions need no key."
+msgstr "Odbery kalendára nepotrebujú kľúč."
+
+#: developer-dashboard.php:84
 msgid "My Applications"
 msgstr "Moje aplikácie"
 
-#: developer-dashboard.php:61 developer-dashboard.php:82
-#: developer-dashboard.php:297
+#: developer-dashboard.php:87 developer-dashboard.php:108
+#: developer-dashboard.php:323
 msgid "New Application"
 msgstr "Nová aplikácia"
 
-#: developer-dashboard.php:70
+#: developer-dashboard.php:96
 msgid "Loading applications..."
 msgstr "Načítavam aplikácie..."
 
-#: developer-dashboard.php:91
+#: developer-dashboard.php:117
 msgid "Application Name"
 msgstr "Názov aplikácie"
 
-#: developer-dashboard.php:95
+#: developer-dashboard.php:121
 msgid "A descriptive name for your application."
 msgstr "Popisný názov pre tvoju aplikáciu."
 
-#: developer-dashboard.php:100
+#: developer-dashboard.php:126
 msgid "Optional description of what your application does."
 msgstr "Voliteľný popis toho, čo tvoja aplikácia robí."
 
-#: developer-dashboard.php:103
+#: developer-dashboard.php:129
 msgid "Website URL"
 msgstr "URL webovej stránky"
 
-#: developer-dashboard.php:105
+#: developer-dashboard.php:131
 msgid "Optional URL to your application or project."
 msgstr "Voliteľná URL adresa pre tvoju aplikáciu alebo projekt."
 
-#: developer-dashboard.php:109 developer-dashboard.php:315
+#: developer-dashboard.php:135 developer-dashboard.php:341
 msgid "Access Scope"
 msgstr "Rozsah prístupu"
 
-#: developer-dashboard.php:116 developer-dashboard.php:318
+#: developer-dashboard.php:142 developer-dashboard.php:344
 msgid "Can only read calendar data"
 msgstr "Môže len čítať údaje kalendára"
 
-#: developer-dashboard.php:123 developer-dashboard.php:319
+#: developer-dashboard.php:149 developer-dashboard.php:345
 msgid "Can read and modify calendar data"
 msgstr "Môže čítať a upravovať údaje kalendára"
 
-#: developer-dashboard.php:127
+#: developer-dashboard.php:153
 msgid ""
 "Choose the level of access your application needs. This cannot be changed "
 "after approval."
@@ -4607,136 +4878,132 @@ msgstr ""
 "Vyber úroveň prístupu, ktorú tvoja aplikácia potrebuje. Toto sa po schválení "
 "nedá zmeniť."
 
-#: developer-dashboard.php:152
+#: developer-dashboard.php:178
 msgid "Generate API Key"
 msgstr "Generovať API kľúč"
 
-#: developer-dashboard.php:160
+#: developer-dashboard.php:186
 msgid "Key Name"
 msgstr "Názov kľúča"
 
-#: developer-dashboard.php:162
+#: developer-dashboard.php:188
 msgid "e.g., Production, Development"
 msgstr "napr. Výroba, Vývoj"
 
-#: developer-dashboard.php:163
+#: developer-dashboard.php:189
 msgid "Optional name to identify this key."
 msgstr "Voliteľný názov na identifikáciu tohto kľúča."
 
-#: developer-dashboard.php:169
+#: developer-dashboard.php:195
 msgid "Read and Write"
 msgstr "Čítanie a zápis"
 
-#: developer-dashboard.php:172
+#: developer-dashboard.php:198
 msgid ""
 "Read-only keys can only access public endpoints. Write keys can modify data."
 msgstr ""
 "Kľúče iba na čítanie môžu pristupovať len k verejným koncovým bodom. Kľúče "
 "na zápis môžu upravovať údaje."
 
-#: developer-dashboard.php:176
+#: developer-dashboard.php:202
 msgid "Expiration Date"
 msgstr "Dátum vypršania"
 
-#: developer-dashboard.php:178
+#: developer-dashboard.php:204
 msgid "Optional. Leave empty for a key that never expires."
 msgstr "Voliteľné. Nechaj prázdne pre kľúč, ktorý nikdy nevyprší."
 
-#: developer-dashboard.php:186 developer-dashboard.php:268
+#: developer-dashboard.php:212 developer-dashboard.php:294
 msgid "Generate Key"
 msgstr "Generovať kľúč"
 
-#: developer-dashboard.php:199
+#: developer-dashboard.php:225
 msgid "API Key Generated"
 msgstr "API kľúč vygenerovaný"
 
-#: developer-dashboard.php:205
+#: developer-dashboard.php:231
 msgid "Important:"
 msgstr "Dôležité:"
 
-#: developer-dashboard.php:206
+#: developer-dashboard.php:232
 msgid "Copy this key now. For security reasons, it will not be shown again."
 msgstr ""
 "Skopíruj si tento kľúč teraz. Z bezpečnostných dôvodov sa nebude znovu "
 "zobrazovať."
 
-#: developer-dashboard.php:209
+#: developer-dashboard.php:235
 msgid "Your API Key:"
 msgstr "Tvoj API kľúč:"
 
-#: developer-dashboard.php:212
+#: developer-dashboard.php:238
 msgid "Copy to clipboard"
 msgstr "Skopírovať do schránky"
 
-#: developer-dashboard.php:218
+#: developer-dashboard.php:244
 msgid "API key copied to clipboard!"
 msgstr "API kľúč skopírovaný do schránky!"
 
-#: developer-dashboard.php:223
+#: developer-dashboard.php:249
 msgid "Done"
 msgstr "Hotovo"
 
-#: developer-dashboard.php:236
+#: developer-dashboard.php:262
 msgid "Confirm Delete"
 msgstr "Potvrdiť zmazanie"
 
-#: developer-dashboard.php:242
+#: developer-dashboard.php:268
 msgid "Are you sure you want to delete this item?"
 msgstr "Si si istý, že chceš túto položku zmazať?"
 
-#: developer-dashboard.php:243
+#: developer-dashboard.php:269
 msgid "This action cannot be undone."
 msgstr "Táto akcia sa nedá vrátiť späť."
 
-#: developer-dashboard.php:263
+#: developer-dashboard.php:289
 msgid "You have not registered any applications yet."
 msgstr "Zatiaľ si neregistroval žiadne aplikácie."
 
-#: developer-dashboard.php:264
+#: developer-dashboard.php:290
 msgid "Create your first application to get started."
 msgstr "Vytvor svoju prvú aplikáciu na začiatok."
 
-#: developer-dashboard.php:266
+#: developer-dashboard.php:292
 msgid "API Keys"
 msgstr "API kľúče"
 
-#: developer-dashboard.php:267
+#: developer-dashboard.php:293
 msgid "No API keys generated yet."
 msgstr "Ešte neboli vygenerované žiadne API kľúče."
 
-#: developer-dashboard.php:272
+#: developer-dashboard.php:298
 msgid "Rotate"
 msgstr "Otočiť"
 
-#: developer-dashboard.php:274
+#: developer-dashboard.php:300
 msgid "Rate Limit"
 msgstr "Limit rýchlosti"
 
-#: developer-dashboard.php:275
+#: developer-dashboard.php:301
 msgid "Expires"
 msgstr "Platnosť vyprší"
 
-#: developer-dashboard.php:276
-msgid "Never"
-msgstr "Nikdy"
-
-#: developer-dashboard.php:277
+#: developer-dashboard.php:303
 msgid "Last Used"
 msgstr "Posledné použitie"
 
-#: developer-dashboard.php:278
+#: developer-dashboard.php:304
 msgid "Never used"
 msgstr "Nikdy nepoužité"
 
-#: developer-dashboard.php:280
+#: developer-dashboard.php:306
 msgid "keys"
 msgstr "kľúče"
 
-#: developer-dashboard.php:281
+#: developer-dashboard.php:307
 msgid "key"
 msgstr "kľúč"
 
-#: developer-dashboard.php:282
+#: developer-dashboard.php:308
 #, php-format
 msgid ""
 "Are you sure you want to delete the application \"%1$s\"? This will also "
@@ -4745,7 +5012,7 @@ msgstr ""
 "Naozaj chceš odstrániť aplikáciu \"%1$s\"? Týmto krokom sa zrušia aj všetky "
 "pridružené API kľúče."
 
-#: developer-dashboard.php:283
+#: developer-dashboard.php:309
 msgid ""
 "Are you sure you want to revoke this API key? Applications using this key "
 "will no longer be able to authenticate."
@@ -4753,96 +5020,96 @@ msgstr ""
 "Naozaj chceš zrušiť tento API kľúč? Aplikácie používajúce tento kľúč sa už "
 "nebudú môcť autentifikovať."
 
-#: developer-dashboard.php:284
+#: developer-dashboard.php:310
 msgid "Failed to load applications. Please try again."
 msgstr "Nepodarilo sa načítať aplikácie. Skús to znova."
 
-#: developer-dashboard.php:285
+#: developer-dashboard.php:311
 msgid "Failed to save application. Please try again."
 msgstr "Nepodarilo sa uložiť aplikáciu. Skús to znova."
 
-#: developer-dashboard.php:286
+#: developer-dashboard.php:312
 msgid "Failed to delete. Please try again."
 msgstr "Nepodarilo sa odstrániť. Skús to znova."
 
-#: developer-dashboard.php:287
+#: developer-dashboard.php:313
 msgid "Failed to generate API key. Please try again."
 msgstr "Nepodarilo sa vygenerovať API kľúč. Skús to znova."
 
-#: developer-dashboard.php:289
+#: developer-dashboard.php:315
 msgid "Application updated successfully."
 msgstr "Aplikácia bola úspešne aktualizovaná."
 
-#: developer-dashboard.php:290
+#: developer-dashboard.php:316
 msgid "Application created successfully."
 msgstr "Aplikácia bola úspešne vytvorená."
 
-#: developer-dashboard.php:291
+#: developer-dashboard.php:317
 msgid "Application deleted successfully."
 msgstr "Aplikácia bola úspešne odstránená."
 
-#: developer-dashboard.php:292
+#: developer-dashboard.php:318
 msgid "API key revoked successfully."
 msgstr "API kľúč bol úspešne zrušený."
 
-#: developer-dashboard.php:293
+#: developer-dashboard.php:319
 msgid "API key rotated successfully."
 msgstr "API kľúč bol úspešne otočený."
 
-#: developer-dashboard.php:294
+#: developer-dashboard.php:320
 msgid "Read"
 msgstr "Čítať"
 
-#: developer-dashboard.php:295
+#: developer-dashboard.php:321
 msgid "Write"
 msgstr "Napíš"
 
-#: developer-dashboard.php:296
+#: developer-dashboard.php:322
 msgid "requests/hour"
 msgstr "požiadavky/hodina"
 
-#: developer-dashboard.php:298
+#: developer-dashboard.php:324
 msgid "Edit Application"
 msgstr "Upraviť aplikáciu"
 
-#: developer-dashboard.php:300
+#: developer-dashboard.php:326
 msgid "View Keys"
 msgstr "Zobraziť kľúče"
 
-#: developer-dashboard.php:301
+#: developer-dashboard.php:327
 msgid "Hide Keys"
 msgstr "Skryť kľúče"
 
-#: developer-dashboard.php:307
+#: developer-dashboard.php:333
 msgid "Awaiting admin approval"
 msgstr "Čaká sa na schválenie administrátorom"
 
-#: developer-dashboard.php:308
+#: developer-dashboard.php:334
 msgid "Rejection Notes"
 msgstr "Poznámky k zamietnutiu"
 
-#: developer-dashboard.php:309
+#: developer-dashboard.php:335
 msgid "Resubmit for Review"
 msgstr "Odoslať na opätovné posúdenie"
 
-#: developer-dashboard.php:310
+#: developer-dashboard.php:336
 msgid "API keys can only be generated for approved applications."
 msgstr "API kľúče môžu byť generované iba pre schválené aplikácie."
 
-#: developer-dashboard.php:311
+#: developer-dashboard.php:337
 msgid ""
 "This application has been revoked. Contact an administrator for assistance."
 msgstr "Táto aplikácia bola zrušená. Kontaktuj administrátora pre pomoc."
 
-#: developer-dashboard.php:312
+#: developer-dashboard.php:338
 msgid "Application resubmitted for review."
 msgstr "Aplikácia znova odoslaná na posúdenie."
 
-#: developer-dashboard.php:313
+#: developer-dashboard.php:339
 msgid "Failed to resubmit application. Please try again."
 msgstr "Nepodarilo sa odoslať aplikáciu. Skús to znova."
 
-#: developer-dashboard.php:320
+#: developer-dashboard.php:346
 msgid ""
 "This application has read-only access. Only read-scope API keys can be "
 "generated."
