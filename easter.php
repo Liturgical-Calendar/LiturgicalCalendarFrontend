@@ -24,7 +24,8 @@ $AvailableLocalesWithRegion = array_filter($AllAvailableLocales, function ($valu
     return strpos($value, '_') === false;
 });
 $AvailableLocalesWithRegion = array_reduce($AvailableLocalesWithRegion, function ($carry, $item) use ($currentLocale) {
-    $carry[$item] = Locale::getDisplayLanguage($item, $currentLocale);
+    $displayLanguage = Locale::getDisplayLanguage($item, $currentLocale);
+    $carry[$item]    = $displayLanguage === false ? $item : $displayLanguage;
     return $carry;
 }, []);
 
