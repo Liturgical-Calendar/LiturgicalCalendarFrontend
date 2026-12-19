@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 02:42+0000\n"
+"POT-Creation-Date: 2026-12-19 06:41+0000\n"
 "PO-Revision-Date: 2026-12-19 03:48+0000\n"
 "Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Latin <https://translate.johnromanodorazio.com/projects/"
@@ -126,7 +126,7 @@ msgid "Request parameters available on all %1$s paths"
 msgstr "Parametri petitionis præsto in omnibus itineribus %1$s"
 
 #. translators: part of page title - refers to the Catholic liturgical calendar
-#: index.php:76 usage.php:35 examples.php:127 statistics.php:42
+#: index.php:76 usage.php:35 examples.php:127 statistics.php:44
 #: liturgyOfAnyDay.php:23 layout/header.php:283
 #: includes/change-request-i18n.php:56 admin-permissions.php:86
 #: admin-permissions.php:421 admin-tests.php:154 admin-tests.php:360
@@ -904,7 +904,7 @@ msgstr "Subscriptiones calendarii"
 
 #. translators: chart title and accessible name of the chart
 #. translators: heading of the card with the monthly chart
-#: statistics.php:28 statistics.php:69
+#: statistics.php:28 statistics.php:71
 msgid "Requests by month"
 msgstr "Postulationes per mensem"
 
@@ -919,21 +919,28 @@ msgstr "Nihil adhuc numeratum est."
 msgid "Counting since %1$s"
 msgstr "Numeratio a %1$s"
 
-#. translators: shown when the statistics could not be loaded
+#. translators: note under the chart on a narrow screen. %1$s = a number of months
 #: statistics.php:34
+#, php-format
+msgid ""
+"The chart shows the last %1$s months. Every month is in the table below."
+msgstr ""
+
+#. translators: shown when the statistics could not be loaded
+#: statistics.php:36
 msgid "Statistics are not available right now."
 msgstr "Statistica nunc non praesto est."
 
 #. translators: part of page title - the usage statistics page
 #. translators: main heading of the statistics page
-#: statistics.php:44 statistics.php:55 layout/header.php:165
+#: statistics.php:46 statistics.php:57 layout/header.php:165
 #: layout/header.php:270 admin-dashboard.php:148 admin-statistics.php:36
 #: admin-statistics.php:46
 msgid "Statistics"
 msgstr "Statistica"
 
 #. translators: introduction on the statistics page
-#: statistics.php:59
+#: statistics.php:61
 msgid ""
 "These figures come from the requests made to the API. They are totals only: "
 "no website and no application is named."
@@ -942,17 +949,17 @@ msgstr ""
 "sunt: nullus situs et nulla applicatio nominatur."
 
 #. translators: heading of the card with the table of requests per year
-#: statistics.php:81
+#: statistics.php:83
 msgid "Requests by year"
 msgstr "Postulationes per annum"
 
 #. translators: table column heading - a year or a month
-#: statistics.php:90 statistics.php:112 admin-statistics.php:54
+#: statistics.php:92 statistics.php:114 admin-statistics.php:54
 msgid "Period"
 msgstr "Spatium temporis"
 
 #. translators: summary of a collapsed section that lists the requests of every month
-#: statistics.php:106
+#: statistics.php:108
 msgid "Show every month"
 msgstr "Omnem mensem ostende"
 
