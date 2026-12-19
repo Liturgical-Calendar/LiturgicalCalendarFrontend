@@ -209,69 +209,87 @@ function installGlobals() {
     globalThis.jQuery = jqStub;
 
     writes = [];
-    globalThis.fetch = vi.fn(async (input) => {
-        const request = input instanceof Request ? input : new Request(input);
-        const json = body => ({ ok: true, status: 200, statusText: 'OK', json: async () => body });
-        if (request.method !== 'GET') {
-            writes.push({ method: request.method, body: JSON.parse(await request.text()) });
-            if (served.failNextWrite) {
-                served.failNextWrite = false;
-                return { ok: false, status: 500, statusText: 'Internal Server Error', json: async () => ({ message: 'Write failed' }) };
-            }
-            // A PUT creates the calendar, and the page reads the new calendar's metadata from the answer.
-            const data = request.method === 'PUT'
-                ? { metadata: { diocese_id: DIOCESE_ID, diocese_name: DIOCESE_NAME, nation: 'IT', locales: [...served.locales], timezone: 'Europe/Rome' } }
-                : {};
-            return json({ success: 'updated', disposition: 'applied', data });
-        }
-        const { pathname } = new URL(request.url);
-        if (pathname.endsWith(`/diocese/${OTHER_ID}/en_US`) && !served.otherEnUSFails) {
-            return json({});
-        }
-        if (pathname.endsWith(`/diocese/${OTHER_ID}/en_US`)) {
-            // A 500, which fetchWithRetry does not retry, so the failure is immediate.
-            return { ok: false, status: 500, statusText: 'Internal Server Error', json: async () => ({}) };
-        }
-        if (pathname.endsWith(`/diocese/${OTHER_ID}`)) {
-            return json({
-                litcal:   [{ liturgical_event: { event_key: 'StMartinPope', grade: 3, name: 'San Martino, patrono' }, metadata: { action: 'makePatron', form_rownum: 0, since_year: 1970 } }],
-                metadata: { diocese_id: OTHER_ID, locales: ['it_IT', 'en_US'] }
-            });
-        }
-        if (pathname.endsWith(`/diocese/${DIOCESE_ID}/de_DE`) && served.deDEFails) {
-            return { ok: false, status: 500, statusText: 'Internal Server Error', json: async () => ({}) };
-        }
-        if (pathname.endsWith(`/diocese/${DIOCESE_ID}/en_US`)) {
-            if (served.holdNextEnUS) {
-                served.holdNextEnUS = false;
-                await new Promise(resolve => { served.release = resolve; });
-                return json({ ...served.enUS(), StsPeterPaulAp: STALE_PETER_EN });
-            }
-            return json(served.enUS());
-        }
-        if (pathname.endsWith(`/diocese/${DIOCESE_ID}`)) {
-            if (served.goneNextCalendarGet) {
-                served.goneNextCalendarGet = false;
-                return { ok: false, status: 404, statusText: 'Not Found', url: request.url, json: async () => ({}) };
-            }
-            if (served.failNextCalendarGet) {
-                served.failNextCalendarGet = false;
-                return { ok: false, status: 503, statusText: 'Service Unavailable', json: async () => ({}) };
-            }
-            const metadata = { diocese_id: DIOCESE_ID, locales: [...served.locales] };
-            if (served.holdNextCalendarGet) {
-                served.holdNextCalendarGet = false;
-                await new Promise(resolve => { served.release = resolve; });
-                const rows = served.rows().map(row => row.liturgical_event.event_key === 'DedicationCathedralRome'
-                    ? { ...row, liturgical_event: { ...row.liturgical_event, name: STALE_NAME } }
-                    : row);
-                return json({ litcal: rows, metadata });
-            }
-            return json({ litcal: served.rows(), metadata });
-        }
-        return json({});
-    });
+    globalThis.fetch = vi.fn(serveRequest);
 }
+
+/** The stubbed API's answers, one function a route, so no single one grows complex. */
+const okJson = body => ({ ok: true, status: 200, statusText: 'OK', json: async () => body });
+const failed = (status, statusText, body = {}) => ({ ok: false, status, statusText, json: async () => body });
+
+/** Waits for the test to call `served.release()`. */
+const held = () => new Promise(resolve => { served.release = resolve; });
+
+const serveWrite = async request => {
+    writes.push({ method: request.method, body: JSON.parse(await request.text()) });
+    if (served.failNextWrite) {
+        served.failNextWrite = false;
+        return failed(500, 'Internal Server Error', { message: 'Write failed' });
+    }
+    // A PUT creates the calendar, and the page reads the new calendar's metadata from the answer.
+    const data = request.method === 'PUT'
+        ? { metadata: { diocese_id: DIOCESE_ID, diocese_name: DIOCESE_NAME, nation: 'IT', locales: [...served.locales], timezone: 'Europe/Rome' } }
+        : {};
+    return okJson({ success: 'updated', disposition: 'applied', data });
+};
+
+// A 500, which fetchWithRetry does not retry, so the failure is immediate.
+const serveOtherEnUS = () => (served.otherEnUSFails ? failed(500, 'Internal Server Error') : okJson({}));
+
+const serveOtherCalendar = () => okJson({
+    litcal:   [{ liturgical_event: { event_key: 'StMartinPope', grade: 3, name: 'San Martino, patrono' }, metadata: { action: 'makePatron', form_rownum: 0, since_year: 1970 } }],
+    metadata: { diocese_id: OTHER_ID, locales: ['it_IT', 'en_US'] }
+});
+
+const serveDeDE = () => (served.deDEFails ? failed(500, 'Internal Server Error') : okJson({}));
+
+const serveEnUS = async () => {
+    if (!served.holdNextEnUS) {
+        return okJson(served.enUS());
+    }
+    served.holdNextEnUS = false;
+    await held();
+    return okJson({ ...served.enUS(), StsPeterPaulAp: STALE_PETER_EN });
+};
+
+const serveCalendar = async request => {
+    if (served.goneNextCalendarGet) {
+        served.goneNextCalendarGet = false;
+        return { ...failed(404, 'Not Found'), url: request.url };
+    }
+    if (served.failNextCalendarGet) {
+        served.failNextCalendarGet = false;
+        return failed(503, 'Service Unavailable');
+    }
+    const metadata = { diocese_id: DIOCESE_ID, locales: [...served.locales] };
+    if (!served.holdNextCalendarGet) {
+        return okJson({ litcal: served.rows(), metadata });
+    }
+    served.holdNextCalendarGet = false;
+    await held();
+    const rows = served.rows().map(row => row.liturgical_event.event_key === 'DedicationCathedralRome'
+        ? { ...row, liturgical_event: { ...row.liturgical_event, name: STALE_NAME } }
+        : row);
+    return okJson({ litcal: rows, metadata });
+};
+
+/** The GET routes, by the end of the path; the first match answers. */
+const GET_ROUTES = [
+    [`/diocese/${OTHER_ID}/en_US`, serveOtherEnUS],
+    [`/diocese/${OTHER_ID}`, serveOtherCalendar],
+    [`/diocese/${DIOCESE_ID}/de_DE`, serveDeDE],
+    [`/diocese/${DIOCESE_ID}/en_US`, serveEnUS],
+    [`/diocese/${DIOCESE_ID}`, serveCalendar]
+];
+
+const serveRequest = async input => {
+    const request = input instanceof Request ? input : new Request(input);
+    if (request.method !== 'GET') {
+        return serveWrite(request);
+    }
+    const { pathname } = new URL(request.url);
+    const route = GET_ROUTES.find(([suffix]) => pathname.endsWith(suffix));
+    return route ? route[1](request) : okJson({});
+};
 
 const settle = async (turns = 6) => {
     for (let i = 0; i < turns; i++) {
