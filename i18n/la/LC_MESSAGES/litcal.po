@@ -11,8 +11,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-19 02:42+0000\n"
-"PO-Revision-Date: 2026-12-19 02:42+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"PO-Revision-Date: 2026-12-19 03:48+0000\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Latin <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/la/>\n"
 "Language: la\n"
@@ -157,11 +157,11 @@ msgstr "Viæ structor"
 #: index.php:125
 #, php-format
 msgid "Requests to the API need a key. Get one from the %1$s."
-msgstr "Postulationes ad API clavis indigent. Unam sume ab %1$s."
+msgstr "Postulationes ad API clavis indigent. Unam sume ex %1$s."
 
 #: index.php:126
 msgid "developer dashboard"
-msgstr "tabula instrumentorum explicatorum"
+msgstr "tabula programmatorum"
 
 #: index.php:133
 msgid ""
@@ -866,13 +866,13 @@ msgstr "Applicationes"
 #. translators: card label - how many websites send requests to the API
 #: statistics.php:14 admin-statistics.php:82 admin-statistics.php:129
 msgid "Websites"
-msgstr "Vebsites"
+msgstr "Websites"
 
 #. translators: note under the websites figure. %1$s = a number
 #: statistics.php:16
 #, php-format
 msgid "%1$s active in the last 30 days"
-msgstr "%1$s vigentes in proximis triginta diebus"
+msgstr "%1$s activa in ultimis 30 diebus"
 
 #. translators: card label - the number of requests from websites and applications since counting began
 #: statistics.php:18
@@ -938,7 +938,7 @@ msgid ""
 "These figures come from the requests made to the API. They are totals only: "
 "no website and no application is named."
 msgstr ""
-"Haec notitiae ex postulationibus ad API factis oriuntur. Solummodo summa "
+"Hae notitiae ex postulationibus ad API factis oriuntur. Solummodo summae "
 "sunt: nullus situs et nulla applicatio nominatur."
 
 #. translators: heading of the card with the table of requests per year
@@ -949,7 +949,7 @@ msgstr "Postulationes per annum"
 #. translators: table column heading - a year or a month
 #: statistics.php:90 statistics.php:112 admin-statistics.php:54
 msgid "Period"
-msgstr "Mense"
+msgstr "Spatium temporis"
 
 #. translators: summary of a collapsed section that lists the requests of every month
 #: statistics.php:106
@@ -3322,7 +3322,7 @@ msgstr "Quaeso emenda errores antequam serves:"
 #: admin-decrees.php:698 admin-statistics.php:142
 #, php-format
 msgid "Since %s"
-msgstr "Ab anno %s"
+msgstr "Inde ab %s"
 
 #: admin-decrees.php:699
 msgid "Source"
@@ -4307,7 +4307,7 @@ msgstr ""
 
 #: admin-dashboard.php:150
 msgid "See how many websites and applications use the API, and how much"
-msgstr "Vides quot websites et applicationes API utantur, et quantum"
+msgstr "Vide quot websites et applicationes API utantur, et quantum"
 
 #: admin-dashboard.php:203
 msgid "Access Requests to Review"
@@ -4603,9 +4603,9 @@ msgid ""
 "client key each component sends, and the applications that use it, with "
 "their requests."
 msgstr ""
-"Websites quae API per componentium navigatorii utuntur, singula componentium "
-"quae mittit ex clavi clientis observata, et applicationes quae eo utuntur, "
-"cum postulationibus suis."
+"Websites quae API per componentes navigatri adhibent, ex clave clientis quam "
+"quisque componens mittit notatae, et applicationes quae eo utuntur, cum suis "
+"postulationibus."
 
 #: admin-statistics.php:56
 msgid "Last 7 days"
@@ -4649,7 +4649,7 @@ msgstr "Postulationes"
 
 #: admin-statistics.php:86
 msgid "Active keys"
-msgstr "claves actuosae"
+msgstr "Claves activae"
 
 #: admin-statistics.php:94
 msgid ""
@@ -4665,7 +4665,7 @@ msgid ""
 "website is active only under the component of the last key it used."
 msgstr ""
 "Numeri postulationum solum colliguntur cum API Redis habet. Sine eo, website "
-"tantum sub componente clavis ultimi qua usus est activa est."
+"tantum sub componente clavis ultimae qua usum est activum est."
 
 #: admin-statistics.php:109
 msgid "Owner"
@@ -4673,7 +4673,7 @@ msgstr "Dominus"
 
 #: admin-statistics.php:111
 msgid "Last used"
-msgstr "Adhibitum nuper"
+msgstr "Ultimo adhibitum"
 
 #: admin-statistics.php:130
 msgid "Active in the period"
@@ -4693,7 +4693,7 @@ msgstr "Postulationes website in periodo"
 
 #: admin-statistics.php:134
 msgid "No client keys have been minted yet."
-msgstr "Nullo modo adhuc claves clientis confectae sunt."
+msgstr "Nullae adhuc claves clientis confectae sunt."
 
 #: admin-statistics.php:135 developer-dashboard.php:302
 msgid "Never"
@@ -4705,7 +4705,7 @@ msgstr "Systema"
 
 #: admin-statistics.php:137
 msgid "No applications yet."
-msgstr "Adhuc nulla applicationes sunt."
+msgstr "Nullae adhuc applicationes."
 
 #. translators: %1$s subscription requests, %2$s requests made without a key, %3$s requests made with a deleted key (all counts)
 #: admin-statistics.php:139
@@ -4714,14 +4714,14 @@ msgid ""
 "Also %1$s subscription requests, %2$s without a key and %3$s from deleted "
 "keys."
 msgstr ""
-"Etiam %1$s petitiones subscriptionis, %2$s sine clave et %3$s ex clavibus "
+"Etiam %1$s postulationes subscriptionum, %2$s sine clave et %3$s ex clavibus "
 "deletis."
 
 #. translators: %s is the error reported by the API or the browser
 #: admin-statistics.php:144
 #, php-format
 msgid "Could not load statistics: %s"
-msgstr "Statis non potui onerare: %s"
+msgstr "Statistica onerari non potuit: %s"
 
 #: change-requests.php:56
 msgid ""
@@ -4786,8 +4786,8 @@ msgid ""
 "A %1$s is secret. Use it in servers and scripts, and send it in the %2$s "
 "header."
 msgstr ""
-"Clavis %1$s secreta est. Utere eam in servitoribus et scriptis, et eam mitte "
-"in %2$s header."
+"Quaevis %1$s secreta est. Ea utere in servitoribus et scriptis, eamque in "
+"capite %2$s mitte."
 
 #: developer-dashboard.php:64
 msgid "project key"
@@ -4800,8 +4800,9 @@ msgid ""
 "A %1$s is public. Use it in code that runs in a web page, and send it as the "
 "%2$s parameter. The component libraries carry one already."
 msgstr ""
-"Clavis %1$s publica est. Utere eam in codice qui in pagina web currit, et "
-"mitte eam ut %2$s parameter. Bibliothecae componentium unam iam portant."
+"Quaevis %1$s publica est. Ea utere in codice qui in pagina interretiali "
+"currit, eamque ut parametrum %2$s mitte. Bibliothecae componentium unam iam "
+"habent."
 
 #: developer-dashboard.php:72
 msgid "client key"
