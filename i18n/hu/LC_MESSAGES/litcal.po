@@ -11,7 +11,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-19 02:42+0000\n"
 "PO-Revision-Date: 2026-12-19 03:48+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Hungarian <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/hu/>\n"
 "Language: hu\n"
@@ -882,15 +882,13 @@ msgstr "%1$s az elmúlt 30 napban aktív"
 #. translators: card label - the number of requests from websites and applications since counting began
 #: statistics.php:18
 msgid "Requests since the start"
-msgstr "A kezdő időpont óta beérkezett kérelmek"
+msgstr "Kérések a kezdetek óta"
 
 #. translators: sentence under the figures. %1$s = a number of requests, %2$s = a number of requests
 #: statistics.php:20
 #, php-format
 msgid "Our own websites made %1$s requests and calendar subscriptions %2$s."
-msgstr ""
-"Saját weboldalaink %1$s kérelmeket készítettek, és naptár-előfizetések "
-"is%2$s."
+msgstr "Saját weboldalaink kéréseinek száma %1$s, a naptár-előfizetéseké %2$s."
 
 #. translators: chart legend and table column - requests from other people's websites and applications
 #: statistics.php:22
@@ -911,7 +909,7 @@ msgstr "Naptár-előfizetések"
 #. translators: heading of the card with the monthly chart
 #: statistics.php:28 statistics.php:69
 msgid "Requests by month"
-msgstr "Kérelmek hónaponként"
+msgstr "Kérések hónaponként"
 
 #. translators: shown when the API has not counted any request yet
 #: statistics.php:30
@@ -943,13 +941,13 @@ msgid ""
 "These figures come from the requests made to the API. They are totals only: "
 "no website and no application is named."
 msgstr ""
-"Ezek az adatok az API-nak küldött kérelmekből származnak. Csak összesítések: "
+"Ezek az adatok az API-nak küldött kérésekből származnak. Csak összesítések: "
 "nincs megnevezve weboldal és alkalmazás."
 
 #. translators: heading of the card with the table of requests per year
 #: statistics.php:81
 msgid "Requests by year"
-msgstr "Kérelmek év szerint"
+msgstr "Kérések évenként"
 
 #. translators: table column heading - a year or a month
 #: statistics.php:90 statistics.php:112 admin-statistics.php:54
@@ -4331,7 +4329,7 @@ msgstr ""
 #: admin-dashboard.php:150
 msgid "See how many websites and applications use the API, and how much"
 msgstr ""
-"Nézd meg, hány weboldal és alkalmazás használja az API-t, és hogy mennyit"
+"Nézd meg, hány weboldal és alkalmazás használja az API-t, és milyen mértékben"
 
 #: admin-dashboard.php:203
 msgid "Access Requests to Review"
@@ -4636,13 +4634,13 @@ msgid ""
 "client key each component sends, and the applications that use it, with "
 "their requests."
 msgstr ""
-"Azok a weboldalak, amelyek az API-t a böngésző komponenseken keresztül "
-"használják, komponensenként rögzítve, hogy a küldött klienskulcsokból mit, "
-"és az álkalmazások, amelyek használják, a kéréseikkel együtt."
+"Azok a weboldalak, amelyek a böngészős komponenseken keresztül használják az "
+"API-t, az egyes komponensek által küldött klienskulcs alapján rögzítve, "
+"valamint az API-t használó alkalmazások a kéréseikkel együtt."
 
 #: admin-statistics.php:56
 msgid "Last 7 days"
-msgstr "Utolóbbi 7 nap"
+msgstr "Utolsó 7 nap"
 
 #: admin-statistics.php:57
 msgid "Last 30 days"
@@ -4678,7 +4676,7 @@ msgstr "Új"
 
 #: admin-statistics.php:85 admin-statistics.php:110
 msgid "Requests"
-msgstr "Kérelmek"
+msgstr "Kérések"
 
 #: admin-statistics.php:86
 msgid "Active keys"
@@ -4697,9 +4695,9 @@ msgid ""
 "Request counts are collected only when the API has Redis. Without it, a "
 "website is active only under the component of the last key it used."
 msgstr ""
-"A kérések száma csak akkor kerül rögzítésre, ha az API-nak van Redis-e. "
-"Nélküle csak az a weboldal aktív, amelyiknél az utoljár használt kulcs "
-"komponense alatt van."
+"A kérések száma csak akkor kerül rögzítésre, ha az API Redist használ. "
+"Nélküle egy weboldal csak az utoljára használt kulcsának komponensénél "
+"számít aktívnak."
 
 #: admin-statistics.php:109
 msgid "Owner"
@@ -4727,7 +4725,7 @@ msgstr "Weboldal-kérések az időszakban"
 
 #: admin-statistics.php:134
 msgid "No client keys have been minted yet."
-msgstr "Még nem lettek létrehozva ügyfél kulcsok."
+msgstr "Még nem lettek létrehozva klienskulcsok."
 
 #: admin-statistics.php:135 developer-dashboard.php:302
 msgid "Never"
@@ -4826,8 +4824,8 @@ msgid ""
 "A %1$s is secret. Use it in servers and scripts, and send it in the %2$s "
 "header."
 msgstr ""
-"Az %1$s titkos. Használd szerverekben és szkriptekben, és k\\u00fuld el a(z) "
-"%2$s fejlécben."
+"A %1$s titkos. Használd szervereken és szkriptekben, és küldd el az %2$s "
+"fejlécben."
 
 #: developer-dashboard.php:64
 msgid "project key"
@@ -4840,12 +4838,12 @@ msgid ""
 "A %1$s is public. Use it in code that runs in a web page, and send it as the "
 "%2$s parameter. The component libraries carry one already."
 msgstr ""
-"Az %1$s nyilvános. Használd olyan kódban, ami webbőlapon fut, és k\\u00fuld "
-"el a(z) %2$s paraméterként. Az összetevők könyvtárai már tartalmaznak egyet."
+"A %1$s nyilvános. Használd weboldalon futó kódban, és küldd el %2$s "
+"paraméterként. A komponenskönyvtárak már tartalmaznak egyet."
 
 #: developer-dashboard.php:72
 msgid "client key"
-msgstr "kliens kulcs"
+msgstr "klienskulcs"
 
 #: developer-dashboard.php:76
 msgid "Calendar subscriptions need no key."
