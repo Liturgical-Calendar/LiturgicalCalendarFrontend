@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 06:41+0000\n"
+"POT-Creation-Date: 2026-12-19 08:47+0000\n"
 "PO-Revision-Date: 2026-12-19 07:44+0000\n"
 "Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Polish <https://translate.johnromanodorazio.com/projects/"
@@ -4336,7 +4336,10 @@ msgstr ""
 "wszystko, czego potrzebuje"
 
 #: admin-dashboard.php:150
-msgid "See how many websites and applications use the API, and how much"
+#, fuzzy
+#| msgid "See how many websites and applications use the API, and how much"
+msgid ""
+"See how many websites and applications use the API, and how much they use it"
 msgstr ""
 "Zobacz, ile stron internetowych i aplikacji korzysta z API i w jakim stopniu"
 
