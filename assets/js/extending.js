@@ -4216,6 +4216,13 @@ const loadDiocesanCalendarData = () => {
             // write the previous locale's rows and patron titles into this one.
             CalendarData = { litcal: [], i18n: {} };
             resetDiocesanCarouselForms();
+            resetOtherLocalizationInputs();
+            // Nor does the metadata: while it still lists the diocese, checkCalendarExists() says the
+            // calendar exists, and an event entered would be taken for an update and never recorded.
+            LitCalMetadata.diocesan_calendars = LitCalMetadata.diocesan_calendars.filter(el => el.calendar_id !== API.key);
+            LitCalMetadata.diocesan_calendars_keys = LitCalMetadata.diocesan_calendars_keys.filter(el => el !== API.key);
+            document.querySelector('#removeExistingDiocesanDataBtn').disabled = true;
+            document.getElementById('removeDiocesanCalendarPrompt')?.remove();
             return Promise.resolve({});
         } else {
             throw new Error(response.status + ' ' + response.statusText + ': ' + response.url);

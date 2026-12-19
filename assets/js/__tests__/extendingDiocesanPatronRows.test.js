@@ -12,7 +12,7 @@
  * the patron titles of the locale that is not on screen.
  */
 
-import { describe, it, expect, vi, beforeAll, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeAll, afterEach, onTestFinished } from 'vitest';
 
 vi.hoisted(() => {
     globalThis.EventsUrl       = 'http://localhost:8000/events';
@@ -44,7 +44,7 @@ const ROW = `
         <input type="number" class="litEvent litEventUntilYear" min="1970" max="9999">
     </div>`;
 
-const CAROUSEL_ITEM = id => `<div class="carousel-item" id="${id}"><form>${ROW}${ROW}${ROW}</form></div>`;
+const CAROUSEL_ITEM = id => `<div class="carousel-item" id="${id}"><div class="card-body"><form>${ROW}${ROW}${ROW}</form></div></div>`;
 
 const FIXTURE_HTML = `
     <div id="overlay" class="hidden"></div>
@@ -218,7 +218,11 @@ function installGlobals() {
                 served.failNextWrite = false;
                 return { ok: false, status: 500, statusText: 'Internal Server Error', json: async () => ({ message: 'Write failed' }) };
             }
-            return json({ success: 'updated', disposition: 'applied', data: {} });
+            // A PUT creates the calendar, and the page reads the new calendar's metadata from the answer.
+            const data = request.method === 'PUT'
+                ? { metadata: { diocese_id: DIOCESE_ID, diocese_name: DIOCESE_NAME, nation: 'IT', locales: [...served.locales], timezone: 'Europe/Rome' } }
+                : {};
+            return json({ success: 'updated', disposition: 'applied', data });
         }
         const { pathname } = new URL(request.url);
         if (pathname.endsWith(`/diocese/${OTHER_ID}/en_US`) && !served.otherEnUSFails) {
@@ -429,6 +433,10 @@ describe('extending.js — saving a diocese with patron rows, the edge cases (is
     });
 
     it('saves no names of the previous locale after a reload finds the calendar deleted', async () => {
+        const metadataBefore = structuredClone(LitCalMetadata);
+        onTestFinished(() => {
+            globalThis.LitCalMetadata = metadataBefore;
+        });
         served.rows = servedRows;
         served.enUS = () => EN_US;
         await chooseDiocese('Nowhere');
@@ -448,6 +456,21 @@ describe('extending.js — saving a diocese with patron rows, the edge cases (is
         await save();
         expect(writes).toHaveLength(writesBefore);
         expect(toastr.error).toHaveBeenLastCalledWith(Messages['Add at least one liturgical event before saving'], 'Error');
+
+        // The calendar counts as new now, so an event entered is recorded and saved by PUT.
+        const nameInput = document.querySelector('.carousel-item .litEventName');
+        nameInput.value = 'Saint Testville';
+        nameInput.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        const write = await save();
+        expect(writes).toHaveLength(writesBefore + 1);
+        expect(write.method).toBe('PUT');
+        expect(write.body.litcal).toHaveLength(1);
+        expect(write.body.i18n.en_US[write.body.litcal[0].liturgical_event.event_key]).toBe('Saint Testville');
+        expect(JSON.stringify(write.body)).not.toContain(PETER_IT);
+        expect(JSON.stringify(write.body)).not.toContain('Dedication of the Cathedral');
+        // Created again, the calendar is listed again.
+        expect(LitCalMetadata.diocesan_calendars_keys).toContain(DIOCESE_ID);
 
         localeSelect.value = 'it_IT';
     });
