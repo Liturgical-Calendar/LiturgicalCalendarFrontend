@@ -4227,6 +4227,11 @@ const loadDiocesanCalendarData = () => {
         CalendarData = data;
         CalendarData.i18n = {};
         DiocesanLoadedLocale = requestLocale;
+        // No other locale's names are reused from an earlier load, not even one removed and
+        // added back since: a save copies the patron titles from them, so a map cached before
+        // someone else changed a title would put the old one back. Until fetched, none counts
+        // as loaded (diocesanSaveReady).
+        TranslationData.set(requestPath, new Map());
         if (data.hasOwnProperty('settings')) {
             if (data.settings.hasOwnProperty('epiphany')) {
                 document.getElementById('diocesanCalendarOverrideEpiphany').value = data.settings.epiphany;
@@ -4250,13 +4255,7 @@ const loadDiocesanCalendarData = () => {
             const otherLocalizations = Array.from(document.querySelector('.calendarLocales').selectedOptions)
                                         .filter(({ value }) => value !== requestLocale)
                                         .map(({ value }) => value);
-            // Every other locale's names are fetched again on each load, never reused: a save
-            // copies the patron titles from them, so a map cached before someone else changed a
-            // title would put the old one back. Until they arrive, none counts as loaded.
-            if (false === TranslationData.has(requestPath)) {
-                TranslationData.set(requestPath, new Map());
-            }
-            otherLocalizations.forEach(localization => TranslationData.get(requestPath).delete(localization));
+            // Every other locale's names are fetched again (the cache was cleared above).
             // Each locale's result is kept on its own: one that fails stays unloaded, and blocks
             // a save only while it is kept (diocesanSaveReady), without losing the others.
             translationsLoaded = mapWithConcurrency(

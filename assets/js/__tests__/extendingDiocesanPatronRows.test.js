@@ -426,6 +426,10 @@ describe('extending.js — saving a diocese with patron rows, the edge cases (is
 });
 
 describe('extending.js — loads and saves of a diocese in more than one locale (issue #702)', () => {
+    afterEach(() => {
+        served.enUS = () => EN_US;
+    });
+
     const chooseDiocese = async name => {
         const input = document.getElementById('diocesanCalendarDioceseName');
         input.value = name;
@@ -552,6 +556,27 @@ describe('extending.js — loads and saves of a diocese in more than one locale 
         const { body } = await save();
         expect(body.i18n.en_US.StsPeterPaulAp).toBe(PETER_EN_NEW);
         served.enUS = () => EN_US;
+    });
+
+    it('does not reuse the names of a locale removed and added back since they were loaded', async () => {
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(DIOCESE_NAME);
+        // A load with en_US removed; meanwhile someone changes its title.
+        keepLocale('en_US', false);
+        await chooseLocale('it_IT');
+        served.enUS = () => ({ ...EN_US, StsPeterPaulAp: 'Changed elsewhere' });
+        keepLocale('en_US', true);
+
+        toastr.error.mockClear();
+        const writesBefore = writes.length;
+        await save();
+        expect(writes).toHaveLength(writesBefore);
+        expect(toastr.error).toHaveBeenLastCalledWith(Messages['Calendar not loaded in this language'], 'Error');
+
+        // A load with en_US kept fetches its current names, and the save carries them.
+        await chooseLocale('it_IT');
+        const { body } = await save();
+        expect(body.i18n.en_US.StsPeterPaulAp).toBe('Changed elsewhere');
     });
 
     describe('with a third locale', () => {
