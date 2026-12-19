@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 01:38+0000\n"
+"POT-Creation-Date: 2026-12-19 02:42+0000\n"
 "PO-Revision-Date: 2026-12-19 02:42+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Latin <https://translate.johnromanodorazio.com/projects/"
@@ -1415,17 +1415,14 @@ msgid "Notifications"
 msgstr "Notitiae"
 
 #: layout/header.php:79 includes/change-request-i18n.php:19
-#: admin-permissions.php:145 admin-permissions.php:204
-#: admin-permissions.php:211 admin-permissions.php:218
-#: admin-permissions.php:225 admin-permissions.php:388
-#: admin-permissions.php:471 admin-tests.php:342 permission-requests.php:68
-#: permission-requests.php:215 admin-applications.php:136
-#: admin-applications.php:145 admin-applications.php:154
-#: admin-applications.php:163 admin-applications.php:228 admin-users.php:70
-#: admin-users.php:85 admin-users.php:151 admin-changes.php:156
-#: admin-changes.php:165 admin-changes.php:174 admin-changes.php:183
-#: change-requests.php:75 developer-dashboard.php:94 temporale.php:59
-#: temporale.php:147
+#: includes/admin-status-board.php:77 admin-permissions.php:145
+#: admin-permissions.php:204 admin-permissions.php:211
+#: admin-permissions.php:218 admin-permissions.php:225
+#: admin-permissions.php:388 admin-permissions.php:471 admin-tests.php:342
+#: permission-requests.php:68 permission-requests.php:215
+#: admin-applications.php:116 admin-users.php:70 admin-users.php:85
+#: admin-users.php:151 change-requests.php:75 developer-dashboard.php:94
+#: temporale.php:59 temporale.php:147
 msgid "Loading..."
 msgstr "Onus..."
 
@@ -1631,7 +1628,7 @@ msgstr "Memento mei"
 #: includes/login-modal.php:55 includes/messages.php:174 admin-decrees.php:602
 #: admin-decrees.php:629 admin-permissions.php:341 admin-permissions.php:367
 #: admin-tests.php:269 admin-tests.php:296 admin-tests.php:323
-#: admin-applications.php:207 admin-users.php:112 admin-changes.php:233
+#: admin-applications.php:95 admin-users.php:112 admin-changes.php:121
 #: developer-dashboard.php:160 developer-dashboard.php:209
 #: developer-dashboard.php:272 sanctorale.php:169 sanctorale.php:322
 msgid "Cancel"
@@ -2614,7 +2611,7 @@ msgid "Not yet created"
 msgstr "Nondum creatum."
 
 #. translators: screen reader text of the filled status dot of a calendar that exists
-#: includes/messages.php:445 admin-applications.php:242
+#: includes/messages.php:445 admin-applications.php:130
 #: developer-dashboard.php:305
 msgid "Created"
 msgstr "Creatum"
@@ -2762,8 +2759,8 @@ msgstr "Administra probationes accuratas liturgicas"
 #: includes/change-request-i18n.php:20 admin-decrees.php:157
 #: admin-decrees.php:621 admin-permissions.php:240 admin-permissions.php:272
 #: admin-permissions.php:294 admin-permissions.php:359 admin-tests.php:141
-#: admin-tests.php:288 admin-tests.php:315 admin-applications.php:184
-#: admin-users.php:104 admin-locales.php:93 admin-changes.php:210
+#: admin-tests.php:288 admin-tests.php:315 admin-applications.php:72
+#: admin-users.php:104 admin-locales.php:93 admin-changes.php:98
 #: change-requests.php:97 change-requests.php:104 developer-dashboard.php:110
 #: developer-dashboard.php:180 developer-dashboard.php:265 temporale.php:163
 #: temporale.php:186 sanctorale.php:160
@@ -2771,13 +2768,13 @@ msgid "Close"
 msgstr "Claude"
 
 #: includes/change-request-i18n.php:22 admin-permissions.php:410
-#: admin-permissions.php:498 admin-tests.php:123 admin-applications.php:244
+#: admin-permissions.php:498 admin-tests.php:123 admin-applications.php:132
 #: temporale.php:140
 msgid "Actions"
 msgstr "Actiones"
 
 #: includes/change-request-i18n.php:23 admin-permissions.php:502
-#: permission-requests.php:243 admin-applications.php:243 admin-locales.php:77
+#: permission-requests.php:243 admin-applications.php:131 admin-locales.php:77
 msgid "Status"
 msgstr "Status"
 
@@ -2794,7 +2791,7 @@ msgid "Files"
 msgstr "Fasciculi"
 
 #: includes/change-request-i18n.php:29 includes/change-request-i18n.php:35
-#: permission-requests.php:246 admin-changes.php:77 admin-changes.php:121
+#: permission-requests.php:246 admin-changes.php:71
 msgid "Submitted"
 msgstr "Submissum"
 
@@ -2812,22 +2809,19 @@ msgstr "Mutationes propositae"
 
 #: includes/change-request-i18n.php:36 admin-permissions.php:178
 #: admin-permissions.php:510 permission-requests.php:317
-#: admin-applications.php:68 admin-applications.php:108
-#: admin-applications.php:251 admin-changes.php:88 admin-changes.php:128
+#: admin-applications.php:52 admin-applications.php:139 admin-changes.php:72
 #: developer-dashboard.php:330
 msgid "Approved"
 msgstr "Probatae"
 
 #: includes/change-request-i18n.php:37 admin-permissions.php:185
 #: admin-permissions.php:511 permission-requests.php:318
-#: admin-applications.php:79 admin-applications.php:114
-#: admin-applications.php:252 admin-changes.php:99 admin-changes.php:134
+#: admin-applications.php:53 admin-applications.php:140 admin-changes.php:73
 #: developer-dashboard.php:331
 msgid "Rejected"
 msgstr "Reiectae"
 
-#: includes/change-request-i18n.php:38 admin-changes.php:110
-#: admin-changes.php:140
+#: includes/change-request-i18n.php:38 admin-changes.php:74
 msgid "Withdrawn"
 msgstr "Retractum"
 
@@ -2953,10 +2947,16 @@ msgstr ""
 "administras."
 
 #: includes/admin-changes-card.php:33 admin-permissions.php:499
-#: admin-applications.php:245 admin-dashboard.php:136 admin-dashboard.php:209
-#: admin-changes.php:253
+#: admin-applications.php:133 admin-dashboard.php:136 admin-dashboard.php:209
+#: admin-changes.php:141
 msgid "Review"
 msgstr "Recensere"
+
+#: includes/admin-status-board.php:63 admin-permissions.php:131
+#: admin-permissions.php:160 admin-tests.php:89 admin-users.php:56
+#: admin-locales.php:68 admin-statistics.php:63 change-requests.php:70
+msgid "Refresh"
+msgstr "Refice"
 
 #: admin-decrees.php:59
 msgid "Create, edit and delete decrees of the Dicastery for Divine Worship."
@@ -3049,7 +3049,7 @@ msgstr "Protocol"
 msgid "Since year"
 msgstr "Ab anno"
 
-#: admin-decrees.php:258 admin-tests.php:214 admin-applications.php:240
+#: admin-decrees.php:258 admin-tests.php:214 admin-applications.php:128
 #: developer-dashboard.php:124
 msgid "Description"
 msgstr "Descriptio"
@@ -3430,7 +3430,7 @@ msgid "Filters"
 msgstr "Filtra"
 
 #: admin-permissions.php:70 admin-permissions.php:481
-#: admin-applications.php:238 admin-users.php:213 admin-users.php:290
+#: admin-applications.php:126 admin-users.php:213 admin-users.php:290
 msgid "User"
 msgstr "Usor"
 
@@ -3519,12 +3519,6 @@ msgstr "Purge Filtra"
 msgid "Grant Permission"
 msgstr "Permissum Concede"
 
-#: admin-permissions.php:131 admin-permissions.php:160 admin-tests.php:89
-#: admin-applications.php:125 admin-users.php:56 admin-locales.php:68
-#: admin-changes.php:145 admin-statistics.php:63 change-requests.php:70
-msgid "Refresh"
-msgstr "Refice"
-
 #: admin-permissions.php:139
 msgid "Permission Tuples"
 msgstr "Coniunctiones permissionum"
@@ -3535,16 +3529,14 @@ msgid "Access Requests"
 msgstr "Accessus Postulationes"
 
 #: admin-permissions.php:171 admin-permissions.php:509
-#: permission-requests.php:316 admin-applications.php:57
-#: admin-applications.php:101 admin-applications.php:250
-#: developer-dashboard.php:329
+#: permission-requests.php:316 admin-applications.php:51
+#: admin-applications.php:138 developer-dashboard.php:329
 msgid "Pending"
 msgstr "Pendentes"
 
 #: admin-permissions.php:192 admin-permissions.php:512
-#: permission-requests.php:319 admin-applications.php:90
-#: admin-applications.php:120 admin-applications.php:253
-#: developer-dashboard.php:332
+#: permission-requests.php:319 admin-applications.php:54
+#: admin-applications.php:141 developer-dashboard.php:332
 msgid "Revoked"
 msgstr "Revocatae"
 
@@ -3552,34 +3544,34 @@ msgstr "Revocatae"
 msgid "Review Access Request"
 msgstr "Recensere Accessum Postulationem"
 
-#: admin-permissions.php:249 admin-applications.php:193
+#: admin-permissions.php:249 admin-applications.php:81
 msgid "Notes"
 msgstr "Notae"
 
 #: admin-permissions.php:250 permission-requests.php:156
-#: admin-applications.php:194 admin-changes.php:220
+#: admin-applications.php:82 admin-changes.php:108
 msgid "optional"
 msgstr "optional"
 
-#: admin-permissions.php:255 admin-applications.php:199
+#: admin-permissions.php:255 admin-applications.php:87
 msgid "Add notes about your decision..."
 msgstr "Adde notas de tua decisione..."
 
-#: admin-permissions.php:263 admin-applications.php:216 admin-changes.php:239
+#: admin-permissions.php:263 admin-applications.php:104 admin-changes.php:127
 msgid "Approve"
 msgstr "Proba"
 
-#: admin-permissions.php:266 admin-applications.php:210 admin-changes.php:236
+#: admin-permissions.php:266 admin-applications.php:98 admin-changes.php:124
 msgid "Reject"
 msgstr "Reice"
 
 #: admin-permissions.php:269 admin-permissions.php:411
-#: admin-applications.php:213 developer-dashboard.php:297
+#: admin-applications.php:101 developer-dashboard.php:297
 msgid "Revoke"
 msgstr "Revoca"
 
-#: admin-permissions.php:281 admin-applications.php:172 admin-users.php:92
-#: admin-changes.php:192 change-requests.php:82
+#: admin-permissions.php:281 admin-applications.php:60 admin-users.php:92
+#: admin-changes.php:80 change-requests.php:82
 msgid "Back to Dashboard"
 msgstr "Redi ad Tabulam Principalem"
 
@@ -3777,7 +3769,7 @@ msgstr "Nullae petitiones accessus pendentes. Omnia praevisa!"
 msgid "Failed to load access requests. Please try again later."
 msgstr "Defectum adhibere petitiones accessus. Quaeso iterum conare postea."
 
-#: admin-permissions.php:475 admin-applications.php:232 admin-changes.php:259
+#: admin-permissions.php:475 admin-applications.php:120 admin-changes.php:147
 #: change-requests.php:118
 msgid "Processing..."
 msgstr "Processus..."
@@ -3794,7 +3786,7 @@ msgstr "Accessus postulatio reiecta."
 msgid "Access revoked successfully."
 msgstr "Accessus feliciter revocatus."
 
-#: admin-permissions.php:479 admin-applications.php:236
+#: admin-permissions.php:479 admin-applications.php:124
 msgid "Failed to process request. Please try again."
 msgstr "Defectum processus petitionis. Quaeso iterum conare."
 
@@ -3820,12 +3812,12 @@ msgstr "Credentia"
 msgid "Date"
 msgstr "Dies"
 
-#: admin-permissions.php:500 admin-applications.php:247
+#: admin-permissions.php:500 admin-applications.php:135
 msgid "Reviewed At"
 msgstr "Recensitum Ad"
 
 #: admin-permissions.php:501 permission-requests.php:245
-#: admin-applications.php:248
+#: admin-applications.php:136
 msgid "Review Notes"
 msgstr "Recensere Notas"
 
@@ -4213,57 +4205,57 @@ msgstr "Recensitum"
 msgid "Application Management"
 msgstr "Administratio Applicationis"
 
-#: admin-applications.php:182
+#: admin-applications.php:70
 msgid "Review Application"
 msgstr "Recensere Applicationem"
 
-#: admin-applications.php:229
+#: admin-applications.php:117
 msgid "No applications found."
 msgstr "Nullae applicationes inventae sunt."
 
-#: admin-applications.php:230
+#: admin-applications.php:118
 msgid "No pending applications. All caught up!"
 msgstr "Nullae applicationes pendentes. Omnia comprehensa!"
 
-#: admin-applications.php:231
+#: admin-applications.php:119
 msgid "Failed to load applications. Please try again later."
 msgstr "Applicationes onerare non potuit. Quaeso iterum conare."
 
-#: admin-applications.php:233
+#: admin-applications.php:121
 msgid "Application approved successfully."
 msgstr "Applicatione prospere approbata."
 
-#: admin-applications.php:234
+#: admin-applications.php:122
 msgid "Application rejected."
 msgstr "Applicatio reiecta."
 
-#: admin-applications.php:235
+#: admin-applications.php:123
 msgid "Application revoked."
 msgstr "Applicatio remota."
 
-#: admin-applications.php:239 admin-statistics.php:108
+#: admin-applications.php:127 admin-statistics.php:108
 #: developer-dashboard.php:291
 msgid "Application"
 msgstr "Applicatio"
 
-#: admin-applications.php:241 developer-dashboard.php:325
+#: admin-applications.php:129 developer-dashboard.php:325
 msgid "Website"
 msgstr "Situs interretialis"
 
-#: admin-applications.php:246
+#: admin-applications.php:134
 msgid "Reviewed By"
 msgstr "Recensitum a"
 
-#: admin-applications.php:255
+#: admin-applications.php:143
 msgid "Requested Scope"
 msgstr "Ambitus petitus"
 
-#: admin-applications.php:256 developer-dashboard.php:141
+#: admin-applications.php:144 developer-dashboard.php:141
 #: developer-dashboard.php:194 developer-dashboard.php:342
 msgid "Read-only"
 msgstr "Sola lectio"
 
-#: admin-applications.php:257 developer-dashboard.php:148
+#: admin-applications.php:145 developer-dashboard.php:148
 #: developer-dashboard.php:343
 msgid "Read & Write"
 msgstr "Lectio et scriptura"
@@ -4329,7 +4321,7 @@ msgstr "Recognosce et proba postulationes accessus ad res quas administras"
 msgid "Your Contributions"
 msgstr "Contributiones tuae"
 
-#: admin-dashboard.php:230 admin-changes.php:195 change-requests.php:37
+#: admin-dashboard.php:230 admin-changes.php:83 change-requests.php:37
 #: change-requests.php:50 change-requests.php:66
 msgid "Your Change Requests"
 msgstr "Petitiones mutationis tuae"
@@ -4547,60 +4539,60 @@ msgstr ""
 "administras. Adprobatio petitionis mutationis sola est custodia humana "
 "antequam divulgatur; idcirco lege quid proponat antequam decidas."
 
-#: admin-changes.php:206
+#: admin-changes.php:94
 msgid "Review Change Request"
 msgstr "Recense petitionem mutationis"
 
-#: admin-changes.php:219
+#: admin-changes.php:107
 msgid "Reason for rejection"
 msgstr "Ratio reiectionis"
 
-#: admin-changes.php:225
+#: admin-changes.php:113
 msgid "The submitter will be shown this reason."
 msgstr "Auctori haec ratio ostendetur."
 
-#: admin-changes.php:251
+#: admin-changes.php:139
 msgid "Submitted by"
 msgstr "Propositum ab"
 
-#: admin-changes.php:252
+#: admin-changes.php:140
 msgid "Outcome"
 msgstr "Eventus"
 
-#: admin-changes.php:254
+#: admin-changes.php:142
 msgid "Reviewer decision"
 msgstr "Decisio recognitoris"
 
-#: admin-changes.php:255
+#: admin-changes.php:143
 msgid "Reason"
 msgstr "Ratio"
 
-#: admin-changes.php:256
+#: admin-changes.php:144
 msgid "No change requests are waiting for review. All caught up!"
 msgstr ""
 "Nullae petitiones mutationis exspectant recensionem. Omnia adaequata sunt!"
 
-#: admin-changes.php:257
+#: admin-changes.php:145
 msgid "No change requests found."
 msgstr "Nullae petitiones mutationis inventae sunt."
 
-#: admin-changes.php:258
+#: admin-changes.php:146
 msgid "Failed to load change requests. Please try again later."
 msgstr "Mutationes petitiones non oneratae sunt. Quaeso conare postea."
 
-#: admin-changes.php:260
+#: admin-changes.php:148
 msgid "Change request approved."
 msgstr "Mutatio petita probata est."
 
-#: admin-changes.php:261
+#: admin-changes.php:149
 msgid "Change request rejected."
 msgstr "Mutatio petita rejecta est."
 
-#: admin-changes.php:262
+#: admin-changes.php:150
 msgid "Failed to process this change request. Please try again."
 msgstr "Haec mutatio petita non processa est. Quaeso conare iterum."
 
-#: admin-changes.php:263
+#: admin-changes.php:151
 msgid ""
 "This change request was already decided by someone else. Reloading the list."
 msgstr "Haec mutatio petita ab alio iam decisa est. Index rursus instauratur."
