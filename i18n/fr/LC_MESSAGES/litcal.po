@@ -12,7 +12,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-19 23:01+0000\n"
-"PO-Revision-Date: 2026-12-19 19:54+0000\n"
+"PO-Revision-Date: 2026-12-20 17:10+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: French <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/fr/>\n"
@@ -2351,10 +2351,8 @@ msgstr "Paramètres du calendrier national"
 
 #. translators: heading of the list of the celebrations a diocese keeps as its patrons
 #: includes/messages.php:292
-#, fuzzy
-#| msgid "New celebration"
 msgid "Patronal celebrations"
-msgstr "Nouvelle célébration"
+msgstr "Célébrations du saint patron"
 
 #. translators: help under the list of a diocese's patronal celebrations, which the editor cannot change yet
 #: includes/messages.php:294
@@ -2363,6 +2361,9 @@ msgid ""
 "grade shown. They cannot be changed here yet: saving the calendar keeps them "
 "as they are."
 msgstr ""
+"Le diocèse conserve ces célébrations du calendrier en tant que patrons, au "
+"niveau indiqué. Elles ne peuvent pas être modifiées ici pour l’instant : en "
+"enregistrant le calendrier, vous les gardez telles qu’elles sont."
 
 #. translators: error when saving a diocesan calendar whose data could not be loaded in all its languages
 #: includes/messages.php:296
@@ -2370,6 +2371,8 @@ msgid ""
 "The calendar could not be loaded in all its languages, so it cannot be "
 "saved. Choose the language again, or reload the page."
 msgstr ""
+"Le calendrier n’a pas été chargé dans toutes ses langues, donc il ne peut "
+"pas être enregistré. Choisissez à nouveau la langue, ou rechargez la page."
 
 #. translators: heading for diocesan overrides section
 #: includes/messages.php:300
