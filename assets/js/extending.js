@@ -4515,14 +4515,16 @@ const cancelDiocesanLoads = () => {
  * the selected locale, and every other locale it had when it loaded, and still has, has its
  * translations loaded. The API replaces each locale's file of names with the save's, so a locale
  * whose names failed to load would be saved empty. A locale added since the load has no names to
- * lose, and a locale being removed keeps none, so neither is asked for.
+ * lose, and a locale being removed keeps none, so neither is asked for. Nor is it ready while a
+ * load is running: until it answers, the forms still hold the earlier load, and the overlay stops
+ * the mouse but not the keyboard.
  *
  * @param {string} currentLocale - The selected locale.
  * @param {string[]} savedLocales - The locales the save keeps.
  * @returns {boolean}
  */
 const diocesanSaveReady = (currentLocale, savedLocales) => {
-    if (DiocesanLoadedLocale !== currentLocale) {
+    if (DiocesanLoadPending || DiocesanLoadedLocale !== currentLocale) {
         return false;
     }
     const loadedLocales = Array.isArray(CalendarData.metadata?.locales) ? CalendarData.metadata.locales : [];

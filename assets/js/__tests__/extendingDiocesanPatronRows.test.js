@@ -566,6 +566,25 @@ describe('extending.js — loads and saves of a diocese in more than one locale 
         expect(body.i18n.it_IT.DedicationCathedralRome).toBe('Dedicazione della Cattedrale');
     });
 
+    it('refuses to save while a reload in the same locale is still running', async () => {
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(DIOCESE_NAME);
+        toastr.error.mockClear();
+        const writesBefore = writes.length;
+
+        served.holdNextCalendarGet = true;
+        await chooseLocale('it_IT');
+        // The overlay stops the mouse, not the keyboard: a save can still be asked for.
+        await save();
+        expect(writes).toHaveLength(writesBefore);
+        expect(toastr.error).toHaveBeenLastCalledWith(Messages['Calendar not loaded in this language'], 'Error');
+
+        served.release();
+        await settle();
+        expect((await save()).method).toBe('PATCH');
+        expect(writes).toHaveLength(writesBefore + 1);
+    });
+
     it('loads the names of a locale added since the calendar was first loaded, when switching locale', async () => {
         await chooseDiocese('Nowhere');
         await chooseDiocese(DIOCESE_NAME);
