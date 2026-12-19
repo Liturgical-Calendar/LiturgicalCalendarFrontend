@@ -98,10 +98,13 @@ const drawChart = (monthly) => {
 // A narrow chart is drawn at the container's own width, so redraw it when that width changes
 // (a phone turned sideways, a resized window). Redrawing a wide chart too is cheap, and keeps this
 // file from importing anything the renderer of an earlier release did not export.
-new ResizeObserver(() => {
-    if (chart.clientWidth === chartWidth || chartData.length === 0) return;
-    drawChart(chartData);
-}).observe(chart);
+// A browser without ResizeObserver keeps the chart drawn at load, and still gets every figure.
+if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(() => {
+        if (chart.clientWidth === chartWidth || chartData.length === 0) return;
+        drawChart(chartData);
+    }).observe(chart);
+}
 
 const load = async () => {
     try {
