@@ -1,5 +1,13 @@
 import { withClientKey } from './apiKey.js';
-import { escapeHtml, renderFigures, renderLegend, renderMonthlyChart, renderMonthRows, renderYearRows, yearlyTotals } from './statistics-render.js';
+import {
+    escapeHtml,
+    renderFigures,
+    renderLegend,
+    renderMonthlyChart,
+    renderMonthRows,
+    renderYearRows,
+    yearlyTotals,
+} from './statistics-render.js';
 
 const { i18n } = window.StatisticsConfig;
 
@@ -76,6 +84,28 @@ document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') hideTooltip();
 });
 
+let chartData = [];
+let chartWidth = 0;
+
+/** Draws the chart for the container's current width (0 while hidden, which draws the wide chart). */
+const drawChart = (monthly) => {
+    chartData = monthly;
+    chartWidth = chart.clientWidth;
+    hideTooltip();
+    chart.innerHTML = renderMonthlyChart(monthly, i18n, chartWidth || undefined);
+};
+
+// A narrow chart is drawn at the container's own width, so redraw it when that width changes
+// (a phone turned sideways, a resized window). Redrawing a wide chart too is cheap, and keeps this
+// file from importing anything the renderer of an earlier release did not export.
+// A browser without ResizeObserver keeps the chart drawn at load, and still gets every figure.
+if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(() => {
+        if (chart.clientWidth === chartWidth || chartData.length === 0) return;
+        drawChart(chartData);
+    }).observe(chart);
+}
+
 const load = async () => {
     try {
         const response = await fetch(withClientKey(`${BaseUrl}/statistics`), {
@@ -92,7 +122,7 @@ const load = async () => {
         figures.innerHTML = renderFigures(summary, i18n);
         legend.innerHTML = monthly.length > 0 ? renderLegend(i18n) : '';
         showHistory(monthly.length > 0);
-        chart.innerHTML = renderMonthlyChart(monthly, i18n);
+        drawChart(monthly);
         years.innerHTML = renderYearRows(yearlyTotals(monthly), i18n);
         months.innerHTML = renderMonthRows(monthly, i18n);
     } catch (e) {

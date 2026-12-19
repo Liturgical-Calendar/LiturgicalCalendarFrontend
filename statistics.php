@@ -30,6 +30,8 @@ $statisticsConfig = [
     'nothingCounted'      => _('Nothing has been counted yet.'),
     /** translators: note under the requests figure. %1$s = a month and year, e.g. "January 2027" */
     'since'               => _('Counting since %1$s'),
+    /** translators: note under the chart on a narrow screen. %1$s = a number of months */
+    'recentMonths'        => _('The chart shows the last %1$s months. Every month is in the table below.'),
     /** translators: shown when the statistics could not be loaded */
     'notAvailable'        => _('Statistics are not available right now.'),
 ];
