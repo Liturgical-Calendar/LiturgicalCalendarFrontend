@@ -1,0 +1,765 @@
+/**
+ * Regression test for issue #702: a diocese with `makePatron` rows, loaded in the diocesan
+ * editor and saved, must come back exactly as it was.
+ *
+ * Before the fix the editor put every row in its dated forms. A patron row has no date and,
+ * unless the diocese gives the celebration a title of its own, no name: its name field showed
+ * "undefined", and the save sent that as the diocese's title for the celebration. A grade the
+ * forms have no section for (Rome's Lateran, a Feast of the Lord) stopped the load midway.
+ *
+ * The real module is loaded in jsdom against a fixture with the ids extending.php renders, as in
+ * extendingDiocesanDisposition.test.js. The diocese has two locales, so the save also has to carry
+ * the patron titles of the locale that is not on screen.
+ */
+
+import { describe, it, expect, vi, beforeAll, afterEach, onTestFinished } from 'vitest';
+
+vi.hoisted(() => {
+    globalThis.EventsUrl       = 'http://localhost:8000/events';
+    globalThis.MissalsUrl      = 'http://localhost:8000/missals';
+    globalThis.RegionalDataUrl = 'http://localhost:8000/data';
+    globalThis.LiturgicalEventCollection = [
+        { event_key: 'StMartinPope', grade: 3, name: 'Saint Martin I, Pope and Martyr' }
+    ];
+});
+
+const DIOCESE_NAME = 'Diocesi di Roma';
+const DIOCESE_ID   = 'romamo_it';
+
+/** A second diocese, whose en_US translations the stubbed API fails to serve. */
+const OTHER_NAME = 'Diocesi di Prova';
+const OTHER_ID   = 'provaa_it';
+
+const MONTHS = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
+
+/** A row of a carousel form, with the classes the PHP FormControls renders. */
+const ROW = `
+    <div class="row">
+        <div class="form-group"><input type="text" class="litEvent litEventName" data-valuewas=""></div>
+        <input type="number" class="litEvent litEventDay" min="1" max="31" value="1">
+        <select class="litEvent litEventMonth">${MONTHS}</select>
+        <select class="litEvent litEventCommon" multiple></select>
+        <select class="litEvent litEventColor" multiple></select>
+        <input type="number" class="litEvent litEventSinceYear" min="1582" max="9999" value="1970">
+        <input type="number" class="litEvent litEventUntilYear" min="1970" max="9999">
+    </div>`;
+
+const CAROUSEL_ITEM = id => `<div class="carousel-item" id="${id}"><div class="card-body"><form>${ROW}${ROW}${ROW}</form></div></div>`;
+
+const FIXTURE_HTML = `
+    <div id="overlay" class="hidden"></div>
+    <select id="diocesanCalendarNationalDependency"><option value="IT" selected>Italy</option></select>
+    <input type="text" id="diocesanCalendarDioceseName" list="DiocesesList" value="">
+    <datalist id="DiocesesList"><option value="${DIOCESE_NAME}" data-value="${DIOCESE_ID}"></option><option value="${OTHER_NAME}" data-value="${OTHER_ID}"></option></datalist>
+
+    <ul id="diocesanCalendarDefinitionCardLinks" class="diocesan-disabled"><li></li><li></li><li></li><li></li><li></li><li></li></ul>
+    <div id="carouselExampleIndicators" class="carousel diocesan-disabled">
+        ${CAROUSEL_ITEM('carouselItemSolemnities')}${CAROUSEL_ITEM('carouselItemFeasts')}
+        ${CAROUSEL_ITEM('carouselItemMemorials')}${CAROUSEL_ITEM('carouselItemOptionalMemorials')}
+    </div>
+    <div id="diocesanPatronCelebrations" class="container my-4" hidden></div>
+    <div id="diocesanOverridesContainer" class="diocesan-disabled"></div>
+
+    <input type="text" id="diocesanCalendarGroup" value="">
+    <select class="form-select currentLocalizationChoices" id="currentLocalizationDiocesan">
+        <option value="it_IT" selected>Italian (Italy)</option>
+    </select>
+    <select class="calendarLocales" id="diocesanCalendarLocales" multiple>
+        <option value="it_IT" selected>Italian (Italy)</option>
+        <option value="en_US" selected>English (United States)</option>
+        <option value="de_DE">German (Germany)</option>
+    </select>
+    <select id="diocesanCalendarTimezone"><option value="Europe/Rome" selected>Europe/Rome</option></select>
+    <form id="diocesanOverridesForm">
+        <select id="diocesanCalendarOverrideEpiphany"><option value="" selected></option></select>
+        <select id="diocesanCalendarOverrideAscension"><option value="" selected></option></select>
+        <select id="diocesanCalendarOverrideCorpusChristi"><option value="" selected></option></select>
+    </form>
+    <button type="button" id="saveDiocesanCalendar_btn" disabled>Save</button>
+    <button type="button" id="removeExistingDiocesanDataBtn" disabled>Remove</button>
+`;
+
+const PETER_IT = 'Santi Pietro e Paolo, patroni di Roma';
+const PETER_EN = 'Saints Peter and Paul, patrons of Rome';
+
+/** The rows as the API serves them in it_IT: a name is merged in only where it_IT has one. */
+const servedRows = () => [
+    {
+        liturgical_event: { event_key: 'DedicationCathedralRome', name: 'Dedicazione della Cattedrale', day: 9, month: 11, grade: 6, color: ['white'], common: ['Proper'] },
+        metadata:         { form_rownum: 0, since_year: 1970 }
+    },
+    {
+        liturgical_event: { event_key: 'StsFabianSebastian', name: 'Santi Fabiano e Sebastiano', day: 20, month: 1, grade: 3, color: ['red'], common: ['Proper'] },
+        metadata:         { form_rownum: 0, since_year: 1970 }
+    },
+    {
+        liturgical_event: { event_key: 'StMartinPope', grade: 3 },
+        metadata:         { action: 'makePatron', form_rownum: 2, since_year: 1973, until_year: 2023 }
+    },
+    {
+        liturgical_event: { event_key: 'StsPeterPaulAp', grade: 6, name: PETER_IT },
+        metadata:         { action: 'makePatron', form_rownum: 1, since_year: 1970 }
+    },
+    {
+        liturgical_event: { event_key: 'DedicationLateran', grade: 5 },
+        metadata:         { action: 'makePatron', form_rownum: 3, since_year: 1970 }
+    },
+    // After the Feast of the Lord, which used to stop the load before this row.
+    {
+        liturgical_event: { event_key: 'StsMarcellinusPeter', name: 'Santi Marcellino e Pietro', day: 2, month: 6, grade: 2, color: ['red'], common: ['Proper'] },
+        metadata:         { form_rownum: 0, since_year: 1970 }
+    }
+];
+
+/** The en_US translation file, as `/data/diocese/romamo_it/en_US` serves it. */
+const EN_US = {
+    DedicationCathedralRome: 'Dedication of the Cathedral',
+    StsFabianSebastian:      'Saints Fabian and Sebastian',
+    StsMarcellinusPeter:     'Saints Marcellinus and Peter',
+    StsPeterPaulAp:          PETER_EN
+};
+
+/** The bodies of the writes the save sent. */
+let writes;
+
+/**
+ * What the stubbed API serves for the diocese: its rows, its en_US file, its locales, whether the
+ * next calendar GET fails, whether the next one waits for `release()` (and then serves rows with
+ * other names), whether the next one answers 404 (deleted elsewhere), and whether the next write fails.
+ */
+const served = {
+    rows: servedRows, enUS: () => EN_US, locales: ['it_IT', 'en_US'],
+    failNextCalendarGet: false, holdNextCalendarGet: false, holdNextEnUS: false, release: null, failNextWrite: false,
+    otherEnUSFails: true, deDEFails: false, goneNextCalendarGet: false
+};
+
+/** The en_US title the held, older translations response gives Saints Peter and Paul. */
+const STALE_PETER_EN = 'Old title, from the older translations';
+
+/** The name the held, older response gives the cathedral's dedication. */
+const STALE_NAME = 'Old name, from the older load';
+
+function installGlobals() {
+    document.body.innerHTML = FIXTURE_HTML;
+    globalThis.LitCalMetadata = {
+        diocesan_calendars:      [
+            { calendar_id: DIOCESE_ID, diocese: DIOCESE_NAME, nation: 'IT', locales: ['it_IT', 'en_US'], timezone: 'Europe/Rome' },
+            { calendar_id: OTHER_ID, diocese: OTHER_NAME, nation: 'IT', locales: ['it_IT', 'en_US'], timezone: 'Europe/Rome' }
+        ],
+        diocesan_calendars_keys: [DIOCESE_ID, OTHER_ID],
+        national_calendars:      [{ calendar_id: 'IT', dioceses: [DIOCESE_ID, OTHER_ID], locales: ['it_IT'] }],
+        national_calendars_keys: ['IT'],
+        wider_regions:           [],
+        wider_regions_keys:      []
+    };
+    globalThis.Messages = {
+        LOCALE:                        'en_US',
+        LOCALE_WITH_REGION:            'en_US',
+        AvailableLocales:              { en: 'English', it: 'Italian' },
+        AvailableLocalesWithRegion:    { it_IT: 'Italian (Italy)', en_US: 'English (United States)' },
+        CountriesWithCatholicDioceses: { IT: 'Italy' },
+        DiocesesList:                  [{ country_iso: 'IT', dioceses: [
+            { diocese_id: DIOCESE_ID, diocese_name: DIOCESE_NAME, province: 'Roma' },
+            { diocese_id: OTHER_ID, diocese_name: OTHER_NAME, province: 'Roma' }
+        ] }],
+        Success:                       'Success',
+        Error:                         'Error',
+        'Pending Review':              'Pending review',
+        'Patronal celebrations':       'Patronal celebrations',
+        'Patronal celebrations help':  'Kept as they are.',
+        Name:                          'Name',
+        Grade:                         'Grade',
+        Since:                         'Since',
+        Until:                         'Until',
+        GradeNames:                    { 3: 'Memorial', 5: 'FEAST OF THE LORD', 6: 'SOLEMNITY' },
+        writeSubmitted:                'Submitted for review as batch %s.',
+        writeApproved:                 'Approved as batch %s, queued for publication.',
+        writeSuperseded:               'Folded in: %s',
+        writeUnknown:                  'Unrecognized outcome (%s).',
+        'Calendar not loaded in this language': 'The calendar could not be loaded in this language.'
+    };
+    globalThis.toastr = { options: {}, success: vi.fn(), info: vi.fn(), warning: vi.fn(() => ({ attr: vi.fn() })), error: vi.fn() };
+    globalThis.Auth = { isAuthenticated: () => true, refreshToken: vi.fn() };
+    globalThis.bootstrap = {
+        Carousel: class { static getInstance() { return { to() {} }; } },
+        Modal:    { getInstance: () => null, getOrCreateInstance: () => ({ show() {}, hide() {} }) }
+    };
+    globalThis.alert = vi.fn();
+    // bootstrap-multiselect is what selects the diocese's locales in #diocesanCalendarLocales,
+    // so the stand-in does that much: `deselectAll` and `select` change the options' selection.
+    const jqStub = target => {
+        const el = typeof target === 'string' ? document.querySelector(target) : target;
+        const chain = {
+            multiselect: (command, values) => {
+                if (el instanceof HTMLSelectElement && command === 'deselectAll') {
+                    [...el.options].forEach(option => { option.selected = false; });
+                }
+                if (el instanceof HTMLSelectElement && command === 'select') {
+                    const wanted = [values].flat();
+                    [...el.options].forEach(option => { option.selected ||= wanted.includes(option.value); });
+                }
+                return chain;
+            },
+            prop: () => chain,
+            val:  () => chain
+        };
+        return chain;
+    };
+    globalThis.$ = jqStub;
+    globalThis.jQuery = jqStub;
+
+    writes = [];
+    globalThis.fetch = vi.fn(serveRequest);
+}
+
+/** The stubbed API's answers, one function a route, so no single one grows complex. */
+const okJson = body => ({ ok: true, status: 200, statusText: 'OK', json: async () => body });
+const failed = (status, statusText, body = {}) => ({ ok: false, status, statusText, json: async () => body });
+
+/** Waits for the test to call `served.release()`. */
+const held = () => new Promise(resolve => { served.release = resolve; });
+
+const serveWrite = async request => {
+    writes.push({ method: request.method, body: JSON.parse(await request.text()) });
+    if (served.failNextWrite) {
+        served.failNextWrite = false;
+        return failed(500, 'Internal Server Error', { message: 'Write failed' });
+    }
+    // A PUT creates the calendar, and the page reads the new calendar's metadata from the answer.
+    const data = request.method === 'PUT'
+        ? { metadata: { diocese_id: DIOCESE_ID, diocese_name: DIOCESE_NAME, nation: 'IT', locales: [...served.locales], timezone: 'Europe/Rome' } }
+        : {};
+    return okJson({ success: 'updated', disposition: 'applied', data });
+};
+
+// A 500, which fetchWithRetry does not retry, so the failure is immediate.
+const serveOtherEnUS = () => (served.otherEnUSFails ? failed(500, 'Internal Server Error') : okJson({}));
+
+const serveOtherCalendar = () => okJson({
+    litcal:   [{ liturgical_event: { event_key: 'StMartinPope', grade: 3, name: 'San Martino, patrono' }, metadata: { action: 'makePatron', form_rownum: 0, since_year: 1970 } }],
+    metadata: { diocese_id: OTHER_ID, locales: ['it_IT', 'en_US'] }
+});
+
+const serveDeDE = () => (served.deDEFails ? failed(500, 'Internal Server Error') : okJson({}));
+
+const serveEnUS = async () => {
+    if (!served.holdNextEnUS) {
+        return okJson(served.enUS());
+    }
+    served.holdNextEnUS = false;
+    await held();
+    return okJson({ ...served.enUS(), StsPeterPaulAp: STALE_PETER_EN });
+};
+
+const serveCalendar = async request => {
+    if (served.goneNextCalendarGet) {
+        served.goneNextCalendarGet = false;
+        return { ...failed(404, 'Not Found'), url: request.url };
+    }
+    if (served.failNextCalendarGet) {
+        served.failNextCalendarGet = false;
+        return failed(503, 'Service Unavailable');
+    }
+    const metadata = { diocese_id: DIOCESE_ID, locales: [...served.locales] };
+    if (!served.holdNextCalendarGet) {
+        return okJson({ litcal: served.rows(), metadata });
+    }
+    served.holdNextCalendarGet = false;
+    await held();
+    const rows = served.rows().map(row => row.liturgical_event.event_key === 'DedicationCathedralRome'
+        ? { ...row, liturgical_event: { ...row.liturgical_event, name: STALE_NAME } }
+        : row);
+    return okJson({ litcal: rows, metadata });
+};
+
+/** The GET routes, by the end of the path; the first match answers. */
+const GET_ROUTES = [
+    [`/diocese/${OTHER_ID}/en_US`, serveOtherEnUS],
+    [`/diocese/${OTHER_ID}`, serveOtherCalendar],
+    [`/diocese/${DIOCESE_ID}/de_DE`, serveDeDE],
+    [`/diocese/${DIOCESE_ID}/en_US`, serveEnUS],
+    [`/diocese/${DIOCESE_ID}`, serveCalendar]
+];
+
+const serveRequest = async input => {
+    const request = input instanceof Request ? input : new Request(input);
+    if (request.method !== 'GET') {
+        return serveWrite(request);
+    }
+    const { pathname } = new URL(request.url);
+    const route = GET_ROUTES.find(([suffix]) => pathname.endsWith(suffix));
+    return route ? route[1](request) : okJson({});
+};
+
+const settle = async (turns = 6) => {
+    for (let i = 0; i < turns; i++) {
+        await new Promise(resolve => setTimeout(resolve, 0));
+    }
+};
+
+const loadDiocese = async () => {
+    const input = document.getElementById('diocesanCalendarDioceseName');
+    input.value = DIOCESE_NAME;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    await settle();
+};
+
+const save = async () => {
+    document.getElementById('saveDiocesanCalendar_btn').dispatchEvent(new Event('click', { bubbles: true }));
+    await settle();
+    return writes.at(-1);
+};
+
+// At file scope, so that each describe below can run alone (under a name or line filter).
+beforeAll(async () => {
+    window.history.replaceState({}, '', '/extending.php?choice=diocesan');
+    installGlobals();
+    await import('../extending.js');
+    await settle();
+    vi.clearAllMocks();
+    installGlobals();
+});
+
+describe('extending.js — a diocese with patron rows (issue #702)', () => {
+    beforeAll(async () => {
+        await loadDiocese();
+    });
+
+    it('loads every row without an error, past the Feast of the Lord', () => {
+        expect(toastr.error).not.toHaveBeenCalled();
+        expect(document.querySelector('.litEventName[data-valuewas="StsMarcellinusPeter"]')?.value).toBe('Santi Marcellino e Pietro');
+    });
+
+    it('puts only the dated rows in the forms, and no name field reads "undefined"', () => {
+        const keys = [...document.querySelectorAll('.carousel-item .litEventName')]
+            .map(el => el.dataset.valuewas).filter(Boolean);
+        expect(keys.sort()).toEqual(['DedicationCathedralRome', 'StsFabianSebastian', 'StsMarcellinusPeter']);
+        const names = [...document.querySelectorAll('input.litEventName, input[data-locale]')].map(el => el.value);
+        expect(names).not.toContain('undefined');
+    });
+
+    it('lists the patron rows read-only, with their names, grades and years', () => {
+        const list = document.getElementById('diocesanPatronCelebrations');
+        expect(list.hidden).toBe(false);
+        expect(list.querySelectorAll('input, select, textarea')).toHaveLength(0);
+        const cells = [...list.querySelectorAll('tbody tr')].map(tr => [...tr.cells].map(td => td.textContent));
+        expect(cells).toEqual([
+            ['Saint Martin I, Pope and Martyr', 'Memorial', '1973', '2023'],
+            [PETER_IT, 'SOLEMNITY', '1970', ''],
+            ['DedicationLateran', 'FEAST OF THE LORD', '1970', '']
+        ]);
+    });
+
+    it('saves the patron rows unchanged, with their own titles in every locale and no made-up ones', async () => {
+        const { method, body } = await save();
+        expect(method).toBe('PATCH');
+
+        const patronRows = body.litcal.filter(row => row.metadata.action === 'makePatron');
+        expect(patronRows).toEqual(servedRows()
+            .filter(row => row.metadata.action === 'makePatron')
+            .map(({ liturgical_event, metadata }) => {
+                // The save carries names in `i18n`, never in the rows.
+                const event = { ...liturgical_event };
+                delete event.name;
+                return { liturgical_event: event, metadata };
+            }));
+
+        expect(body.i18n).toEqual({
+            it_IT: {
+                DedicationCathedralRome: 'Dedicazione della Cattedrale',
+                StsFabianSebastian:      'Santi Fabiano e Sebastiano',
+                StsMarcellinusPeter:     'Santi Marcellino e Pietro',
+                StsPeterPaulAp:          PETER_IT
+            },
+            en_US: EN_US
+        });
+        expect(JSON.stringify(body)).not.toContain('undefined');
+    });
+
+    it('saves the same titles again on a second save', async () => {
+        const { body } = await save();
+        expect(body.i18n.it_IT.StsPeterPaulAp).toBe(PETER_IT);
+        expect(body.i18n.en_US.StsPeterPaulAp).toBe(PETER_EN);
+        expect(body.i18n.it_IT).not.toHaveProperty('StMartinPope');
+    });
+
+    it('clears the list when another diocese is chosen', async () => {
+        const input = document.getElementById('diocesanCalendarDioceseName');
+        input.value = 'Nowhere';
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        const list = document.getElementById('diocesanPatronCelebrations');
+        expect(list.hidden).toBe(true);
+        expect(list.innerHTML).toBe('');
+    });
+});
+
+describe('extending.js — saving a diocese with patron rows, the edge cases (issue #702)', () => {
+    const chooseDiocese = async name => {
+        const input = document.getElementById('diocesanCalendarDioceseName');
+        input.value = name;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+    };
+
+    it('saves a diocese of patron rows alone with a map for every locale, even one without titles', async () => {
+        served.rows = () => servedRows().filter(row => row.metadata.action === 'makePatron' && row.liturgical_event.event_key !== 'StsPeterPaulAp');
+        served.enUS = () => ({});
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(DIOCESE_NAME);
+
+        expect(document.getElementById('diocesanPatronCelebrations').querySelectorAll('tbody tr')).toHaveLength(2);
+        const { method, body } = await save();
+        expect(method).toBe('PATCH');
+        expect(body.litcal).toHaveLength(2);
+        expect(body.i18n).toEqual({ it_IT: {}, en_US: {} });
+    });
+
+    it('refuses to save after a failed reload in another locale, rather than write the old names into it', async () => {
+        served.rows = servedRows;
+        served.enUS = () => EN_US;
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(DIOCESE_NAME);
+        expect((await save()).method).toBe('PATCH');
+        const writesBefore = writes.length;
+
+        served.failNextCalendarGet = true;
+        const localeSelect = document.getElementById('currentLocalizationDiocesan');
+        localeSelect.value = 'en_US';
+        localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        expect(toastr.error).toHaveBeenCalled();
+
+        await save();
+        expect(writes).toHaveLength(writesBefore);
+        expect(toastr.error).toHaveBeenLastCalledWith(Messages['Calendar not loaded in this language'], 'Error');
+
+        // Choosing the locale again, with the API back, loads it and allows the save.
+        localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        expect((await save()).method).toBe('PATCH');
+        expect(writes).toHaveLength(writesBefore + 1);
+    });
+
+    it('refuses to save while another locale\'s names have failed to load, rather than save that locale empty', async () => {
+        toastr.error.mockClear();
+        const writesBefore = writes.length;
+        await chooseDiocese(OTHER_NAME);
+        // The calendar's own locale loaded; its en_US translations did not.
+        expect(document.getElementById('diocesanPatronCelebrations').querySelectorAll('tbody tr')).toHaveLength(1);
+        expect(toastr.error).toHaveBeenCalled();
+
+        await save();
+        expect(writes).toHaveLength(writesBefore);
+        expect(toastr.error).toHaveBeenLastCalledWith(Messages['Calendar not loaded in this language'], 'Error');
+    });
+
+    it('saves no names of the previous locale after a reload finds the calendar deleted', async () => {
+        const metadataBefore = structuredClone(LitCalMetadata);
+        onTestFinished(() => {
+            globalThis.LitCalMetadata = metadataBefore;
+            served.enUS = () => EN_US;
+        });
+        served.rows = servedRows;
+        // An English name of an event the deleted calendar had, whose key the user enters again below.
+        served.enUS = () => ({ ...EN_US, SaintTestville: 'Deleted English name' });
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(DIOCESE_NAME);
+        expect((await save()).method).toBe('PATCH');
+
+        served.goneNextCalendarGet = true;
+        const localeSelect = document.getElementById('currentLocalizationDiocesan');
+        localeSelect.value = 'en_US';
+        localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+
+        // Nothing of the deleted calendar is left to save: no patron rows, no dated rows.
+        expect(document.getElementById('diocesanPatronCelebrations').querySelectorAll('tbody tr')).toHaveLength(0);
+        expect(Array.from(document.querySelectorAll('.litEventName'), input => input.value)).not.toContain('Dedicazione della Cattedrale');
+        const writesBefore = writes.length;
+        await save();
+        expect(writes).toHaveLength(writesBefore);
+        expect(toastr.error).toHaveBeenLastCalledWith(Messages['Add at least one liturgical event before saving'], 'Error');
+
+        // The calendar counts as new now, so an event entered is recorded and saved by PUT. Back in
+        // Italian (no reload: there is nothing to load), its English input must start empty.
+        localeSelect.value = 'it_IT';
+        localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        const nameInput = document.querySelector('.carousel-item .litEventName');
+        nameInput.value = 'Saint Testville';
+        nameInput.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        const write = await save();
+        expect(writes).toHaveLength(writesBefore + 1);
+        expect(write.method).toBe('PUT');
+        expect(write.body.litcal).toHaveLength(1);
+        expect(write.body.litcal[0].liturgical_event.event_key).toBe('SaintTestville');
+        expect(write.body.i18n.it_IT.SaintTestville).toBe('Saint Testville');
+        expect(JSON.stringify(write.body)).not.toContain('Deleted English name');
+        expect(JSON.stringify(write.body)).not.toContain(PETER_IT);
+        expect(JSON.stringify(write.body)).not.toContain('Dedication of the Cathedral');
+        // Created again, the calendar is listed again.
+        expect(LitCalMetadata.diocesan_calendars_keys).toContain(DIOCESE_ID);
+    });
+});
+
+describe('extending.js — loads and saves of a diocese in more than one locale (issue #702)', () => {
+    afterEach(() => {
+        served.enUS = () => EN_US;
+    });
+
+    const chooseDiocese = async name => {
+        const input = document.getElementById('diocesanCalendarDioceseName');
+        input.value = name;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+    };
+    const chooseLocale = async locale => {
+        const localeSelect = document.getElementById('currentLocalizationDiocesan');
+        localeSelect.value = locale;
+        localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+    };
+    const keepLocale = (locale, kept) => {
+        document.querySelector(`#diocesanCalendarLocales option[value="${locale}"]`).selected = kept;
+    };
+
+    it('lets a save remove a locale whose names failed to load', async () => {
+        const writesBefore = writes.length;
+        await chooseDiocese(OTHER_NAME);
+        keepLocale('en_US', false);
+
+        const { method, body } = await save();
+        expect(writes).toHaveLength(writesBefore + 1);
+        expect(method).toBe('PATCH');
+        expect(body.metadata.locales).toEqual(['it_IT']);
+        expect(body.i18n).toEqual({ it_IT: { StMartinPope: 'San Martino, patrono' } });
+    });
+
+    it('leaves out of a retried save a locale removed after the failed attempt', async () => {
+        served.rows = servedRows;
+        served.enUS = () => EN_US;
+        served.locales = ['it_IT', 'en_US'];
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(DIOCESE_NAME);
+
+        served.failNextWrite = true;
+        await save();
+        keepLocale('en_US', false);
+        const { body } = await save();
+        expect(body.metadata.locales).toEqual(['it_IT']);
+        expect(Object.keys(body.i18n)).toEqual(['it_IT']);
+    });
+
+    it('ignores a load answered after a newer one, rather than save its names in the newer locale', async () => {
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(DIOCESE_NAME);
+
+        served.holdNextCalendarGet = true;
+        await chooseLocale('en_US');
+        await chooseLocale('it_IT');
+        expect(document.getElementById('overlay').classList.contains('hidden')).toBe(true);
+
+        served.release();
+        await settle();
+        expect(document.getElementById('overlay').classList.contains('hidden')).toBe(true);
+        expect(document.querySelector('.litEventName[data-valuewas="DedicationCathedralRome"]').value).toBe('Dedicazione della Cattedrale');
+        const { method, body } = await save();
+        expect(method).toBe('PATCH');
+        expect(body.i18n.it_IT.DedicationCathedralRome).toBe('Dedicazione della Cattedrale');
+    });
+
+    it('refuses to save after a failed reload of a one-locale calendar, rather than send the data loaded before it', async () => {
+        onTestFinished(() => {
+            served.locales = ['it_IT', 'en_US'];
+            LitCalMetadata.diocesan_calendars[0].locales = ['it_IT', 'en_US'];
+        });
+        served.rows = servedRows;
+        served.locales = ['it_IT'];
+        LitCalMetadata.diocesan_calendars[0].locales = ['it_IT'];
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(DIOCESE_NAME);
+        expect((await save()).method).toBe('PATCH');
+        toastr.error.mockClear();
+        const writesBefore = writes.length;
+
+        served.failNextCalendarGet = true;
+        await chooseLocale('it_IT');
+        expect(toastr.error).toHaveBeenCalled();
+        await save();
+        expect(writes).toHaveLength(writesBefore);
+        expect(toastr.error).toHaveBeenLastCalledWith(Messages['Calendar not loaded in this language'], 'Error');
+
+        await chooseLocale('it_IT');
+        expect((await save()).method).toBe('PATCH');
+        expect(writes).toHaveLength(writesBefore + 1);
+    });
+
+    it('refuses to save after a failed reload in the same locale, rather than send the names cached before it', async () => {
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(DIOCESE_NAME);
+        toastr.error.mockClear();
+        const writesBefore = writes.length;
+
+        served.failNextCalendarGet = true;
+        await chooseLocale('it_IT');
+        expect(toastr.error).toHaveBeenCalled();
+        await save();
+        expect(writes).toHaveLength(writesBefore);
+        expect(toastr.error).toHaveBeenLastCalledWith(Messages['Calendar not loaded in this language'], 'Error');
+
+        // Choosing the locale again, with the API back, loads it and allows the save.
+        await chooseLocale('it_IT');
+        expect((await save()).method).toBe('PATCH');
+        expect(writes).toHaveLength(writesBefore + 1);
+    });
+
+    it('refuses to save while a reload in the same locale is still running', async () => {
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(DIOCESE_NAME);
+        toastr.error.mockClear();
+        const writesBefore = writes.length;
+
+        served.holdNextCalendarGet = true;
+        await chooseLocale('it_IT');
+        // The overlay stops the mouse, not the keyboard: a save can still be asked for.
+        await save();
+        expect(writes).toHaveLength(writesBefore);
+        expect(toastr.error).toHaveBeenLastCalledWith(Messages['Calendar not loaded in this language'], 'Error');
+
+        served.release();
+        await settle();
+        expect((await save()).method).toBe('PATCH');
+        expect(writes).toHaveLength(writesBefore + 1);
+    });
+
+    it('loads the names of a locale added since the calendar was first loaded, when switching locale', async () => {
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(DIOCESE_NAME);
+        await chooseLocale('en_US');
+        await chooseLocale('it_IT');
+
+        // Adding de_DE and saving stores it as one of the calendar's locales.
+        keepLocale('de_DE', true);
+        expect((await save()).body.metadata.locales).toEqual(['it_IT', 'en_US', 'de_DE']);
+        served.locales = ['it_IT', 'en_US', 'de_DE'];
+
+        await chooseLocale('en_US');
+        const writesBefore = writes.length;
+        const { method, body } = await save();
+        expect(writes).toHaveLength(writesBefore + 1);
+        expect(method).toBe('PATCH');
+        expect(Object.keys(body.i18n).sort()).toEqual(['de_DE', 'en_US', 'it_IT']);
+        served.locales = ['it_IT', 'en_US'];
+    });
+
+    it('drops a load still running when a diocese without a calendar is chosen', async () => {
+        await chooseDiocese('Nowhere');
+        served.holdNextCalendarGet = true;
+        await chooseDiocese(DIOCESE_NAME);
+        expect(document.getElementById('overlay').classList.contains('hidden')).toBe(false);
+
+        await chooseDiocese('Nowhere');
+        expect(document.getElementById('overlay').classList.contains('hidden')).toBe(true);
+        served.release();
+        await settle();
+        const list = document.getElementById('diocesanPatronCelebrations');
+        expect(list.hidden).toBe(true);
+        expect(document.querySelector('.litEventName[data-valuewas="DedicationCathedralRome"]')).toBeNull();
+    });
+
+    it('keeps the newer load\'s translations when an older load\'s arrive after them', async () => {
+        // Another diocese loaded last, so both loads below fetch Rome's en_US names.
+        served.otherEnUSFails = false;
+        await chooseDiocese(OTHER_NAME);
+        served.otherEnUSFails = true;
+        served.release = null;
+        served.holdNextEnUS = true;
+        await chooseDiocese(DIOCESE_NAME);
+        await chooseLocale('it_IT');
+        expect(served.release).not.toBeNull();
+        served.release();
+        await settle();
+
+        const { body } = await save();
+        expect(body.i18n.en_US.StsPeterPaulAp).toBe(PETER_EN);
+    });
+
+    it('fetches the other locales again on each load, so a title changed since is not put back', async () => {
+        const PETER_EN_NEW = 'Saints Peter and Paul, principal patrons of Rome';
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(DIOCESE_NAME);
+        await chooseLocale('en_US');
+        await chooseLocale('it_IT');
+        served.enUS = () => ({ ...EN_US, StsPeterPaulAp: PETER_EN_NEW });
+        await chooseLocale('en_US');
+        await chooseLocale('it_IT');
+
+        const { body } = await save();
+        expect(body.i18n.en_US.StsPeterPaulAp).toBe(PETER_EN_NEW);
+        served.enUS = () => EN_US;
+    });
+
+    it('does not reuse the names of a locale removed and added back since they were loaded', async () => {
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(DIOCESE_NAME);
+        // A load with en_US removed; meanwhile someone changes its title.
+        keepLocale('en_US', false);
+        await chooseLocale('it_IT');
+        served.enUS = () => ({ ...EN_US, StsPeterPaulAp: 'Changed elsewhere' });
+        keepLocale('en_US', true);
+
+        toastr.error.mockClear();
+        const writesBefore = writes.length;
+        await save();
+        expect(writes).toHaveLength(writesBefore);
+        expect(toastr.error).toHaveBeenLastCalledWith(Messages['Calendar not loaded in this language'], 'Error');
+
+        // A load with en_US kept fetches its current names, and the save carries them.
+        await chooseLocale('it_IT');
+        const { body } = await save();
+        expect(body.i18n.en_US.StsPeterPaulAp).toBe('Changed elsewhere');
+    });
+
+    describe('with a third locale', () => {
+        const THREE = ['it_IT', 'en_US', 'de_DE'];
+        const withThreeLocales = async () => {
+            served.locales = THREE;
+            LitCalMetadata.diocesan_calendars[0].locales = THREE;
+            await chooseDiocese('Nowhere');
+            await chooseDiocese(DIOCESE_NAME);
+        };
+        afterEach(() => {
+            served.locales = ['it_IT', 'en_US'];
+            LitCalMetadata.diocesan_calendars[0].locales = ['it_IT', 'en_US'];
+            served.deDEFails = false;
+        });
+
+        it('keeps the locales whose names loaded when another fails, so removing that one can be saved', async () => {
+            served.deDEFails = true;
+            await withThreeLocales();
+            keepLocale('de_DE', false);
+
+            const writesBefore = writes.length;
+            const { method, body } = await save();
+            expect(writes).toHaveLength(writesBefore + 1);
+            expect(method).toBe('PATCH');
+            expect(body.metadata.locales).toEqual(['it_IT', 'en_US']);
+            expect(body.i18n.en_US).toEqual(EN_US);
+        });
+
+        it('builds no inputs for a locale removed while the names were being fetched', async () => {
+            served.release = null;
+            served.holdNextEnUS = true;
+            await withThreeLocales();
+            keepLocale('de_DE', false);
+            served.release();
+            await settle();
+
+            expect(document.querySelector('input[data-locale="de_DE"]')).toBeNull();
+            const { body } = await save();
+            expect(Object.keys(body.i18n).sort()).toEqual(['en_US', 'it_IT']);
+        });
+    });
+});
