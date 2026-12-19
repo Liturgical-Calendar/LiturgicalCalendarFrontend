@@ -156,7 +156,8 @@ $SystemLocalesWithRegion = array_reduce($SystemLocalesWithRegion, function ($car
     //    . (Locale::getDisplayRegion($item, $i18n->LOCALE) !== ""
     //          ? " (" . Locale::getDisplayRegion($item, $i18n->LOCALE) . ")"
     //          : "");
-    $carry[$item] = Locale::getDisplayName($item, $i18n->LOCALE);
+    $displayName  = Locale::getDisplayName($item, $i18n->LOCALE);
+    $carry[$item] = $displayName === false ? $item : $displayName;
     return $carry;
 }, []);
 $c->asort($SystemLocalesWithRegion);
@@ -165,7 +166,8 @@ $SystemLocalesWithoutRegion = array_filter($resourceBundleLocales, function ($va
     return strpos($value, '_') === false;
 });
 $SystemLocalesWithoutRegion = array_reduce($SystemLocalesWithoutRegion, function ($carry, $item) use ($i18n) {
-    $carry[$item] = Locale::getDisplayLanguage($item, $i18n->LOCALE);
+    $displayLanguage = Locale::getDisplayLanguage($item, $i18n->LOCALE);
+    $carry[$item]    = $displayLanguage === false ? $item : $displayLanguage;
     return $carry;
 }, []);
 $c->asort($SystemLocalesWithoutRegion);
