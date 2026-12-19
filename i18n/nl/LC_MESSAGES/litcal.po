@@ -10,8 +10,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-19 02:42+0000\n"
-"PO-Revision-Date: 2026-12-19 02:42+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"PO-Revision-Date: 2026-12-19 03:48+0000\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Dutch <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/nl/>\n"
 "Language: nl\n"
@@ -159,7 +159,7 @@ msgstr "Padbouwer"
 #, php-format
 msgid "Requests to the API need a key. Get one from the %1$s."
 msgstr ""
-"Aanvragen voor de API hebben een sleutel nodig. Haal er een bij de %1$s."
+"Verzoeken aan de API hebben een sleutel nodig. Vraag er een aan via het %1$s."
 
 #: index.php:126
 msgid "developer dashboard"
@@ -896,14 +896,14 @@ msgstr "%1$s actief in de afgelopen 30 dagen"
 #. translators: card label - the number of requests from websites and applications since counting began
 #: statistics.php:18
 msgid "Requests since the start"
-msgstr "Aanvragen sinds het begin"
+msgstr "Verzoeken sinds het begin"
 
 #. translators: sentence under the figures. %1$s = a number of requests, %2$s = a number of requests
 #: statistics.php:20
 #, php-format
 msgid "Our own websites made %1$s requests and calendar subscriptions %2$s."
 msgstr ""
-"Onze eigen websites hebben %1$s aanvragen gedaan en kalenderabonnementen "
+"Onze eigen websites hebben %1$s verzoeken gedaan, en kalenderabonnementen "
 "%2$s."
 
 #. translators: chart legend and table column - requests from other people's websites and applications
@@ -925,7 +925,7 @@ msgstr "Kalenderabonnementen"
 #. translators: heading of the card with the monthly chart
 #: statistics.php:28 statistics.php:69
 msgid "Requests by month"
-msgstr "Aanvragen per maand"
+msgstr "Verzoeken per maand"
 
 #. translators: shown when the API has not counted any request yet
 #: statistics.php:30
@@ -957,13 +957,13 @@ msgid ""
 "These figures come from the requests made to the API. They are totals only: "
 "no website and no application is named."
 msgstr ""
-"Deze cijfers komen van de aanvragen die naar de API zijn gedaan. Het gaat "
+"Deze cijfers komen van de verzoeken die aan de API zijn gedaan. Het gaat "
 "alleen om totalen: er wordt geen website en geen applicatie genoemd."
 
 #. translators: heading of the card with the table of requests per year
 #: statistics.php:81
 msgid "Requests by year"
-msgstr "Aanvragen per jaar"
+msgstr "Verzoeken per jaar"
 
 #. translators: table column heading - a year or a month
 #: statistics.php:90 statistics.php:112 admin-statistics.php:54
@@ -4355,7 +4355,8 @@ msgstr ""
 
 #: admin-dashboard.php:150
 msgid "See how many websites and applications use the API, and how much"
-msgstr "Bekijk hoeveel websites en apps de API gebruiken, en hoeveel"
+msgstr ""
+"Bekijk hoeveel websites en applicaties de API gebruiken, en hoe intensief"
 
 #: admin-dashboard.php:203
 msgid "Access Requests to Review"
@@ -4844,12 +4845,12 @@ msgid ""
 "A %1$s is secret. Use it in servers and scripts, and send it in the %2$s "
 "header."
 msgstr ""
-"Een %1$s is geheim. Gebruik die in servers en scripts en stuur hem mee in de "
-"%2$s-header."
+"Een %1$s is geheim. Gebruik hem in servers en scripts en stuur hem mee in de "
+"header %2$s."
 
 #: developer-dashboard.php:64
 msgid "project key"
-msgstr "projectkey"
+msgstr "projectsleutel"
 
 #. translators: %1$s is the term "client key", in bold; %2$s is the query parameter name client_key, which must not be translated
 #: developer-dashboard.php:71
@@ -4858,16 +4859,17 @@ msgid ""
 "A %1$s is public. Use it in code that runs in a web page, and send it as the "
 "%2$s parameter. The component libraries carry one already."
 msgstr ""
-"Een %1$s is publiek. Gebruik die in code die draait in een webpagina en "
-"stuur hem als de %2$s-parameter. De componentbibliotheken bevatten er al één."
+"Een %1$s is openbaar. Gebruik hem in code die in een webpagina draait en "
+"stuur hem mee als de parameter %2$s. De componentbibliotheken hebben er al "
+"een."
 
 #: developer-dashboard.php:72
 msgid "client key"
-msgstr "client-sleutel"
+msgstr "clientsleutel"
 
 #: developer-dashboard.php:76
 msgid "Calendar subscriptions need no key."
-msgstr "Agenda-abonnementen hebben geen sleutel nodig."
+msgstr "Kalenderabonnementen hebben geen sleutel nodig."
 
 #: developer-dashboard.php:84
 msgid "My Applications"
