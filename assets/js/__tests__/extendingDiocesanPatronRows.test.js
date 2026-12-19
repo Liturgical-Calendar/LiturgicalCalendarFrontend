@@ -310,14 +310,18 @@ const save = async () => {
     return writes.at(-1);
 };
 
+// At file scope, so that each describe below can run alone (under a name or line filter).
+beforeAll(async () => {
+    window.history.replaceState({}, '', '/extending.php?choice=diocesan');
+    installGlobals();
+    await import('../extending.js');
+    await settle();
+    vi.clearAllMocks();
+    installGlobals();
+});
+
 describe('extending.js — a diocese with patron rows (issue #702)', () => {
     beforeAll(async () => {
-        window.history.replaceState({}, '', '/extending.php?choice=diocesan');
-        installGlobals();
-        await import('../extending.js');
-        await settle();
-        vi.clearAllMocks();
-        installGlobals();
         await loadDiocese();
     });
 
@@ -564,6 +568,32 @@ describe('extending.js — loads and saves of a diocese in more than one locale 
         const { method, body } = await save();
         expect(method).toBe('PATCH');
         expect(body.i18n.it_IT.DedicationCathedralRome).toBe('Dedicazione della Cattedrale');
+    });
+
+    it('refuses to save after a failed reload of a one-locale calendar, rather than send the data loaded before it', async () => {
+        onTestFinished(() => {
+            served.locales = ['it_IT', 'en_US'];
+            LitCalMetadata.diocesan_calendars[0].locales = ['it_IT', 'en_US'];
+        });
+        served.rows = servedRows;
+        served.locales = ['it_IT'];
+        LitCalMetadata.diocesan_calendars[0].locales = ['it_IT'];
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(DIOCESE_NAME);
+        expect((await save()).method).toBe('PATCH');
+        toastr.error.mockClear();
+        const writesBefore = writes.length;
+
+        served.failNextCalendarGet = true;
+        await chooseLocale('it_IT');
+        expect(toastr.error).toHaveBeenCalled();
+        await save();
+        expect(writes).toHaveLength(writesBefore);
+        expect(toastr.error).toHaveBeenLastCalledWith(Messages['Calendar not loaded in this language'], 'Error');
+
+        await chooseLocale('it_IT');
+        expect((await save()).method).toBe('PATCH');
+        expect(writes).toHaveLength(writesBefore + 1);
     });
 
     it('refuses to save after a failed reload in the same locale, rather than send the names cached before it', async () => {

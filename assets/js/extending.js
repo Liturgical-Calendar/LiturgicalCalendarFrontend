@@ -4218,7 +4218,10 @@ const loadDiocesanCalendarData = () => {
     // back since: a save copies the patron titles from them, so a map cached before someone else
     // changed a title would put the old one back. Cleared as the load starts, so a load that
     // fails leaves none counted as loaded either (diocesanSaveReady); a stale load caches nothing.
+    // Nor does the selected locale count as loaded until this load answers: after a failed
+    // reload, a save would otherwise send the earlier load's data, older than what is stored.
     TranslationData.set(requestPath, new Map());
+    DiocesanLoadedLocale = null;
     const headers = new Headers({
         'Accept': 'application/json'
     });
