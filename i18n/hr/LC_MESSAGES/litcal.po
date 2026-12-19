@@ -10,8 +10,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-19 02:42+0000\n"
-"PO-Revision-Date: 2026-12-19 02:42+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"PO-Revision-Date: 2026-12-19 03:48+0000\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Croatian <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/hr/>\n"
 "Language: hr\n"
@@ -157,7 +157,7 @@ msgstr "Građevnik staza"
 #: index.php:125
 #, php-format
 msgid "Requests to the API need a key. Get one from the %1$s."
-msgstr "Zahtjevi prema API-ju trebaju ključ. Uzmi ga od %1$s."
+msgstr "Zahtjevi prema API-ju trebaju ključ. Nabavi ga ovdje: %1$s."
 
 #: index.php:126
 msgid "developer dashboard"
@@ -860,7 +860,7 @@ msgstr "Web stranica projekta"
 #. translators: card label - how many applications are registered with the API
 #: statistics.php:12 admin-dashboard.php:92 admin-statistics.php:101
 msgid "Applications"
-msgstr "Prijave"
+msgstr "Aplikacije"
 
 #. translators: card label - how many websites send requests to the API
 #: statistics.php:14 admin-statistics.php:82 admin-statistics.php:129
@@ -938,7 +938,7 @@ msgid ""
 "no website and no application is named."
 msgstr ""
 "Ovi podaci dolaze iz zahtjeva upućenih API-ju. To su samo ukupni podaci: "
-"nije naveden nijedan web-sajt i nijedna aplikacija."
+"nije navedena nijedna web-stranica ni aplikacija."
 
 #. translators: heading of the card with the table of requests per year
 #: statistics.php:81
@@ -4310,7 +4310,7 @@ msgstr ""
 
 #: admin-dashboard.php:150
 msgid "See how many websites and applications use the API, and how much"
-msgstr "Pogledaj koliko web-stranica i aplikacija koristi API i koliko"
+msgstr "Pogledaj koliko web-stranica i aplikacija koristi API i u kojoj mjeri"
 
 #: admin-dashboard.php:203
 msgid "Access Requests to Review"
@@ -4608,7 +4608,7 @@ msgid ""
 "their requests."
 msgstr ""
 "Web-stranice koje koriste API preko komponenti preglednika, zabilježene "
-"prema ključa klijenta koji svaka komponenta šalje, te aplikacije koje ga "
+"prema ključu klijenta koji svaka komponenta šalje, te aplikacije koje ga "
 "koriste, zajedno s njihovim zahtjevima."
 
 #: admin-statistics.php:56
@@ -4718,8 +4718,8 @@ msgid ""
 "Also %1$s subscription requests, %2$s without a key and %3$s from deleted "
 "keys."
 msgstr ""
-"Također %1$s zahtjevi za pretplatu, %2$s bez ključa i %3$s od obrisanih "
-"ključeva."
+"Također %1$s zahtjeva iz pretplata na kalendar, %2$s bez ključa i %3$s od "
+"izbrisanih ključeva."
 
 #. translators: %s is the error reported by the API or the browser
 #: admin-statistics.php:144
@@ -4791,7 +4791,7 @@ msgid ""
 "A %1$s is secret. Use it in servers and scripts, and send it in the %2$s "
 "header."
 msgstr ""
-"Ovo %1$s je tajno. Koristi ga na poslužiteljima i u skriptama te ga pošalji "
+"Svaki %1$s je tajan. Koristi ga na poslužiteljima i u skriptama te ga šalji "
 "u zaglavlju %2$s."
 
 #: developer-dashboard.php:64
@@ -4805,8 +4805,8 @@ msgid ""
 "A %1$s is public. Use it in code that runs in a web page, and send it as the "
 "%2$s parameter. The component libraries carry one already."
 msgstr ""
-"Ovo %1$s je javno. Koristi ga u kodu koji se izvršava na web stranici te ga "
-"pošalji kao parametar %2$s. Knjižnice komponenti već sadrže jedan."
+"Svaki %1$s je javan. Koristi ga u kodu koji se izvršava na web-stranici te "
+"ga šalji kao parametar %2$s. Biblioteke komponenti već imaju svoj."
 
 #: developer-dashboard.php:72
 msgid "client key"
@@ -4814,7 +4814,7 @@ msgstr "ključ klijenta"
 
 #: developer-dashboard.php:76
 msgid "Calendar subscriptions need no key."
-msgstr "Pretplate na kalendare ne trebaju ključ."
+msgstr "Pretplate na kalendar ne trebaju ključ."
 
 #: developer-dashboard.php:84
 msgid "My Applications"
