@@ -12,7 +12,7 @@
  * the patron titles of the locale that is not on screen.
  */
 
-import { describe, it, expect, vi, beforeAll } from 'vitest';
+import { describe, it, expect, vi, beforeAll, afterEach } from 'vitest';
 
 vi.hoisted(() => {
     globalThis.EventsUrl       = 'http://localhost:8000/events';
@@ -130,7 +130,7 @@ let writes;
 const served = {
     rows: servedRows, enUS: () => EN_US, locales: ['it_IT', 'en_US'],
     failNextCalendarGet: false, holdNextCalendarGet: false, holdNextEnUS: false, release: null, failNextWrite: false,
-    otherEnUSFails: true
+    otherEnUSFails: true, deDEFails: false
 };
 
 /** The en_US title the held, older translations response gives Saints Peter and Paul. */
@@ -233,6 +233,9 @@ function installGlobals() {
                 litcal:   [{ liturgical_event: { event_key: 'StMartinPope', grade: 3, name: 'San Martino, patrono' }, metadata: { action: 'makePatron', form_rownum: 0, since_year: 1970 } }],
                 metadata: { diocese_id: OTHER_ID, locales: ['it_IT', 'en_US'] }
             });
+        }
+        if (pathname.endsWith(`/diocese/${DIOCESE_ID}/de_DE`) && served.deDEFails) {
+            return { ok: false, status: 500, statusText: 'Internal Server Error', json: async () => ({}) };
         }
         if (pathname.endsWith(`/diocese/${DIOCESE_ID}/en_US`)) {
             if (served.holdNextEnUS) {
@@ -549,5 +552,46 @@ describe('extending.js — loads and saves of a diocese in more than one locale 
         const { body } = await save();
         expect(body.i18n.en_US.StsPeterPaulAp).toBe(PETER_EN_NEW);
         served.enUS = () => EN_US;
+    });
+
+    describe('with a third locale', () => {
+        const THREE = ['it_IT', 'en_US', 'de_DE'];
+        const withThreeLocales = async () => {
+            served.locales = THREE;
+            LitCalMetadata.diocesan_calendars[0].locales = THREE;
+            await chooseDiocese('Nowhere');
+            await chooseDiocese(DIOCESE_NAME);
+        };
+        afterEach(() => {
+            served.locales = ['it_IT', 'en_US'];
+            LitCalMetadata.diocesan_calendars[0].locales = ['it_IT', 'en_US'];
+            served.deDEFails = false;
+        });
+
+        it('keeps the locales whose names loaded when another fails, so removing that one can be saved', async () => {
+            served.deDEFails = true;
+            await withThreeLocales();
+            keepLocale('de_DE', false);
+
+            const writesBefore = writes.length;
+            const { method, body } = await save();
+            expect(writes).toHaveLength(writesBefore + 1);
+            expect(method).toBe('PATCH');
+            expect(body.metadata.locales).toEqual(['it_IT', 'en_US']);
+            expect(body.i18n.en_US).toEqual(EN_US);
+        });
+
+        it('builds no inputs for a locale removed while the names were being fetched', async () => {
+            served.release = null;
+            served.holdNextEnUS = true;
+            await withThreeLocales();
+            keepLocale('de_DE', false);
+            served.release();
+            await settle();
+
+            expect(document.querySelector('input[data-locale="de_DE"]')).toBeNull();
+            const { body } = await save();
+            expect(Object.keys(body.i18n).sort()).toEqual(['en_US', 'it_IT']);
+        });
     });
 });

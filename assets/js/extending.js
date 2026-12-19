@@ -4257,23 +4257,42 @@ const loadDiocesanCalendarData = () => {
                 TranslationData.set(requestPath, new Map());
             }
             otherLocalizations.forEach(localization => TranslationData.get(requestPath).delete(localization));
+            // Each locale's result is kept on its own: one that fails stays unloaded, and blocks
+            // a save only while it is kept (diocesanSaveReady), without losing the others.
             translationsLoaded = mapWithConcurrency(
                 otherLocalizations,
                 TRANSLATION_FETCH_CONCURRENCY,
-                localization => fetchLocalization(requestPath, localization)
-            ).then(data => {
+                localization => fetchLocalization(requestPath, localization).then(
+                    localizationData => ({ localizationData }),
+                    error => ({ error })
+                )
+            ).then(results => {
                 // A newer load fetches its own, which this one's must not overwrite.
                 if (isStale()) {
                     return;
                 }
-                data.forEach((localizationData, i) => {
-                    TranslationData.get(requestPath).set(otherLocalizations[i], localizationData);
+                const failures = [];
+                results.forEach(({ localizationData, error }, i) => {
+                    if (error) {
+                        failures.push(error);
+                    } else {
+                        TranslationData.get(requestPath).set(otherLocalizations[i], localizationData);
+                    }
                 });
                 console.log('TranslationData:', TranslationData);
-                toastr["success"]("Diocesan Calendar translation data was retrieved successfully", Messages['Success']);
-                refreshOtherLocalizationInputs(otherLocalizations);
+                // The inputs follow the locales selected now, which may have changed while the
+                // names were fetched; a locale that failed gets none, as it cannot be saved.
+                const loadedTranslations = TranslationData.get(requestPath);
+                refreshOtherLocalizationInputs(
+                    Array.from(document.querySelector('.calendarLocales').selectedOptions, ({ value }) => value)
+                        .filter(localization => localization !== requestLocale && loadedTranslations.has(localization))
+                );
                 DataLoader.lastRequestPath = requestPath;
                 DataLoader.lastRequestLocale = requestLocale;
+                if (failures.length > 0) {
+                    throw failures[0];
+                }
+                toastr["success"]("Diocesan Calendar translation data was retrieved successfully", Messages['Success']);
             });
         }
 
