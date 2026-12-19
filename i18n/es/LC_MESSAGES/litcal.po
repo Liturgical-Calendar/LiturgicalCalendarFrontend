@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 21:41+0000\n"
+"POT-Creation-Date: 2026-12-19 01:38+0000\n"
 "PO-Revision-Date: 2026-12-18 23:44+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Spanish <https://translate.johnromanodorazio.com/projects/"
@@ -130,14 +130,15 @@ msgid "Request parameters available on all %1$s paths"
 msgstr "Parámetros de solicitud disponibles en todas las rutas %1$s"
 
 #. translators: part of page title - refers to the Catholic liturgical calendar
-#: index.php:76 usage.php:35 examples.php:127 liturgyOfAnyDay.php:23
-#: layout/header.php:276 includes/change-request-i18n.php:56
-#: admin-permissions.php:86 admin-permissions.php:421 admin-tests.php:154
-#: admin-tests.php:360 permission-requests.php:291 sanctorale.php:195
+#: index.php:76 usage.php:35 examples.php:127 statistics.php:42
+#: liturgyOfAnyDay.php:23 layout/header.php:283
+#: includes/change-request-i18n.php:56 admin-permissions.php:86
+#: admin-permissions.php:421 admin-tests.php:154 admin-tests.php:360
+#: permission-requests.php:291 sanctorale.php:195
 msgid "General Roman Calendar"
 msgstr "Calendario Romano General"
 
-#: index.php:85 layout/header.php:19 layout/header.php:241 admin-decrees.php:43
+#: index.php:85 layout/header.php:19 layout/header.php:248 admin-decrees.php:43
 #: admin-permissions.php:40 admin-tests.php:48 permission-requests.php:36
 #: admin-applications.php:34 admin-dashboard.php:40 admin-users.php:34
 #: admin-locales.php:39 admin-changes.php:46 admin-statistics.php:37
@@ -326,7 +327,7 @@ msgid "Example usage of the API"
 msgstr "Ejemplo de uso de la API"
 
 #. translators: accordion section header - examples of web-based calendar displays
-#: usage.php:57 layout/header.php:333
+#: usage.php:57 layout/header.php:340
 msgid "Web calendar"
 msgstr "Calendario web"
 
@@ -383,7 +384,7 @@ msgid "View FullCalendar (messages first)"
 msgstr "Ver FullCalendar (mensajes primero)"
 
 #. translators: accordion section header - subscribing to the calendar via iCal/ICS URL
-#: usage.php:131 layout/header.php:337
+#: usage.php:131 layout/header.php:344
 msgid "Calendar subscription"
 msgstr "Suscripción al calendario"
 
@@ -580,7 +581,7 @@ msgstr ""
 "suscripción están un poco más \"embellecidas\" para Outlook."
 
 #. translators: accordion section header - Easter date calculation tool
-#: usage.php:291 layout/header.php:341
+#: usage.php:291 layout/header.php:348
 msgid "Dates of Easter"
 msgstr "Fechas de Pascua"
 
@@ -600,7 +601,7 @@ msgid "Calculate the Dates of Easter"
 msgstr "Calcular las fechas de Pascua"
 
 #. translators: accordion section header - daily liturgy information and apps
-#: usage.php:327 layout/header.php:345
+#: usage.php:327 layout/header.php:352
 msgid "Liturgy of the Day"
 msgstr "Liturgia del día"
 
@@ -879,6 +880,112 @@ msgstr "Datos del calendario"
 #: translations.php:94
 msgid "Project website"
 msgstr "Sitio web del proyecto"
+
+#. translators: card label - how many applications are registered with the API
+#: statistics.php:12 admin-dashboard.php:92 admin-statistics.php:101
+msgid "Applications"
+msgstr "Aplicaciones"
+
+#. translators: card label - how many websites send requests to the API
+#: statistics.php:14 admin-statistics.php:82 admin-statistics.php:129
+msgid "Websites"
+msgstr "Sitios web"
+
+#. translators: note under the websites figure. %1$s = a number
+#: statistics.php:16
+#, php-format
+msgid "%1$s active in the last 30 days"
+msgstr ""
+
+#. translators: card label - the number of requests from websites and applications since counting began
+#: statistics.php:18
+msgid "Requests since the start"
+msgstr ""
+
+#. translators: sentence under the figures. %1$s = a number of requests, %2$s = a number of requests
+#: statistics.php:20
+#, php-format
+msgid "Our own websites made %1$s requests and calendar subscriptions %2$s."
+msgstr ""
+
+#. translators: chart legend and table column - requests from other people's websites and applications
+#: statistics.php:22
+#, fuzzy
+#| msgid "Review Application"
+msgid "Websites and applications"
+msgstr "Revisión de la Aplicación"
+
+#. translators: chart legend and table column - requests from the websites of this project
+#: statistics.php:24
+#, fuzzy
+#| msgid "Project website"
+msgid "Our own websites"
+msgstr "Sitio web del proyecto"
+
+#. translators: chart legend and table column - requests from calendar subscriptions in calendar apps
+#: statistics.php:26
+#, fuzzy
+#| msgid "Calendar subscription"
+msgid "Calendar subscriptions"
+msgstr "Suscripción al calendario"
+
+#. translators: chart title and accessible name of the chart
+#. translators: heading of the card with the monthly chart
+#: statistics.php:28 statistics.php:69
+#, fuzzy
+#| msgid "Requests"
+msgid "Requests by month"
+msgstr "Solicitudes"
+
+#. translators: shown when the API has not counted any request yet
+#: statistics.php:30
+#, fuzzy
+#| msgid "Nothing has changed."
+msgid "Nothing has been counted yet."
+msgstr "Nada ha cambiado."
+
+#. translators: note under the requests figure. %1$s = a month and year, e.g. "January 2027"
+#: statistics.php:32
+#, php-format
+msgid "Counting since %1$s"
+msgstr ""
+
+#. translators: shown when the statistics could not be loaded
+#: statistics.php:34
+msgid "Statistics are not available right now."
+msgstr ""
+
+#. translators: part of page title - the usage statistics page
+#. translators: main heading of the statistics page
+#: statistics.php:44 statistics.php:55 layout/header.php:165
+#: layout/header.php:270 admin-dashboard.php:148 admin-statistics.php:36
+#: admin-statistics.php:46
+msgid "Statistics"
+msgstr "Estadísticas"
+
+#. translators: introduction on the statistics page
+#: statistics.php:59
+msgid ""
+"These figures come from the requests made to the API. They are totals only: "
+"no website and no application is named."
+msgstr ""
+
+#. translators: heading of the card with the table of requests per year
+#: statistics.php:81
+#, fuzzy
+#| msgid "Requests"
+msgid "Requests by year"
+msgstr "Solicitudes"
+
+#. translators: table column heading - a year or a month
+#: statistics.php:90 statistics.php:112 admin-statistics.php:54
+msgid "Period"
+msgstr "Periodo"
+
+#. translators: summary of a collapsed section that lists the requests of every month
+#: statistics.php:106
+msgid "Show every month"
+msgstr ""
 
 #. translators: error shown when the liturgy page's calendar controls fail to load
 #: liturgyOfAnyDay.php:17
@@ -1392,74 +1499,69 @@ msgstr "Uso"
 msgid "Translations"
 msgstr "Traducciones"
 
-#: layout/header.php:165
+#: layout/header.php:172
 msgid "About us"
 msgstr "Sobre nosotros"
 
-#: layout/header.php:178 layout/header.php:299
+#: layout/header.php:185 layout/header.php:306
 msgid "Accuracy Tests"
 msgstr "Pruebas de precisión"
 
-#: layout/header.php:195
+#: layout/header.php:202
 msgid "See the project repositories on GitHub"
 msgstr "Ver los repositorios del proyecto en GitHub"
 
-#: layout/header.php:200 layout/header.php:270 admin-permissions.php:507
+#: layout/header.php:207 layout/header.php:277 admin-permissions.php:507
 #: permission-requests.php:94 permission-requests.php:310 admin-users.php:144
 msgid "Developer"
 msgstr "Desarrollador"
 
-#: layout/header.php:212
+#: layout/header.php:219
 msgid "Admin"
 msgstr "Administrador"
 
-#: layout/header.php:256
+#: layout/header.php:263
 msgid "Dashboard"
 msgstr "Tablero"
 
-#: layout/header.php:263 admin-dashboard.php:148 admin-statistics.php:36
-#: admin-statistics.php:46
-msgid "Statistics"
-msgstr "Estadísticas"
-
-#: layout/header.php:280 includes/admin-blocks.php:19 admin-permissions.php:425
+#: layout/header.php:287 includes/admin-blocks.php:19 admin-permissions.php:425
 #: permission-requests.php:295 temporale.php:24 temporale.php:37
 msgid "Temporale"
 msgstr "Temporal"
 
-#: layout/header.php:284 includes/admin-blocks.php:32 sanctorale.php:60
+#: layout/header.php:291 includes/admin-blocks.php:32 sanctorale.php:60
 #: sanctorale.php:72
 msgid "Sanctorale"
 msgstr "Santoral"
 
-#: layout/header.php:288 includes/admin-blocks.php:44
+#: layout/header.php:295 includes/admin-blocks.php:44
 #: includes/admin-decrees-card.php:22 admin-decrees.php:42 admin-decrees.php:54
 msgid "Decrees"
 msgstr "Decretos"
 
 #. translators: first, linked item of the breadcrumb above a particular calendar form; points back to the navigator hub
-#: layout/header.php:293 includes/messages.php:485
+#: layout/header.php:300 includes/messages.php:485
 msgid "Particular Calendars"
 msgstr "Calendarios particulares"
 
-#: layout/header.php:303 includes/admin-tests-card.php:18 admin-tests.php:47
+#: layout/header.php:310 includes/admin-tests-card.php:18 admin-tests.php:47
 #: admin-tests.php:59
 msgid "Test Definitions"
 msgstr "Definiciones de Prueba"
 
-#: layout/header.php:310
+#: layout/header.php:317
 msgid "Back to Website"
 msgstr "Volver al sitio web"
 
-#: layout/header.php:317
+#: layout/header.php:324
 msgid "Home"
 msgstr "Inicio"
 
-#: layout/header.php:325
+#: layout/header.php:332
 msgid "Documentation"
 msgstr "Documentación"
 
-#: layout/header.php:329
+#: layout/header.php:336
 msgid "Examples of Usage"
 msgstr "Ejemplos de uso"
 
@@ -4246,10 +4348,6 @@ msgstr "Usuarios"
 msgid "View users and manage their roles"
 msgstr "Ver usuarios y gestionar sus roles"
 
-#: admin-dashboard.php:92 admin-statistics.php:101
-msgid "Applications"
-msgstr "Aplicaciones"
-
 #: admin-dashboard.php:94
 msgid "Review and approve developer applications"
 msgstr "Revisar y aprobar solicitudes de desarrolladores"
@@ -4578,10 +4676,6 @@ msgstr ""
 "registrados a partir de la clave de cliente de cada componente que envía, y "
 "las aplicaciones que la usan, con sus solicitudes."
 
-#: admin-statistics.php:54
-msgid "Period"
-msgstr "Periodo"
-
 #: admin-statistics.php:56
 msgid "Last 7 days"
 msgstr "Últimos 7 días"
@@ -4609,10 +4703,6 @@ msgstr "Componente"
 #: admin-statistics.php:81
 msgid "Versions"
 msgstr "Versiones"
-
-#: admin-statistics.php:82 admin-statistics.php:129
-msgid "Websites"
-msgstr "Sitios web"
 
 #: admin-statistics.php:83
 msgid "Active"
