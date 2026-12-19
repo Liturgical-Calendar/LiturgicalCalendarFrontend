@@ -95,7 +95,7 @@ export default defineConfig({
         // a spec belongs here ONLY if its page renders without authentication.
         {
             name: 'chromium-ci',
-            testMatch: /(usage|liturgyOfAnyDay|api-keys\/pages|api-keys\/examples)\.spec\.ts/,
+            testMatch: /(usage|liturgyOfAnyDay|statistics|api-keys\/pages|api-keys\/examples)\.spec\.ts/,
             use: {
                 ...devices['Desktop Chrome'],
             },

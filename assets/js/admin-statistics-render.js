@@ -9,15 +9,9 @@
  * @module admin-statistics-render
  */
 
-const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+import { escapeHtml } from './escapeHtml.js';
 
-/**
- * @param {*} value
- * @returns {string}
- */
-export function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, (ch) => HTML_ESCAPES[ch]);
-}
+export { escapeHtml };
 
 /**
  * @param {number} n

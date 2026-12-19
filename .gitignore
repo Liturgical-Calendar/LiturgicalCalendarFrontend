@@ -134,6 +134,7 @@ api/*
 !index.php
 !liturgyOfAnyDay.php
 !permission-requests.php
+!statistics.php
 !temporale.php
 !translations.php
 !usage.php

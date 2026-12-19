@@ -80,6 +80,18 @@ test.describe('api keys - pages send the client key on keyed reads', () => {
         expect(url).not.toContain('client_key');
     });
 
+    test('statistics.php (the public figures)', async ({ page }) => {
+        await page.route(url => url.pathname.endsWith('/statistics'), route =>
+            route.fulfill({ json: { since: null, applications: 0, websites: { total: 0, active_30_days: 0 }, requests: { monthly: [] } } }),
+        );
+        const seen = await observe(page, async () => {
+            await page.goto(`${BASE}/statistics.php`);
+            await page.waitForSelector('#statisticsFigures .card');
+        });
+        expect(seen.filter(r => routeOf(r.url()) === 'statistics').length, 'no /statistics request').toBeGreaterThan(0);
+        assertKeyRule(seen);
+    });
+
     test('liturgyOfAnyDay.php (DayViewer)', async ({ page }) => {
         const seen = await observe(page, async () => {
             await page.goto(`${BASE}/liturgyOfAnyDay.php`);

@@ -209,6 +209,8 @@ contract.
 - Create: `statistics.php`, `assets/js/statistics.js` (auto-loaded by `layout/footer.php` because it matches the page name)
 - Modify: `layout/header.php` (a "Statistics" top-nav item after "Translations", `fa-chart-bar`, same markup as its neighbours, `id="topNavBar_Statistics"`)
 - Modify: `.gitignore` (`!statistics.php`), `.github/workflows/main.yml` line 25 (`statistics.php` after `translations.php`)
+- Modify: `playwright.config.ts` (add `statistics` to the `chromium-ci` project's `testMatch`, which lists its specs by name, or the new spec never
+  runs there)
 - Modify: `assets/css/` only if the chart needs a rule (`.stat-month:focus` outline, tooltip); put it in the file the other page styles use
 - Test: `e2e/statistics.spec.ts` (runs in `chromium-ci`, with `page.route` stubbing the API's `/statistics` by pathname: a glob like
   `**/statistics*` would also catch `statistics.php` itself)
