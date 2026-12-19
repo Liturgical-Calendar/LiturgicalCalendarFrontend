@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-19 01:38+0000\n"
-"PO-Revision-Date: 2026-12-18 23:44+0000\n"
+"PO-Revision-Date: 2026-12-19 02:42+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Slovak <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/sk/>\n"
@@ -872,65 +872,57 @@ msgstr "Weby"
 #: statistics.php:16
 #, php-format
 msgid "%1$s active in the last 30 days"
-msgstr ""
+msgstr "%1$s aktívne v posledných 30 dňoch"
 
 #. translators: card label - the number of requests from websites and applications since counting began
 #: statistics.php:18
 msgid "Requests since the start"
-msgstr ""
+msgstr "Požiadavky od začiatku"
 
 #. translators: sentence under the figures. %1$s = a number of requests, %2$s = a number of requests
 #: statistics.php:20
 #, php-format
 msgid "Our own websites made %1$s requests and calendar subscriptions %2$s."
 msgstr ""
+"Naše vlastné webové stránky vytvorili %1$s požiadavky a prihásenia do "
+"kalendára %2$s."
 
 #. translators: chart legend and table column - requests from other people's websites and applications
 #: statistics.php:22
-#, fuzzy
-#| msgid "Review Application"
 msgid "Websites and applications"
-msgstr "Prehodnotiť aplikáciu"
+msgstr "Weby a aplikácie"
 
 #. translators: chart legend and table column - requests from the websites of this project
 #: statistics.php:24
-#, fuzzy
-#| msgid "Project website"
 msgid "Our own websites"
-msgstr "Webová stránka projektu"
+msgstr "Naše vlastné webové stránky"
 
 #. translators: chart legend and table column - requests from calendar subscriptions in calendar apps
 #: statistics.php:26
-#, fuzzy
-#| msgid "Calendar subscription"
 msgid "Calendar subscriptions"
-msgstr "Predplatenie kalendára"
+msgstr "Priťhlásenia do kalendára"
 
 #. translators: chart title and accessible name of the chart
 #. translators: heading of the card with the monthly chart
 #: statistics.php:28 statistics.php:69
-#, fuzzy
-#| msgid "Requests"
 msgid "Requests by month"
-msgstr "Požiadavky"
+msgstr "Požiadavky podľa mesiaca"
 
 #. translators: shown when the API has not counted any request yet
 #: statistics.php:30
-#, fuzzy
-#| msgid "Nothing has changed."
 msgid "Nothing has been counted yet."
-msgstr "Nič sa nezmenilo."
+msgstr "Ešte sa nič nezapočítalo."
 
 #. translators: note under the requests figure. %1$s = a month and year, e.g. "January 2027"
 #: statistics.php:32
 #, php-format
 msgid "Counting since %1$s"
-msgstr ""
+msgstr "Počítanie od %1$s"
 
 #. translators: shown when the statistics could not be loaded
 #: statistics.php:34
 msgid "Statistics are not available right now."
-msgstr ""
+msgstr "Štatistiky práve teraz nie sú dostupné."
 
 #. translators: part of page title - the usage statistics page
 #. translators: main heading of the statistics page
@@ -946,23 +938,23 @@ msgid ""
 "These figures come from the requests made to the API. They are totals only: "
 "no website and no application is named."
 msgstr ""
+"Tieto údaje pochádzajú z požiadaviek odoslaných na API. Ide len o súčty: nie "
+"je pomenovaná žiadna webová stránka ani aplikácia."
 
 #. translators: heading of the card with the table of requests per year
 #: statistics.php:81
-#, fuzzy
-#| msgid "Requests"
 msgid "Requests by year"
-msgstr "Požiadavky"
+msgstr "Požiadavky podľa roku"
 
 #. translators: table column heading - a year or a month
 #: statistics.php:90 statistics.php:112 admin-statistics.php:54
 msgid "Period"
-msgstr ""
+msgstr "Obdobie"
 
 #. translators: summary of a collapsed section that lists the requests of every month
 #: statistics.php:106
 msgid "Show every month"
-msgstr ""
+msgstr "Zobraziť každý mesiac"
 
 #. translators: error shown when the liturgy page's calendar controls fail to load
 #: liturgyOfAnyDay.php:17
@@ -4327,6 +4319,8 @@ msgstr ""
 #: admin-dashboard.php:150
 msgid "See how many websites and applications use the API, and how much"
 msgstr ""
+"Pozrite si, koľko webových stránok a aplikácií používa rozhranie API, a aj "
+"ako"
 
 #: admin-dashboard.php:203
 msgid "Access Requests to Review"
@@ -4623,6 +4617,9 @@ msgid ""
 "client key each component sends, and the applications that use it, with "
 "their requests."
 msgstr ""
+"Webové stránky, ktoré používajú rozhranie API cez komponenty prehliadača, "
+"zaznamenané z klientovho kľúča, ktorý každý komponent posiela, a aplikácie, "
+"ktoré ho používajú, spolu so svojimi požiadavkami."
 
 #: admin-statistics.php:56
 msgid "Last 7 days"
@@ -4630,23 +4627,23 @@ msgstr "Posledných 7 dní"
 
 #: admin-statistics.php:57
 msgid "Last 30 days"
-msgstr ""
+msgstr "Posledných 30 dní"
 
 #: admin-statistics.php:58
 msgid "Last 90 days"
-msgstr ""
+msgstr "Posledných 90 dní"
 
 #: admin-statistics.php:59
 msgid "Last 365 days"
-msgstr ""
+msgstr "Posledných 365 dní"
 
 #: admin-statistics.php:73
 msgid "Websites per component"
-msgstr ""
+msgstr "Webové stránky na komponent"
 
 #: admin-statistics.php:80
 msgid "Component"
-msgstr ""
+msgstr "Komponent"
 
 #: admin-statistics.php:81
 msgid "Versions"
@@ -4658,7 +4655,7 @@ msgstr "Aktívne"
 
 #: admin-statistics.php:84
 msgid "New"
-msgstr ""
+msgstr "Nové"
 
 #: admin-statistics.php:85 admin-statistics.php:110
 msgid "Requests"
@@ -4673,16 +4670,21 @@ msgid ""
 "A website that uses several components is counted under each of them, so the "
 "rows can add up to more than the total."
 msgstr ""
+"Webová stránka, ktorá používa viacero komponentov, sa počíta v každom z "
+"nich, takže riadky môžu spolu dať viac než je celkový súčet."
 
 #: admin-statistics.php:95
 msgid ""
 "Request counts are collected only when the API has Redis. Without it, a "
 "website is active only under the component of the last key it used."
 msgstr ""
+"Počty požiadaviek sa zbierajú iba vtedy, keď má rozhranie API Redis. Bez "
+"neho je webová stránka aktívna iba pre komponent posledného kľúča, ktorý "
+"použila."
 
 #: admin-statistics.php:109
 msgid "Owner"
-msgstr ""
+msgstr "Vlastník"
 
 #: admin-statistics.php:111
 msgid "Last used"
@@ -4690,19 +4692,19 @@ msgstr "Naposledy použité"
 
 #: admin-statistics.php:130
 msgid "Active in the period"
-msgstr ""
+msgstr "Aktívne v období"
 
 #: admin-statistics.php:131
 msgid "New in the period"
-msgstr ""
+msgstr "Nové v období"
 
 #: admin-statistics.php:132
 msgid "Blocked"
-msgstr ""
+msgstr "Blokované"
 
 #: admin-statistics.php:133
 msgid "Website requests in the period"
-msgstr ""
+msgstr "Požiadavky webovej stránky v období"
 
 #: admin-statistics.php:134
 msgid "No client keys have been minted yet."
@@ -4714,7 +4716,7 @@ msgstr "Nikdy"
 
 #: admin-statistics.php:136
 msgid "System"
-msgstr ""
+msgstr "Systém"
 
 #: admin-statistics.php:137
 msgid "No applications yet."
@@ -4727,6 +4729,7 @@ msgid ""
 "Also %1$s subscription requests, %2$s without a key and %3$s from deleted "
 "keys."
 msgstr ""
+"Tiež %1$s žiadosti o predplatné, %2$s bez kľúča a %3$s z odstránených kľúčov."
 
 #. translators: %s is the error reported by the API or the browser
 #: admin-statistics.php:144
