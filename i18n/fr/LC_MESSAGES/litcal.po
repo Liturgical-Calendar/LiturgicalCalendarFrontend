@@ -12,8 +12,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-19 02:42+0000\n"
-"PO-Revision-Date: 2026-12-19 02:42+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"PO-Revision-Date: 2026-12-19 03:48+0000\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: French <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/fr/>\n"
 "Language: fr\n"
@@ -162,7 +162,7 @@ msgstr "Constructeur de chemin"
 #, php-format
 msgid "Requests to the API need a key. Get one from the %1$s."
 msgstr ""
-"Pour accéder à l’API, une clé est nécessaire. Obtenez-la auprès de %1$s."
+"Les requêtes vers l’API nécessitent une clé. Obtiens-en une dans le %1$s."
 
 #: index.php:126
 msgid "developer dashboard"
@@ -902,19 +902,19 @@ msgstr "Sites web"
 #: statistics.php:16
 #, php-format
 msgid "%1$s active in the last 30 days"
-msgstr "%1$s active au cours des 30 derniers jours"
+msgstr "%1$s actifs au cours des 30 derniers jours"
 
 #. translators: card label - the number of requests from websites and applications since counting began
 #: statistics.php:18
 msgid "Requests since the start"
-msgstr "Demandes depuis le début"
+msgstr "Requêtes depuis le début"
 
 #. translators: sentence under the figures. %1$s = a number of requests, %2$s = a number of requests
 #: statistics.php:20
 #, php-format
 msgid "Our own websites made %1$s requests and calendar subscriptions %2$s."
 msgstr ""
-"Nos propres sites web ont fait des %1$s demandes et des abonnements au "
+"Nos propres sites web ont fait %1$s requêtes, et les abonnements au "
 "calendrier %2$s."
 
 #. translators: chart legend and table column - requests from other people's websites and applications
@@ -936,7 +936,7 @@ msgstr "Abonnements au calendrier"
 #. translators: heading of the card with the monthly chart
 #: statistics.php:28 statistics.php:69
 msgid "Requests by month"
-msgstr "Demandes par mois"
+msgstr "Requêtes par mois"
 
 #. translators: shown when the API has not counted any request yet
 #: statistics.php:30
@@ -968,13 +968,13 @@ msgid ""
 "These figures come from the requests made to the API. They are totals only: "
 "no website and no application is named."
 msgstr ""
-"Ces chiffres proviennent des demandes effectuées auprès de l’API. Ce sont "
-"uniquement des totaux : aucun site web et aucune application n’est nommé."
+"Ces chiffres proviennent des requêtes adressées à l’API. Ce sont uniquement "
+"des totaux : aucun site web et aucune application n’est nommé."
 
 #. translators: heading of the card with the table of requests per year
 #: statistics.php:81
 msgid "Requests by year"
-msgstr "Demandes par an"
+msgstr "Requêtes par an"
 
 #. translators: table column heading - a year or a month
 #: statistics.php:90 statistics.php:112 admin-statistics.php:54
@@ -4379,8 +4379,8 @@ msgstr ""
 #: admin-dashboard.php:150
 msgid "See how many websites and applications use the API, and how much"
 msgstr ""
-"Voir combien de sites web et d’applications utilisent l’API, et aussi la "
-"quantité"
+"Vois combien de sites web et d’applications utilisent l’API, et dans quelle "
+"mesure"
 
 #: admin-dashboard.php:203
 msgid "Access Requests to Review"
@@ -4685,8 +4685,8 @@ msgid ""
 "client key each component sends, and the applications that use it, with "
 "their requests."
 msgstr ""
-"Les sites web qui utilisent l’API via les composants du navigateur, en "
-"enregistrant la clé client que chaque composant envoie, ainsi que les "
+"Les sites web qui utilisent l’API via les composants du navigateur, recensés "
+"d’après la clé client que chaque composant envoie, ainsi que les "
 "applications qui l’utilisent, avec leurs requêtes."
 
 #: admin-statistics.php:56
@@ -4874,12 +4874,12 @@ msgid ""
 "A %1$s is secret. Use it in servers and scripts, and send it in the %2$s "
 "header."
 msgstr ""
-"Un %1$s est secret. Utilisez-le dans les serveurs et les scripts, et envoyez-"
-"le dans l’en-tête %2$s."
+"Une %1$s est secrète. Utilise-la dans les serveurs et les scripts, et envoie-"
+"la dans l’en-tête %2$s."
 
 #: developer-dashboard.php:64
 msgid "project key"
-msgstr "clé du projet"
+msgstr "clé de projet"
 
 #. translators: %1$s is the term "client key", in bold; %2$s is the query parameter name client_key, which must not be translated
 #: developer-dashboard.php:71
@@ -4888,9 +4888,9 @@ msgid ""
 "A %1$s is public. Use it in code that runs in a web page, and send it as the "
 "%2$s parameter. The component libraries carry one already."
 msgstr ""
-"Un %1$s est public. Utilisez-le dans le code exécuté dans une page web, et "
-"envoyez-le en tant que paramètre %2$s. Les bibliothèques de composants en "
-"contiennent déjà un."
+"Une %1$s est publique. Utilise-la dans le code exécuté dans une page web, et "
+"envoie-la comme paramètre %2$s. Les bibliothèques de composants en "
+"contiennent déjà une."
 
 #: developer-dashboard.php:72
 msgid "client key"
