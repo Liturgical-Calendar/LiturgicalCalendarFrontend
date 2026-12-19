@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-19 01:38+0000\n"
-"PO-Revision-Date: 2026-12-18 23:44+0000\n"
+"PO-Revision-Date: 2026-12-19 02:42+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Hungarian <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/hu/>\n"
@@ -892,39 +892,29 @@ msgstr ""
 
 #. translators: chart legend and table column - requests from other people's websites and applications
 #: statistics.php:22
-#, fuzzy
-#| msgid "Review Application"
 msgid "Websites and applications"
-msgstr "Alkalmazás felülvizsgálata"
+msgstr "Webhelyek és alkalmazások"
 
 #. translators: chart legend and table column - requests from the websites of this project
 #: statistics.php:24
-#, fuzzy
-#| msgid "Project website"
 msgid "Our own websites"
-msgstr "Projekt weboldala"
+msgstr "Saját weboldalaink"
 
 #. translators: chart legend and table column - requests from calendar subscriptions in calendar apps
 #: statistics.php:26
-#, fuzzy
-#| msgid "Calendar subscription"
 msgid "Calendar subscriptions"
-msgstr "Naptár előfizetés"
+msgstr "Naptár-előfizetések"
 
 #. translators: chart title and accessible name of the chart
 #. translators: heading of the card with the monthly chart
 #: statistics.php:28 statistics.php:69
-#, fuzzy
-#| msgid "Requests"
 msgid "Requests by month"
-msgstr "Kérelmek"
+msgstr "Kérelmek hónaponként"
 
 #. translators: shown when the API has not counted any request yet
 #: statistics.php:30
-#, fuzzy
-#| msgid "Nothing has changed."
 msgid "Nothing has been counted yet."
-msgstr "Semmi sem változott."
+msgstr "Még nem lett semmi megszámlálva."
 
 #. translators: note under the requests figure. %1$s = a month and year, e.g. "January 2027"
 #: statistics.php:32
@@ -954,10 +944,8 @@ msgstr ""
 
 #. translators: heading of the card with the table of requests per year
 #: statistics.php:81
-#, fuzzy
-#| msgid "Requests"
 msgid "Requests by year"
-msgstr "Kérelmek"
+msgstr "Kérelmek év szerint"
 
 #. translators: table column heading - a year or a month
 #: statistics.php:90 statistics.php:112 admin-statistics.php:54
