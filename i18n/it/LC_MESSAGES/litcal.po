@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-19 19:55+0000\n"
-"PO-Revision-Date: 2026-12-19 07:44+0000\n"
+"PO-Revision-Date: 2026-12-19 22:58+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Italian <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/it/>\n"
@@ -4369,11 +4369,10 @@ msgstr ""
 "ciò di cui ha bisogno"
 
 #: admin-dashboard.php:150
-#, fuzzy
-#| msgid "See how many websites and applications use the API, and how much"
 msgid ""
 "See how many websites and applications use the API, and how much they use it"
-msgstr "Scopri quanti siti web e applicazioni usano l’API, e quanto"
+msgstr ""
+"Scopri quante aziende, siti web e applicazioni usano l'API e quanto la usano"
 
 #: admin-dashboard.php:203
 msgid "Access Requests to Review"
