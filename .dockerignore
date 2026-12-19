@@ -15,6 +15,7 @@
 !admin-decrees.php
 !admin-locales.php
 !admin-permissions.php
+!admin-statistics.php
 !admin-tests.php
 !admin-users.php
 !change-requests.php
@@ -26,6 +27,7 @@
 !liturgyOfAnyDay.php
 !permission-requests.php
 !sanctorale.php
+!statistics.php
 !temporale.php
 !translations.php
 !usage.php
