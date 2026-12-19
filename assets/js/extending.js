@@ -4443,6 +4443,24 @@ let DiocesanPatronTitles = {};
 let DiocesanLoadedLocale = null;
 
 /**
+ * Whether an existing diocesan calendar can be saved without losing names: its data is loaded in
+ * the selected locale, and every other locale it had when it loaded has its translations loaded.
+ * The API replaces each locale's file of names with the save's, so a locale whose names failed to
+ * load would be saved empty. A locale added since the load has no names to lose, and is not asked for.
+ *
+ * @param {string} currentLocale - The selected locale.
+ * @returns {boolean}
+ */
+const diocesanSaveReady = (currentLocale) => {
+    if (DiocesanLoadedLocale !== currentLocale) {
+        return false;
+    }
+    const loadedLocales = Array.isArray(CalendarData.metadata?.locales) ? CalendarData.metadata.locales : [];
+    const translations = TranslationData.get(API.path);
+    return loadedLocales.every(locale => locale === currentLocale || translations?.has(locale) === true);
+};
+
+/**
  * The name the events catalog gives a celebration: the diocese's own catalog if loaded, which
  * has its nation's celebrations too, otherwise the General Roman Calendar's.
  *
@@ -4852,8 +4870,8 @@ const saveDiocesanCalendar_btnClicked = () => {
         return;
     }
 
-    // An existing calendar is saved only in the locale its data was loaded in (see DiocesanLoadedLocale).
-    if (API.method === 'PATCH' && DiocesanLoadedLocale !== document.querySelector('.currentLocalizationChoices').value) {
+    // An existing calendar is saved only once its names are loaded in all its locales (see diocesanSaveReady).
+    if (API.method === 'PATCH' && !diocesanSaveReady(document.querySelector('.currentLocalizationChoices').value)) {
         toastr['error'](Messages['Calendar not loaded in this language'], Messages['Error']);
         return;
     }

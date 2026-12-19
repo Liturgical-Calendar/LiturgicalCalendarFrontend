@@ -292,8 +292,8 @@ $messages = [
     'Patronal celebrations'                           => _('Patronal celebrations'),
     /** translators: help under the list of a diocese's patronal celebrations, which the editor cannot change yet */
     'Patronal celebrations help'                      => _('The diocese keeps these celebrations of the calendar as its patrons, at the grade shown. They cannot be changed here yet: saving the calendar keeps them as they are.'),
-    /** translators: error when saving a diocesan calendar whose data could not be loaded in the selected language */
-    'Calendar not loaded in this language'            => _('The calendar could not be loaded in this language, so it cannot be saved. Choose the language again, or reload the page.'),
+    /** translators: error when saving a diocesan calendar whose data could not be loaded in all its languages */
+    'Calendar not loaded in this language'            => _('The calendar could not be loaded in all its languages, so it cannot be saved. Choose the language again, or reload the page.'),
     /** translators: column heading, the grade of a celebration */
     'Grade'                                           => _('Grade'),
     /** translators: heading for diocesan overrides section */

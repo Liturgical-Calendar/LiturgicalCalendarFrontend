@@ -26,6 +26,10 @@ vi.hoisted(() => {
 const DIOCESE_NAME = 'Diocesi di Roma';
 const DIOCESE_ID   = 'romamo_it';
 
+/** A second diocese, whose en_US translations the stubbed API fails to serve. */
+const OTHER_NAME = 'Diocesi di Prova';
+const OTHER_ID   = 'provaa_it';
+
 const MONTHS = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
 
 /** A row of a carousel form, with the classes the PHP FormControls renders. */
@@ -46,7 +50,7 @@ const FIXTURE_HTML = `
     <div id="overlay" class="hidden"></div>
     <select id="diocesanCalendarNationalDependency"><option value="IT" selected>Italy</option></select>
     <input type="text" id="diocesanCalendarDioceseName" list="DiocesesList" value="">
-    <datalist id="DiocesesList"><option value="${DIOCESE_NAME}" data-value="${DIOCESE_ID}"></option></datalist>
+    <datalist id="DiocesesList"><option value="${DIOCESE_NAME}" data-value="${DIOCESE_ID}"></option><option value="${OTHER_NAME}" data-value="${OTHER_ID}"></option></datalist>
 
     <ul id="diocesanCalendarDefinitionCardLinks" class="diocesan-disabled"><li></li><li></li><li></li><li></li><li></li><li></li></ul>
     <div id="carouselExampleIndicators" class="carousel diocesan-disabled">
@@ -123,9 +127,12 @@ const served = { rows: servedRows, enUS: () => EN_US, failNextCalendarGet: false
 function installGlobals() {
     document.body.innerHTML = FIXTURE_HTML;
     globalThis.LitCalMetadata = {
-        diocesan_calendars:      [{ calendar_id: DIOCESE_ID, diocese: DIOCESE_NAME, nation: 'IT', locales: ['it_IT', 'en_US'], timezone: 'Europe/Rome' }],
-        diocesan_calendars_keys: [DIOCESE_ID],
-        national_calendars:      [{ calendar_id: 'IT', dioceses: [DIOCESE_ID], locales: ['it_IT'] }],
+        diocesan_calendars:      [
+            { calendar_id: DIOCESE_ID, diocese: DIOCESE_NAME, nation: 'IT', locales: ['it_IT', 'en_US'], timezone: 'Europe/Rome' },
+            { calendar_id: OTHER_ID, diocese: OTHER_NAME, nation: 'IT', locales: ['it_IT', 'en_US'], timezone: 'Europe/Rome' }
+        ],
+        diocesan_calendars_keys: [DIOCESE_ID, OTHER_ID],
+        national_calendars:      [{ calendar_id: 'IT', dioceses: [DIOCESE_ID, OTHER_ID], locales: ['it_IT'] }],
         national_calendars_keys: ['IT'],
         wider_regions:           [],
         wider_regions_keys:      []
@@ -136,7 +143,10 @@ function installGlobals() {
         AvailableLocales:              { en: 'English', it: 'Italian' },
         AvailableLocalesWithRegion:    { it_IT: 'Italian (Italy)', en_US: 'English (United States)' },
         CountriesWithCatholicDioceses: { IT: 'Italy' },
-        DiocesesList:                  [{ country_iso: 'IT', dioceses: [{ diocese_id: DIOCESE_ID, diocese_name: DIOCESE_NAME, province: 'Roma' }] }],
+        DiocesesList:                  [{ country_iso: 'IT', dioceses: [
+            { diocese_id: DIOCESE_ID, diocese_name: DIOCESE_NAME, province: 'Roma' },
+            { diocese_id: OTHER_ID, diocese_name: OTHER_NAME, province: 'Roma' }
+        ] }],
         Success:                       'Success',
         Error:                         'Error',
         'Pending Review':              'Pending review',
@@ -192,6 +202,16 @@ function installGlobals() {
             return json({ success: 'updated', disposition: 'applied', data: {} });
         }
         const { pathname } = new URL(request.url);
+        if (pathname.endsWith(`/diocese/${OTHER_ID}/en_US`)) {
+            // A 500, which fetchWithRetry does not retry, so the failure is immediate.
+            return { ok: false, status: 500, statusText: 'Internal Server Error', json: async () => ({}) };
+        }
+        if (pathname.endsWith(`/diocese/${OTHER_ID}`)) {
+            return json({
+                litcal:   [{ liturgical_event: { event_key: 'StMartinPope', grade: 3, name: 'San Martino, patrono' }, metadata: { action: 'makePatron', form_rownum: 0, since_year: 1970 } }],
+                metadata: { diocese_id: OTHER_ID, locales: ['it_IT', 'en_US'] }
+            });
+        }
         if (pathname.endsWith(`/diocese/${DIOCESE_ID}/en_US`)) {
             return json(served.enUS());
         }
@@ -350,5 +370,18 @@ describe('extending.js — saving a diocese with patron rows, the edge cases (is
         await settle();
         expect((await save()).method).toBe('PATCH');
         expect(writes).toHaveLength(writesBefore + 1);
+    });
+
+    it('refuses to save while another locale\'s names have failed to load, rather than save that locale empty', async () => {
+        toastr.error.mockClear();
+        const writesBefore = writes.length;
+        await chooseDiocese(OTHER_NAME);
+        // The calendar's own locale loaded; its en_US translations did not.
+        expect(document.getElementById('diocesanPatronCelebrations').querySelectorAll('tbody tr')).toHaveLength(1);
+        expect(toastr.error).toHaveBeenCalled();
+
+        await save();
+        expect(writes).toHaveLength(writesBefore);
+        expect(toastr.error).toHaveBeenLastCalledWith(Messages['Calendar not loaded in this language'], 'Error');
     });
 });
