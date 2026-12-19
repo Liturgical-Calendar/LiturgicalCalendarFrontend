@@ -4171,6 +4171,28 @@ const fetchLocalization = (path, localization) => fetchWithRetry(withClientKey(`
 });
 
 /**
+ * Forgets a diocesan calendar that a reload found deleted (404), so the form creates it anew.
+ *
+ * Nothing loaded before stands: a PUT save would otherwise write the previous locale's rows,
+ * patron titles and other locales' names, or their cached translations, into the new calendar.
+ * Nor does the metadata: while it lists the diocese, checkCalendarExists() says the calendar
+ * exists, and an event entered would be taken for an update and never recorded. A successful
+ * PUT lists the diocese again.
+ *
+ * @param {string} requestPath - the calendar's API path, whose cached translations are dropped
+ */
+const forgetDeletedDiocese = (requestPath) => {
+    CalendarData = { litcal: [], i18n: {} };
+    resetDiocesanCarouselForms();
+    resetOtherLocalizationInputs();
+    TranslationData.delete(requestPath);
+    LitCalMetadata.diocesan_calendars = LitCalMetadata.diocesan_calendars.filter(el => el.calendar_id !== API.key);
+    LitCalMetadata.diocesan_calendars_keys = LitCalMetadata.diocesan_calendars_keys.filter(el => el !== API.key);
+    document.querySelector('#removeExistingDiocesanDataBtn').disabled = true;
+    document.getElementById('removeDiocesanCalendarPrompt')?.remove();
+};
+
+/**
  * Handles retrieving the Diocesan Calendar data and related i18n data from the API.
  * @function
  */
@@ -4212,17 +4234,7 @@ const loadDiocesanCalendarData = () => {
             toastr["warning"](response.status + ' ' + response.statusText + ': ' + response.url + '<br />The Diocesan Calendar for ' + diocese + ' does not exist yet.', Messages['Warning']).attr('data-toast-type', 'calendar-not-found');
             console.log(response.status + ' ' + response.statusText + ': ' + response.url + 'The Diocesan Calendar for ' + diocese + ' does not exist yet.');
             API.method = 'PUT';
-            // The calendar is gone, so nothing loaded before stands: a PUT save would otherwise
-            // write the previous locale's rows and patron titles into this one.
-            CalendarData = { litcal: [], i18n: {} };
-            resetDiocesanCarouselForms();
-            resetOtherLocalizationInputs();
-            // Nor does the metadata: while it still lists the diocese, checkCalendarExists() says the
-            // calendar exists, and an event entered would be taken for an update and never recorded.
-            LitCalMetadata.diocesan_calendars = LitCalMetadata.diocesan_calendars.filter(el => el.calendar_id !== API.key);
-            LitCalMetadata.diocesan_calendars_keys = LitCalMetadata.diocesan_calendars_keys.filter(el => el !== API.key);
-            document.querySelector('#removeExistingDiocesanDataBtn').disabled = true;
-            document.getElementById('removeDiocesanCalendarPrompt')?.remove();
+            forgetDeletedDiocese(requestPath);
             return Promise.resolve({});
         } else {
             throw new Error(response.status + ' ' + response.statusText + ': ' + response.url);

@@ -436,9 +436,11 @@ describe('extending.js — saving a diocese with patron rows, the edge cases (is
         const metadataBefore = structuredClone(LitCalMetadata);
         onTestFinished(() => {
             globalThis.LitCalMetadata = metadataBefore;
+            served.enUS = () => EN_US;
         });
         served.rows = servedRows;
-        served.enUS = () => EN_US;
+        // An English name of an event the deleted calendar had, whose key the user enters again below.
+        served.enUS = () => ({ ...EN_US, SaintTestville: 'Deleted English name' });
         await chooseDiocese('Nowhere');
         await chooseDiocese(DIOCESE_NAME);
         expect((await save()).method).toBe('PATCH');
@@ -457,7 +459,11 @@ describe('extending.js — saving a diocese with patron rows, the edge cases (is
         expect(writes).toHaveLength(writesBefore);
         expect(toastr.error).toHaveBeenLastCalledWith(Messages['Add at least one liturgical event before saving'], 'Error');
 
-        // The calendar counts as new now, so an event entered is recorded and saved by PUT.
+        // The calendar counts as new now, so an event entered is recorded and saved by PUT. Back in
+        // Italian (no reload: there is nothing to load), its English input must start empty.
+        localeSelect.value = 'it_IT';
+        localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
         const nameInput = document.querySelector('.carousel-item .litEventName');
         nameInput.value = 'Saint Testville';
         nameInput.dispatchEvent(new Event('change', { bubbles: true }));
@@ -466,13 +472,13 @@ describe('extending.js — saving a diocese with patron rows, the edge cases (is
         expect(writes).toHaveLength(writesBefore + 1);
         expect(write.method).toBe('PUT');
         expect(write.body.litcal).toHaveLength(1);
-        expect(write.body.i18n.en_US[write.body.litcal[0].liturgical_event.event_key]).toBe('Saint Testville');
+        expect(write.body.litcal[0].liturgical_event.event_key).toBe('SaintTestville');
+        expect(write.body.i18n.it_IT.SaintTestville).toBe('Saint Testville');
+        expect(JSON.stringify(write.body)).not.toContain('Deleted English name');
         expect(JSON.stringify(write.body)).not.toContain(PETER_IT);
         expect(JSON.stringify(write.body)).not.toContain('Dedication of the Cathedral');
         // Created again, the calendar is listed again.
         expect(LitCalMetadata.diocesan_calendars_keys).toContain(DIOCESE_ID);
-
-        localeSelect.value = 'it_IT';
     });
 });
 
