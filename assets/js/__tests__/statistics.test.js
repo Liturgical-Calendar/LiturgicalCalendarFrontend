@@ -171,6 +171,19 @@ describe('statistics renderers', () => {
             expect(last[2]).toBe('end');
             expect(Number(last[1])).toBeLessThanOrEqual(360);
         });
+        it('keeps the label before an edge label clear of it', () => {
+            // Widths from 240 to 639 and every short history: no two label boxes may overlap.
+            for (let width = 240; width < 640; width += 3) {
+                for (let n = 1; n <= 12; n++) {
+                    const svg = renderMonthlyChart(months(n), i18n, width);
+                    const boxes = [...svg.matchAll(/class="stat-x-label" x="([\d.]+)"[^>]*text-anchor="(\w+)"/g)].map(([, x, anchor]) =>
+                        anchor === 'end' ? [Number(x) - 56, Number(x)] : [Number(x) - 28, Number(x) + 28]
+                    );
+                    for (let i = 1; i < boxes.length; i++) expect(boxes[i][0], `width ${width}, ${n} months`).toBeGreaterThanOrEqual(boxes[i - 1][1] - 0.01);
+                    expect(boxes.at(-1)[1]).toBeLessThanOrEqual(width);
+                }
+            }
+        }, 30_000);
         it('never draws narrower than 240px', () => {
             expect(renderMonthlyChart(months(3), i18n, 100)).toContain('viewBox="0 0 240 280"');
         });

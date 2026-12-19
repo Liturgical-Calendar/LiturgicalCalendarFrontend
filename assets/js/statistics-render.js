@@ -146,6 +146,11 @@ export const renderMonthlyChart = (allMonths, i18n, width = WIDE_WIDTH) => {
     const slot = plotWidth / monthly.length;
     // Within a year, label every `labelStep`-th month counting back from the latest, so labels never overlap.
     const labelStep = Math.max(1, Math.ceil(LABEL_WIDTH / slot));
+    // A label too close to the right edge ends at the edge instead of being cut off (see below). That moves
+    // it left, so in a short history the label before it is dropped when it would reach into it.
+    const lastCentre = left + plotWidth - slot / 2;
+    const lastAtEdge = lastCentre + LABEL_WIDTH / 2 > W - 2;
+    const clearOfEdge = (centre) => !lastAtEdge || centre + LABEL_WIDTH / 2 <= W - 2 - LABEL_WIDTH;
     const barWidth = Math.min(slot * 0.7, 40);
     const y = (v) => top + plotHeight - (v / axisMax) * plotHeight;
 
@@ -173,8 +178,11 @@ export const renderMonthlyChart = (allMonths, i18n, width = WIDE_WIDTH) => {
                 return `<rect x="${barX.toFixed(2)}" y="${yTop.toFixed(2)}" width="${barWidth.toFixed(2)}" height="${height.toFixed(2)}" fill="${s.color}" stroke="#fff" stroke-width="2"/>`;
             }).join('');
             const firstFits = i === 0 && (m.month.endsWith('-01') || nextJanuary - i >= 3);
-            const labelled = monthly.length <= 12 ? (monthly.length - 1 - i) % labelStep === 0 : firstFits || m.month.endsWith('-01');
-            // A label too close to the right edge ends at the edge instead of being cut off.
+            const isLast = i === monthly.length - 1;
+            const labelled =
+                monthly.length <= 12
+                    ? (monthly.length - 1 - i) % labelStep === 0 && (isLast || clearOfEdge(x + slot / 2))
+                    : firstFits || m.month.endsWith('-01');
             const atEdge = x + slot / 2 + LABEL_WIDTH / 2 > W - 2;
             const labelX = atEdge ? W - 2 : x + slot / 2;
             const label = labelled
