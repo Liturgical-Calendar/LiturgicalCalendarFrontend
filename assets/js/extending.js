@@ -863,6 +863,162 @@ const buildRegionalDataPath = (category = '', key = '') => {
 };
 
 /**
+ * Returned by a property sanitizer of the proxied API object to reject the assignment.
+ * @type {symbol}
+ */
+const REJECTED = Symbol('rejected');
+
+/**
+ * Sanitizes a wider region key: splits off a ` - {locale}` suffix into the target's locale,
+ * and maps a legacy name to its id.
+ * @param {Object} target - the proxied API object
+ * @param {string} value - the escaped key
+ * @returns {string|symbol} the key to store, or REJECTED
+ */
+const sanitizeWiderRegionKey = (target, value) => {
+    if (value.includes(' - ')) {
+        ([value, target['locale']] = value.split(' - '));
+    }
+    // A legacy name (`Europe`, `Middle East`) opens its id, as the API maps it (#1018).
+    value = normalizeWiderRegionKey(value);
+    // Since API #1007 any id of the right shape (#1018) can be a wider region;
+    // whether it exists is a runtime check (wider_regions_keys).
+    if (false === isValidWiderRegionId(value)) {
+        console.error(`property 'key=${value}' of this object is not a valid wider region id: one or more lowercase words (a-z) joined by hyphens`);
+        return REJECTED;
+    }
+    if (false === LitCalMetadata.wider_regions_keys.includes(value)) {
+        console.warn(`property 'key=${value}' of this object is not yet defined, defined values are: ${LitCalMetadata.wider_regions_keys.join(', ')}`);
+        target['method'] = 'PUT';
+    }
+    return value;
+};
+
+/**
+ * Sanitizes a national calendar key, which must be a nation with Catholic dioceses.
+ * @param {Object} target - the proxied API object
+ * @param {string} value - the escaped key
+ * @returns {string|symbol} the key to store, or REJECTED
+ */
+const sanitizeNationKey = (target, value) => {
+    if (false === Object.keys(CountriesWithCatholicDioceses).includes(value)) {
+        console.error(`property 'key=${value}' of this object is not a valid value, possible values are: ${Object.keys(CountriesWithCatholicDioceses).join(', ')}`);
+        return REJECTED;
+    }
+    if (false === LitCalMetadata.national_calendars_keys.includes(value)) {
+        console.warn(`property 'key=${value}' of this object is not yet defined, defined values are: ${LitCalMetadata.national_calendars_keys.join(', ')}`);
+        target['method'] = 'PUT';
+    }
+    return value;
+};
+
+/**
+ * Sanitizes a diocesan calendar key: any key is accepted, a new one creates a calendar.
+ * @param {Object} target - the proxied API object
+ * @param {string} value - the escaped key
+ * @returns {string} the key to store
+ */
+const sanitizeDioceseKey = (target, value) => {
+    if (false === LitCalMetadata.diocesan_calendars_keys.includes(value)) {
+        console.warn(`property 'key=${value}' is not yet defined, defined values are: ${LitCalMetadata.diocesan_calendars_keys.join(', ')}; no worries, let's go ahead and create it! We just have to make sure that API.method is set to 'PUT', currently it is set to '${target['method']}'`);
+    } else {
+        console.info(`property 'key=${value}' seems to be defined, defined values are: ${LitCalMetadata.diocesan_calendars_keys.join(', ')}`);
+    }
+    return value;
+};
+
+/**
+ * The key sanitizer for each calendar category.
+ * @type {Map<string, function(Object, string): (string|symbol)>}
+ */
+const keySanitizers = new Map([
+    ['widerregion', sanitizeWiderRegionKey],
+    ['nation', sanitizeNationKey],
+    ['diocese', sanitizeDioceseKey]
+]);
+
+/**
+ * Sanitizes the key of the proxied API object according to its category, and derives the path from it.
+ * @param {Object} target - the proxied API object
+ * @param {string} value - the escaped key
+ * @returns {string|symbol} the key to store, or REJECTED
+ */
+const sanitizeApiKey = (target, value) => {
+    const sanitizeKey = keySanitizers.get(target['category']);
+    if (sanitizeKey === undefined) {
+        console.error(`property 'category=${target['category']}' of this object is not a valid value, possible values are: 'widerregion', 'nation' or 'diocese'`);
+        return REJECTED;
+    }
+    value = sanitizeKey(target, value);
+    if (value === REJECTED) {
+        return REJECTED;
+    }
+
+    // only derive the path once a category has been set (a bare key has no URL shape)
+    if (( target['category'] ?? '' ) !== '') {
+        target['path'] = buildRegionalDataPath(target['category'], value);
+    }
+    return value;
+};
+
+/**
+ * Sanitizes the category of the proxied API object, and derives the path from it.
+ * @param {Object} target - the proxied API object
+ * @param {string} value - the escaped category
+ * @returns {string|symbol} the category to store, or REJECTED
+ */
+const sanitizeApiCategory = (target, value) => {
+    if (false === ['widerregion', 'nation', 'diocese'].includes(value)) {
+        console.error(`property 'category' of this object must be one of the values 'widerregion', 'nation', or 'diocese'`);
+        return REJECTED;
+    }
+    target['path'] = buildRegionalDataPath(value, target['key'] ?? '');
+    return value;
+};
+
+/**
+ * Sanitizes the locale of the proxied API object, which must be an available locale.
+ * @param {Object} target - the proxied API object
+ * @param {string} value - the escaped locale
+ * @returns {string|symbol} the locale to store, or REJECTED
+ */
+const sanitizeApiLocale = (target, value) => {
+    if (false === Object.keys(AvailableLocales).includes(value) && false === Object.keys(AvailableLocalesWithRegion).includes(value)) {
+        console.error(`property 'locale=${value}' of this object is not a valid value, possible values are: ${Object.keys(AvailableLocales).join(', ')}, ${Object.keys(AvailableLocalesWithRegion).join(', ')}`);
+        return REJECTED;
+    }
+    return value;
+};
+
+/**
+ * Sanitizes the HTTP method of the proxied API object, and derives the path again.
+ * @param {Object} target - the proxied API object
+ * @param {string} value - the escaped method
+ * @returns {string|symbol} the method to store, or REJECTED
+ */
+const sanitizeApiMethod = (target, value) => {
+    if (false === ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(value)) {
+        console.error(`property 'method=${value}' of this object is not a valid value, possible values are: 'GET', 'POST', 'PUT', 'PATCH', 'DELETE'`);
+        return REJECTED;
+    }
+    target['path'] = buildRegionalDataPath(target['category'] ?? '', target['key'] ?? '');
+    return value;
+};
+
+/**
+ * The sanitizer for each property of the proxied API object. The path is never taken
+ * as given: it is always derived from the category and the key.
+ * @type {Map<string, function(Object, string): (string|symbol)>}
+ */
+const apiPropertySanitizers = new Map([
+    ['path', target => buildRegionalDataPath(target['category'] ?? '', target['key'] ?? '')],
+    ['category', sanitizeApiCategory],
+    ['key', sanitizeApiKey],
+    ['locale', sanitizeApiLocale],
+    ['method', sanitizeApiMethod]
+]);
+
+/**
  * Proxy sanitizer for the proxied API object. Sanitizes the values assigned to properties of the proxied API object.
  * @type {Proxy}
  * @prop {function} get - the getter for the proxy
@@ -894,77 +1050,14 @@ const sanitizeProxiedAPI = {
         if (value !== '') {
             value = escapeHtml( value );
         }
-        switch (prop) {
-            case 'path':
-                value = buildRegionalDataPath(target['category'] ?? '', target['key'] ?? '');
-                break;
-            case 'category':
-                if (false === ['widerregion', 'nation', 'diocese'].includes(value)) {
-                    console.error(`property 'category' of this object must be one of the values 'widerregion', 'nation', or 'diocese'`);
-                    return;
-                }
-                target['path'] = buildRegionalDataPath(value, target['key'] ?? '');
-                break;
-            case 'key':
-                if (target['category'] === 'widerregion') {
-                    if (value.includes(' - ')) {
-                        ([value, target['locale']] = value.split(' - '));
-                    }
-                    // A legacy name (`Europe`, `Middle East`) opens its id, as the API maps it (#1018).
-                    value = normalizeWiderRegionKey(value);
-                    // Since API #1007 any id of the right shape (#1018) can be a wider region;
-                    // whether it exists is a runtime check (wider_regions_keys).
-                    if (false === isValidWiderRegionId(value)) {
-                        console.error(`property 'key=${value}' of this object is not a valid wider region id: one or more lowercase words (a-z) joined by hyphens`);
-                        return;
-                    }
-                    if (false === LitCalMetadata.wider_regions_keys.includes(value)) {
-                        console.warn(`property 'key=${value}' of this object is not yet defined, defined values are: ${LitCalMetadata.wider_regions_keys.join(', ')}`);
-                        target['method'] = 'PUT';
-                    }
-                }
-                else if (target['category'] === 'nation') {
-                    if (false === Object.keys(CountriesWithCatholicDioceses).includes(value)) {
-                        console.error(`property 'key=${value}' of this object is not a valid value, possible values are: ${Object.keys(CountriesWithCatholicDioceses).join(', ')}`);
-                        return;
-                    }
-                    if (false === LitCalMetadata.national_calendars_keys.includes(value)) {
-                        console.warn(`property 'key=${value}' of this object is not yet defined, defined values are: ${LitCalMetadata.national_calendars_keys.join(', ')}`);
-                        target['method'] = 'PUT';
-                    }
-                }
-                else if (target['category'] === 'diocese') {
-                    if (false === LitCalMetadata.diocesan_calendars_keys.includes(value)) {
-                        console.warn(`property 'key=${value}' is not yet defined, defined values are: ${LitCalMetadata.diocesan_calendars_keys.join(', ')}; no worries, let's go ahead and create it! We just have to make sure that API.method is set to 'PUT', currently it is set to '${target['method']}'`);
-                    } else {
-                        console.info(`property 'key=${value}' seems to be defined, defined values are: ${LitCalMetadata.diocesan_calendars_keys.join(', ')}`);
-                    }
-                } else {
-                    console.error(`property 'category=${target['category']}' of this object is not a valid value, possible values are: 'widerregion', 'nation' or 'diocese'`);
-                    return;
-                }
-
-                // only derive the path once a category has been set (a bare key has no URL shape)
-                if (( target['category'] ?? '' ) !== '') {
-                    target['path'] = buildRegionalDataPath(target['category'], value);
-                }
-                break;
-            case 'locale':
-                if (false === Object.keys(AvailableLocales).includes(value) && false === Object.keys(AvailableLocalesWithRegion).includes(value)) {
-                    console.error(`property 'locale=${value}' of this object is not a valid value, possible values are: ${Object.keys(AvailableLocales).join(', ')}, ${Object.keys(AvailableLocalesWithRegion).join(', ')}`);
-                    return;
-                }
-                break;
-            case 'method':
-                if (false === ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(value)) {
-                    console.error(`property 'method=${value}' of this object is not a valid value, possible values are: 'GET', 'POST', 'PUT', 'PATCH', 'DELETE'`);
-                    return;
-                }
-                target['path'] = buildRegionalDataPath(target['category'] ?? '', target['key'] ?? '');
-                break;
-            default:
-                console.error('unexpected property ' + prop + ' of type ' + typeof prop + ' on target of type ' + typeof target);
-                return;
+        const sanitize = apiPropertySanitizers.get(prop);
+        if (sanitize === undefined) {
+            console.error('unexpected property ' + prop + ' of type ' + typeof prop + ' on target of type ' + typeof target);
+            return;
+        }
+        value = sanitize(target, value);
+        if (value === REJECTED) {
+            return;
         }
         return Reflect.set(target, prop, value);
     }
@@ -4362,6 +4455,39 @@ const setDiocesanNationDependentInputsEnabled = (enabled) => {
  */
 
 /**
+ * Resets the diocesan carousel forms, to clear any previously loaded diocesan data:
+ * keeps the first three (header) rows, removes the data rows and their titles,
+ * and restores the default common (Proper), color (white) and data-valuewas
+ * of what remains.
+ */
+const resetDiocesanCarouselForms = () => {
+    document.querySelectorAll('.carousel-item form').forEach(form => {
+        form.reset();
+        const rows = form.querySelectorAll('.row');
+        // Keep first 3 rows (header rows), remove the rest (data rows)
+        for (let i = 3; i < rows.length; i++) {
+            rows[i].remove();
+        }
+        const dataGroupTitles = form.querySelectorAll('div.data-group-title');
+        for (let i = 0; i < dataGroupTitles.length; i++) {
+            dataGroupTitles[i].remove();
+        }
+        const litEventCommons = form.querySelectorAll('.litEventCommon');
+        for (let i = 0; i < litEventCommons.length; i++) {
+            $(litEventCommons[i]).multiselect('deselectAll', false).multiselect('select', 'Proper');
+        }
+        const litEventColors = form.querySelectorAll('.litEventColor');
+        for (let i = 0; i < litEventColors.length; i++) {
+            $(litEventColors[i]).multiselect('deselectAll', false).multiselect('select', 'white');
+        }
+        const litEventNames = form.querySelectorAll('.litEventName');
+        for (let i = 0; i < litEventNames.length; i++) {
+            litEventNames[i].setAttribute('data-valuewas', '');
+        }
+    });
+};
+
+/**
  * Handles the change event for the national calendar select list.
  *
  * When the selected national calendar changes, we need to update the list of dioceses, locales, and timezones.
@@ -4400,30 +4526,7 @@ const diocesanCalendarNationalDependencyChanged = (ev) => {
     document.getElementById('diocesanOverridesContainer').classList.add('diocesan-disabled');
 
     // Reset carousel forms to clear any previously loaded diocesan data
-    document.querySelectorAll('.carousel-item form').forEach(form => {
-        form.reset();
-        const rows = form.querySelectorAll('.row');
-        // Keep first 3 rows (header rows), remove the rest (data rows)
-        for (let i = 3; i < rows.length; i++) {
-            rows[i].remove();
-        }
-        const dataGroupTitles = form.querySelectorAll('div.data-group-title');
-        for (let i = 0; i < dataGroupTitles.length; i++) {
-            dataGroupTitles[i].remove();
-        }
-        const litEventCommons = form.querySelectorAll('.litEventCommon');
-        for (let i = 0; i < litEventCommons.length; i++) {
-            $(litEventCommons[i]).multiselect('deselectAll', false).multiselect('select', 'Proper');
-        }
-        const litEventColors = form.querySelectorAll('.litEventColor');
-        for (let i = 0; i < litEventColors.length; i++) {
-            $(litEventColors[i]).multiselect('deselectAll', false).multiselect('select', 'white');
-        }
-        const litEventNames = form.querySelectorAll('.litEventName');
-        for (let i = 0; i < litEventNames.length; i++) {
-            litEventNames[i].setAttribute('data-valuewas', '');
-        }
-    });
+    resetDiocesanCarouselForms();
     document.querySelector('#diocesanOverridesForm').reset();
     resetOtherLocalizationInputs();
     API.clear();
@@ -4633,29 +4736,7 @@ const deleteDiocesanCalendarConfirmClicked = () => {
                 cancelable: true
               }));
 
-            document.querySelectorAll('.carousel-item form').forEach(form => {
-                form.reset();
-                const rows = form.querySelectorAll('.row');
-                for (let i = 3; i < rows.length; i++) {
-                    rows[i].remove();
-                }
-                const dataGroupTitles = form.querySelectorAll('div.data-group-title');
-                for (let i = 0; i < dataGroupTitles.length; i++) {
-                    dataGroupTitles[i].remove();
-                }
-                const litEventCommons = form.querySelectorAll('.litEventCommon');
-                for (let i = 0; i < litEventCommons.length; i++) {
-                    $(litEventCommons[i]).multiselect('deselectAll', false).multiselect('select', 'Proper');
-                }
-                const litEventColors = form.querySelectorAll('.litEventColor');
-                for (let i = 0; i < litEventColors.length; i++) {
-                    $(litEventColors[i]).multiselect('deselectAll', false).multiselect('select', 'white');
-                }
-                const litEventNames = form.querySelectorAll('.litEventName');
-                for (let i = 0; i < litEventNames.length; i++) {
-                    litEventNames[i].setAttribute('data-valuewas', '');
-                }
-            });
+            resetDiocesanCarouselForms();
             document.querySelector('#diocesanOverridesForm').reset();
             resetOtherLocalizationInputs();
             // Clear API state so auth:login handler doesn't act on deleted calendar
@@ -5312,3 +5393,6 @@ document.addEventListener('auth:login', () => {
     });
     refreshMissingEventsRule();
 }
+
+// For the unit tests: the page itself only uses the proxied API object.
+export { sanitizeProxiedAPI };

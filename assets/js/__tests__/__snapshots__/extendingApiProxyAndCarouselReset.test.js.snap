@@ -1,0 +1,626 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`diocesan carousel form reset > after an applied delete 1`] = `
+{
+  "carousel": [
+    {
+      "children": [
+        "header1a",
+        "header1b",
+        "header1c",
+      ],
+      "names": [
+        "name1a=Saint 1a|",
+        "name1c=|",
+      ],
+    },
+    {
+      "children": [
+        "header2a",
+        "header2b",
+        "header2c",
+      ],
+      "names": [
+        "name2a=Saint 2a|",
+        "name2c=|",
+      ],
+    },
+  ],
+  "multiselectCalls": [
+    "#diocesanCalendarLocales: disable",
+    "#common1b: deselectAll, false",
+    "#common1b: select, Proper",
+    "#color1b: deselectAll, false",
+    "#color1b: select, white",
+    "#common2b: deselectAll, false",
+    "#common2b: select, Proper",
+    "#color2b: deselectAll, false",
+    "#color2b: select, white",
+    "#diocesanCalendarLocales: rebuild",
+    "#common1b: deselectAll, false",
+    "#common1b: select, Proper",
+    "#color1b: deselectAll, false",
+    "#color1b: select, white",
+    "#common2b: deselectAll, false",
+    "#common2b: select, Proper",
+    "#color2b: deselectAll, false",
+    "#color2b: select, white",
+  ],
+}
+`;
+
+exports[`diocesan carousel form reset > on a change of nation 1`] = `
+{
+  "carousel": [
+    {
+      "children": [
+        "header1a",
+        "header1b",
+        "header1c",
+      ],
+      "names": [
+        "name1a=Saint 1a|",
+        "name1c=|",
+      ],
+    },
+    {
+      "children": [
+        "header2a",
+        "header2b",
+        "header2c",
+      ],
+      "names": [
+        "name2a=Saint 2a|",
+        "name2c=|",
+      ],
+    },
+  ],
+  "multiselectCalls": [
+    "#diocesanCalendarLocales: enable",
+    "#common1b: deselectAll, false",
+    "#common1b: select, Proper",
+    "#color1b: deselectAll, false",
+    "#color1b: select, white",
+    "#common2b: deselectAll, false",
+    "#common2b: select, Proper",
+    "#color2b: deselectAll, false",
+    "#color2b: select, white",
+    "#diocesanCalendarLocales: rebuild",
+  ],
+}
+`;
+
+exports[`sanitizeProxiedAPI > category change keeps the key 1`] = `
+[
+  {
+    "assign": "category=nation",
+    "console": [],
+    "target": {
+      "category": "nation",
+      "key": "",
+      "locale": "",
+      "method": "",
+      "path": "http://localhost:8000/data/nation",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "key=US",
+    "console": [],
+    "target": {
+      "category": "nation",
+      "key": "US",
+      "locale": "",
+      "method": "",
+      "path": "http://localhost:8000/data/nation/US",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "category=widerregion",
+    "console": [],
+    "target": {
+      "category": "widerregion",
+      "key": "US",
+      "locale": "",
+      "method": "",
+      "path": "http://localhost:8000/data/widerregion/US",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "category=",
+    "console": [
+      "error: property 'category' of this object must be one of the values 'widerregion', 'nation', or 'diocese'",
+    ],
+    "target": {
+      "category": "widerregion",
+      "key": "US",
+      "locale": "",
+      "method": "",
+      "path": "http://localhost:8000/data/widerregion/US",
+    },
+    "threw": "TypeError",
+  },
+]
+`;
+
+exports[`sanitizeProxiedAPI > diocese keys 1`] = `
+[
+  {
+    "assign": "category=diocese",
+    "console": [],
+    "target": {
+      "category": "diocese",
+      "key": "",
+      "locale": "",
+      "method": "",
+      "path": "http://localhost:8000/data/diocese",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "key=testville_us",
+    "console": [
+      "info: property 'key=testville_us' seems to be defined, defined values are: testville_us",
+    ],
+    "target": {
+      "category": "diocese",
+      "key": "testville_us",
+      "locale": "",
+      "method": "",
+      "path": "http://localhost:8000/data/diocese/testville_us",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "key=unknown_xx",
+    "console": [
+      "warn: property 'key=unknown_xx' is not yet defined, defined values are: testville_us; no worries, let's go ahead and create it! We just have to make sure that API.method is set to 'PUT', currently it is set to ''",
+    ],
+    "target": {
+      "category": "diocese",
+      "key": "unknown_xx",
+      "locale": "",
+      "method": "",
+      "path": "http://localhost:8000/data/diocese/unknown_xx",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "key=a<b",
+    "console": [
+      "warn: property 'key=a&lt;b' is not yet defined, defined values are: testville_us; no worries, let's go ahead and create it! We just have to make sure that API.method is set to 'PUT', currently it is set to ''",
+    ],
+    "target": {
+      "category": "diocese",
+      "key": "a&lt;b",
+      "locale": "",
+      "method": "",
+      "path": "http://localhost:8000/data/diocese/a&lt;b",
+    },
+    "threw": false,
+  },
+]
+`;
+
+exports[`sanitizeProxiedAPI > invalid category 1`] = `
+[
+  {
+    "assign": "category=parish",
+    "console": [
+      "error: property 'category' of this object must be one of the values 'widerregion', 'nation', or 'diocese'",
+    ],
+    "target": {
+      "category": "",
+      "key": "",
+      "locale": "",
+      "method": "",
+      "path": "",
+    },
+    "threw": "TypeError",
+  },
+]
+`;
+
+exports[`sanitizeProxiedAPI > key without category 1`] = `
+[
+  {
+    "assign": "key=US",
+    "console": [
+      "error: property 'category=' of this object is not a valid value, possible values are: 'widerregion', 'nation' or 'diocese'",
+    ],
+    "target": {
+      "category": "",
+      "key": "",
+      "locale": "",
+      "method": "",
+      "path": "",
+    },
+    "threw": "TypeError",
+  },
+]
+`;
+
+exports[`sanitizeProxiedAPI > locales 1`] = `
+[
+  {
+    "assign": "locale=en",
+    "console": [],
+    "target": {
+      "category": "",
+      "key": "",
+      "locale": "en",
+      "method": "",
+      "path": "",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "locale=it_IT",
+    "console": [],
+    "target": {
+      "category": "",
+      "key": "",
+      "locale": "it_IT",
+      "method": "",
+      "path": "",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "locale=xx",
+    "console": [
+      "error: property 'locale=xx' of this object is not a valid value, possible values are: en, it, en_US, it_IT",
+    ],
+    "target": {
+      "category": "",
+      "key": "",
+      "locale": "it_IT",
+      "method": "",
+      "path": "",
+    },
+    "threw": "TypeError",
+  },
+  {
+    "assign": "locale=",
+    "console": [
+      "error: property 'locale=' of this object is not a valid value, possible values are: en, it, en_US, it_IT",
+    ],
+    "target": {
+      "category": "",
+      "key": "",
+      "locale": "it_IT",
+      "method": "",
+      "path": "",
+    },
+    "threw": "TypeError",
+  },
+]
+`;
+
+exports[`sanitizeProxiedAPI > methods 1`] = `
+[
+  {
+    "assign": "method=PATCH",
+    "console": [],
+    "target": {
+      "category": "",
+      "key": "",
+      "locale": "",
+      "method": "PATCH",
+      "path": "http://localhost:8000/data",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "category=diocese",
+    "console": [],
+    "target": {
+      "category": "diocese",
+      "key": "",
+      "locale": "",
+      "method": "PATCH",
+      "path": "http://localhost:8000/data/diocese",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "key=testville_us",
+    "console": [
+      "info: property 'key=testville_us' seems to be defined, defined values are: testville_us",
+    ],
+    "target": {
+      "category": "diocese",
+      "key": "testville_us",
+      "locale": "",
+      "method": "PATCH",
+      "path": "http://localhost:8000/data/diocese/testville_us",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "method=DELETE",
+    "console": [],
+    "target": {
+      "category": "diocese",
+      "key": "testville_us",
+      "locale": "",
+      "method": "DELETE",
+      "path": "http://localhost:8000/data/diocese/testville_us",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "method=FETCH",
+    "console": [
+      "error: property 'method=FETCH' of this object is not a valid value, possible values are: 'GET', 'POST', 'PUT', 'PATCH', 'DELETE'",
+    ],
+    "target": {
+      "category": "diocese",
+      "key": "testville_us",
+      "locale": "",
+      "method": "DELETE",
+      "path": "http://localhost:8000/data/diocese/testville_us",
+    },
+    "threw": "TypeError",
+  },
+]
+`;
+
+exports[`sanitizeProxiedAPI > nation keys 1`] = `
+[
+  {
+    "assign": "category=nation",
+    "console": [],
+    "target": {
+      "category": "nation",
+      "key": "",
+      "locale": "",
+      "method": "",
+      "path": "http://localhost:8000/data/nation",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "key=US",
+    "console": [],
+    "target": {
+      "category": "nation",
+      "key": "US",
+      "locale": "",
+      "method": "",
+      "path": "http://localhost:8000/data/nation/US",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "key=IT",
+    "console": [
+      "warn: property 'key=IT' of this object is not yet defined, defined values are: US",
+    ],
+    "target": {
+      "category": "nation",
+      "key": "IT",
+      "locale": "",
+      "method": "PUT",
+      "path": "http://localhost:8000/data/nation/IT",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "key=ZZ",
+    "console": [
+      "error: property 'key=ZZ' of this object is not a valid value, possible values are: US, IT",
+    ],
+    "target": {
+      "category": "nation",
+      "key": "IT",
+      "locale": "",
+      "method": "PUT",
+      "path": "http://localhost:8000/data/nation/IT",
+    },
+    "threw": "TypeError",
+  },
+]
+`;
+
+exports[`sanitizeProxiedAPI > non-string value 1`] = `
+[
+  {
+    "assign": "category=5",
+    "console": [
+      "warn: property category of this object must be of type string",
+    ],
+    "target": {
+      "category": "",
+      "key": "",
+      "locale": "",
+      "method": "",
+      "path": "",
+    },
+    "threw": "TypeError",
+  },
+]
+`;
+
+exports[`sanitizeProxiedAPI > path is always derived 1`] = `
+[
+  {
+    "assign": "path=/whatever",
+    "console": [],
+    "target": {
+      "category": "",
+      "key": "",
+      "locale": "",
+      "method": "",
+      "path": "http://localhost:8000/data",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "category=nation",
+    "console": [],
+    "target": {
+      "category": "nation",
+      "key": "",
+      "locale": "",
+      "method": "",
+      "path": "http://localhost:8000/data/nation",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "path=/whatever",
+    "console": [],
+    "target": {
+      "category": "nation",
+      "key": "",
+      "locale": "",
+      "method": "",
+      "path": "http://localhost:8000/data/nation",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "key=US",
+    "console": [],
+    "target": {
+      "category": "nation",
+      "key": "US",
+      "locale": "",
+      "method": "",
+      "path": "http://localhost:8000/data/nation/US",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "path=",
+    "console": [],
+    "target": {
+      "category": "nation",
+      "key": "US",
+      "locale": "",
+      "method": "",
+      "path": "http://localhost:8000/data/nation/US",
+    },
+    "threw": false,
+  },
+]
+`;
+
+exports[`sanitizeProxiedAPI > unexpected property 1`] = `
+[
+  {
+    "assign": "foo=bar",
+    "console": [
+      "error: unexpected property foo of type string on target of type object",
+    ],
+    "target": {
+      "category": "",
+      "key": "",
+      "locale": "",
+      "method": "",
+      "path": "",
+    },
+    "threw": "TypeError",
+  },
+]
+`;
+
+exports[`sanitizeProxiedAPI > wider region keys 1`] = `
+[
+  {
+    "assign": "category=widerregion",
+    "console": [],
+    "target": {
+      "category": "widerregion",
+      "key": "",
+      "locale": "",
+      "method": "",
+      "path": "http://localhost:8000/data/widerregion",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "key=europe",
+    "console": [],
+    "target": {
+      "category": "widerregion",
+      "key": "europe",
+      "locale": "",
+      "method": "",
+      "path": "http://localhost:8000/data/widerregion/europe",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "key=Europe",
+    "console": [],
+    "target": {
+      "category": "widerregion",
+      "key": "europe",
+      "locale": "",
+      "method": "",
+      "path": "http://localhost:8000/data/widerregion/europe",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "key=Middle East",
+    "console": [
+      "warn: property 'key=middle-east' of this object is not yet defined, defined values are: europe",
+    ],
+    "target": {
+      "category": "widerregion",
+      "key": "middle-east",
+      "locale": "",
+      "method": "PUT",
+      "path": "http://localhost:8000/data/widerregion/middle-east",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "key=asia - it_IT",
+    "console": [
+      "warn: property 'key=asia' of this object is not yet defined, defined values are: europe",
+    ],
+    "target": {
+      "category": "widerregion",
+      "key": "asia",
+      "locale": "it_IT",
+      "method": "PUT",
+      "path": "http://localhost:8000/data/widerregion/asia",
+    },
+    "threw": false,
+  },
+  {
+    "assign": "key=Bad_Id!",
+    "console": [
+      "error: property 'key=Bad_Id!' of this object is not a valid wider region id: one or more lowercase words (a-z) joined by hyphens",
+    ],
+    "target": {
+      "category": "widerregion",
+      "key": "asia",
+      "locale": "it_IT",
+      "method": "PUT",
+      "path": "http://localhost:8000/data/widerregion/asia",
+    },
+    "threw": "TypeError",
+  },
+  {
+    "assign": "key=new-region",
+    "console": [
+      "warn: property 'key=new-region' of this object is not yet defined, defined values are: europe",
+    ],
+    "target": {
+      "category": "widerregion",
+      "key": "new-region",
+      "locale": "it_IT",
+      "method": "PUT",
+      "path": "http://localhost:8000/data/widerregion/new-region",
+    },
+    "threw": false,
+  },
+]
+`;

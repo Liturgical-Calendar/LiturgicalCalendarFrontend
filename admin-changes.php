@@ -65,127 +65,15 @@ $sourceDataRepoUrl = preg_match('#^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$#', $sourceDa
         echo htmlspecialchars($pageDesc, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     ?></p>
 
-    <!-- Stats Cards -->
-    <div class="row mb-4">
-        <div class="col-md-3 mb-3 mb-md-0">
-            <div class="card border-warning h-100">
-                <div class="card-body text-center">
-                    <i class="fas fa-hourglass-half fa-2x text-warning mb-2"></i>
-                    <h4 class="mb-0" id="submittedCount">
-                        <span class="spinner-border spinner-border-sm" role="status"></span>
-                    </h4>
-                    <small class="text-muted"><?php echo htmlspecialchars(_('Submitted'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></small>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3 mb-3 mb-md-0">
-            <div class="card border-success h-100">
-                <div class="card-body text-center">
-                    <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
-                    <h4 class="mb-0" id="approvedCount">
-                        <span class="spinner-border spinner-border-sm" role="status"></span>
-                    </h4>
-                    <small class="text-muted"><?php echo htmlspecialchars(_('Approved'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></small>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3 mb-3 mb-md-0">
-            <div class="card border-danger h-100">
-                <div class="card-body text-center">
-                    <i class="fas fa-times-circle fa-2x text-danger mb-2"></i>
-                    <h4 class="mb-0" id="rejectedCount">
-                        <span class="spinner-border spinner-border-sm" role="status"></span>
-                    </h4>
-                    <small class="text-muted"><?php echo htmlspecialchars(_('Rejected'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></small>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card border-secondary h-100">
-                <div class="card-body text-center">
-                    <i class="fas fa-undo fa-2x text-secondary mb-2"></i>
-                    <h4 class="mb-0" id="withdrawnCount">
-                        <span class="spinner-border spinner-border-sm" role="status"></span>
-                    </h4>
-                    <small class="text-muted"><?php echo htmlspecialchars(_('Withdrawn'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></small>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Filter Tabs -->
-    <ul class="nav nav-tabs mb-3" id="statusTabs" role="tablist">
-        <li class="nav-item" role="presentation">
-            <button class="nav-link active" id="submitted-tab" data-bs-toggle="tab" data-bs-target="#submitted-panel"
-                    type="button" role="tab" aria-controls="submitted-panel" aria-selected="true">
-                <i class="fas fa-hourglass-half me-1"></i><?php echo htmlspecialchars(_('Submitted'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
-                <span class="badge bg-warning text-dark ms-1" id="pendingBadge">0</span>
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link" id="approved-tab" data-bs-toggle="tab" data-bs-target="#approved-panel"
-                    type="button" role="tab" aria-controls="approved-panel" aria-selected="false">
-                <i class="fas fa-check-circle me-1"></i><?php echo htmlspecialchars(_('Approved'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link" id="rejected-tab" data-bs-toggle="tab" data-bs-target="#rejected-panel"
-                    type="button" role="tab" aria-controls="rejected-panel" aria-selected="false">
-                <i class="fas fa-times-circle me-1"></i><?php echo htmlspecialchars(_('Rejected'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link" id="withdrawn-tab" data-bs-toggle="tab" data-bs-target="#withdrawn-panel"
-                    type="button" role="tab" aria-controls="withdrawn-panel" aria-selected="false">
-                <i class="fas fa-undo me-1"></i><?php echo htmlspecialchars(_('Withdrawn'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
-            </button>
-        </li>
-        <li class="nav-item ms-auto">
-            <button class="btn btn-outline-primary btn-sm" id="refreshBtn" data-requires-auth>
-                <i class="fas fa-sync-alt me-1"></i><?php echo htmlspecialchars(_('Refresh'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
-            </button>
-        </li>
-    </ul>
-
-    <!-- Tab Content -->
-    <div class="tab-content" id="statusTabContent">
-        <div class="tab-pane fade show active" id="submitted-panel" role="tabpanel" aria-labelledby="submitted-tab">
-            <div class="card shadow">
-                <div class="card-body" id="submittedChangesBody">
-                    <div class="text-center text-muted">
-                        <i class="fas fa-spinner fa-spin me-2"></i><?php echo htmlspecialchars(_('Loading...'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="tab-pane fade" id="approved-panel" role="tabpanel" aria-labelledby="approved-tab">
-            <div class="card shadow">
-                <div class="card-body" id="approvedChangesBody">
-                    <div class="text-center text-muted">
-                        <i class="fas fa-spinner fa-spin me-2"></i><?php echo htmlspecialchars(_('Loading...'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="tab-pane fade" id="rejected-panel" role="tabpanel" aria-labelledby="rejected-tab">
-            <div class="card shadow">
-                <div class="card-body" id="rejectedChangesBody">
-                    <div class="text-center text-muted">
-                        <i class="fas fa-spinner fa-spin me-2"></i><?php echo htmlspecialchars(_('Loading...'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="tab-pane fade" id="withdrawn-panel" role="tabpanel" aria-labelledby="withdrawn-tab">
-            <div class="card shadow">
-                <div class="card-body" id="withdrawnChangesBody">
-                    <div class="text-center text-muted">
-                        <i class="fas fa-spinner fa-spin me-2"></i><?php echo htmlspecialchars(_('Loading...'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <?php
+    include_once 'includes/admin-status-board.php';
+    renderAdminStatusBoard([
+        [ 'key' => 'submitted', 'icon' => 'fa-hourglass-half', 'color' => 'warning',   'label' => _('Submitted') ],
+        [ 'key' => 'approved',  'icon' => 'fa-check-circle',   'color' => 'success',   'label' => _('Approved') ],
+        [ 'key' => 'rejected',  'icon' => 'fa-times-circle',   'color' => 'danger',    'label' => _('Rejected') ],
+        [ 'key' => 'withdrawn', 'icon' => 'fa-undo',           'color' => 'secondary', 'label' => _('Withdrawn') ]
+    ], 'ChangesBody');
+    ?>
 
     <div class="d-flex gap-2 mt-4">
         <a href="admin-dashboard.php" class="btn btn-outline-secondary" data-requires-auth>

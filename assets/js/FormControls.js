@@ -442,464 +442,19 @@ class FormControls {
      */
     static CreateRegionalFormRow(element = null) {
         const fragment = document.createDocumentFragment();
-        let liturgical_event;
-        if( element !== null ) {
-            if (element instanceof LiturgicalEvent) {
-                console.log('element instanceof LiturgicalEvent');
-                liturgical_event = {
-                    ...element,
-                    url: '',
-                    url_lang_map: {}
-                };
-            }
-            else if ( typeof element === 'string' ) {
-                // rather than filter the LiturgicalEventCollection, we should be either getting from EventsCollection
-                // based on EventsLoader.lastRequestPath and EventsLoader.lastRequestLocale,
-                // or we should be able to pass a liturgical_event object directly to  the CreateRegionalFormRow method
-                const existingLiturgicalEvent = LiturgicalEventCollection.find(item => item.event_key === element) ?? {};
-                liturgical_event = {
-                    ...existingLiturgicalEvent,
-                    url: '',
-                    url_lang_map: {}
-                };
-            }
-            else if ( typeof element === 'object' && 'liturgical_event' in element && 'metadata' in element ) {
-                liturgical_event = {
-                    ...element.liturgical_event,
-                    ...element.metadata
-                };
-                if (LiturgicalEventCollectionKeys.includes(liturgical_event.event_key)) {
-                    const knownEvent = LiturgicalEventCollection.filter(fest => fest.event_key === liturgical_event.event_key)[0];
-                    if(  false === ('name' in liturgical_event) && ('name' in knownEvent) ) {
-                        liturgical_event.name = knownEvent.name;
-                    }
-                    if ( false === ('strtotime' in liturgical_event) ) {
-                        if ( false === ('day' in liturgical_event) && ('day' in knownEvent) ) {
-                            liturgical_event.day = knownEvent.day;
-                        }
-                        if ( false === ('month' in liturgical_event) && ('month' in knownEvent) ) {
-                            liturgical_event.month = knownEvent.month;
-                        }
-                    }
-                    if ( false === ('grade' in liturgical_event) && ('grade' in knownEvent) ) {
-                        liturgical_event.grade = knownEvent.grade;
-                    }
-                    if ( false === ('color' in liturgical_event) && ('color' in knownEvent) ) {
-                        liturgical_event.color = knownEvent.color;
-                    }
-                }
-            }
-            //console.log(liturgical_event);
-        }
+        const liturgical_event = regionalEventFrom(element);
 
         if (FormControls.title !== null) {
-            const titleDiv = document.createElement('div');
-            titleDiv.className = 'mt-4 d-flex justify-content-between data-group-title';
-            const titleH4 = document.createElement('h4');
-            titleH4.className = 'data-group-title';
-            titleH4.innerText = FormControls.title;
-            titleDiv.appendChild(titleH4);
-
-            if(FormControls.action === RowAction.CreateNew) {
-                const isStrToTime = liturgical_event && 'strtotime' in liturgical_event;
-                const radioGroupDiv = document.createElement('div');
-                radioGroupDiv.className = 'btn-group ms-auto';
-                radioGroupDiv.setAttribute('role', 'group');
-                radioGroupDiv.setAttribute('aria-label', 'Exact date or relative strtotime toggle group');
-
-                const exactDateRadio = document.createElement('input');
-                exactDateRadio.type = 'radio';
-                exactDateRadio.className = 'btn-check datetype-toggle-btn exact-date';
-                exactDateRadio.name = `btnradio${FormControls.uniqid}`;
-                exactDateRadio.id = `exactDate${FormControls.uniqid}`;
-                exactDateRadio.autocomplete = 'off';
-                exactDateRadio.setAttribute('data-row-uniqid', FormControls.uniqid);
-                exactDateRadio.checked = !isStrToTime;
-                radioGroupDiv.appendChild(exactDateRadio);
-
-                const exactDateLabel = document.createElement('label');
-                exactDateLabel.className = 'btn btn-outline-info';
-                exactDateLabel.htmlFor = `exactDate${FormControls.uniqid}`;
-                exactDateLabel.title = 'month and day';
-                exactDateLabel.innerHTML = `<i class="fas fa-calendar-day me-2"></i>exact date`;
-                radioGroupDiv.appendChild(exactDateLabel);
-
-                const relativeDateRadio = document.createElement('input');
-                relativeDateRadio.type = 'radio';
-                relativeDateRadio.className = 'btn-check datetype-toggle-btn strtotime';
-                relativeDateRadio.name = `btnradio${FormControls.uniqid}`;
-                relativeDateRadio.id = `relativeDate${FormControls.uniqid}`;
-                relativeDateRadio.autocomplete = 'off';
-                relativeDateRadio.setAttribute('data-row-uniqid', FormControls.uniqid);
-                relativeDateRadio.checked = isStrToTime;
-                radioGroupDiv.appendChild(relativeDateRadio);
-
-                const relativeDateLabel = document.createElement('label');
-                relativeDateLabel.className = 'btn btn-outline-info';
-                relativeDateLabel.htmlFor = `relativeDate${FormControls.uniqid}`;
-                relativeDateLabel.title = 'php strtotime';
-                relativeDateLabel.innerHTML = `relative date<i class="fas fa-comment ms-2"></i>`;
-                radioGroupDiv.appendChild(relativeDateLabel);
-
-                titleDiv.appendChild(radioGroupDiv);
-            }
-
-            const closeButton = document.createElement('button');
-            closeButton.className = 'btn btn-danger ms-2';
-            closeButton.title = 'Remove this form row';
-            const closeIcon = document.createElement('i');
-            closeIcon.className = 'fa fa-times';
-            closeButton.appendChild(closeIcon);
-            closeButton.addEventListener('click', (event) => {
-                const titleRow = event.target.closest('.data-group-title');
-                const formRow = titleRow.nextSibling;
-                formRow.remove();
-                titleRow.remove();
-            });
-            titleDiv.appendChild(closeButton);
-
-            fragment.appendChild(titleDiv);
+            fragment.appendChild(createRegionalTitleRow(liturgical_event));
         }
 
         const controlsRow = document.createElement('div');
         controlsRow.className = 'row gx-2 align-items-baseline';
-
-        /**
-         * Event Name form group
-         * We always have an event name form group
-         */
-        const eventNameFormGroup = document.createElement('div');
-        eventNameFormGroup.className = 'form-group col-sm-6';
-        if(FormControls.settings.eventKeyField === false) {
-            const eventKeyInput = document.createElement('input');
-            eventKeyInput.type = 'hidden';
-            eventKeyInput.className = 'litEventEventKey';
-            eventKeyInput.id = `onTheFly${FormControls.uniqid}EventKey`;
-            eventKeyInput.value = liturgical_event?.event_key ?? '';
-            eventNameFormGroup.appendChild(eventKeyInput);
-        }
-        const nameLabel = document.createElement('label');
-        nameLabel.htmlFor = `onTheFly${FormControls.uniqid}Name`;
-        nameLabel.innerText = Messages[ "Name" ];
-        eventNameFormGroup.appendChild(nameLabel);
-
-        const nameInput = document.createElement('input');
-        nameInput.type = 'text';
-        nameInput.className = 'form-control litEvent litEventName';
-        nameInput.id = `onTheFly${FormControls.uniqid}Name`;
-        nameInput.value = liturgical_event?.name ?? '';
-        nameInput.disabled = FormControls.settings.nameField === false;
-        eventNameFormGroup.appendChild(nameInput);
-        const nameInputInvalidFeedback = document.createElement('div');
-        nameInputInvalidFeedback.className = 'invalid-feedback';
-        nameInputInvalidFeedback.innerText = 'There is no locale data for this celebration in the current locale. Perhaps try a different locale?.';
-        eventNameFormGroup.appendChild(nameInputInvalidFeedback);
-        controlsRow.appendChild(eventNameFormGroup);
-
-        /**
-         * Since year Form group
-         */
-        if (FormControls.settings.fromYearField) {
-            const fromYearFormGroup = document.createElement('div');
-            fromYearFormGroup.className = 'form-group col-sm-1';
-            const fromYearLabel = document.createElement('label');
-            fromYearLabel.htmlFor = `onTheFly${FormControls.uniqid}FromYear`;
-            fromYearLabel.innerText = Messages[ "Since" ];
-            fromYearFormGroup.appendChild(fromYearLabel);
-
-            const fromYearInput = document.createElement('input');
-            fromYearInput.type = 'number';
-            fromYearInput.min = 1582; // start of the Gregorian calendar
-            fromYearInput.max = 9998; // max date that PHP supports minus one
-            fromYearInput.className = 'form-control litEvent litEventSinceYear';
-            fromYearInput.id = `onTheFly${FormControls.uniqid}FromYear`;
-            fromYearInput.value = liturgical_event?.since_year || 1970;
-            fromYearFormGroup.appendChild(fromYearInput);
-            controlsRow.appendChild(fromYearFormGroup);
-        }
-
-        /**
-         * Until year Form group
-         */
-        if (FormControls.settings.untilYearField) {
-            const untilYearFormGroup = document.createElement('div');
-            untilYearFormGroup.className = 'form-group col-sm-1';
-            const untilYearLabel = document.createElement('label');
-            untilYearLabel.htmlFor = `onTheFly${FormControls.uniqid}UntilYear`;
-            untilYearLabel.innerText = Messages[ "Until" ];
-            untilYearFormGroup.appendChild(untilYearLabel);
-
-            const untilYearInput = document.createElement('input');
-            untilYearInput.type = 'number';
-            untilYearInput.min = liturgical_event?.since_year ? liturgical_event.since_year + 1 : 1583;
-            untilYearInput.max = 9999; // max date that PHP supports
-            untilYearInput.className = 'form-control litEvent litEventUntilYear';
-            untilYearInput.id = `onTheFly${FormControls.uniqid}UntilYear`;
-            untilYearInput.value = liturgical_event?.until_year || '';
-            untilYearFormGroup.appendChild(untilYearInput);
-            controlsRow.appendChild(untilYearFormGroup);
-        }
-
-        /**
-         * Liturgical color form group
-         * We always have a liturgical color form group
-         */
-        // color is always an array per API contract
-        const selectedColors = liturgical_event?.color ?? [];
-        const colorFormGroup = document.createElement('div');
-        colorFormGroup.className = 'form-group col-sm-2';
-        const colorLabel = document.createElement('label');
-        colorLabel.htmlFor = `onTheFly${FormControls.uniqid}Color`;
-        colorLabel.innerText = Messages[ "Liturgical color" ];
-        colorFormGroup.appendChild(colorLabel);
-
-        const colorSelect = document.createElement('select');
-        colorSelect.className = 'form-select litEvent litEventColor';
-        colorSelect.id = `onTheFly${FormControls.uniqid}Color`;
-        colorSelect.multiple = 'multiple';
-        colorSelect.disabled = FormControls.settings.colorField === false;
-
-        LITURGICAL_COLORS.forEach(color => FormControls.appendColorOption(colorSelect, color, selectedColors));
-
-        colorFormGroup.appendChild(colorSelect);
-        controlsRow.appendChild(colorFormGroup);
-
-        /**
-         * Day/month or strtotime form group
-         * We always have a day/month or strtotime form group
-         */
-        const dayFormGroup = document.createElement('div');
-        dayFormGroup.setAttribute('data-valuewas', '');
-
-        const dayLabel = document.createElement('label');
-        const dayInput = document.createElement('input');
-        if( liturgical_event && 'strtotime' in liturgical_event ) {
-            dayFormGroup.className = 'form-group col-sm-2';
-            dayLabel.htmlFor = `onTheFly${FormControls.uniqid}Strtotime`;
-            dayLabel.innerText = 'Relative date';
-            dayFormGroup.appendChild(dayLabel);
-
-            dayInput.type = 'text';
-            dayInput.className = 'form-control litEvent litEventStrtotime';
-            dayInput.id = `onTheFly${FormControls.uniqid}Strtotime`;
-            dayInput.value = liturgical_event.strtotime;
-            dayFormGroup.appendChild(dayInput);
-            controlsRow.appendChild(dayFormGroup);
-        } else {
-            dayFormGroup.className = 'form-group col-sm-1';
-            dayLabel.htmlFor = `onTheFly${FormControls.uniqid}Day`;
-            dayLabel.innerText = Messages[ "Day" ];
-            dayFormGroup.appendChild(dayLabel);
-
-            dayInput.type = 'number';
-            dayInput.min = 1;
-            dayInput.max = liturgical_event ? getMonthMaxDay(liturgical_event.month) : 31;
-            dayInput.className = 'form-control litEvent litEventDay';
-            dayInput.id = `onTheFly${FormControls.uniqid}Day`;
-            dayInput.value = liturgical_event?.day ?? '';
-            dayInput.disabled = FormControls.settings.dayField === false;
-            dayFormGroup.appendChild(dayInput);
-            controlsRow.appendChild(dayFormGroup);
-
-            const monthFormGroup = document.createElement('div');
-            monthFormGroup.className = 'form-group col-sm-1';
-
-            const monthLabel = document.createElement('label');
-            monthLabel.htmlFor = `onTheFly${FormControls.uniqid}Month`;
-            monthLabel.innerText = Messages[ "Month" ];
-            monthFormGroup.appendChild(monthLabel);
-
-            const monthSelect = document.createElement('select');
-            monthSelect.className = 'form-select litEvent litEventMonth';
-            monthSelect.id = `onTheFly${FormControls.uniqid}Month`;
-            monthSelect.disabled = FormControls.settings.monthField === false;
-
-            FormControls.populateMonthOptions(monthSelect, liturgical_event?.month ?? null);
-
-            monthFormGroup.appendChild(monthSelect);
-            controlsRow.appendChild(monthFormGroup);
-        }
-
-        /**
-         * Event Key form group
-         */
-        if (FormControls.settings.eventKeyField) {
-            const eventKeyFormGroup = document.createElement('div');
-            eventKeyFormGroup.className = 'form-group col-sm-2';
-            const eventKeyLabel = document.createElement('label');
-            eventKeyLabel.htmlFor = `onTheFly${FormControls.uniqid}EventKey`;
-            eventKeyLabel.innerText = Messages[ "EventKey" ];
-            eventKeyFormGroup.appendChild(eventKeyLabel);
-
-            const eventKeyInput = document.createElement('input');
-            eventKeyInput.type = 'text';
-            eventKeyInput.className = 'form-control litEvent litEventEventKey';
-            eventKeyInput.id = `onTheFly${FormControls.uniqid}EventKey`;
-            eventKeyInput.value = liturgical_event?.event_key ?? '';
-            eventKeyFormGroup.appendChild(eventKeyInput);
-            controlsRow.appendChild(eventKeyFormGroup);
-        }
-
-        /**
-         * Liturgical grade form group
-         */
-        if (FormControls.settings.gradeFieldShow) {
-            const range = document.createRange();
-            const gradeHtmlFragment = Messages.gradeTemplate.formatUnicorn({uniqid:FormControls.uniqid,colWidth:4});
-            const gradeFormGroup = range.createContextualFragment( gradeHtmlFragment );
-            controlsRow.appendChild(gradeFormGroup);
-        }
-
-        /**
-         * Liturgical common form group
-         */
-        if (FormControls.settings.commonFieldShow) {
-            const range = document.createRange();
-            const commonHtmlFragment = Messages.commonsTemplate.formatUnicorn({uniqid:FormControls.uniqid,colWidth:6});
-            const commonFormGroup = range.createContextualFragment( commonHtmlFragment );
-            controlsRow.appendChild(commonFormGroup);
-        }
-
-        /**
-         * Readings form group
-         */
-        if (FormControls.settings.readingsFieldShow) {
-            const readingsContainer = document.createElement('div');
-            readingsContainer.className = 'col-sm-6 mt-2';
-            const readingsTable = document.createElement('table');
-            readingsProperties.forEach((prop,idx) => {
-                const tr = document.createElement('tr');
-                const labelCell = document.createElement('td');
-                const label = document.createElement('label');
-                label.htmlFor = `onTheFly${FormControls.uniqid}Readings_${prop}`;
-                label.innerText = prop;
-                labelCell.appendChild(label);
-                tr.appendChild(labelCell);
-
-                const inputCell = document.createElement('td');
-                inputCell.style.paddingLeft = '15px';
-                const input = document.createElement('input');
-                input.type = 'text';
-                input.className = `form-control litEvent litEventReadings litEventReadings_${prop}`;
-                input.id = `onTheFly${FormControls.uniqid}Readings_${prop}`;
-                const hasProper = liturgical_event?.common?.includes('Proper') === true;
-                input.value = hasProper ? (liturgical_event?.readings?.[prop] || '') : '';
-                input.disabled = !hasProper;
-                inputCell.appendChild(input);
-                tr.appendChild(inputCell);
-
-                if (idx === 0) {
-                    const infoCell = document.createElement('td');
-                    infoCell.rowspan = 5;
-                    infoCell.style.verticalAlign = 'top';
-                    const i = document.createElement('i');
-                    i.className = 'fas fa-info-circle m-2';
-                    i.style.color = '#4e73df';
-                    i.title = "When the liturgical_event has its own Proper, then Readings can be defined, otherwise the readings will depend on the Common.";
-                    infoCell.appendChild(i);
-                    tr.appendChild(infoCell);
-                }
-                readingsTable.appendChild(tr);
-            });
-            readingsContainer.appendChild(readingsTable);
-            controlsRow.appendChild(readingsContainer);
-        }
-
-        /**
-         * Reason form group
-         */
-        if (FormControls.settings.reasonFieldShow) {
-            const reasonFormGroup = document.createElement('div');
-            reasonFormGroup.className = 'form-group col-sm-6';
-            const reasonLabel = document.createElement('label');
-            reasonLabel.htmlFor = `onTheFly${FormControls.uniqid}Reason`;
-            reasonLabel.innerText = Messages[ "Reason" ];
-            reasonFormGroup.appendChild(reasonLabel);
-
-            const reasonInput = document.createElement('input');
-            reasonInput.type = 'text';
-            reasonInput.className = 'form-control litEvent litEventReason';
-            reasonInput.id = `onTheFly${FormControls.uniqid}Reason`;
-            reasonInput.value = liturgical_event?.reason || '';
-            reasonFormGroup.appendChild(reasonInput);
-            controlsRow.appendChild(reasonFormGroup);
-        }
-
-        /**
-         * Missal form group
-         */
-        if (FormControls.settings.missalFieldShow) {
-            const missalFormGroup = document.createElement('div');
-            missalFormGroup.className = 'form-group col-sm-6';
-            const missalLabel = document.createElement('label');
-            missalLabel.htmlFor = `onTheFly${FormControls.uniqid}Missal`;
-            missalLabel.innerText = Messages[ "Missal" ];
-            missalFormGroup.appendChild(missalLabel);
-
-            const missalSelect = document.createElement('select');
-            missalSelect.className = 'form-select litEvent litEventMissal';
-            missalSelect.id = `onTheFly${FormControls.uniqid}Missal`;
-
-            FormControls.missals.forEach(({missal_id,name}) => {
-                const missalOption = document.createElement('option');
-                missalOption.classList.add('list-group-item');
-                missalOption.value = missal_id;
-                missalOption.innerText = name;
-                missalSelect.appendChild(missalOption);
-            });
-
-            missalFormGroup.appendChild(missalSelect);
-            controlsRow.appendChild(missalFormGroup);
-        }
-
-        /**
-         * Decree URL form group
-         */
-        if(FormControls.settings.decreeUrlFieldShow) {
-            const decreeUrlFormGroup = document.createElement('div');
-            decreeUrlFormGroup.className = 'form-group col-sm-6';
-            const decreeUrlLabel = document.createElement('label');
-            decreeUrlLabel.htmlFor = `onTheFly${FormControls.uniqid}DecreeURL`;
-            decreeUrlLabel.innerText = Messages[ "Decree URL" ];
-            const i = document.createElement('i');
-            i.className = 'fas fa-info-circle ms-2';
-            i.title = 'Use %s in place of the language code if using a language mapping';
-            decreeUrlLabel.appendChild(i);
-            decreeUrlFormGroup.appendChild(decreeUrlLabel);
-
-            const decreeUrlInput = document.createElement('input');
-            decreeUrlInput.type = 'text';
-            decreeUrlInput.className = 'form-control litEvent litEventDecreeURL';
-            decreeUrlInput.id = `onTheFly${FormControls.uniqid}DecreeURL`;
-            decreeUrlInput.value = liturgical_event && typeof liturgical_event.url !== 'undefined' ? liturgical_event.url : '';
-            decreeUrlFormGroup.appendChild(decreeUrlInput);
-            controlsRow.appendChild(decreeUrlFormGroup);
-        }
-
-        /**
-         * Decree Langs form group
-         */
-        if(FormControls.settings.decreeLangMapFieldShow) {
-            const decreeLangs = liturgical_event && typeof liturgical_event.url_lang_map !== 'undefined' ? Object.keys(liturgical_event.url_lang_map).map(key => key+'='+liturgical_event.url_lang_map[key] ) : null;
-            const decreeLangsFormGroup = document.createElement('div');
-            decreeLangsFormGroup.className = 'form-group col-sm-6';
-            const decreeLangsLabel = document.createElement('label');
-            decreeLangsLabel.htmlFor = `onTheFly${FormControls.uniqid}DecreeLangs`;
-            decreeLangsLabel.innerText = Messages[ "Decree Langs" ];
-            const i = document.createElement('i');
-            i.className = 'fas fa-info-circle ms-2';
-            i.title = 'Use a comma separated list of key=value pairings, e.g. DE=ge,EN=en. Key is uppercased two letter ISO code, value is (generally lowercased) two letter representation used within the actual URL';
-            decreeLangsLabel.appendChild(i);
-            decreeLangsFormGroup.appendChild(decreeLangsLabel);
-
-            const decreeLangsInput = document.createElement('input');
-            decreeLangsInput.type = 'text';
-            decreeLangsInput.className = 'form-control litEvent litEventDecreeLangs';
-            decreeLangsInput.id = `onTheFly${FormControls.uniqid}DecreeLangs`;
-            decreeLangsInput.value = liturgical_event && typeof liturgical_event.url_lang_map !== 'undefined' ? decreeLangs.join(',') : '';
-            decreeLangsFormGroup.appendChild(decreeLangsInput);
-            controlsRow.appendChild(decreeLangsFormGroup);
-        }
+        REGIONAL_CONTROL_GROUPS.forEach(({ show, build }) => {
+            if (show(FormControls.settings)) {
+                [build(liturgical_event)].flat().forEach(group => controlsRow.appendChild(group));
+            }
+        });
 
         fragment.appendChild(controlsRow);
         ++FormControls.uniqid;
@@ -914,168 +469,15 @@ class FormControls {
      * @static
      */
     static CreateDoctorRow(element = null) {
-        let formRow = '';
-        let liturgical_event = {};
-        if( element !== null ) {
-            if( typeof element === 'string' ) {
-                liturgical_event.event_key = element;
-                liturgical_event.since_year = 1970;
-                liturgical_event.until_year = '';
-                liturgical_event.url = '';
-                liturgical_event.url_lang_map = {};
-            }
-            if( typeof element === 'object' ) {
-                liturgical_event = {
-                    ...element.liturgical_event,
-                    ...element.metadata
-                };
-                if( false === ('until_year' in liturgical_event) ) {
-                    liturgical_event.until_year = '';
-                }
-            }
-            if (LiturgicalEventCollectionKeys.includes(liturgical_event.event_key)) {
-                let event = LiturgicalEventCollection.find(fest => fest.event_key === liturgical_event.event_key) || {};
-                if( false === ('color' in liturgical_event) ) {
-                    liturgical_event.color = 'color' in event ? event.color : [];
-                }
-                if( false === ('name' in liturgical_event) ) {
-                    if( 'name' in event ) {
-                        liturgical_event.name = event.name;
-                    }
-                }
-                if( false === ('day' in liturgical_event) ) {
-                    if( 'day' in event ) {
-                        liturgical_event.day = event.day;
-                    }
-                }
-                if( false === ('month' in liturgical_event) ) {
-                    console.log( 'liturgical_event does not have a month property, now trying to retrieve info...' );
-                    if( 'month' in event ) {
-                        liturgical_event.month = event.month;
-                    }
-                     else {
-                        console.log( 'could not retrieve month info...' );
-                    }
-                }
-            }
-            //console.log(liturgical_event);
-        }
+        const liturgical_event = doctorEventFrom(element);
 
-        if (FormControls.title !== null) {
-            formRow += `<hr><div class="mt-4 d-flex justify-content-left"><h4 class="data-group-title">${escapeHtml(FormControls.title)}</h4>`;
-            if(FormControls.action === RowAction.CreateNew) {
-                if( 'strtotime' in liturgical_event ) {
-                    formRow += `<button type="button" class="ms-auto btn btn-info strtotime-toggle-btn active" data-toggle="button" data-row-uniqid="${FormControls.uniqid}" aria-pressed="true" autocomplete="off"><i class="fas fa-comment me-2"></i>relative date</button>`;
-                } else {
-                    formRow += `<button type="button" class="ms-auto btn btn-secondary strtotime-toggle-btn" data-toggle="button" data-row-uniqid="${FormControls.uniqid}" aria-pressed="false" autocomplete="off"><i class="fas fa-comment-slash me-2"></i>relative date</button>`;
-                }
-            }
-            formRow += `</div>`;
-        }
-
+        let formRow = FormControls.title !== null ? doctorTitleHtml(liturgical_event) : '';
         formRow += `<div class="row">`;
-
-        formRow += `<div class="form-group col-sm-6">`;
-        if(FormControls.settings.eventKeyField === false){
-            formRow += `<input type="hidden" class="litEventEventKey" id="onTheFly${FormControls.uniqid}EventKey" value="${escapeHtml(liturgical_event.event_key ?? '')}" />`;
-        }
-        formRow += `<label for="onTheFly${FormControls.uniqid}Name">${Messages[ "Name" ]}</label>
-        <input type="text" class="form-control litEvent litEventName${typeof liturgical_event.name==='undefined' ? ` is-invalid` : ``}" id="onTheFly${FormControls.uniqid}Name" value="${escapeHtml(liturgical_event.name ?? '')}"${FormControls.settings.nameField === false ? ' readonly' : ''} />
-        <div class="invalid-feedback">There is no locale data for this celebration in the current locale. Perhaps try a different locale?.</div>
-        </div>`;
-
-        if (FormControls.settings.fromYearField) {
-            formRow += `<div class="form-group col-sm-1">
-            <label for="onTheFly${FormControls.uniqid}FromYear">${Messages[ "Since" ]}</label>
-            <input type="number" min="1582" max="9999" class="form-control litEvent litEventFromYear" id="onTheFly${FormControls.uniqid}FromYear" value="${escapeHtml(liturgical_event.since_year ?? '')}" />
-            </div>`;
-        }
-
-        if (FormControls.settings.untilYearField) {
-            formRow += `<div class="form-group col-sm-1">
-            <label for="onTheFly${FormControls.uniqid}UntilYear">${Messages[ "Until" ]}</label>
-            <input type="number" min="1582" max="9999" class="form-control litEvent litEventUntilYear" id="onTheFly${FormControls.uniqid}UntilYear" value="${escapeHtml(liturgical_event.until_year ?? '')}" />
-            </div>`;
-        }
-
-        // color is always an array per API contract
-        const selectedColors = liturgical_event?.color ?? [];
-        formRow += `<div class="form-group col-sm-2">
-        <label for="onTheFly${FormControls.uniqid}Color">${Messages[ "Liturgical color" ]}</label>
-        <select class="form-select litEvent litEventColor" id="onTheFly${FormControls.uniqid}Color" multiple="multiple" size="1"${FormControls.settings.colorField === false ? ' disabled' : ''} />${FormControls.generateColorOptionsHtml(selectedColors)}</select>
-        </div>`;
-
-        if( 'strtotime' in liturgical_event ) {
-            formRow += `<div class="form-group col-sm-2">
-            <label for="onTheFly${FormControls.uniqid}StrToTime">Relative date</label>
-            <select class="form-select litEvent litEventStrtotime" id="onTheFly${FormControls.uniqid}StrToTime-dayOfTheWeek">`;
-            for (let i = 0; i < 7; i++ ) {
-                let dayOfTheWeek = new Date(Date.UTC(2000, 0, 2+i));
-                formRow += `<option value="${DaysOfTheWeek[i]}"${liturgical_event.strtotime.day_of_the_week === DaysOfTheWeek[i] ? ' selected' : '' }>${FormControls.weekdayFormatter.format(dayOfTheWeek)}</option>`;
+        DOCTOR_CONTROL_GROUPS.forEach(({ show, html }) => {
+            if (show(FormControls.settings)) {
+                formRow += html(liturgical_event);
             }
-            formRow += `</select>
-            <select class="form-select litEvent litEventStrtotime" id="onTheFly${FormControls.uniqid}StrToTime-relativeTime">
-                <option value="before"${liturgical_event.strtotime.relative_time === 'before' ? ' selected' : ''}>before</option>
-                <option value="after"${liturgical_event.strtotime.relative_time === 'after' ? ' selected' : ''}>after</option>
-            </select>
-            <input list="existingLiturgicalEventsList" value="${escapeHtml(liturgical_event.strtotime.event_key ?? '')}" class="form-control litEvent litEventStrtotime existingLiturgicalEventName" id="onTheFly${FormControls.uniqid}StrToTime-eventKey" required>
-            </div>`;
-        } else {
-            formRow += `<div class="form-group col-sm-1">
-            <label for="onTheFly${FormControls.uniqid}Day">${Messages[ "Day" ]}</label>
-            <input type="number" min="1" max="31" value="${escapeHtml(liturgical_event?.day ?? '')}" class="form-control litEvent litEventDay" id="onTheFly${FormControls.uniqid}Day"${FormControls.settings.dayField === false ? ' disabled' : ''} />
-            </div>`;
-
-            formRow += `<div class="form-group col-sm-1">
-            <label for="onTheFly${FormControls.uniqid}Month">${Messages[ "Month" ]}</label>
-            <select class="form-select litEvent litEventMonth" id="onTheFly${FormControls.uniqid}Month"${FormControls.settings.monthField === false ? ' disabled' : '' } >${FormControls.generateMonthOptionsHtml(liturgical_event?.month ?? null)}</select>
-            </div>`;
-        }
-
-        if (FormControls.settings.eventKeyField) {
-            formRow += `<div class="form-group col-sm-2">
-            <label for="onTheFly${FormControls.uniqid}EventKey">${Messages[ "EventKey" ]}</label>
-            <input type="text" value="${escapeHtml(liturgical_event.event_key ?? '')}" class="form-control litEvent litEventEventKey" id="onTheFly${FormControls.uniqid}EventKey" />
-            </div>`;
-        }
-
-        if (FormControls.settings.gradeFieldShow) {
-            formRow +=  Messages.gradeTemplate.formatUnicorn({uniqid:FormControls.uniqid,colWidth:2});
-        }
-
-        if (FormControls.settings.commonFieldShow) {
-            formRow += Messages.commonsTemplate.formatUnicorn({uniqid:FormControls.uniqid,colWidth:3});
-        }
-
-        if (FormControls.settings.readingsFieldShow) {
-            const hasProper = liturgical_event?.common?.includes('Proper') === true;
-            formRow += `<div class="col-sm-5"><table>`;
-            formRow += readingsProperties.map((prop,idx) => `<tr><td><label for="onTheFly${FormControls.uniqid}Readings_${prop}">${escapeHtml(prop)}</label></td><td style="padding-left: 15px;"><input type="text" class="form-control litEvent litEventReadings litEventReadings_${escapeHtml(prop)}" id="onTheFly${FormControls.uniqid}Readings_${escapeHtml(prop)}" ${hasProper ? '' : 'disabled'} value="${hasProper ? escapeHtml(liturgical_event?.readings?.[prop] || '') : ''}" /></td>${idx===0 ? `<td rowspan="5" style="vertical-align: top;"><i class="fas fa-info-circle m-2" style="color: #4e73df;" title="When the liturgical_event has its own Proper, then Readings can be defined, otherwise the readings will depend on the Common"></i>` : ``}</td></tr>`).join('');
-            formRow += `</table></div>`;
-        }
-
-        if (FormControls.settings.reasonFieldShow) {
-            formRow += `<div class="form-group col-sm-6">
-            <label for="onTheFly${FormControls.uniqid}Reason">${Messages[ "Reason" ]}</label>
-            <input type="text" value="${escapeHtml(liturgical_event?.reason || '')}" class="form-control litEvent litEventReason" id="onTheFly${FormControls.uniqid}Reason" />
-            </div>`;
-        }
-
-        if(FormControls.settings.decreeUrlFieldShow) {
-            formRow += `<div class="form-group col-sm-6">
-            <label for="onTheFly${FormControls.uniqid}DecreeURL">${Messages[ "Decree URL" ]}<i class="ms-2 fas fa-info-circle" title="Use %s in place of the language code if using a language mapping"></i></label>
-            <input type="text" class="form-control litEvent litEventDecreeURL" value="${escapeHtml(liturgical_event.url ?? '')}" />
-            </div>`;
-        }
-
-        if(FormControls.settings.decreeLangMapFieldShow) {
-            let decreeLangs = liturgical_event.url_lang_map ? Object.keys(liturgical_event.url_lang_map).map(key => escapeHtml(key)+'='+escapeHtml(liturgical_event.url_lang_map[key]) ) : [];
-            formRow += `<div class="form-group col-sm-4">
-            <label for="onTheFly${FormControls.uniqid}DecreeLangs">${Messages[ "Decree Langs" ]}<i class="ms-2 fas fa-info-circle" title="Use a comma separated list of key=value pairings, e.g. DE=ge,EN=en. Key is uppercased two letter ISO code, value is (generally lowercased) two letter representation used within the actual URL"></i></label>
-            <input type="text" class="form-control litEvent litEventDecreeLangs" value="${decreeLangs.join(',')}" />
-            </div>`;
-        }
-
+        });
         formRow += `</div>`;
         ++FormControls.uniqid;
 
@@ -1083,6 +485,815 @@ class FormControls {
     }
 
 }
+
+/**
+ * Builders for the regional form row (FormControls.CreateRegionalFormRow).
+ * They read FormControls.uniqid and FormControls.settings when called, so they
+ * must be called before CreateRegionalFormRow increments the uniqid.
+ */
+
+/**
+ * Show predicate for the form groups that every row has.
+ * @returns {true}
+ */
+const ALWAYS = () => true;
+
+/**
+ * Copies onto a liturgical event each of the given properties it lacks, when the known event has it.
+ * @param {object} liturgical_event - the liturgical event being completed
+ * @param {object} knownEvent - the event of the same key in the LiturgicalEventCollection
+ * @param {string[]} props - the properties to copy, in order
+ */
+const inheritFromKnownEvent = (liturgical_event, knownEvent, props) => {
+    props.forEach(prop => {
+        if ( false === (prop in liturgical_event) && (prop in knownEvent) ) {
+            liturgical_event[prop] = knownEvent[prop];
+        }
+    });
+};
+
+/**
+ * Merges a `{liturgical_event, metadata}` pair into one object, completing it from the
+ * LiturgicalEventCollection when the event is a known one.
+ * @param {{liturgical_event: object, metadata: object}} element
+ * @returns {object} the merged liturgical event
+ */
+const regionalEventFromPair = element => {
+    const liturgical_event = {
+        ...element.liturgical_event,
+        ...element.metadata
+    };
+    if (LiturgicalEventCollectionKeys.includes(liturgical_event.event_key)) {
+        const knownEvent = LiturgicalEventCollection.filter(fest => fest.event_key === liturgical_event.event_key)[0];
+        inheritFromKnownEvent(liturgical_event, knownEvent, ['name']);
+        if ( false === ('strtotime' in liturgical_event) ) {
+            inheritFromKnownEvent(liturgical_event, knownEvent, ['day', 'month']);
+        }
+        inheritFromKnownEvent(liturgical_event, knownEvent, ['grade', 'color']);
+    }
+    return liturgical_event;
+};
+
+/**
+ * Resolves the element given to CreateRegionalFormRow into the liturgical event the row shows.
+ * @param {LiturgicalEvent|string|object|null} element
+ * @returns {object|undefined} the liturgical event, or undefined for an empty row
+ */
+const regionalEventFrom = element => {
+    if (element === null) {
+        return undefined;
+    }
+    if (element instanceof LiturgicalEvent) {
+        console.log('element instanceof LiturgicalEvent');
+        return {
+            ...element,
+            url: '',
+            url_lang_map: {}
+        };
+    }
+    if ( typeof element === 'string' ) {
+        // rather than filter the LiturgicalEventCollection, we should be either getting from EventsCollection
+        // based on EventsLoader.lastRequestPath and EventsLoader.lastRequestLocale,
+        // or we should be able to pass a liturgical_event object directly to  the CreateRegionalFormRow method
+        const existingLiturgicalEvent = LiturgicalEventCollection.find(item => item.event_key === element) ?? {};
+        return {
+            ...existingLiturgicalEvent,
+            url: '',
+            url_lang_map: {}
+        };
+    }
+    if ( typeof element === 'object' && 'liturgical_event' in element && 'metadata' in element ) {
+        return regionalEventFromPair(element);
+    }
+    return undefined;
+};
+
+/**
+ * Appends one option (radio and label) of the exact date / relative date toggle.
+ * @param {HTMLDivElement} radioGroupDiv - the button group
+ * @param {{kind: string, idPrefix: string, title: string, labelHtml: string, checked: boolean}} option
+ */
+const appendDateTypeOption = (radioGroupDiv, { kind, idPrefix, title, labelHtml, checked }) => {
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.className = `btn-check datetype-toggle-btn ${kind}`;
+    radio.name = `btnradio${FormControls.uniqid}`;
+    radio.id = `${idPrefix}${FormControls.uniqid}`;
+    radio.autocomplete = 'off';
+    radio.setAttribute('data-row-uniqid', FormControls.uniqid);
+    radio.checked = checked;
+    radioGroupDiv.appendChild(radio);
+
+    const label = document.createElement('label');
+    label.className = 'btn btn-outline-info';
+    label.htmlFor = `${idPrefix}${FormControls.uniqid}`;
+    label.title = title;
+    label.innerHTML = labelHtml;
+    radioGroupDiv.appendChild(label);
+};
+
+/**
+ * Creates the exact date / relative (strtotime) date toggle of a new event's title row.
+ * @param {object|undefined} liturgical_event
+ * @returns {HTMLDivElement}
+ */
+const createDateTypeToggle = liturgical_event => {
+    const isStrToTime = liturgical_event && 'strtotime' in liturgical_event;
+    const radioGroupDiv = document.createElement('div');
+    radioGroupDiv.className = 'btn-group ms-auto';
+    radioGroupDiv.setAttribute('role', 'group');
+    radioGroupDiv.setAttribute('aria-label', 'Exact date or relative strtotime toggle group');
+
+    appendDateTypeOption(radioGroupDiv, {
+        kind:      'exact-date',
+        idPrefix:  'exactDate',
+        title:     'month and day',
+        labelHtml: `<i class="fas fa-calendar-day me-2"></i>exact date`,
+        checked:   !isStrToTime
+    });
+    appendDateTypeOption(radioGroupDiv, {
+        kind:      'strtotime',
+        idPrefix:  'relativeDate',
+        title:     'php strtotime',
+        labelHtml: `relative date<i class="fas fa-comment ms-2"></i>`,
+        checked:   isStrToTime
+    });
+    return radioGroupDiv;
+};
+
+/**
+ * Creates the button that removes a title row and the controls row that follows it.
+ * @returns {HTMLButtonElement}
+ */
+const createRemoveRowButton = () => {
+    const closeButton = document.createElement('button');
+    closeButton.className = 'btn btn-danger ms-2';
+    closeButton.title = 'Remove this form row';
+    const closeIcon = document.createElement('i');
+    closeIcon.className = 'fa fa-times';
+    closeButton.appendChild(closeIcon);
+    closeButton.addEventListener('click', (event) => {
+        const titleRow = event.target.closest('.data-group-title');
+        const formRow = titleRow.nextSibling;
+        formRow.remove();
+        titleRow.remove();
+    });
+    return closeButton;
+};
+
+/**
+ * Creates the title row of a regional form row.
+ * @param {object|undefined} liturgical_event
+ * @returns {HTMLDivElement}
+ */
+const createRegionalTitleRow = liturgical_event => {
+    const titleDiv = document.createElement('div');
+    titleDiv.className = 'mt-4 d-flex justify-content-between data-group-title';
+    const titleH4 = document.createElement('h4');
+    titleH4.className = 'data-group-title';
+    titleH4.innerText = FormControls.title;
+    titleDiv.appendChild(titleH4);
+
+    if(FormControls.action === RowAction.CreateNew) {
+        titleDiv.appendChild(createDateTypeToggle(liturgical_event));
+    }
+
+    titleDiv.appendChild(createRemoveRowButton());
+    return titleDiv;
+};
+
+/**
+ * Creates an empty form group.
+ * @param {string} className
+ * @returns {HTMLDivElement}
+ */
+const createFormGroup = className => {
+    const formGroup = document.createElement('div');
+    formGroup.className = className;
+    return formGroup;
+};
+
+/**
+ * Creates the label of the current row's field with the given id suffix.
+ * @param {string} idSuffix - e.g. 'Name', which labels `onTheFly{uniqid}Name`
+ * @param {string} text
+ * @returns {HTMLLabelElement}
+ */
+const createFieldLabel = (idSuffix, text) => {
+    const label = document.createElement('label');
+    label.htmlFor = `onTheFly${FormControls.uniqid}${idSuffix}`;
+    label.innerText = text;
+    return label;
+};
+
+/**
+ * Event Name form group. We always have an event name form group.
+ * @param {object|undefined} liturgical_event
+ * @returns {HTMLDivElement}
+ */
+const createRegionalNameGroup = liturgical_event => {
+    const eventNameFormGroup = createFormGroup('form-group col-sm-6');
+    if(FormControls.settings.eventKeyField === false) {
+        const eventKeyInput = document.createElement('input');
+        eventKeyInput.type = 'hidden';
+        eventKeyInput.className = 'litEventEventKey';
+        eventKeyInput.id = `onTheFly${FormControls.uniqid}EventKey`;
+        eventKeyInput.value = liturgical_event?.event_key ?? '';
+        eventNameFormGroup.appendChild(eventKeyInput);
+    }
+    eventNameFormGroup.appendChild(createFieldLabel('Name', Messages[ "Name" ]));
+
+    const nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.className = 'form-control litEvent litEventName';
+    nameInput.id = `onTheFly${FormControls.uniqid}Name`;
+    nameInput.value = liturgical_event?.name ?? '';
+    nameInput.disabled = FormControls.settings.nameField === false;
+    eventNameFormGroup.appendChild(nameInput);
+    const nameInputInvalidFeedback = document.createElement('div');
+    nameInputInvalidFeedback.className = 'invalid-feedback';
+    nameInputInvalidFeedback.innerText = 'There is no locale data for this celebration in the current locale. Perhaps try a different locale?.';
+    eventNameFormGroup.appendChild(nameInputInvalidFeedback);
+    return eventNameFormGroup;
+};
+
+/**
+ * Since year form group.
+ * @param {object|undefined} liturgical_event
+ * @returns {HTMLDivElement}
+ */
+const createRegionalFromYearGroup = liturgical_event => {
+    const fromYearFormGroup = createFormGroup('form-group col-sm-1');
+    fromYearFormGroup.appendChild(createFieldLabel('FromYear', Messages[ "Since" ]));
+
+    const fromYearInput = document.createElement('input');
+    fromYearInput.type = 'number';
+    fromYearInput.min = 1582; // start of the Gregorian calendar
+    fromYearInput.max = 9998; // max date that PHP supports minus one
+    fromYearInput.className = 'form-control litEvent litEventSinceYear';
+    fromYearInput.id = `onTheFly${FormControls.uniqid}FromYear`;
+    fromYearInput.value = liturgical_event?.since_year || 1970;
+    fromYearFormGroup.appendChild(fromYearInput);
+    return fromYearFormGroup;
+};
+
+/**
+ * Until year form group.
+ * @param {object|undefined} liturgical_event
+ * @returns {HTMLDivElement}
+ */
+const createRegionalUntilYearGroup = liturgical_event => {
+    const untilYearFormGroup = createFormGroup('form-group col-sm-1');
+    untilYearFormGroup.appendChild(createFieldLabel('UntilYear', Messages[ "Until" ]));
+
+    const untilYearInput = document.createElement('input');
+    untilYearInput.type = 'number';
+    untilYearInput.min = liturgical_event?.since_year ? liturgical_event.since_year + 1 : 1583;
+    untilYearInput.max = 9999; // max date that PHP supports
+    untilYearInput.className = 'form-control litEvent litEventUntilYear';
+    untilYearInput.id = `onTheFly${FormControls.uniqid}UntilYear`;
+    untilYearInput.value = liturgical_event?.until_year || '';
+    untilYearFormGroup.appendChild(untilYearInput);
+    return untilYearFormGroup;
+};
+
+/**
+ * Liturgical color form group. We always have a liturgical color form group.
+ * @param {object|undefined} liturgical_event
+ * @returns {HTMLDivElement}
+ */
+const createRegionalColorGroup = liturgical_event => {
+    // color is always an array per API contract
+    const selectedColors = liturgical_event?.color ?? [];
+    const colorFormGroup = createFormGroup('form-group col-sm-2');
+    colorFormGroup.appendChild(createFieldLabel('Color', Messages[ "Liturgical color" ]));
+
+    const colorSelect = document.createElement('select');
+    colorSelect.className = 'form-select litEvent litEventColor';
+    colorSelect.id = `onTheFly${FormControls.uniqid}Color`;
+    colorSelect.multiple = 'multiple';
+    colorSelect.disabled = FormControls.settings.colorField === false;
+
+    LITURGICAL_COLORS.forEach(color => FormControls.appendColorOption(colorSelect, color, selectedColors));
+
+    colorFormGroup.appendChild(colorSelect);
+    return colorFormGroup;
+};
+
+/**
+ * Creates the form group of the day/month or strtotime field, marked with an empty data-valuewas.
+ * @param {string} className
+ * @returns {HTMLDivElement}
+ */
+const createDateFormGroup = className => {
+    const dayFormGroup = document.createElement('div');
+    dayFormGroup.setAttribute('data-valuewas', '');
+    dayFormGroup.className = className;
+    return dayFormGroup;
+};
+
+/**
+ * Relative date (strtotime) form group, for a mobile celebration.
+ * @param {object} liturgical_event
+ * @returns {HTMLDivElement}
+ */
+const createRegionalStrtotimeGroup = liturgical_event => {
+    const dayFormGroup = createDateFormGroup('form-group col-sm-2');
+    dayFormGroup.appendChild(createFieldLabel('Strtotime', 'Relative date'));
+
+    const dayInput = document.createElement('input');
+    dayInput.type = 'text';
+    dayInput.className = 'form-control litEvent litEventStrtotime';
+    dayInput.id = `onTheFly${FormControls.uniqid}Strtotime`;
+    dayInput.value = liturgical_event.strtotime;
+    dayFormGroup.appendChild(dayInput);
+    return dayFormGroup;
+};
+
+/**
+ * Day form group, for a fixed date celebration.
+ * @param {object|undefined} liturgical_event
+ * @returns {HTMLDivElement}
+ */
+const createRegionalDayGroup = liturgical_event => {
+    const dayFormGroup = createDateFormGroup('form-group col-sm-1');
+    dayFormGroup.appendChild(createFieldLabel('Day', Messages[ "Day" ]));
+
+    const dayInput = document.createElement('input');
+    dayInput.type = 'number';
+    dayInput.min = 1;
+    dayInput.max = liturgical_event ? getMonthMaxDay(liturgical_event.month) : 31;
+    dayInput.className = 'form-control litEvent litEventDay';
+    dayInput.id = `onTheFly${FormControls.uniqid}Day`;
+    dayInput.value = liturgical_event?.day ?? '';
+    dayInput.disabled = FormControls.settings.dayField === false;
+    dayFormGroup.appendChild(dayInput);
+    return dayFormGroup;
+};
+
+/**
+ * Month form group, for a fixed date celebration.
+ * @param {object|undefined} liturgical_event
+ * @returns {HTMLDivElement}
+ */
+const createRegionalMonthGroup = liturgical_event => {
+    const monthFormGroup = createFormGroup('form-group col-sm-1');
+    monthFormGroup.appendChild(createFieldLabel('Month', Messages[ "Month" ]));
+
+    const monthSelect = document.createElement('select');
+    monthSelect.className = 'form-select litEvent litEventMonth';
+    monthSelect.id = `onTheFly${FormControls.uniqid}Month`;
+    monthSelect.disabled = FormControls.settings.monthField === false;
+
+    FormControls.populateMonthOptions(monthSelect, liturgical_event?.month ?? null);
+
+    monthFormGroup.appendChild(monthSelect);
+    return monthFormGroup;
+};
+
+/**
+ * Day/month or strtotime form groups. We always have a day/month or strtotime form group.
+ * @param {object|undefined} liturgical_event
+ * @returns {HTMLDivElement[]}
+ */
+const createRegionalDateGroups = liturgical_event => {
+    if( liturgical_event && 'strtotime' in liturgical_event ) {
+        return [ createRegionalStrtotimeGroup(liturgical_event) ];
+    }
+    return [ createRegionalDayGroup(liturgical_event), createRegionalMonthGroup(liturgical_event) ];
+};
+
+/**
+ * Event Key form group.
+ * @param {object|undefined} liturgical_event
+ * @returns {HTMLDivElement}
+ */
+const createRegionalEventKeyGroup = liturgical_event => {
+    const eventKeyFormGroup = createFormGroup('form-group col-sm-2');
+    eventKeyFormGroup.appendChild(createFieldLabel('EventKey', Messages[ "EventKey" ]));
+
+    const eventKeyInput = document.createElement('input');
+    eventKeyInput.type = 'text';
+    eventKeyInput.className = 'form-control litEvent litEventEventKey';
+    eventKeyInput.id = `onTheFly${FormControls.uniqid}EventKey`;
+    eventKeyInput.value = liturgical_event?.event_key ?? '';
+    eventKeyFormGroup.appendChild(eventKeyInput);
+    return eventKeyFormGroup;
+};
+
+/**
+ * Creates a form group from one of the localized templates in Messages (grade, commons).
+ * @param {string} template - the template, with {uniqid} and {colWidth} placeholders
+ * @param {number} colWidth
+ * @returns {DocumentFragment}
+ */
+const createTemplatedGroup = (template, colWidth) => {
+    const range = document.createRange();
+    const htmlFragment = template.formatUnicorn({uniqid:FormControls.uniqid,colWidth});
+    return range.createContextualFragment( htmlFragment );
+};
+
+/**
+ * Creates one row of the readings table.
+ * @param {string} prop - one of readingsProperties
+ * @param {number} idx - its index; the first row also carries the info icon
+ * @param {object|undefined} liturgical_event
+ * @returns {HTMLTableRowElement}
+ */
+const createRegionalReadingsRow = (prop, idx, liturgical_event) => {
+    const tr = document.createElement('tr');
+    const labelCell = document.createElement('td');
+    labelCell.appendChild(createFieldLabel(`Readings_${prop}`, prop));
+    tr.appendChild(labelCell);
+
+    const inputCell = document.createElement('td');
+    inputCell.style.paddingLeft = '15px';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = `form-control litEvent litEventReadings litEventReadings_${prop}`;
+    input.id = `onTheFly${FormControls.uniqid}Readings_${prop}`;
+    const hasProper = liturgical_event?.common?.includes('Proper') === true;
+    input.value = hasProper ? (liturgical_event?.readings?.[prop] || '') : '';
+    input.disabled = !hasProper;
+    inputCell.appendChild(input);
+    tr.appendChild(inputCell);
+
+    if (idx === 0) {
+        const infoCell = document.createElement('td');
+        infoCell.rowspan = 5;
+        infoCell.style.verticalAlign = 'top';
+        const i = document.createElement('i');
+        i.className = 'fas fa-info-circle m-2';
+        i.style.color = '#4e73df';
+        i.title = "When the liturgical_event has its own Proper, then Readings can be defined, otherwise the readings will depend on the Common.";
+        infoCell.appendChild(i);
+        tr.appendChild(infoCell);
+    }
+    return tr;
+};
+
+/**
+ * Readings form group.
+ * @param {object|undefined} liturgical_event
+ * @returns {HTMLDivElement}
+ */
+const createRegionalReadingsGroup = liturgical_event => {
+    const readingsContainer = createFormGroup('col-sm-6 mt-2');
+    const readingsTable = document.createElement('table');
+    readingsProperties.forEach((prop,idx) => {
+        readingsTable.appendChild(createRegionalReadingsRow(prop, idx, liturgical_event));
+    });
+    readingsContainer.appendChild(readingsTable);
+    return readingsContainer;
+};
+
+/**
+ * Reason form group.
+ * @param {object|undefined} liturgical_event
+ * @returns {HTMLDivElement}
+ */
+const createRegionalReasonGroup = liturgical_event => {
+    const reasonFormGroup = createFormGroup('form-group col-sm-6');
+    reasonFormGroup.appendChild(createFieldLabel('Reason', Messages[ "Reason" ]));
+
+    const reasonInput = document.createElement('input');
+    reasonInput.type = 'text';
+    reasonInput.className = 'form-control litEvent litEventReason';
+    reasonInput.id = `onTheFly${FormControls.uniqid}Reason`;
+    reasonInput.value = liturgical_event?.reason || '';
+    reasonFormGroup.appendChild(reasonInput);
+    return reasonFormGroup;
+};
+
+/**
+ * Missal form group.
+ * @returns {HTMLDivElement}
+ */
+const createRegionalMissalGroup = () => {
+    const missalFormGroup = createFormGroup('form-group col-sm-6');
+    missalFormGroup.appendChild(createFieldLabel('Missal', Messages[ "Missal" ]));
+
+    const missalSelect = document.createElement('select');
+    missalSelect.className = 'form-select litEvent litEventMissal';
+    missalSelect.id = `onTheFly${FormControls.uniqid}Missal`;
+
+    FormControls.missals.forEach(({missal_id,name}) => {
+        const missalOption = document.createElement('option');
+        missalOption.classList.add('list-group-item');
+        missalOption.value = missal_id;
+        missalOption.innerText = name;
+        missalSelect.appendChild(missalOption);
+    });
+
+    missalFormGroup.appendChild(missalSelect);
+    return missalFormGroup;
+};
+
+/**
+ * Creates a label carrying an info icon with the given tooltip.
+ * @param {string} idSuffix
+ * @param {string} text
+ * @param {string} info - the tooltip of the icon
+ * @returns {HTMLLabelElement}
+ */
+const createFieldLabelWithInfo = (idSuffix, text, info) => {
+    const label = createFieldLabel(idSuffix, text);
+    const i = document.createElement('i');
+    i.className = 'fas fa-info-circle ms-2';
+    i.title = info;
+    label.appendChild(i);
+    return label;
+};
+
+/**
+ * Decree URL form group.
+ * @param {object|undefined} liturgical_event
+ * @returns {HTMLDivElement}
+ */
+const createRegionalDecreeUrlGroup = liturgical_event => {
+    const decreeUrlFormGroup = createFormGroup('form-group col-sm-6');
+    decreeUrlFormGroup.appendChild(createFieldLabelWithInfo('DecreeURL', Messages[ "Decree URL" ], 'Use %s in place of the language code if using a language mapping'));
+
+    const decreeUrlInput = document.createElement('input');
+    decreeUrlInput.type = 'text';
+    decreeUrlInput.className = 'form-control litEvent litEventDecreeURL';
+    decreeUrlInput.id = `onTheFly${FormControls.uniqid}DecreeURL`;
+    decreeUrlInput.value = liturgical_event && typeof liturgical_event.url !== 'undefined' ? liturgical_event.url : '';
+    decreeUrlFormGroup.appendChild(decreeUrlInput);
+    return decreeUrlFormGroup;
+};
+
+/**
+ * Decree Langs form group.
+ * @param {object|undefined} liturgical_event
+ * @returns {HTMLDivElement}
+ */
+const createRegionalDecreeLangsGroup = liturgical_event => {
+    const decreeLangs = liturgical_event && typeof liturgical_event.url_lang_map !== 'undefined' ? Object.keys(liturgical_event.url_lang_map).map(key => key+'='+liturgical_event.url_lang_map[key] ) : null;
+    const decreeLangsFormGroup = createFormGroup('form-group col-sm-6');
+    decreeLangsFormGroup.appendChild(createFieldLabelWithInfo('DecreeLangs', Messages[ "Decree Langs" ], 'Use a comma separated list of key=value pairings, e.g. DE=ge,EN=en. Key is uppercased two letter ISO code, value is (generally lowercased) two letter representation used within the actual URL'));
+
+    const decreeLangsInput = document.createElement('input');
+    decreeLangsInput.type = 'text';
+    decreeLangsInput.className = 'form-control litEvent litEventDecreeLangs';
+    decreeLangsInput.id = `onTheFly${FormControls.uniqid}DecreeLangs`;
+    decreeLangsInput.value = liturgical_event && typeof liturgical_event.url_lang_map !== 'undefined' ? decreeLangs.join(',') : '';
+    decreeLangsFormGroup.appendChild(decreeLangsInput);
+    return decreeLangsFormGroup;
+};
+
+/**
+ * The form groups of a regional form row, in display order, each with the setting that shows it.
+ * @type {ReadonlyArray<{show: function(Object): boolean, build: function(object|undefined): (Node|Node[])}>}
+ */
+const REGIONAL_CONTROL_GROUPS = Object.freeze([
+    { show: ALWAYS,                               build: createRegionalNameGroup },
+    { show: settings => settings.fromYearField,   build: createRegionalFromYearGroup },
+    { show: settings => settings.untilYearField,  build: createRegionalUntilYearGroup },
+    { show: ALWAYS,                               build: createRegionalColorGroup },
+    { show: ALWAYS,                               build: createRegionalDateGroups },
+    { show: settings => settings.eventKeyField,   build: createRegionalEventKeyGroup },
+    { show: settings => settings.gradeFieldShow,  build: () => createTemplatedGroup(Messages.gradeTemplate, 4) },
+    { show: settings => settings.commonFieldShow, build: () => createTemplatedGroup(Messages.commonsTemplate, 6) },
+    { show: settings => settings.readingsFieldShow, build: createRegionalReadingsGroup },
+    { show: settings => settings.reasonFieldShow, build: createRegionalReasonGroup },
+    { show: settings => settings.missalFieldShow, build: createRegionalMissalGroup },
+    { show: settings => settings.decreeUrlFieldShow, build: createRegionalDecreeUrlGroup },
+    { show: settings => settings.decreeLangMapFieldShow, build: createRegionalDecreeLangsGroup }
+]);
+
+/**
+ * Builders for the doctor form row (FormControls.CreateDoctorRow). Each returns an
+ * HTML string; CreateDoctorRow strips their indentation and line breaks.
+ */
+
+/**
+ * Completes a doctor's liturgical event from the event of the same key in the LiturgicalEventCollection.
+ * @param {object} liturgical_event
+ */
+const fillDoctorEventFromKnownEvent = liturgical_event => {
+    let event = LiturgicalEventCollection.find(fest => fest.event_key === liturgical_event.event_key) || {};
+    if( false === ('color' in liturgical_event) ) {
+        liturgical_event.color = 'color' in event ? event.color : [];
+    }
+    inheritFromKnownEvent(liturgical_event, event, ['name', 'day']);
+    if( false === ('month' in liturgical_event) ) {
+        console.log( 'liturgical_event does not have a month property, now trying to retrieve info...' );
+        if( 'month' in event ) {
+            liturgical_event.month = event.month;
+        }
+        else {
+            console.log( 'could not retrieve month info...' );
+        }
+    }
+};
+
+/**
+ * Resolves the element given to CreateDoctorRow into the liturgical event the row shows.
+ * @param {string|object|null} element
+ * @returns {object} the liturgical event, empty for an empty row
+ */
+const doctorEventFrom = element => {
+    let liturgical_event = {};
+    if( element === null ) {
+        return liturgical_event;
+    }
+    if( typeof element === 'string' ) {
+        liturgical_event.event_key = element;
+        liturgical_event.since_year = 1970;
+        liturgical_event.until_year = '';
+        liturgical_event.url = '';
+        liturgical_event.url_lang_map = {};
+    }
+    if( typeof element === 'object' ) {
+        liturgical_event = {
+            ...element.liturgical_event,
+            ...element.metadata
+        };
+        if( false === ('until_year' in liturgical_event) ) {
+            liturgical_event.until_year = '';
+        }
+    }
+    if (LiturgicalEventCollectionKeys.includes(liturgical_event.event_key)) {
+        fillDoctorEventFromKnownEvent(liturgical_event);
+    }
+    return liturgical_event;
+};
+
+/**
+ * The title of a doctor form row, with the relative date toggle for a new event.
+ * @param {object} liturgical_event
+ * @returns {string}
+ */
+const doctorTitleHtml = liturgical_event => {
+    let html = `<hr><div class="mt-4 d-flex justify-content-left"><h4 class="data-group-title">${escapeHtml(FormControls.title)}</h4>`;
+    if(FormControls.action === RowAction.CreateNew) {
+        if( 'strtotime' in liturgical_event ) {
+            html += `<button type="button" class="ms-auto btn btn-info strtotime-toggle-btn active" data-toggle="button" data-row-uniqid="${FormControls.uniqid}" aria-pressed="true" autocomplete="off"><i class="fas fa-comment me-2"></i>relative date</button>`;
+        } else {
+            html += `<button type="button" class="ms-auto btn btn-secondary strtotime-toggle-btn" data-toggle="button" data-row-uniqid="${FormControls.uniqid}" aria-pressed="false" autocomplete="off"><i class="fas fa-comment-slash me-2"></i>relative date</button>`;
+        }
+    }
+    return html + `</div>`;
+};
+
+/**
+ * @param {object} liturgical_event
+ * @returns {string}
+ */
+const doctorNameGroupHtml = liturgical_event => {
+    let html = `<div class="form-group col-sm-6">`;
+    if(FormControls.settings.eventKeyField === false){
+        html += `<input type="hidden" class="litEventEventKey" id="onTheFly${FormControls.uniqid}EventKey" value="${escapeHtml(liturgical_event.event_key ?? '')}" />`;
+    }
+    html += `<label for="onTheFly${FormControls.uniqid}Name">${Messages[ "Name" ]}</label>
+    <input type="text" class="form-control litEvent litEventName${typeof liturgical_event.name==='undefined' ? ` is-invalid` : ``}" id="onTheFly${FormControls.uniqid}Name" value="${escapeHtml(liturgical_event.name ?? '')}"${FormControls.settings.nameField === false ? ' readonly' : ''} />
+    <div class="invalid-feedback">There is no locale data for this celebration in the current locale. Perhaps try a different locale?.</div>
+    </div>`;
+    return html;
+};
+
+/**
+ * @param {object} liturgical_event
+ * @returns {string}
+ */
+const doctorFromYearGroupHtml = liturgical_event => `<div class="form-group col-sm-1">
+    <label for="onTheFly${FormControls.uniqid}FromYear">${Messages[ "Since" ]}</label>
+    <input type="number" min="1582" max="9999" class="form-control litEvent litEventFromYear" id="onTheFly${FormControls.uniqid}FromYear" value="${escapeHtml(liturgical_event.since_year ?? '')}" />
+    </div>`;
+
+/**
+ * @param {object} liturgical_event
+ * @returns {string}
+ */
+const doctorUntilYearGroupHtml = liturgical_event => `<div class="form-group col-sm-1">
+    <label for="onTheFly${FormControls.uniqid}UntilYear">${Messages[ "Until" ]}</label>
+    <input type="number" min="1582" max="9999" class="form-control litEvent litEventUntilYear" id="onTheFly${FormControls.uniqid}UntilYear" value="${escapeHtml(liturgical_event.until_year ?? '')}" />
+    </div>`;
+
+/**
+ * @param {object} liturgical_event
+ * @returns {string}
+ */
+const doctorColorGroupHtml = liturgical_event => {
+    // color is always an array per API contract
+    const selectedColors = liturgical_event?.color ?? [];
+    return `<div class="form-group col-sm-2">
+    <label for="onTheFly${FormControls.uniqid}Color">${Messages[ "Liturgical color" ]}</label>
+    <select class="form-select litEvent litEventColor" id="onTheFly${FormControls.uniqid}Color" multiple="multiple" size="1"${FormControls.settings.colorField === false ? ' disabled' : ''} />${FormControls.generateColorOptionsHtml(selectedColors)}</select>
+    </div>`;
+};
+
+/**
+ * @param {object} liturgical_event - a mobile event, with a strtotime object
+ * @returns {string}
+ */
+const doctorStrtotimeGroupHtml = liturgical_event => {
+    let html = `<div class="form-group col-sm-2">
+    <label for="onTheFly${FormControls.uniqid}StrToTime">Relative date</label>
+    <select class="form-select litEvent litEventStrtotime" id="onTheFly${FormControls.uniqid}StrToTime-dayOfTheWeek">`;
+    for (let i = 0; i < 7; i++ ) {
+        let dayOfTheWeek = new Date(Date.UTC(2000, 0, 2+i));
+        html += `<option value="${DaysOfTheWeek[i]}"${liturgical_event.strtotime.day_of_the_week === DaysOfTheWeek[i] ? ' selected' : '' }>${FormControls.weekdayFormatter.format(dayOfTheWeek)}</option>`;
+    }
+    html += `</select>
+    <select class="form-select litEvent litEventStrtotime" id="onTheFly${FormControls.uniqid}StrToTime-relativeTime">
+        <option value="before"${liturgical_event.strtotime.relative_time === 'before' ? ' selected' : ''}>before</option>
+        <option value="after"${liturgical_event.strtotime.relative_time === 'after' ? ' selected' : ''}>after</option>
+    </select>
+    <input list="existingLiturgicalEventsList" value="${escapeHtml(liturgical_event.strtotime.event_key ?? '')}" class="form-control litEvent litEventStrtotime existingLiturgicalEventName" id="onTheFly${FormControls.uniqid}StrToTime-eventKey" required>
+    </div>`;
+    return html;
+};
+
+/**
+ * @param {object} liturgical_event - a fixed date event
+ * @returns {string}
+ */
+const doctorDayMonthGroupsHtml = liturgical_event => `<div class="form-group col-sm-1">
+    <label for="onTheFly${FormControls.uniqid}Day">${Messages[ "Day" ]}</label>
+    <input type="number" min="1" max="31" value="${escapeHtml(liturgical_event?.day ?? '')}" class="form-control litEvent litEventDay" id="onTheFly${FormControls.uniqid}Day"${FormControls.settings.dayField === false ? ' disabled' : ''} />
+    </div>` + `<div class="form-group col-sm-1">
+    <label for="onTheFly${FormControls.uniqid}Month">${Messages[ "Month" ]}</label>
+    <select class="form-select litEvent litEventMonth" id="onTheFly${FormControls.uniqid}Month"${FormControls.settings.monthField === false ? ' disabled' : '' } >${FormControls.generateMonthOptionsHtml(liturgical_event?.month ?? null)}</select>
+    </div>`;
+
+/**
+ * @param {object} liturgical_event
+ * @returns {string}
+ */
+const doctorDateGroupsHtml = liturgical_event => 'strtotime' in liturgical_event
+    ? doctorStrtotimeGroupHtml(liturgical_event)
+    : doctorDayMonthGroupsHtml(liturgical_event);
+
+/**
+ * @param {object} liturgical_event
+ * @returns {string}
+ */
+const doctorEventKeyGroupHtml = liturgical_event => `<div class="form-group col-sm-2">
+    <label for="onTheFly${FormControls.uniqid}EventKey">${Messages[ "EventKey" ]}</label>
+    <input type="text" value="${escapeHtml(liturgical_event.event_key ?? '')}" class="form-control litEvent litEventEventKey" id="onTheFly${FormControls.uniqid}EventKey" />
+    </div>`;
+
+/**
+ * @param {object} liturgical_event
+ * @returns {string}
+ */
+const doctorReadingsGroupHtml = liturgical_event => {
+    const hasProper = liturgical_event?.common?.includes('Proper') === true;
+    let html = `<div class="col-sm-5"><table>`;
+    html += readingsProperties.map((prop,idx) => `<tr><td><label for="onTheFly${FormControls.uniqid}Readings_${prop}">${escapeHtml(prop)}</label></td><td style="padding-left: 15px;"><input type="text" class="form-control litEvent litEventReadings litEventReadings_${escapeHtml(prop)}" id="onTheFly${FormControls.uniqid}Readings_${escapeHtml(prop)}" ${hasProper ? '' : 'disabled'} value="${hasProper ? escapeHtml(liturgical_event?.readings?.[prop] || '') : ''}" /></td>${idx===0 ? `<td rowspan="5" style="vertical-align: top;"><i class="fas fa-info-circle m-2" style="color: #4e73df;" title="When the liturgical_event has its own Proper, then Readings can be defined, otherwise the readings will depend on the Common"></i>` : ``}</td></tr>`).join('');
+    return html + `</table></div>`;
+};
+
+/**
+ * @param {object} liturgical_event
+ * @returns {string}
+ */
+const doctorReasonGroupHtml = liturgical_event => `<div class="form-group col-sm-6">
+    <label for="onTheFly${FormControls.uniqid}Reason">${Messages[ "Reason" ]}</label>
+    <input type="text" value="${escapeHtml(liturgical_event?.reason || '')}" class="form-control litEvent litEventReason" id="onTheFly${FormControls.uniqid}Reason" />
+    </div>`;
+
+/**
+ * @param {object} liturgical_event
+ * @returns {string}
+ */
+const doctorDecreeUrlGroupHtml = liturgical_event => `<div class="form-group col-sm-6">
+    <label for="onTheFly${FormControls.uniqid}DecreeURL">${Messages[ "Decree URL" ]}<i class="ms-2 fas fa-info-circle" title="Use %s in place of the language code if using a language mapping"></i></label>
+    <input type="text" class="form-control litEvent litEventDecreeURL" value="${escapeHtml(liturgical_event.url ?? '')}" />
+    </div>`;
+
+/**
+ * @param {object} liturgical_event
+ * @returns {string}
+ */
+const doctorDecreeLangsGroupHtml = liturgical_event => {
+    let decreeLangs = liturgical_event.url_lang_map ? Object.keys(liturgical_event.url_lang_map).map(key => escapeHtml(key)+'='+escapeHtml(liturgical_event.url_lang_map[key]) ) : [];
+    return `<div class="form-group col-sm-4">
+    <label for="onTheFly${FormControls.uniqid}DecreeLangs">${Messages[ "Decree Langs" ]}<i class="ms-2 fas fa-info-circle" title="Use a comma separated list of key=value pairings, e.g. DE=ge,EN=en. Key is uppercased two letter ISO code, value is (generally lowercased) two letter representation used within the actual URL"></i></label>
+    <input type="text" class="form-control litEvent litEventDecreeLangs" value="${decreeLangs.join(',')}" />
+    </div>`;
+};
+
+/**
+ * The form groups of a doctor form row, in display order, each with the setting that shows it.
+ * @type {ReadonlyArray<{show: function(Object): boolean, html: function(object): string}>}
+ */
+const DOCTOR_CONTROL_GROUPS = Object.freeze([
+    { show: ALWAYS,                               html: doctorNameGroupHtml },
+    { show: settings => settings.fromYearField,   html: doctorFromYearGroupHtml },
+    { show: settings => settings.untilYearField,  html: doctorUntilYearGroupHtml },
+    { show: ALWAYS,                               html: doctorColorGroupHtml },
+    { show: ALWAYS,                               html: doctorDateGroupsHtml },
+    { show: settings => settings.eventKeyField,   html: doctorEventKeyGroupHtml },
+    { show: settings => settings.gradeFieldShow,  html: () => Messages.gradeTemplate.formatUnicorn({uniqid:FormControls.uniqid,colWidth:2}) },
+    { show: settings => settings.commonFieldShow, html: () => Messages.commonsTemplate.formatUnicorn({uniqid:FormControls.uniqid,colWidth:3}) },
+    { show: settings => settings.readingsFieldShow, html: doctorReadingsGroupHtml },
+    { show: settings => settings.reasonFieldShow, html: doctorReasonGroupHtml },
+    { show: settings => settings.decreeUrlFieldShow, html: doctorDecreeUrlGroupHtml },
+    { show: settings => settings.decreeLangMapFieldShow, html: doctorDecreeLangsGroupHtml }
+]);
 
 /**
  * Sets the FormControls settings based on the given action.
