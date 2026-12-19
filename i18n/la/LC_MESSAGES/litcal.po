@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 08:47+0000\n"
+"POT-Creation-Date: 2026-12-19 19:55+0000\n"
 "PO-Revision-Date: 2026-12-19 19:54+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Latin <https://translate.johnromanodorazio.com/projects/"
@@ -646,19 +646,19 @@ msgid ""
 "baptism."
 msgstr "Exempli gratia, potes invenire liturgiam diei a die baptismi tui."
 
-#: easter.php:62
+#: easter.php:63
 msgid "Date of Easter from 1583 to 9999"
 msgstr "Dies Paschæ ab MDLXXXIII ad MMMMMMMMMCMXCIX"
 
-#: easter.php:82
+#: easter.php:83
 msgid "Go back"
 msgstr "Revertere"
 
-#: easter.php:97
+#: easter.php:98
 msgid "Century"
 msgstr "Sæculum"
 
-#: easter.php:104
+#: easter.php:105
 msgid ""
 "Easter Day Calculation in PHP (Years in which Julian and Gregorian easter "
 "coincide are marked in yellow)"
@@ -666,19 +666,19 @@ msgstr ""
 "Computatio Diei Paschæ in PHP (Anni in quibus Pascha Iulianum et Gregorianum "
 "coincidunt in flavo notantur)"
 
-#: easter.php:109
+#: easter.php:110
 msgid "Gregorian Easter"
 msgstr "Pascha Gregorianum"
 
-#: easter.php:110
+#: easter.php:111
 msgid "Julian Easter"
 msgstr "Pascha Iuliana"
 
-#: easter.php:111
+#: easter.php:112
 msgid "Julian Easter in Gregorian Calendar"
 msgstr "Pascha Iulianum in Calendario Gregoriano"
 
-#: easter.php:132
+#: easter.php:133
 msgid "The last coinciding Easter will be:"
 msgstr "Ultima Pascha coincidentia erit:"
 

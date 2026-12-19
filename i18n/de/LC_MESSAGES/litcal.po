@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 08:47+0000\n"
+"POT-Creation-Date: 2026-12-19 19:55+0000\n"
 "PO-Revision-Date: 2026-12-19 19:54+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: German <https://translate.johnromanodorazio.com/projects/"
@@ -663,19 +663,19 @@ msgid ""
 "baptism."
 msgstr "Zum Beispiel kannst du die Liturgie des Tages deiner Taufe finden."
 
-#: easter.php:62
+#: easter.php:63
 msgid "Date of Easter from 1583 to 9999"
 msgstr "Osterdatum von 1583 bis 9999"
 
-#: easter.php:82
+#: easter.php:83
 msgid "Go back"
 msgstr "Zurück"
 
-#: easter.php:97
+#: easter.php:98
 msgid "Century"
 msgstr "Jahrhundert"
 
-#: easter.php:104
+#: easter.php:105
 msgid ""
 "Easter Day Calculation in PHP (Years in which Julian and Gregorian easter "
 "coincide are marked in yellow)"
@@ -683,19 +683,19 @@ msgstr ""
 "Ostertagsberechnung in PHP (Jahre, in denen das julianische und "
 "gregorianische Ostern zusammenfallen, sind gelb markiert)"
 
-#: easter.php:109
+#: easter.php:110
 msgid "Gregorian Easter"
 msgstr "Gregorianisches Ostern"
 
-#: easter.php:110
+#: easter.php:111
 msgid "Julian Easter"
 msgstr "Julianisches Ostern"
 
-#: easter.php:111
+#: easter.php:112
 msgid "Julian Easter in Gregorian Calendar"
 msgstr "Julianisches Ostern im Gregorianischen Kalender"
 
-#: easter.php:132
+#: easter.php:133
 msgid "The last coinciding Easter will be:"
 msgstr "Das letzte übereinstimmende Ostern wird sein:"
 
