@@ -10,13 +10,47 @@ permissions:
 jobs:
   dependabot:
     runs-on: ubuntu-latest
-    if: github.actor == 'dependabot[bot]'
+    # The PR's author, never github.actor: the actor is whoever triggered this
+    # run (a push, a re-run), so it can carry Dependabot's name on a PR someone
+    # else opened. A commit someone else pushes onto a Dependabot PR is caught
+    # by the "Check every commit" step below.
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
     steps:
       - name: Fetch Dependabot metadata
         id: metadata
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
         with:
           github-token: "${{ secrets.GITHUB_TOKEN }}"
+
+      # fetch-metadata verifies only the PR's first commit, and when it refuses it
+      # only warns and leaves its outputs empty. So check every commit here, name
+      # the update types that may merge rather than excluding major, and pin the
+      # merge to the head that was checked. Dependabot's commits are authored by
+      # dependabot[bot] and committed and signed by GitHub (web-flow); a commit
+      # signed with anyone else's key has another committer. The commits endpoint
+      # lists at most 250, so a PR with more is refused rather than half-checked.
+      - name: Check every commit is Dependabot's own
+        id: commits
+        run: |
+          total=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}" --jq '.commits')
+          listed=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/commits" --paginate --jq '.[].sha' | wc -l)
+          others=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/commits" --paginate \
+            --jq '.[] | select(.author.login != "dependabot[bot]"
+                               or .committer.login != "web-flow"
+                               or (.commit.verification.verified | not)) | .sha')
+          if [ "$listed" -ne "$total" ]; then
+            echo "::warning::Not auto-merging: the PR has ${total} commits and only ${listed} could be checked"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          elif [ -n "$others" ]; then
+            echo "::warning::Not auto-merging: commits not made and signed by Dependabot: ${others//$'\n'/ }"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
 
       # GITHUB_TOKEN cannot modify .github/workflows/* files (hard GitHub
       # restriction — not a permissions: block setting). For Dependabot PRs
@@ -27,8 +61,12 @@ jobs:
       # is named WORKFLOW_AUTO_MERGE_PAT — Actions resolves the secret name).
       # When the secret is absent the workflow still works for non-workflow PRs.
       - name: Auto-merge minor and patch updates
-        if: steps.metadata.outputs.update-type != 'version-update:semver-major'
-        run: gh pr merge --auto --merge "$PR_URL"
+        if: >-
+          steps.commits.outputs.ok == 'true' &&
+          (steps.metadata.outputs.update-type == 'version-update:semver-minor' ||
+           steps.metadata.outputs.update-type == 'version-update:semver-patch')
+        run: gh pr merge --auto --merge --match-head-commit "$HEAD_SHA" "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           GH_TOKEN: ${{ secrets.WORKFLOW_AUTOMERGE_PAT || secrets.GITHUB_TOKEN }}

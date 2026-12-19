@@ -29,6 +29,14 @@ final class DevServerRouterTest extends TestCase
             'encoded double-dot traversal' => ['/assets/%2e%2e/%2eenv.local'],
             'encoded separator'            => ['/assets%2f.env.local'],
             'dotfile with query string'    => ['/.env.local?x=1'],
+            // parse_url() reads `.git` in `//.git/config` as a host and returns
+            // `/config`, so the check must read the raw path instead.
+            'double slash, git metadata'   => ['//.git/config'],
+            'double slash, dotfile'        => ['//.env.local'],
+            'triple slash, dotfile'        => ['///.env.local'],
+            // PHP on Windows treats a backslash as a path separator.
+            'backslash before dotfile'     => ['/\\.env.local'],
+            'encoded backslash'            => ['/assets%5C.env.local'],
         ];
     }
 
@@ -44,6 +52,7 @@ final class DevServerRouterTest extends TestCase
             // A dot inside a segment is ordinary; only a LEADING dot is refused.
             'dot inside filename'   => ['/assets/js/index.min.js'],
             'encoded space'         => ['/assets/img/easter%20egg.png'],
+            'dot in query string'   => ['/index.php?return_to=/.x'],
         ];
     }
 

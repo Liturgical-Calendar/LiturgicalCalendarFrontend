@@ -47,7 +47,7 @@ $JAVASCRIPT_EXAMPLE_CONTENTS = <<<EOT
 <script type="importmap">
     {
         "imports": {
-            "@liturgical-calendar/components-js": "https://cdn.jsdelivr.net/npm/@liturgical-calendar/components-js@2.11.0/+esm"
+            "@liturgical-calendar/components-js": "https://cdn.jsdelivr.net/npm/@liturgical-calendar/components-js@2.12.0/+esm"
         }
     }
 </script>
@@ -102,7 +102,7 @@ $FULLCALENDAR_EXAMPLE_CONTENTS = <<<EOT
             "@fullcalendar/daygrid": "https://cdn.skypack.dev/@fullcalendar/daygrid@6.1.19",
             "@fullcalendar/list": "https://cdn.skypack.dev/@fullcalendar/list@6.1.19",
             "@fullcalendar/bootstrap5": "https://cdn.skypack.dev/@fullcalendar/bootstrap5@6.1.19",
-            "@liturgical-calendar/components-js": "https://cdn.jsdelivr.net/npm/@liturgical-calendar/components-js@2.11.0/+esm"
+            "@liturgical-calendar/components-js": "https://cdn.jsdelivr.net/npm/@liturgical-calendar/components-js@2.12.0/+esm"
         }
     }
 </script>
@@ -168,6 +168,11 @@ if (array_key_exists($example, $EXAMPLES)) {
     echo '<h1>' . sprintf(_("Example '%s' not found"), $safeExample) . '</h1>';
 }
 include_once('layout/footer.php');
+// The JavaScript examples' public client key. It is a classic-script const, so the examples' module
+// scripts (deferred) see it by name. Only the public client key is ever printed here, never LITCAL_API_KEY.
+echo '<script>const ExamplesClientKey = '
+    . json_encode(\LiturgicalCalendar\Frontend\ApiClient::defaultExamplesClientKey(), JSON_HEX_TAG | JSON_HEX_AMP)
+    . ';</script>' . "\n";
 // Included in this page, the PHP example leaves its script to the host. It needs the jQuery
 // and the multiselect plugin that the footer loads.
 if ('PHP' === $example) {

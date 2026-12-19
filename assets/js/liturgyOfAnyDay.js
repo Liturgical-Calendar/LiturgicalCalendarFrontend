@@ -36,7 +36,7 @@
 import { ApiClient, DayViewer } from '@liturgical-calendar/components-js';
 
 const initializePage = async () => {
-    const apiClient = await ApiClient.init(BaseUrl);
+    const apiClient = await ApiClient.init(BaseUrl, { clientKey: ClientKey ?? null });
 
     const viewer = await DayViewer.mountInto(
         {

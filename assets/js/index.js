@@ -13,7 +13,7 @@ if (!BaseUrl) {
     // init() only for its side effect of loading the calendar metadata that
     // CalendarSelect and ApiOptions read. The client itself was previously
     // referenced solely by the instanceof guard removed below.
-    ApiClient.init(BaseUrl).then(() => {
+    ApiClient.init(BaseUrl, { clientKey: ClientKey ?? null }).then(() => {
         const apiOptions = (new ApiOptions( LITCAL_LOCALE ));
         apiOptions._localeInput.defaultValue('la').class('form-select requestOption').id('RequestOptionLocale');
         apiOptions._acceptHeaderInput.asReturnTypeParam().id('RequestOptionReturnType');

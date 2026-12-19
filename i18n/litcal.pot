@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 08:24+0000\n"
+"POT-Creation-Date: 2026-12-18 21:41+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -102,7 +102,7 @@ msgstr ""
 
 #. translators: part of page title - refers to the Catholic liturgical calendar
 #: index.php:76 usage.php:35 examples.php:127 liturgyOfAnyDay.php:23
-#: layout/header.php:269 includes/change-request-i18n.php:56
+#: layout/header.php:276 includes/change-request-i18n.php:56
 #: admin-permissions.php:86 admin-permissions.php:421 admin-tests.php:154
 #: admin-tests.php:360 permission-requests.php:291 sanctorale.php:195
 msgid "General Roman Calendar"
@@ -111,9 +111,9 @@ msgstr ""
 #: index.php:85 layout/header.php:19 layout/header.php:241 admin-decrees.php:43
 #: admin-permissions.php:40 admin-tests.php:48 permission-requests.php:36
 #: admin-applications.php:34 admin-dashboard.php:40 admin-users.php:34
-#: admin-locales.php:39 admin-changes.php:46 change-requests.php:38
-#: developer-dashboard.php:35 temporale.php:25 sanctorale.php:61
-#: user-profile.php:24
+#: admin-locales.php:39 admin-changes.php:46 admin-statistics.php:37
+#: change-requests.php:38 developer-dashboard.php:38 temporale.php:25
+#: sanctorale.php:61 user-profile.php:24
 msgid "Catholic Liturgical Calendar"
 msgstr ""
 
@@ -127,17 +127,27 @@ msgstr ""
 msgid "Path builder"
 msgstr ""
 
-#: index.php:122
+#. translators: %1$s is a link to the developer dashboard, with the text "developer dashboard"
+#: index.php:125
+#, php-format
+msgid "Requests to the API need a key. Get one from the %1$s."
+msgstr ""
+
+#: index.php:126
+msgid "developer dashboard"
+msgstr ""
+
+#: index.php:133
 msgid ""
 "URL of the API request based on selected options. The button is set to the "
 "same URL, click on it to see results."
 msgstr ""
 
-#: index.php:132 index.php:139
+#: index.php:143 index.php:150
 msgid "Liturgical Calendar Validator"
 msgstr ""
 
-#: index.php:138
+#: index.php:149
 msgid ""
 "In order to verify that the liturgical data produced by the API is correct, "
 "there is a Unit Test interface that can run predefined tests against the "
@@ -145,46 +155,46 @@ msgid ""
 "to 25 years from the current year."
 msgstr ""
 
-#: index.php:143
+#: index.php:154
 #, php-format
 msgid ""
 "The unit tests are defined in the %s folder in the Liturgical Calendar API "
 "repository."
 msgstr ""
 
-#: index.php:147
+#: index.php:158
 #, php-format
 msgid "The unit test interface is curated in a repository of its own: %s."
 msgstr ""
 
-#: index.php:156
+#: index.php:167
 msgid "Translation Tool"
 msgstr ""
 
-#: index.php:162 index.php:165
+#: index.php:173 index.php:176
 msgid "Translations status"
 msgstr ""
 
-#: index.php:173
+#: index.php:184
 msgid "Open API Schema"
 msgstr ""
 
-#: index.php:176
+#: index.php:187
 msgid "Swagger / Open API Documentation"
 msgstr ""
 
-#: index.php:178
+#: index.php:189
 msgid ""
 "All of the available API routes with their supported methods, parameters, "
 "content types and responses are described here."
 msgstr ""
 
 #. translators: card header for Easter calculation tool
-#: index.php:185 usage.php:302
+#: index.php:196 usage.php:302
 msgid "Calculation of the Dates of Easter"
 msgstr ""
 
-#: index.php:190
+#: index.php:201
 msgid ""
 "A simple API endpoint that returns data about the Dates of Easter, both "
 "Gregorian and Julian, from 1583 (year of the adoption of the Gregorian "
@@ -194,11 +204,11 @@ msgid ""
 "Julian easter (observed by orthodox churches)."
 msgstr ""
 
-#: index.php:195
+#: index.php:216
 msgid "Dates of Easter API endpoint"
 msgstr ""
 
-#: index.php:197
+#: index.php:220
 msgid ""
 "Currently the data can be requested with almost any localization. In any "
 "case, since the API returns a UNIX timestamp for each date of Easter, "
@@ -263,7 +273,7 @@ msgid "Example usage of the API"
 msgstr ""
 
 #. translators: accordion section header - examples of web-based calendar displays
-#: usage.php:57 layout/header.php:326
+#: usage.php:57 layout/header.php:333
 msgid "Web calendar"
 msgstr ""
 
@@ -314,7 +324,7 @@ msgid "View FullCalendar (messages first)"
 msgstr ""
 
 #. translators: accordion section header - subscribing to the calendar via iCal/ICS URL
-#: usage.php:131 layout/header.php:330
+#: usage.php:131 layout/header.php:337
 msgid "Calendar subscription"
 msgstr ""
 
@@ -472,7 +482,7 @@ msgid ""
 msgstr ""
 
 #. translators: accordion section header - Easter date calculation tool
-#: usage.php:291 layout/header.php:334
+#: usage.php:291 layout/header.php:341
 msgid "Dates of Easter"
 msgstr ""
 
@@ -492,7 +502,7 @@ msgid "Calculate the Dates of Easter"
 msgstr ""
 
 #. translators: accordion section header - daily liturgy information and apps
-#: usage.php:327 layout/header.php:338
+#: usage.php:327 layout/header.php:345
 msgid "Liturgy of the Day"
 msgstr ""
 
@@ -1169,7 +1179,7 @@ msgstr ""
 #: admin-applications.php:163 admin-applications.php:228 admin-users.php:70
 #: admin-users.php:85 admin-users.php:151 admin-changes.php:156
 #: admin-changes.php:165 admin-changes.php:174 admin-changes.php:183
-#: change-requests.php:75 developer-dashboard.php:68 temporale.php:59
+#: change-requests.php:75 developer-dashboard.php:94 temporale.php:59
 #: temporale.php:147
 msgid "Loading..."
 msgstr ""
@@ -1212,7 +1222,7 @@ msgstr ""
 msgid "About us"
 msgstr ""
 
-#: layout/header.php:178 layout/header.php:292
+#: layout/header.php:178 layout/header.php:299
 msgid "Accuracy Tests"
 msgstr ""
 
@@ -1220,7 +1230,7 @@ msgstr ""
 msgid "See the project repositories on GitHub"
 msgstr ""
 
-#: layout/header.php:200 layout/header.php:263 admin-permissions.php:507
+#: layout/header.php:200 layout/header.php:270 admin-permissions.php:507
 #: permission-requests.php:94 permission-requests.php:310 admin-users.php:144
 msgid "Developer"
 msgstr ""
@@ -1233,113 +1243,118 @@ msgstr ""
 msgid "Dashboard"
 msgstr ""
 
-#: layout/header.php:273 includes/admin-blocks.php:19 admin-permissions.php:425
+#: layout/header.php:263 admin-dashboard.php:148 admin-statistics.php:36
+#: admin-statistics.php:46
+msgid "Statistics"
+msgstr ""
+
+#: layout/header.php:280 includes/admin-blocks.php:19 admin-permissions.php:425
 #: permission-requests.php:295 temporale.php:24 temporale.php:37
 msgid "Temporale"
 msgstr ""
 
-#: layout/header.php:277 includes/admin-blocks.php:32 sanctorale.php:60
+#: layout/header.php:284 includes/admin-blocks.php:32 sanctorale.php:60
 #: sanctorale.php:72
 msgid "Sanctorale"
 msgstr ""
 
-#: layout/header.php:281 includes/admin-blocks.php:44
+#: layout/header.php:288 includes/admin-blocks.php:44
 #: includes/admin-decrees-card.php:22 admin-decrees.php:42 admin-decrees.php:54
 msgid "Decrees"
 msgstr ""
 
 #. translators: first, linked item of the breadcrumb above a particular calendar form; points back to the navigator hub
-#: layout/header.php:286 includes/messages.php:485
+#: layout/header.php:293 includes/messages.php:485
 msgid "Particular Calendars"
 msgstr ""
 
-#: layout/header.php:296 includes/admin-tests-card.php:18 admin-tests.php:47
+#: layout/header.php:303 includes/admin-tests-card.php:18 admin-tests.php:47
 #: admin-tests.php:59
 msgid "Test Definitions"
 msgstr ""
 
-#: layout/header.php:303
+#: layout/header.php:310
 msgid "Back to Website"
 msgstr ""
 
-#: layout/header.php:310
+#: layout/header.php:317
 msgid "Home"
 msgstr ""
 
-#: layout/header.php:318
+#: layout/header.php:325
 msgid "Documentation"
 msgstr ""
 
-#: layout/header.php:322
+#: layout/header.php:329
 msgid "Examples of Usage"
 msgstr ""
 
-#: layout/footer.php:92
+#: layout/footer.php:94
 msgid "No pending requests"
 msgstr ""
 
-#: layout/footer.php:93
+#: layout/footer.php:95
 msgid "No new notifications"
 msgstr ""
 
-#: layout/footer.php:94
+#: layout/footer.php:96
 msgid "Could not load notifications"
 msgstr ""
 
-#: layout/footer.php:95
+#: layout/footer.php:97
 msgid "Just now"
 msgstr ""
 
-#: layout/footer.php:96 admin-permissions.php:503
+#: layout/footer.php:98 admin-permissions.php:503
 msgid "Requested"
 msgstr ""
 
-#: layout/footer.php:97
+#: layout/footer.php:99
 msgid "Requested access"
 msgstr ""
 
-#: layout/footer.php:98
+#: layout/footer.php:100
 msgid "Your request was approved"
 msgstr ""
 
-#: layout/footer.php:99
+#: layout/footer.php:101
 msgid "Your request was rejected"
 msgstr ""
 
-#: layout/footer.php:100
+#: layout/footer.php:102
 msgid "Your access was revoked"
 msgstr ""
 
-#: layout/footer.php:101
+#: layout/footer.php:103
 msgid "Request access to start using the system"
 msgstr ""
 
-#: layout/footer.php:102
+#: layout/footer.php:104
 msgid "Get started"
 msgstr ""
 
-#: layout/footer.php:106
+#: layout/footer.php:108
 msgid "Your change request was approved"
 msgstr ""
 
-#: layout/footer.php:107
+#: layout/footer.php:109
 msgid "Your change request was rejected"
 msgstr ""
 
-#: layout/footer.php:108
+#: layout/footer.php:110
 msgid "Your change request was published"
 msgstr ""
 
-#: layout/footer.php:109
+#: layout/footer.php:111
 msgid "Your change request was closed without merging"
 msgstr ""
 
-#: layout/footer.php:110
+#: layout/footer.php:112
 #, php-format
 msgid "Pull request #%1$d"
 msgstr ""
 
-#: layout/footer.php:112
+#: layout/footer.php:114
 #, php-format
 msgid "Change request: %1$s (files: %2$d)"
 msgstr ""
@@ -1377,8 +1392,8 @@ msgstr ""
 #: admin-decrees.php:629 admin-permissions.php:341 admin-permissions.php:367
 #: admin-tests.php:269 admin-tests.php:296 admin-tests.php:323
 #: admin-applications.php:207 admin-users.php:112 admin-changes.php:233
-#: developer-dashboard.php:134 developer-dashboard.php:183
-#: developer-dashboard.php:246 sanctorale.php:169 sanctorale.php:322
+#: developer-dashboard.php:160 developer-dashboard.php:209
+#: developer-dashboard.php:272 sanctorale.php:169 sanctorale.php:322
 msgid "Cancel"
 msgstr ""
 
@@ -2285,13 +2300,13 @@ msgstr ""
 
 #. translators: screen reader text of the filled status dot of a calendar that exists
 #: includes/messages.php:445 admin-applications.php:242
-#: developer-dashboard.php:279
+#: developer-dashboard.php:305
 msgid "Created"
 msgstr ""
 
 #. translators: navigator action button - open an existing calendar in its form
 #: includes/messages.php:447 includes/admin-blocks.php:98 admin-decrees.php:711
-#: admin-tests.php:357 developer-dashboard.php:269 sanctorale.php:320
+#: admin-tests.php:357 developer-dashboard.php:295 sanctorale.php:320
 msgid "Edit"
 msgstr ""
 
@@ -2370,7 +2385,7 @@ msgstr ""
 
 #. translators: shown while a nation's dioceses are being fetched
 #: includes/messages.php:477 admin-decrees.php:650 admin-locales.php:112
-#: sanctorale.php:193
+#: admin-statistics.php:140 sanctorale.php:193
 msgid "Loading…"
 msgstr ""
 
@@ -2412,7 +2427,7 @@ msgid "Diocesan calendars by liturgical offices"
 msgstr ""
 
 #: includes/admin-blocks.php:97 includes/change-request-i18n.php:21
-#: admin-dashboard.php:222
+#: admin-dashboard.php:154 admin-dashboard.php:240
 msgid "View"
 msgstr ""
 
@@ -2434,8 +2449,8 @@ msgstr ""
 #: admin-permissions.php:294 admin-permissions.php:359 admin-tests.php:141
 #: admin-tests.php:288 admin-tests.php:315 admin-applications.php:184
 #: admin-users.php:104 admin-locales.php:93 admin-changes.php:210
-#: change-requests.php:97 change-requests.php:104 developer-dashboard.php:84
-#: developer-dashboard.php:154 developer-dashboard.php:239 temporale.php:163
+#: change-requests.php:97 change-requests.php:104 developer-dashboard.php:110
+#: developer-dashboard.php:180 developer-dashboard.php:265 temporale.php:163
 #: temporale.php:186 sanctorale.php:160
 msgid "Close"
 msgstr ""
@@ -2484,7 +2499,7 @@ msgstr ""
 #: admin-permissions.php:510 permission-requests.php:317
 #: admin-applications.php:68 admin-applications.php:108
 #: admin-applications.php:251 admin-changes.php:88 admin-changes.php:128
-#: developer-dashboard.php:304
+#: developer-dashboard.php:330
 msgid "Approved"
 msgstr ""
 
@@ -2492,7 +2507,7 @@ msgstr ""
 #: admin-permissions.php:511 permission-requests.php:318
 #: admin-applications.php:79 admin-applications.php:114
 #: admin-applications.php:252 admin-changes.php:99 admin-changes.php:134
-#: developer-dashboard.php:305
+#: developer-dashboard.php:331
 msgid "Rejected"
 msgstr ""
 
@@ -2616,7 +2631,7 @@ msgid ""
 msgstr ""
 
 #: includes/admin-changes-card.php:33 admin-permissions.php:499
-#: admin-applications.php:245 admin-dashboard.php:136 admin-dashboard.php:191
+#: admin-applications.php:245 admin-dashboard.php:136 admin-dashboard.php:209
 #: admin-changes.php:253
 msgid "Review"
 msgstr ""
@@ -2713,7 +2728,7 @@ msgid "Since year"
 msgstr ""
 
 #: admin-decrees.php:258 admin-tests.php:214 admin-applications.php:240
-#: developer-dashboard.php:98
+#: developer-dashboard.php:124
 msgid "Description"
 msgstr ""
 
@@ -2845,7 +2860,7 @@ msgstr ""
 msgid "Add readings for locale"
 msgstr ""
 
-#: admin-decrees.php:605 admin-tests.php:272 developer-dashboard.php:323
+#: admin-decrees.php:605 admin-tests.php:272 developer-dashboard.php:349
 #: sanctorale.php:172 sanctorale.php:321
 msgid "Save"
 msgstr ""
@@ -2855,7 +2870,7 @@ msgid "Delete Decree"
 msgstr ""
 
 #: admin-decrees.php:632 admin-decrees.php:712 admin-tests.php:326
-#: admin-tests.php:358 developer-dashboard.php:249 developer-dashboard.php:270
+#: admin-tests.php:358 developer-dashboard.php:275 developer-dashboard.php:296
 #: sanctorale.php:166 sanctorale.php:323
 msgid "Delete"
 msgstr ""
@@ -2967,7 +2982,8 @@ msgstr ""
 msgid "Please fix the following errors before saving:"
 msgstr ""
 
-#: admin-decrees.php:698
+#. translators: %s is the date the period starts on, e.g. "6 November 2026"
+#: admin-decrees.php:698 admin-statistics.php:142
 #, php-format
 msgid "Since %s"
 msgstr ""
@@ -3165,7 +3181,7 @@ msgstr ""
 
 #: admin-permissions.php:131 admin-permissions.php:160 admin-tests.php:89
 #: admin-applications.php:125 admin-users.php:56 admin-locales.php:68
-#: admin-changes.php:145 change-requests.php:70
+#: admin-changes.php:145 admin-statistics.php:63 change-requests.php:70
 msgid "Refresh"
 msgstr ""
 
@@ -3181,14 +3197,14 @@ msgstr ""
 #: admin-permissions.php:171 admin-permissions.php:509
 #: permission-requests.php:316 admin-applications.php:57
 #: admin-applications.php:101 admin-applications.php:250
-#: developer-dashboard.php:303
+#: developer-dashboard.php:329
 msgid "Pending"
 msgstr ""
 
 #: admin-permissions.php:192 admin-permissions.php:512
 #: permission-requests.php:319 admin-applications.php:90
 #: admin-applications.php:120 admin-applications.php:253
-#: developer-dashboard.php:306
+#: developer-dashboard.php:332
 msgid "Revoked"
 msgstr ""
 
@@ -3218,7 +3234,7 @@ msgid "Reject"
 msgstr ""
 
 #: admin-permissions.php:269 admin-permissions.php:411
-#: admin-applications.php:213 developer-dashboard.php:271
+#: admin-applications.php:213 developer-dashboard.php:297
 msgid "Revoke"
 msgstr ""
 
@@ -3513,8 +3529,8 @@ msgstr ""
 msgid "Event"
 msgstr ""
 
-#: admin-tests.php:120 admin-tests.php:150 developer-dashboard.php:166
-#: developer-dashboard.php:273
+#: admin-tests.php:120 admin-tests.php:150 developer-dashboard.php:192
+#: developer-dashboard.php:299
 msgid "Scope"
 msgstr ""
 
@@ -3734,7 +3750,7 @@ msgid "Any relevant credentials or references..."
 msgstr ""
 
 #: permission-requests.php:185 permission-requests.php:221
-#: developer-dashboard.php:138 developer-dashboard.php:322
+#: developer-dashboard.php:164 developer-dashboard.php:348
 msgid "Submit Request"
 msgstr ""
 
@@ -3865,11 +3881,12 @@ msgstr ""
 msgid "Application revoked."
 msgstr ""
 
-#: admin-applications.php:239 developer-dashboard.php:265
+#: admin-applications.php:239 admin-statistics.php:108
+#: developer-dashboard.php:291
 msgid "Application"
 msgstr ""
 
-#: admin-applications.php:241 developer-dashboard.php:299
+#: admin-applications.php:241 developer-dashboard.php:325
 msgid "Website"
 msgstr ""
 
@@ -3881,13 +3898,13 @@ msgstr ""
 msgid "Requested Scope"
 msgstr ""
 
-#: admin-applications.php:256 developer-dashboard.php:115
-#: developer-dashboard.php:168 developer-dashboard.php:316
+#: admin-applications.php:256 developer-dashboard.php:141
+#: developer-dashboard.php:194 developer-dashboard.php:342
 msgid "Read-only"
 msgstr ""
 
-#: admin-applications.php:257 developer-dashboard.php:122
-#: developer-dashboard.php:317
+#: admin-applications.php:257 developer-dashboard.php:148
+#: developer-dashboard.php:343
 msgid "Read & Write"
 msgstr ""
 
@@ -3901,8 +3918,8 @@ msgid ""
 "calendars."
 msgstr ""
 
-#: admin-dashboard.php:65 admin-dashboard.php:150 admin-dashboard.php:166
-#: admin-dashboard.php:176
+#: admin-dashboard.php:65 admin-dashboard.php:168 admin-dashboard.php:184
+#: admin-dashboard.php:194
 msgid "Administration"
 msgstr ""
 
@@ -3914,7 +3931,7 @@ msgstr ""
 msgid "View users and manage their roles"
 msgstr ""
 
-#: admin-dashboard.php:92
+#: admin-dashboard.php:92 admin-statistics.php:101
 msgid "Applications"
 msgstr ""
 
@@ -3936,24 +3953,28 @@ msgid ""
 "everything it needs"
 msgstr ""
 
-#: admin-dashboard.php:185
-msgid "Access Requests to Review"
-msgstr ""
-
-#: admin-dashboard.php:187
-msgid "Review and approve access requests for the resources you administer"
+#: admin-dashboard.php:150
+msgid "See how many websites and applications use the API, and how much"
 msgstr ""
 
 #: admin-dashboard.php:203
+msgid "Access Requests to Review"
+msgstr ""
+
+#: admin-dashboard.php:205
+msgid "Review and approve access requests for the resources you administer"
+msgstr ""
+
+#: admin-dashboard.php:221
 msgid "Your Contributions"
 msgstr ""
 
-#: admin-dashboard.php:212 admin-changes.php:195 change-requests.php:37
+#: admin-dashboard.php:230 admin-changes.php:195 change-requests.php:37
 #: change-requests.php:50 change-requests.php:66
 msgid "Your Change Requests"
 msgstr ""
 
-#: admin-dashboard.php:216
+#: admin-dashboard.php:234
 msgid ""
 "Track the source data changes you have proposed, read what became of them, "
 "and withdraw one that is still awaiting review"
@@ -4208,6 +4229,131 @@ msgid ""
 "This change request was already decided by someone else. Reloading the list."
 msgstr ""
 
+#: admin-statistics.php:50
+msgid ""
+"Websites that use the API through the browser components, recorded from the "
+"client key each component sends, and the applications that use it, with "
+"their requests."
+msgstr ""
+
+#: admin-statistics.php:54
+msgid "Period"
+msgstr ""
+
+#: admin-statistics.php:56
+msgid "Last 7 days"
+msgstr ""
+
+#: admin-statistics.php:57
+msgid "Last 30 days"
+msgstr ""
+
+#: admin-statistics.php:58
+msgid "Last 90 days"
+msgstr ""
+
+#: admin-statistics.php:59
+msgid "Last 365 days"
+msgstr ""
+
+#: admin-statistics.php:73
+msgid "Websites per component"
+msgstr ""
+
+#: admin-statistics.php:80
+msgid "Component"
+msgstr ""
+
+#: admin-statistics.php:81
+msgid "Versions"
+msgstr ""
+
+#: admin-statistics.php:82 admin-statistics.php:129
+msgid "Websites"
+msgstr ""
+
+#: admin-statistics.php:83
+msgid "Active"
+msgstr ""
+
+#: admin-statistics.php:84
+msgid "New"
+msgstr ""
+
+#: admin-statistics.php:85 admin-statistics.php:110
+msgid "Requests"
+msgstr ""
+
+#: admin-statistics.php:86
+msgid "Active keys"
+msgstr ""
+
+#: admin-statistics.php:94
+msgid ""
+"A website that uses several components is counted under each of them, so the "
+"rows can add up to more than the total."
+msgstr ""
+
+#: admin-statistics.php:95
+msgid ""
+"Request counts are collected only when the API has Redis. Without it, a "
+"website is active only under the component of the last key it used."
+msgstr ""
+
+#: admin-statistics.php:109
+msgid "Owner"
+msgstr ""
+
+#: admin-statistics.php:111
+msgid "Last used"
+msgstr ""
+
+#: admin-statistics.php:130
+msgid "Active in the period"
+msgstr ""
+
+#: admin-statistics.php:131
+msgid "New in the period"
+msgstr ""
+
+#: admin-statistics.php:132
+msgid "Blocked"
+msgstr ""
+
+#: admin-statistics.php:133
+msgid "Website requests in the period"
+msgstr ""
+
+#: admin-statistics.php:134
+msgid "No client keys have been minted yet."
+msgstr ""
+
+#: admin-statistics.php:135 developer-dashboard.php:302
+msgid "Never"
+msgstr ""
+
+#: admin-statistics.php:136
+msgid "System"
+msgstr ""
+
+#: admin-statistics.php:137
+msgid "No applications yet."
+msgstr ""
+
+#. translators: %1$s subscription requests, %2$s requests made without a key, %3$s requests made with a deleted key (all counts)
+#: admin-statistics.php:139
+#, php-format
+msgid ""
+"Also %1$s subscription requests, %2$s without a key and %3$s from deleted "
+"keys."
+msgstr ""
+
+#. translators: %s is the error reported by the API or the browser
+#: admin-statistics.php:144
+#, php-format
+msgid "Could not load statistics: %s"
+msgstr ""
+
 #: change-requests.php:56
 msgid ""
 "Calendar edits you are not yourself an administrator of are recorded as "
@@ -4247,295 +4393,319 @@ msgid ""
 "reviewed."
 msgstr ""
 
-#: developer-dashboard.php:34 developer-dashboard.php:47 user-profile.php:257
+#: developer-dashboard.php:37 developer-dashboard.php:50 user-profile.php:257
 msgid "Developer Dashboard"
 msgstr ""
 
-#: developer-dashboard.php:51
+#: developer-dashboard.php:54
 msgid ""
 "Register applications and manage API keys for accessing the Liturgical "
 "Calendar API."
 msgstr ""
 
-#: developer-dashboard.php:58
+#. translators: %1$s is the term "project key", in bold; %2$s is the HTTP header name X-Api-Key, which must not be translated
+#: developer-dashboard.php:63
+#, php-format
+msgid ""
+"A %1$s is secret. Use it in servers and scripts, and send it in the %2$s "
+"header."
+msgstr ""
+
+#: developer-dashboard.php:64
+msgid "project key"
+msgstr ""
+
+#. translators: %1$s is the term "client key", in bold; %2$s is the query parameter name client_key, which must not be translated
+#: developer-dashboard.php:71
+#, php-format
+msgid ""
+"A %1$s is public. Use it in code that runs in a web page, and send it as the "
+"%2$s parameter. The component libraries carry one already."
+msgstr ""
+
+#: developer-dashboard.php:72
+msgid "client key"
+msgstr ""
+
+#: developer-dashboard.php:76
+msgid "Calendar subscriptions need no key."
+msgstr ""
+
+#: developer-dashboard.php:84
 msgid "My Applications"
 msgstr ""
 
-#: developer-dashboard.php:61 developer-dashboard.php:82
-#: developer-dashboard.php:297
+#: developer-dashboard.php:87 developer-dashboard.php:108
+#: developer-dashboard.php:323
 msgid "New Application"
 msgstr ""
 
-#: developer-dashboard.php:70
+#: developer-dashboard.php:96
 msgid "Loading applications..."
 msgstr ""
 
-#: developer-dashboard.php:91
+#: developer-dashboard.php:117
 msgid "Application Name"
 msgstr ""
 
-#: developer-dashboard.php:95
+#: developer-dashboard.php:121
 msgid "A descriptive name for your application."
 msgstr ""
 
-#: developer-dashboard.php:100
+#: developer-dashboard.php:126
 msgid "Optional description of what your application does."
 msgstr ""
 
-#: developer-dashboard.php:103
+#: developer-dashboard.php:129
 msgid "Website URL"
 msgstr ""
 
-#: developer-dashboard.php:105
+#: developer-dashboard.php:131
 msgid "Optional URL to your application or project."
 msgstr ""
 
-#: developer-dashboard.php:109 developer-dashboard.php:315
+#: developer-dashboard.php:135 developer-dashboard.php:341
 msgid "Access Scope"
 msgstr ""
 
-#: developer-dashboard.php:116 developer-dashboard.php:318
+#: developer-dashboard.php:142 developer-dashboard.php:344
 msgid "Can only read calendar data"
 msgstr ""
 
-#: developer-dashboard.php:123 developer-dashboard.php:319
+#: developer-dashboard.php:149 developer-dashboard.php:345
 msgid "Can read and modify calendar data"
 msgstr ""
 
-#: developer-dashboard.php:127
+#: developer-dashboard.php:153
 msgid ""
 "Choose the level of access your application needs. This cannot be changed "
 "after approval."
 msgstr ""
 
-#: developer-dashboard.php:152
+#: developer-dashboard.php:178
 msgid "Generate API Key"
 msgstr ""
 
-#: developer-dashboard.php:160
+#: developer-dashboard.php:186
 msgid "Key Name"
 msgstr ""
 
-#: developer-dashboard.php:162
+#: developer-dashboard.php:188
 msgid "e.g., Production, Development"
 msgstr ""
 
-#: developer-dashboard.php:163
+#: developer-dashboard.php:189
 msgid "Optional name to identify this key."
 msgstr ""
 
-#: developer-dashboard.php:169
+#: developer-dashboard.php:195
 msgid "Read and Write"
 msgstr ""
 
-#: developer-dashboard.php:172
+#: developer-dashboard.php:198
 msgid ""
 "Read-only keys can only access public endpoints. Write keys can modify data."
 msgstr ""
 
-#: developer-dashboard.php:176
+#: developer-dashboard.php:202
 msgid "Expiration Date"
 msgstr ""
 
-#: developer-dashboard.php:178
+#: developer-dashboard.php:204
 msgid "Optional. Leave empty for a key that never expires."
 msgstr ""
 
-#: developer-dashboard.php:186 developer-dashboard.php:268
+#: developer-dashboard.php:212 developer-dashboard.php:294
 msgid "Generate Key"
 msgstr ""
 
-#: developer-dashboard.php:199
+#: developer-dashboard.php:225
 msgid "API Key Generated"
 msgstr ""
 
-#: developer-dashboard.php:205
+#: developer-dashboard.php:231
 msgid "Important:"
 msgstr ""
 
-#: developer-dashboard.php:206
+#: developer-dashboard.php:232
 msgid "Copy this key now. For security reasons, it will not be shown again."
 msgstr ""
 
-#: developer-dashboard.php:209
+#: developer-dashboard.php:235
 msgid "Your API Key:"
 msgstr ""
 
-#: developer-dashboard.php:212
+#: developer-dashboard.php:238
 msgid "Copy to clipboard"
 msgstr ""
 
-#: developer-dashboard.php:218
+#: developer-dashboard.php:244
 msgid "API key copied to clipboard!"
 msgstr ""
 
-#: developer-dashboard.php:223
+#: developer-dashboard.php:249
 msgid "Done"
 msgstr ""
 
-#: developer-dashboard.php:236
+#: developer-dashboard.php:262
 msgid "Confirm Delete"
 msgstr ""
 
-#: developer-dashboard.php:242
+#: developer-dashboard.php:268
 msgid "Are you sure you want to delete this item?"
 msgstr ""
 
-#: developer-dashboard.php:243
+#: developer-dashboard.php:269
 msgid "This action cannot be undone."
 msgstr ""
 
-#: developer-dashboard.php:263
+#: developer-dashboard.php:289
 msgid "You have not registered any applications yet."
 msgstr ""
 
-#: developer-dashboard.php:264
+#: developer-dashboard.php:290
 msgid "Create your first application to get started."
 msgstr ""
 
-#: developer-dashboard.php:266
+#: developer-dashboard.php:292
 msgid "API Keys"
 msgstr ""
 
-#: developer-dashboard.php:267
+#: developer-dashboard.php:293
 msgid "No API keys generated yet."
 msgstr ""
 
-#: developer-dashboard.php:272
+#: developer-dashboard.php:298
 msgid "Rotate"
 msgstr ""
 
-#: developer-dashboard.php:274
+#: developer-dashboard.php:300
 msgid "Rate Limit"
 msgstr ""
 
-#: developer-dashboard.php:275
+#: developer-dashboard.php:301
 msgid "Expires"
 msgstr ""
 
-#: developer-dashboard.php:276
-msgid "Never"
-msgstr ""
-
-#: developer-dashboard.php:277
+#: developer-dashboard.php:303
 msgid "Last Used"
 msgstr ""
 
-#: developer-dashboard.php:278
+#: developer-dashboard.php:304
 msgid "Never used"
 msgstr ""
 
-#: developer-dashboard.php:280
+#: developer-dashboard.php:306
 msgid "keys"
 msgstr ""
 
-#: developer-dashboard.php:281
+#: developer-dashboard.php:307
 msgid "key"
 msgstr ""
 
-#: developer-dashboard.php:282
+#: developer-dashboard.php:308
 #, php-format
 msgid ""
 "Are you sure you want to delete the application \"%1$s\"? This will also "
 "revoke all associated API keys."
 msgstr ""
 
-#: developer-dashboard.php:283
+#: developer-dashboard.php:309
 msgid ""
 "Are you sure you want to revoke this API key? Applications using this key "
 "will no longer be able to authenticate."
 msgstr ""
 
-#: developer-dashboard.php:284
+#: developer-dashboard.php:310
 msgid "Failed to load applications. Please try again."
 msgstr ""
 
-#: developer-dashboard.php:285
+#: developer-dashboard.php:311
 msgid "Failed to save application. Please try again."
 msgstr ""
 
-#: developer-dashboard.php:286
+#: developer-dashboard.php:312
 msgid "Failed to delete. Please try again."
 msgstr ""
 
-#: developer-dashboard.php:287
+#: developer-dashboard.php:313
 msgid "Failed to generate API key. Please try again."
 msgstr ""
 
-#: developer-dashboard.php:289
+#: developer-dashboard.php:315
 msgid "Application updated successfully."
 msgstr ""
 
-#: developer-dashboard.php:290
+#: developer-dashboard.php:316
 msgid "Application created successfully."
 msgstr ""
 
-#: developer-dashboard.php:291
+#: developer-dashboard.php:317
 msgid "Application deleted successfully."
 msgstr ""
 
-#: developer-dashboard.php:292
+#: developer-dashboard.php:318
 msgid "API key revoked successfully."
 msgstr ""
 
-#: developer-dashboard.php:293
+#: developer-dashboard.php:319
 msgid "API key rotated successfully."
 msgstr ""
 
-#: developer-dashboard.php:294
+#: developer-dashboard.php:320
 msgid "Read"
 msgstr ""
 
-#: developer-dashboard.php:295
+#: developer-dashboard.php:321
 msgid "Write"
 msgstr ""
 
-#: developer-dashboard.php:296
+#: developer-dashboard.php:322
 msgid "requests/hour"
 msgstr ""
 
-#: developer-dashboard.php:298
+#: developer-dashboard.php:324
 msgid "Edit Application"
 msgstr ""
 
-#: developer-dashboard.php:300
+#: developer-dashboard.php:326
 msgid "View Keys"
 msgstr ""
 
-#: developer-dashboard.php:301
+#: developer-dashboard.php:327
 msgid "Hide Keys"
 msgstr ""
 
-#: developer-dashboard.php:307
+#: developer-dashboard.php:333
 msgid "Awaiting admin approval"
 msgstr ""
 
-#: developer-dashboard.php:308
+#: developer-dashboard.php:334
 msgid "Rejection Notes"
 msgstr ""
 
-#: developer-dashboard.php:309
+#: developer-dashboard.php:335
 msgid "Resubmit for Review"
 msgstr ""
 
-#: developer-dashboard.php:310
+#: developer-dashboard.php:336
 msgid "API keys can only be generated for approved applications."
 msgstr ""
 
-#: developer-dashboard.php:311
+#: developer-dashboard.php:337
 msgid ""
 "This application has been revoked. Contact an administrator for assistance."
 msgstr ""
 
-#: developer-dashboard.php:312
+#: developer-dashboard.php:338
 msgid "Application resubmitted for review."
 msgstr ""
 
-#: developer-dashboard.php:313
+#: developer-dashboard.php:339
 msgid "Failed to resubmit application. Please try again."
 msgstr ""
 
-#: developer-dashboard.php:320
+#: developer-dashboard.php:346
 msgid ""
 "This application has read-only access. Only read-scope API keys can be "
 "generated."

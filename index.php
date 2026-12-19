@@ -117,6 +117,17 @@ $formLabelB = sprintf(
                     </div>
                     <?php echo $foldOnMobile('basePathDetails', $firstAfter); ?>
                     <div id="pathBuilderComponent"></div>
+                    <div class="row mb-2" id="apiKeyNote">
+                        <small class="text-muted">
+                            <?php
+                            echo sprintf(
+                                /*translators: %1$s is a link to the developer dashboard, with the text "developer dashboard" */
+                                _('Requests to the API need a key. Get one from the %1$s.'),
+                                '<a href="developer-dashboard.php">' . htmlspecialchars(_('developer dashboard'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</a>'
+                            );
+                            ?>
+                        </small>
+                    </div>
                     <div class="row mb-4">
                         <small class="text-muted">
                             <i><?php echo _('URL of the API request based on selected options. The button is set to the same URL, click on it to see results.'); ?></i>
@@ -192,7 +203,19 @@ $formLabelB = sprintf(
                     'using a PHP adaptation of the Meeus/Jones/Butcher algorithm for Gregorian easter (observed by the Roman Catholic church) ' .
                     'and of the Meeus algorithm for Julian easter (observed by orthodox churches).'); ?>
                     <p><?php echo $EASTER_CALCULATOR_API; ?></p>
-                    <div class="text-center"><a href="<?php echo $apiConfig->dateOfEasterUrl ?>" class="btn btn-primary m-2"><?php echo _('Dates of Easter API endpoint'); ?></a></div>
+                    <?php
+                    // A top-level link is a navigation from the page, so the public client key is accepted as a query parameter.
+                    $easterUrl       = $apiConfig->dateOfEasterUrl;
+                    $easterClientKey = \LiturgicalCalendar\Frontend\ApiClient::defaultClientKey();
+                    if ($easterClientKey !== null) {
+                        $easterUrl .= ( str_contains($easterUrl, '?') ? '&' : '?' ) . 'client_key=' . rawurlencode($easterClientKey);
+                    }
+                    ?>
+                    <div class="text-center">
+                        <a id="easterApiLink" href="<?php echo htmlspecialchars($easterUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" class="btn btn-primary m-2">
+                            <?php echo _('Dates of Easter API endpoint'); ?>
+                        </a>
+                    </div>
                     <small class="text-muted">
                         <i><?php echo _('Currently the data can be requested with almost any localization. ' .
                         'In any case, since the API returns a UNIX timestamp for each date of Easter, localizations can be done in a client application just as well.'); ?></i>

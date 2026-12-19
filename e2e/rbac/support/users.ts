@@ -33,7 +33,7 @@ export interface RbacUser {
     id: string;
     email: string;
     password: string;
-    role: 'admin' | 'calendar_editor' | 'test_editor';
+    role: 'admin' | 'developer' | 'calendar_editor' | 'test_editor';
     fga: { relation: RbacRelation; objectType: string; objectId: string } | null;
 }
 

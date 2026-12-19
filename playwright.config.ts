@@ -1,9 +1,31 @@
 import { defineConfig, devices } from '@playwright/test';
+import { spawnSync } from 'child_process';
 import dotenv from 'dotenv';
 import path from 'path';
 
 // Load environment variables from .env.development (same as the app)
 dotenv.config({ path: path.resolve(__dirname, '.env.development') });
+
+// The api-keys specs read the key the frontend server was started with.
+// Record which keys are only these fallbacks: they configure a server Playwright starts itself, but a
+// reused, manually started `php -S` without the keys reports null, and the specs then skip the equality check.
+// The skip applies only to a reused server, so record whether a frontend already answers before Playwright starts
+// one. `??=`: workers load this file again once the server runs, and must keep the runner's answer.
+process.env.E2E_FRONTEND_REUSED ??=
+    !process.env.CI &&
+    spawnSync(
+        process.execPath,
+        ['-e', 'fetch(process.argv[1]).then(() => process.exit(0), () => process.exit(1))', process.env.FRONTEND_URL || 'http://localhost:3000'],
+        { timeout: 5000 },
+    ).status === 0
+        ? '1'
+        : '0';
+if (!process.env.LITCAL_CLIENT_KEY) process.env.E2E_CLIENT_KEY_IS_FALLBACK = '1';
+if (!process.env.LITCAL_EXAMPLES_CLIENT_KEY) process.env.E2E_EXAMPLES_KEY_IS_FALLBACK = '1';
+process.env.LITCAL_CLIENT_KEY ||= 'litclient_test_' + 'e2e0'.repeat(16);
+process.env.LITCAL_EXAMPLES_CLIENT_KEY ||= 'litclient_test_' + 'e2e1'.repeat(16);
+// The secret system key the server holds; the examples spec asserts it never reaches a browser.
+process.env.LITCAL_API_KEY ||= 'litcal_test_' + 'a1b2'.repeat(8);
 
 /**
  * Playwright configuration for LiturgicalCalendarFrontend
@@ -73,7 +95,7 @@ export default defineConfig({
         // a spec belongs here ONLY if its page renders without authentication.
         {
             name: 'chromium-ci',
-            testMatch: /(usage|liturgyOfAnyDay)\.spec\.ts/,
+            testMatch: /(usage|liturgyOfAnyDay|statistics|api-keys\/pages|api-keys\/examples)\.spec\.ts/,
             use: {
                 ...devices['Desktop Chrome'],
             },
@@ -102,7 +124,7 @@ export default defineConfig({
         // unauthenticated request to index.php before any markup renders.
         {
             name: 'chromium-ci-auth',
-            testMatch: /(diocesan-calendar|national-calendar|wider-region-calendar|admin-tests|sanctorale-editor|permission-pickers|particular-calendars-navigator)\.spec\.ts/,
+            testMatch: /(diocesan-calendar|national-calendar|wider-region-calendar|admin-tests|sanctorale-editor|permission-pickers|particular-calendars-navigator|api-keys\/extending|api-keys\/dashboard)\.spec\.ts/,
             use: {
                 ...devices['Desktop Chrome'],
                 storageState: 'e2e/.auth/user.json',
@@ -181,6 +203,8 @@ export default defineConfig({
             // For Windows, use cross-env or set the env var separately
             command: `PHP_CLI_SERVER_WORKERS=6 php -S ${process.env.API_HOST || 'localhost'}:${process.env.API_PORT || '8000'} -t public`,
             cwd: process.env.API_REPO_PATH || path.resolve(__dirname, '../LiturgicalCalendarAPI'),
+            // /calendars, not /health: Playwright counts 2xx, 3xx and 400-403 as ready, so the 401 it answers with
+            // REQUIRE_API_KEY on is fine, while /health is 503 whenever a configured database is unreachable.
             url: `${process.env.API_PROTOCOL || 'http'}://${process.env.API_HOST || 'localhost'}:${process.env.API_PORT || '8000'}/calendars`,
             reuseExistingServer: !process.env.CI,
             timeout: 120 * 1000,
@@ -190,12 +214,21 @@ export default defineConfig({
         {
             // Start frontend server
             // Extract host:port from FRONTEND_URL or use defaults
-            command: `php -S ${new URL(process.env.FRONTEND_URL || 'http://localhost:3000').host}`,
+            // router.php refuses dotfiles (.env.development holds the system key); keep the server bound to localhost.
+            command: `php -S ${new URL(process.env.FRONTEND_URL || 'http://localhost:3000').host} router.php`,
             url: process.env.FRONTEND_URL || 'http://localhost:3000',
             reuseExistingServer: !process.env.CI,
             timeout: 60 * 1000,
             stdout: 'pipe',
             stderr: 'pipe',
+            // The public client key the pages must send (api-keys specs). A fixed,
+            // well-formed dummy: with the API's key switch off any key is let through.
+            // The frontend's dotenv is immutable, so this wins over any .env file.
+            env: {
+                LITCAL_CLIENT_KEY: process.env.LITCAL_CLIENT_KEY || 'litclient_test_' + 'e2e0'.repeat(16),
+                LITCAL_EXAMPLES_CLIENT_KEY: process.env.LITCAL_EXAMPLES_CLIENT_KEY || 'litclient_test_' + 'e2e1'.repeat(16),
+                LITCAL_API_KEY: process.env.LITCAL_API_KEY || 'litcal_test_' + 'a1b2'.repeat(8),
+            },
         },
     ],
 
