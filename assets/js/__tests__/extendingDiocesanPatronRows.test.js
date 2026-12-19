@@ -125,12 +125,12 @@ let writes;
 /**
  * What the stubbed API serves for the diocese: its rows, its en_US file, its locales, whether the
  * next calendar GET fails, whether the next one waits for `release()` (and then serves rows with
- * other names), and whether the next write fails.
+ * other names), whether the next one answers 404 (deleted elsewhere), and whether the next write fails.
  */
 const served = {
     rows: servedRows, enUS: () => EN_US, locales: ['it_IT', 'en_US'],
     failNextCalendarGet: false, holdNextCalendarGet: false, holdNextEnUS: false, release: null, failNextWrite: false,
-    otherEnUSFails: true, deDEFails: false
+    otherEnUSFails: true, deDEFails: false, goneNextCalendarGet: false
 };
 
 /** The en_US title the held, older translations response gives Saints Peter and Paul. */
@@ -178,7 +178,7 @@ function installGlobals() {
         writeUnknown:                  'Unrecognized outcome (%s).',
         'Calendar not loaded in this language': 'The calendar could not be loaded in this language.'
     };
-    globalThis.toastr = { options: {}, success: vi.fn(), info: vi.fn(), warning: vi.fn(), error: vi.fn() };
+    globalThis.toastr = { options: {}, success: vi.fn(), info: vi.fn(), warning: vi.fn(() => ({ attr: vi.fn() })), error: vi.fn() };
     globalThis.Auth = { isAuthenticated: () => true, refreshToken: vi.fn() };
     globalThis.bootstrap = {
         Carousel: class { static getInstance() { return { to() {} }; } },
@@ -246,6 +246,10 @@ function installGlobals() {
             return json(served.enUS());
         }
         if (pathname.endsWith(`/diocese/${DIOCESE_ID}`)) {
+            if (served.goneNextCalendarGet) {
+                served.goneNextCalendarGet = false;
+                return { ok: false, status: 404, statusText: 'Not Found', url: request.url, json: async () => ({}) };
+            }
             if (served.failNextCalendarGet) {
                 served.failNextCalendarGet = false;
                 return { ok: false, status: 503, statusText: 'Service Unavailable', json: async () => ({}) };
@@ -422,6 +426,30 @@ describe('extending.js — saving a diocese with patron rows, the edge cases (is
         await save();
         expect(writes).toHaveLength(writesBefore);
         expect(toastr.error).toHaveBeenLastCalledWith(Messages['Calendar not loaded in this language'], 'Error');
+    });
+
+    it('saves no names of the previous locale after a reload finds the calendar deleted', async () => {
+        served.rows = servedRows;
+        served.enUS = () => EN_US;
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(DIOCESE_NAME);
+        expect((await save()).method).toBe('PATCH');
+
+        served.goneNextCalendarGet = true;
+        const localeSelect = document.getElementById('currentLocalizationDiocesan');
+        localeSelect.value = 'en_US';
+        localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+
+        // Nothing of the deleted calendar is left to save: no patron rows, no dated rows.
+        expect(document.getElementById('diocesanPatronCelebrations').querySelectorAll('tbody tr')).toHaveLength(0);
+        expect(Array.from(document.querySelectorAll('.litEventName'), input => input.value)).not.toContain('Dedicazione della Cattedrale');
+        const writesBefore = writes.length;
+        await save();
+        expect(writes).toHaveLength(writesBefore);
+        expect(toastr.error).toHaveBeenLastCalledWith(Messages['Add at least one liturgical event before saving'], 'Error');
+
+        localeSelect.value = 'it_IT';
     });
 });
 

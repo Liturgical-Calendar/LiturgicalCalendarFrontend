@@ -4212,6 +4212,10 @@ const loadDiocesanCalendarData = () => {
             toastr["warning"](response.status + ' ' + response.statusText + ': ' + response.url + '<br />The Diocesan Calendar for ' + diocese + ' does not exist yet.', Messages['Warning']).attr('data-toast-type', 'calendar-not-found');
             console.log(response.status + ' ' + response.statusText + ': ' + response.url + 'The Diocesan Calendar for ' + diocese + ' does not exist yet.');
             API.method = 'PUT';
+            // The calendar is gone, so nothing loaded before stands: a PUT save would otherwise
+            // write the previous locale's rows and patron titles into this one.
+            CalendarData = { litcal: [], i18n: {} };
+            resetDiocesanCarouselForms();
             return Promise.resolve({});
         } else {
             throw new Error(response.status + ' ' + response.statusText + ': ' + response.url);
@@ -4590,7 +4594,8 @@ const setDiocesanNationDependentInputsEnabled = (enabled) => {
  * Resets the diocesan carousel forms, to clear any previously loaded diocesan data:
  * keeps the first three (header) rows, removes the data rows and their titles,
  * and restores the default common (Proper), color (white) and data-valuewas
- * of what remains.
+ * of what remains, and forgets the patron rows and the loaded locale. It leaves any
+ * running load alone: a caller that drops the diocese calls cancelDiocesanLoads() first.
  */
 const resetDiocesanCarouselForms = () => {
     document.querySelectorAll('.carousel-item form').forEach(form => {
@@ -4617,7 +4622,6 @@ const resetDiocesanCarouselForms = () => {
             litEventNames[i].setAttribute('data-valuewas', '');
         }
     });
-    cancelDiocesanLoads();
     DiocesanPatronTitles = {};
     DiocesanLoadedLocale = null;
     showDiocesanPatronRows([]);
@@ -4662,6 +4666,7 @@ const diocesanCalendarNationalDependencyChanged = (ev) => {
     document.getElementById('diocesanOverridesContainer').classList.add('diocesan-disabled');
 
     // Reset carousel forms to clear any previously loaded diocesan data
+    cancelDiocesanLoads();
     resetDiocesanCarouselForms();
     document.querySelector('#diocesanOverridesForm').reset();
     resetOtherLocalizationInputs();
@@ -4877,6 +4882,7 @@ const deleteDiocesanCalendarConfirmClicked = () => {
                 cancelable: true
               }));
 
+            cancelDiocesanLoads();
             resetDiocesanCarouselForms();
             document.querySelector('#diocesanOverridesForm').reset();
             resetOtherLocalizationInputs();
