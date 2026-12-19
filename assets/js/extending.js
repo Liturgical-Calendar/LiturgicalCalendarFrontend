@@ -38,6 +38,7 @@ import {
 
 import { holydaysOfObligationSetting } from './Settings.js';
 import { emptyTranslations } from './calendarTranslations.js';
+import { isPatronRow, ownTitlesOf, addPatronTitles, patronCelebrationsHtml } from './diocesanPatronRows.js';
 import { fetchWithRetry, mapWithConcurrency } from './boundedFetch.js';
 import { withClientKey } from './apiKey.js';
 import { editsWholeWiderRegion, editsWiderRegionLocale, localeWrites } from './widerRegionEditRights.js';
@@ -106,9 +107,10 @@ const regionalSaveBlockedForMissingEvents = () => {
     );
 };
 
-/** How many named event rows the diocesan form has. */
+/** How many events the diocesan calendar has: the named rows of its form, and its patron rows (issue #702). */
 const diocesanEventCount = () =>
-    Array.from(document.querySelectorAll('.carousel-item form .litEventName')).filter(el => el.value !== '').length;
+    Array.from(document.querySelectorAll('.carousel-item form .litEventName')).filter(el => el.value !== '').length
+    + CalendarData.litcal.filter(isPatronRow).length;
 
 /**
  * A diocese the list knows is entered. Not the empty name: #DiocesesList starts with a
@@ -4400,7 +4402,16 @@ const convertToFixedDateFields = (row, LiturgicalEvent) => {
  * @param {Array} data.litcal - An array of objects representing festivities with their metadata.
  */
 const fillDiocesanFormWithData = (data) => {
+    // Patron rows have no date and often no name, so the dated forms cannot hold them: they are
+    // listed apart and saved back as loaded (issue #702).
+    const patronRows = data.litcal.filter(isPatronRow);
+    DiocesanPatronTitles = ownTitlesOf(patronRows);
+    showDiocesanPatronRows(patronRows);
+
     for (const entry of data.litcal) {
+        if (isPatronRow(entry)) {
+            continue;
+        }
         const { liturgical_event, metadata } = entry;
 
         // Configure date field visibility
@@ -4413,6 +4424,50 @@ const fillDiocesanFormWithData = (data) => {
         populateRowWithEventData(row, liturgical_event, metadata);
     }
 }
+
+/**
+ * The own titles of the loaded diocese's patron rows in the locale it was loaded in, by event
+ * key. Kept apart from CalendarData because a save deletes the names from its rows.
+ * @type {Object<string, string>}
+ */
+let DiocesanPatronTitles = {};
+
+/**
+ * The name the events catalog gives a celebration: the diocese's own catalog if loaded, which
+ * has its nation's celebrations too, otherwise the General Roman Calendar's.
+ *
+ * @param {string} eventKey
+ * @returns {string|undefined}
+ */
+const catalogEventName = (eventKey) => {
+    for (const url of [`${EventsUrl}/${API.category}/${API.key}`, EventsUrl]) {
+        const byLocale = EventsCollection.get(url);
+        const events = byLocale?.get(API.locale) ?? byLocale?.get(LOCALE);
+        const name = events?.find(event => event.event_key === eventKey)?.name;
+        if (name) {
+            return name;
+        }
+    }
+    return undefined;
+};
+
+/**
+ * Shows the loaded diocese's patron rows read-only, or hides their list when it has none.
+ *
+ * @param {Array<Object>} patronRows
+ */
+const showDiocesanPatronRows = (patronRows) => {
+    const container = document.getElementById('diocesanPatronCelebrations');
+    if (!container) {
+        return;
+    }
+    container.innerHTML = patronCelebrationsHtml(patronRows, {
+        titles:      DiocesanPatronTitles,
+        catalogName: catalogEventName,
+        messages:    Messages
+    });
+    container.hidden = patronRows.length === 0;
+};
 
 /**
  * @function diocesanOvveridesDefined
@@ -4485,6 +4540,8 @@ const resetDiocesanCarouselForms = () => {
             litEventNames[i].setAttribute('data-valuewas', '');
         }
     });
+    DiocesanPatronTitles = {};
+    showDiocesanPatronRows([]);
 };
 
 /**
@@ -4599,6 +4656,8 @@ const diocesanCalendarDioceseNameChanged = (ev) => {
     // escapes the name itself where it becomes markup.
     const currentVal = ev.target.value;
     CalendarData = { litcal: [], i18n: {} };
+    DiocesanPatronTitles = {};
+    showDiocesanPatronRows([]);
     document.querySelectorAll('.carousel-item form').forEach(form => {
         form.reset();
         form.querySelectorAll('.row').forEach((row, idx) => {
@@ -4794,6 +4853,11 @@ const saveDiocesanCalendar_btnClicked = () => {
 
     saveObj.payload.i18n[API.locale] = saveObj.payload.litcal.reduce((obj, item) => {
         const liturgicalEventCopy = { ...item.liturgical_event };
+        if (isPatronRow(item)) {
+            // Its own titles are added below, for every locale; none is read from the form (issue #702).
+            delete item.liturgical_event.name;
+            return obj;
+        }
         if (liturgicalEventCopy.hasOwnProperty('name')) {
             // The name is payload data, stored and served as-is; escaping belongs to
             // whatever renders it. escapeHtml() here saved "d'Arc" as "d&#x27;Arc".
@@ -4898,6 +4962,15 @@ const saveDiocesanCalendar_btnClicked = () => {
                 }
             });
         }
+
+        // The patron rows' own titles, in every locale: the API replaces each locale's file of
+        // names, so a title left out would be deleted (issue #702).
+        addPatronTitles(
+            saveObj.payload.i18n,
+            saveObj.payload.litcal.filter(isPatronRow),
+            saveObj.payload.metadata.locales,
+            locale => locale === API.locale ? DiocesanPatronTitles : TranslationData.get(API.path)?.get(locale)
+        );
 
         // For a patch request, we only need to provide the payload with `litcal` and `i18n` properties
         const finalPayload = saveObj.payload;

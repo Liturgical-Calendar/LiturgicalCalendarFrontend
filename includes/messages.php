@@ -288,6 +288,12 @@ $messages = [
     'Define a Diocesan Calendar'                      => _('Define a Diocesan Calendar'),
     /** translators: section heading for national calendar settings */
     'National calendar settings'                      => _('National calendar settings'),
+    /** translators: heading of the list of the celebrations a diocese keeps as its patrons */
+    'Patronal celebrations'                           => _('Patronal celebrations'),
+    /** translators: help under the list of a diocese's patronal celebrations, which the editor cannot change yet */
+    'Patronal celebrations help'                      => _('The diocese keeps these celebrations of the calendar as its patrons, at the grade shown. They cannot be changed here yet: saving the calendar keeps them as they are.'),
+    /** translators: column heading, the grade of a celebration */
+    'Grade'                                           => _('Grade'),
     /** translators: heading for diocesan overrides section */
     'Diocesan overrides'                              => _('Diocesan overrides to the national calendar for …'),
 

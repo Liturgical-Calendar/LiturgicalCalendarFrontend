@@ -3,6 +3,7 @@
 use LiturgicalCalendar\Frontend\ApiClient;
 use LiturgicalCalendar\Frontend\CatholicNations;
 use LiturgicalCalendar\Frontend\FormControls;
+use LiturgicalCalendar\Frontend\LitGrade;
 use LiturgicalCalendar\Frontend\NavigatorData;
 use LiturgicalCalendar\Frontend\ProspectiveWiderRegions;
 use LiturgicalCalendar\Frontend\Utilities;
@@ -23,6 +24,7 @@ if (!isset($messages) || !is_array($messages)) {
 }
 
 $FormControls = new FormControls($i18n);
+$litGrade     = new LitGrade($i18n->LOCALE);
 
 $dayOfWeekFmt = IntlDateFormatter::create($i18n->LOCALE, IntlDateFormatter::FULL, IntlDateFormatter::NONE, 'UTC', IntlDateFormatter::GREGORIAN, 'EEEE');
 if ($dayOfWeekFmt === null) {
@@ -760,6 +762,9 @@ if (!$isNavigatorHub) {
                     </a>
                 </div>
 
+                <?php // The patron rows of the loaded diocese, read-only: assets/js/diocesanPatronRows.js (issue #702). ?>
+                <div id="diocesanPatronCelebrations" class="container my-4" hidden></div>
+
                 <div id="diocesanOverridesContainer" class="container diocesan-disabled">
                     <p id="diocesanOverridesTitle" class="text-center"><?php echo $messages['Diocesan overrides']; ?></p>
                     <form id="diocesanOverridesForm" class="row justify-content-center needs-validation" novalidate>
@@ -821,6 +826,10 @@ $messages = array_merge($messages, [
     'DiocesesList'                  => $CatholicDiocesesByNation,
     'ProspectiveWiderRegions'       => ProspectiveWiderRegions::all($i18n->LOCALE),
     'WiderRegionM49'                => ProspectiveWiderRegions::m49Codes(),
+    'GradeNames'                    => array_combine(
+        LitGrade::$values,
+        array_map(fn (int $grade): string => $litGrade->i18n($grade, false), LitGrade::$values)
+    ),
 ]);
 
 ?>

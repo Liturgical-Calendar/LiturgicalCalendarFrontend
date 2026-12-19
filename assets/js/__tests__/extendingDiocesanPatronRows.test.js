@@ -1,0 +1,298 @@
+/**
+ * Regression test for issue #702: a diocese with `makePatron` rows, loaded in the diocesan
+ * editor and saved, must come back exactly as it was.
+ *
+ * Before the fix the editor put every row in its dated forms. A patron row has no date and,
+ * unless the diocese gives the celebration a title of its own, no name: its name field showed
+ * "undefined", and the save sent that as the diocese's title for the celebration. A grade the
+ * forms have no section for (Rome's Lateran, a Feast of the Lord) stopped the load midway.
+ *
+ * The real module is loaded in jsdom against a fixture with the ids extending.php renders, as in
+ * extendingDiocesanDisposition.test.js. The diocese has two locales, so the save also has to carry
+ * the patron titles of the locale that is not on screen.
+ */
+
+import { describe, it, expect, vi, beforeAll } from 'vitest';
+
+vi.hoisted(() => {
+    globalThis.EventsUrl       = 'http://localhost:8000/events';
+    globalThis.MissalsUrl      = 'http://localhost:8000/missals';
+    globalThis.RegionalDataUrl = 'http://localhost:8000/data';
+    globalThis.LiturgicalEventCollection = [
+        { event_key: 'StMartinPope', grade: 3, name: 'Saint Martin I, Pope and Martyr' }
+    ];
+});
+
+const DIOCESE_NAME = 'Diocesi di Roma';
+const DIOCESE_ID   = 'romamo_it';
+
+const MONTHS = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
+
+/** A row of a carousel form, with the classes the PHP FormControls renders. */
+const ROW = `
+    <div class="row">
+        <div class="form-group"><input type="text" class="litEvent litEventName" data-valuewas=""></div>
+        <input type="number" class="litEvent litEventDay" min="1" max="31" value="1">
+        <select class="litEvent litEventMonth">${MONTHS}</select>
+        <select class="litEvent litEventCommon" multiple></select>
+        <select class="litEvent litEventColor" multiple></select>
+        <input type="number" class="litEvent litEventSinceYear" min="1582" max="9999" value="1970">
+        <input type="number" class="litEvent litEventUntilYear" min="1970" max="9999">
+    </div>`;
+
+const CAROUSEL_ITEM = id => `<div class="carousel-item" id="${id}"><form>${ROW}${ROW}${ROW}</form></div>`;
+
+const FIXTURE_HTML = `
+    <div id="overlay" class="hidden"></div>
+    <select id="diocesanCalendarNationalDependency"><option value="IT" selected>Italy</option></select>
+    <input type="text" id="diocesanCalendarDioceseName" list="DiocesesList" value="">
+    <datalist id="DiocesesList"><option value="${DIOCESE_NAME}" data-value="${DIOCESE_ID}"></option></datalist>
+
+    <ul id="diocesanCalendarDefinitionCardLinks" class="diocesan-disabled"><li></li><li></li><li></li><li></li><li></li><li></li></ul>
+    <div id="carouselExampleIndicators" class="carousel diocesan-disabled">
+        ${CAROUSEL_ITEM('carouselItemSolemnities')}${CAROUSEL_ITEM('carouselItemFeasts')}
+        ${CAROUSEL_ITEM('carouselItemMemorials')}${CAROUSEL_ITEM('carouselItemOptionalMemorials')}
+    </div>
+    <div id="diocesanPatronCelebrations" class="container my-4" hidden></div>
+    <div id="diocesanOverridesContainer" class="diocesan-disabled"></div>
+
+    <input type="text" id="diocesanCalendarGroup" value="">
+    <select class="form-select currentLocalizationChoices" id="currentLocalizationDiocesan">
+        <option value="it_IT" selected>Italian (Italy)</option>
+    </select>
+    <select class="calendarLocales" id="diocesanCalendarLocales" multiple>
+        <option value="it_IT" selected>Italian (Italy)</option>
+        <option value="en_US" selected>English (United States)</option>
+    </select>
+    <select id="diocesanCalendarTimezone"><option value="Europe/Rome" selected>Europe/Rome</option></select>
+    <form id="diocesanOverridesForm">
+        <select id="diocesanCalendarOverrideEpiphany"><option value="" selected></option></select>
+        <select id="diocesanCalendarOverrideAscension"><option value="" selected></option></select>
+        <select id="diocesanCalendarOverrideCorpusChristi"><option value="" selected></option></select>
+    </form>
+    <button type="button" id="saveDiocesanCalendar_btn" disabled>Save</button>
+    <button type="button" id="removeExistingDiocesanDataBtn" disabled>Remove</button>
+`;
+
+const PETER_IT = 'Santi Pietro e Paolo, patroni di Roma';
+const PETER_EN = 'Saints Peter and Paul, patrons of Rome';
+
+/** The rows as the API serves them in it_IT: a name is merged in only where it_IT has one. */
+const servedRows = () => [
+    {
+        liturgical_event: { event_key: 'DedicationCathedralRome', name: 'Dedicazione della Cattedrale', day: 9, month: 11, grade: 6, color: ['white'], common: ['Proper'] },
+        metadata:         { form_rownum: 0, since_year: 1970 }
+    },
+    {
+        liturgical_event: { event_key: 'StsFabianSebastian', name: 'Santi Fabiano e Sebastiano', day: 20, month: 1, grade: 3, color: ['red'], common: ['Proper'] },
+        metadata:         { form_rownum: 0, since_year: 1970 }
+    },
+    {
+        liturgical_event: { event_key: 'StMartinPope', grade: 3 },
+        metadata:         { action: 'makePatron', form_rownum: 2, since_year: 1973, until_year: 2023 }
+    },
+    {
+        liturgical_event: { event_key: 'StsPeterPaulAp', grade: 6, name: PETER_IT },
+        metadata:         { action: 'makePatron', form_rownum: 1, since_year: 1970 }
+    },
+    {
+        liturgical_event: { event_key: 'DedicationLateran', grade: 5 },
+        metadata:         { action: 'makePatron', form_rownum: 3, since_year: 1970 }
+    },
+    // After the Feast of the Lord, which used to stop the load before this row.
+    {
+        liturgical_event: { event_key: 'StsMarcellinusPeter', name: 'Santi Marcellino e Pietro', day: 2, month: 6, grade: 2, color: ['red'], common: ['Proper'] },
+        metadata:         { form_rownum: 0, since_year: 1970 }
+    }
+];
+
+/** The en_US translation file, as `/data/diocese/romamo_it/en_US` serves it. */
+const EN_US = {
+    DedicationCathedralRome: 'Dedication of the Cathedral',
+    StsFabianSebastian:      'Saints Fabian and Sebastian',
+    StsMarcellinusPeter:     'Saints Marcellinus and Peter',
+    StsPeterPaulAp:          PETER_EN
+};
+
+/** The bodies of the writes the save sent. */
+let writes;
+
+function installGlobals() {
+    document.body.innerHTML = FIXTURE_HTML;
+    globalThis.LitCalMetadata = {
+        diocesan_calendars:      [{ calendar_id: DIOCESE_ID, diocese: DIOCESE_NAME, nation: 'IT', locales: ['it_IT', 'en_US'], timezone: 'Europe/Rome' }],
+        diocesan_calendars_keys: [DIOCESE_ID],
+        national_calendars:      [{ calendar_id: 'IT', dioceses: [DIOCESE_ID], locales: ['it_IT'] }],
+        national_calendars_keys: ['IT'],
+        wider_regions:           [],
+        wider_regions_keys:      []
+    };
+    globalThis.Messages = {
+        LOCALE:                        'en_US',
+        LOCALE_WITH_REGION:            'en_US',
+        AvailableLocales:              { en: 'English', it: 'Italian' },
+        AvailableLocalesWithRegion:    { it_IT: 'Italian (Italy)', en_US: 'English (United States)' },
+        CountriesWithCatholicDioceses: { IT: 'Italy' },
+        DiocesesList:                  [{ country_iso: 'IT', dioceses: [{ diocese_id: DIOCESE_ID, diocese_name: DIOCESE_NAME, province: 'Roma' }] }],
+        Success:                       'Success',
+        Error:                         'Error',
+        'Pending Review':              'Pending review',
+        'Patronal celebrations':       'Patronal celebrations',
+        'Patronal celebrations help':  'Kept as they are.',
+        Name:                          'Name',
+        Grade:                         'Grade',
+        Since:                         'Since',
+        Until:                         'Until',
+        GradeNames:                    { 3: 'Memorial', 5: 'FEAST OF THE LORD', 6: 'SOLEMNITY' },
+        writeSubmitted:                'Submitted for review as batch %s.',
+        writeApproved:                 'Approved as batch %s, queued for publication.',
+        writeSuperseded:               'Folded in: %s',
+        writeUnknown:                  'Unrecognized outcome (%s).'
+    };
+    globalThis.toastr = { options: {}, success: vi.fn(), info: vi.fn(), warning: vi.fn(), error: vi.fn() };
+    globalThis.Auth = { isAuthenticated: () => true, refreshToken: vi.fn() };
+    globalThis.bootstrap = {
+        Carousel: class { static getInstance() { return { to() {} }; } },
+        Modal:    { getInstance: () => null, getOrCreateInstance: () => ({ show() {}, hide() {} }) }
+    };
+    globalThis.alert = vi.fn();
+    // bootstrap-multiselect is what selects the diocese's locales in #diocesanCalendarLocales,
+    // so the stand-in does that much: `deselectAll` and `select` change the options' selection.
+    const jqStub = target => {
+        const el = typeof target === 'string' ? document.querySelector(target) : target;
+        const chain = {
+            multiselect: (command, values) => {
+                if (el instanceof HTMLSelectElement && command === 'deselectAll') {
+                    [...el.options].forEach(option => { option.selected = false; });
+                }
+                if (el instanceof HTMLSelectElement && command === 'select') {
+                    const wanted = [values].flat();
+                    [...el.options].forEach(option => { option.selected ||= wanted.includes(option.value); });
+                }
+                return chain;
+            },
+            prop: () => chain,
+            val:  () => chain
+        };
+        return chain;
+    };
+    globalThis.$ = jqStub;
+    globalThis.jQuery = jqStub;
+
+    writes = [];
+    globalThis.fetch = vi.fn(async (input) => {
+        const request = input instanceof Request ? input : new Request(input);
+        const json = body => ({ ok: true, status: 200, statusText: 'OK', json: async () => body });
+        if (request.method !== 'GET') {
+            writes.push({ method: request.method, body: JSON.parse(await request.text()) });
+            return json({ success: 'updated', disposition: 'applied', data: {} });
+        }
+        const { pathname } = new URL(request.url);
+        if (pathname.endsWith(`/diocese/${DIOCESE_ID}/en_US`)) {
+            return json(EN_US);
+        }
+        if (pathname.endsWith(`/diocese/${DIOCESE_ID}`)) {
+            return json({ litcal: servedRows(), metadata: { diocese_id: DIOCESE_ID, locales: ['it_IT', 'en_US'] } });
+        }
+        return json({});
+    });
+}
+
+const settle = async (turns = 6) => {
+    for (let i = 0; i < turns; i++) {
+        await new Promise(resolve => setTimeout(resolve, 0));
+    }
+};
+
+const loadDiocese = async () => {
+    const input = document.getElementById('diocesanCalendarDioceseName');
+    input.value = DIOCESE_NAME;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    await settle();
+};
+
+const save = async () => {
+    document.getElementById('saveDiocesanCalendar_btn').dispatchEvent(new Event('click', { bubbles: true }));
+    await settle();
+    return writes.at(-1);
+};
+
+describe('extending.js — a diocese with patron rows (issue #702)', () => {
+    beforeAll(async () => {
+        window.history.replaceState({}, '', '/extending.php?choice=diocesan');
+        installGlobals();
+        await import('../extending.js');
+        await settle();
+        vi.clearAllMocks();
+        installGlobals();
+        await loadDiocese();
+    });
+
+    it('loads every row without an error, past the Feast of the Lord', () => {
+        expect(toastr.error).not.toHaveBeenCalled();
+        expect(document.querySelector('.litEventName[data-valuewas="StsMarcellinusPeter"]')?.value).toBe('Santi Marcellino e Pietro');
+    });
+
+    it('puts only the dated rows in the forms, and no name field reads "undefined"', () => {
+        const keys = [...document.querySelectorAll('.carousel-item .litEventName')]
+            .map(el => el.dataset.valuewas).filter(Boolean);
+        expect(keys.sort()).toEqual(['DedicationCathedralRome', 'StsFabianSebastian', 'StsMarcellinusPeter']);
+        const names = [...document.querySelectorAll('input.litEventName, input[data-locale]')].map(el => el.value);
+        expect(names).not.toContain('undefined');
+    });
+
+    it('lists the patron rows read-only, with their names, grades and years', () => {
+        const list = document.getElementById('diocesanPatronCelebrations');
+        expect(list.hidden).toBe(false);
+        expect(list.querySelectorAll('input, select, textarea')).toHaveLength(0);
+        const cells = [...list.querySelectorAll('tbody tr')].map(tr => [...tr.cells].map(td => td.textContent));
+        expect(cells).toEqual([
+            ['Saint Martin I, Pope and Martyr', 'Memorial', '1973', '2023'],
+            [PETER_IT, 'SOLEMNITY', '1970', ''],
+            ['DedicationLateran', 'FEAST OF THE LORD', '1970', '']
+        ]);
+    });
+
+    it('saves the patron rows unchanged, with their own titles in every locale and no made-up ones', async () => {
+        const { method, body } = await save();
+        expect(method).toBe('PATCH');
+
+        const patronRows = body.litcal.filter(row => row.metadata.action === 'makePatron');
+        expect(patronRows).toEqual(servedRows()
+            .filter(row => row.metadata.action === 'makePatron')
+            .map(({ liturgical_event, metadata }) => {
+                // The save carries names in `i18n`, never in the rows.
+                const event = { ...liturgical_event };
+                delete event.name;
+                return { liturgical_event: event, metadata };
+            }));
+
+        expect(body.i18n).toEqual({
+            it_IT: {
+                DedicationCathedralRome: 'Dedicazione della Cattedrale',
+                StsFabianSebastian:      'Santi Fabiano e Sebastiano',
+                StsMarcellinusPeter:     'Santi Marcellino e Pietro',
+                StsPeterPaulAp:          PETER_IT
+            },
+            en_US: EN_US
+        });
+        expect(JSON.stringify(body)).not.toContain('undefined');
+    });
+
+    it('saves the same titles again on a second save', async () => {
+        const { body } = await save();
+        expect(body.i18n.it_IT.StsPeterPaulAp).toBe(PETER_IT);
+        expect(body.i18n.en_US.StsPeterPaulAp).toBe(PETER_EN);
+        expect(body.i18n.it_IT).not.toHaveProperty('StMartinPope');
+    });
+
+    it('clears the list when another diocese is chosen', async () => {
+        const input = document.getElementById('diocesanCalendarDioceseName');
+        input.value = 'Nowhere';
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        const list = document.getElementById('diocesanPatronCelebrations');
+        expect(list.hidden).toBe(true);
+        expect(list.innerHTML).toBe('');
+    });
+});
