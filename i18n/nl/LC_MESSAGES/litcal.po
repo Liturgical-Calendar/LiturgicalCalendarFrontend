@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-19 23:01+0000\n"
-"PO-Revision-Date: 2026-12-19 19:54+0000\n"
+"PO-Revision-Date: 2026-12-20 17:10+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Dutch <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/nl/>\n"
@@ -2331,10 +2331,8 @@ msgstr "Nationale kalenderinstellingen"
 
 #. translators: heading of the list of the celebrations a diocese keeps as its patrons
 #: includes/messages.php:292
-#, fuzzy
-#| msgid "New celebration"
 msgid "Patronal celebrations"
-msgstr "Nieuwe viering"
+msgstr "Patronale vieringen"
 
 #. translators: help under the list of a diocese's patronal celebrations, which the editor cannot change yet
 #: includes/messages.php:294
@@ -2343,6 +2341,9 @@ msgid ""
 "grade shown. They cannot be changed here yet: saving the calendar keeps them "
 "as they are."
 msgstr ""
+"Het bisdom houdt deze vieringen van de kalender aan als zijn beschermheren, "
+"op het niveau dat wordt aangegeven. Ze kunnen hier nog niet worden "
+"gewijzigd: door de kalender op te slaan blijven ze zoals ze zijn."
 
 #. translators: error when saving a diocesan calendar whose data could not be loaded in all its languages
 #: includes/messages.php:296
@@ -2350,6 +2351,8 @@ msgid ""
 "The calendar could not be loaded in all its languages, so it cannot be "
 "saved. Choose the language again, or reload the page."
 msgstr ""
+"De kalender kon niet in alle talen worden geladen, dus kan hij niet worden "
+"opgeslagen. Kies de taal opnieuw, of vernieuw de pagina."
 
 #. translators: heading for diocesan overrides section
 #: includes/messages.php:300
