@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-19 23:01+0000\n"
-"PO-Revision-Date: 2026-12-19 19:54+0000\n"
+"PO-Revision-Date: 2026-12-20 17:11+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Croatian <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/hr/>\n"
@@ -2300,10 +2300,8 @@ msgstr "Postavke nacionalnog kalendara"
 
 #. translators: heading of the list of the celebrations a diocese keeps as its patrons
 #: includes/messages.php:292
-#, fuzzy
-#| msgid "New celebration"
 msgid "Patronal celebrations"
-msgstr "Nova svetkovina."
+msgstr "Svetkovine zaštitnika"
 
 #. translators: help under the list of a diocese's patronal celebrations, which the editor cannot change yet
 #: includes/messages.php:294
@@ -2312,6 +2310,9 @@ msgid ""
 "grade shown. They cannot be changed here yet: saving the calendar keeps them "
 "as they are."
 msgstr ""
+"Biskupija čuva ove proslave kalendara kao svoje zaštitnike, na razini "
+"prikazanoj. Još ih se ovdje ne može promijeniti: spremanje kalendara "
+"zadržava ih takvima kakvi jesu."
 
 #. translators: error when saving a diocesan calendar whose data could not be loaded in all its languages
 #: includes/messages.php:296
@@ -2319,6 +2320,8 @@ msgid ""
 "The calendar could not be loaded in all its languages, so it cannot be "
 "saved. Choose the language again, or reload the page."
 msgstr ""
+"Kalendara se nije moglo učitati na svim jezicima, pa se ne može spremiti. "
+"Odaberi jezik ponovno ili ponovno učitaj stranicu."
 
 #. translators: heading for diocesan overrides section
 #: includes/messages.php:300
