@@ -566,6 +566,25 @@ describe('extending.js — loads and saves of a diocese in more than one locale 
         expect(body.i18n.it_IT.DedicationCathedralRome).toBe('Dedicazione della Cattedrale');
     });
 
+    it('refuses to save after a failed reload in the same locale, rather than send the names cached before it', async () => {
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(DIOCESE_NAME);
+        toastr.error.mockClear();
+        const writesBefore = writes.length;
+
+        served.failNextCalendarGet = true;
+        await chooseLocale('it_IT');
+        expect(toastr.error).toHaveBeenCalled();
+        await save();
+        expect(writes).toHaveLength(writesBefore);
+        expect(toastr.error).toHaveBeenLastCalledWith(Messages['Calendar not loaded in this language'], 'Error');
+
+        // Choosing the locale again, with the API back, loads it and allows the save.
+        await chooseLocale('it_IT');
+        expect((await save()).method).toBe('PATCH');
+        expect(writes).toHaveLength(writesBefore + 1);
+    });
+
     it('refuses to save while a reload in the same locale is still running', async () => {
         await chooseDiocese('Nowhere');
         await chooseDiocese(DIOCESE_NAME);

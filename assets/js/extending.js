@@ -4214,6 +4214,11 @@ const loadDiocesanCalendarData = () => {
     const isStale = () => loadSeq !== DiocesanLoadSeq;
     const requestLocale = API.locale;
     const requestPath = API.path;
+    // No other locale's names are reused from an earlier load, not even one removed and added
+    // back since: a save copies the patron titles from them, so a map cached before someone else
+    // changed a title would put the old one back. Cleared as the load starts, so a load that
+    // fails leaves none counted as loaded either (diocesanSaveReady); a stale load caches nothing.
+    TranslationData.set(requestPath, new Map());
     const headers = new Headers({
         'Accept': 'application/json'
     });
@@ -4250,11 +4255,6 @@ const loadDiocesanCalendarData = () => {
         CalendarData = data;
         CalendarData.i18n = {};
         DiocesanLoadedLocale = requestLocale;
-        // No other locale's names are reused from an earlier load, not even one removed and
-        // added back since: a save copies the patron titles from them, so a map cached before
-        // someone else changed a title would put the old one back. Until fetched, none counts
-        // as loaded (diocesanSaveReady).
-        TranslationData.set(requestPath, new Map());
         if (data.hasOwnProperty('settings')) {
             if (data.settings.hasOwnProperty('epiphany')) {
                 document.getElementById('diocesanCalendarOverrideEpiphany').value = data.settings.epiphany;
