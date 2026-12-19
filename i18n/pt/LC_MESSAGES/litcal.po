@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 06:41+0000\n"
+"POT-Creation-Date: 2026-12-19 08:47+0000\n"
 "PO-Revision-Date: 2026-12-19 07:44+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Portuguese <https://translate.johnromanodorazio.com/projects/"
@@ -4344,7 +4344,10 @@ msgstr ""
 "que precisa"
 
 #: admin-dashboard.php:150
-msgid "See how many websites and applications use the API, and how much"
+#, fuzzy
+#| msgid "See how many websites and applications use the API, and how much"
+msgid ""
+"See how many websites and applications use the API, and how much they use it"
 msgstr "Veja quantos websites e aplicações usam a API, e em que medida"
 
 #: admin-dashboard.php:203
