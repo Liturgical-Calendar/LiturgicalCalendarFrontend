@@ -1,7 +1,6 @@
 import { withClientKey } from './apiKey.js';
 import {
     escapeHtml,
-    NARROW_BELOW,
     renderFigures,
     renderLegend,
     renderMonthlyChart,
@@ -97,14 +96,10 @@ const drawChart = (monthly) => {
 };
 
 // A narrow chart is drawn at the container's own width, so redraw it when that width changes
-// (a phone turned sideways, a resized window). A wide chart only scales, so it needs no redraw.
+// (a phone turned sideways, a resized window). Redrawing a wide chart too is cheap, and keeps this
+// file from importing anything the renderer of an earlier release did not export.
 new ResizeObserver(() => {
-    const width = chart.clientWidth;
-    if (width === chartWidth || chartData.length === 0) return;
-    if (width >= NARROW_BELOW && chartWidth >= NARROW_BELOW) {
-        chartWidth = width;
-        return;
-    }
+    if (chart.clientWidth === chartWidth || chartData.length === 0) return;
     drawChart(chartData);
 }).observe(chart);
 

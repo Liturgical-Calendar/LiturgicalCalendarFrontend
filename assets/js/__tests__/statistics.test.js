@@ -184,6 +184,19 @@ describe('statistics renderers', () => {
                 }
             }
         }, 30_000);
+        it('sizes the axis by the months shown, not by older ones', () => {
+            // An old month of 1,500 must not cost a recent window its room: 90 at most among the recent ones.
+            const old = [{ month: '2026-01', external: 1500, own: 0, subscriptions: 0 }];
+            const recent = months(30).map((m) => ({ ...m, external: 50, own: 30, subscriptions: 10 }));
+            const withOld = chartMonths([...old, ...recent], 305, 'en-US');
+            expect(withOld).toEqual(chartMonths(recent, 305, 'en-US'));
+            const svg = renderMonthlyChart([...old, ...recent], i18n, 305);
+            const slot = Number(svg.match(/class="stat-hit" x="[^"]+" y="[^"]+" width="([\d.]+)"/)[1]);
+            expect(slot).toBeGreaterThanOrEqual(20);
+            // One more month would no longer fit.
+            const left = 16 + '100'.length * 7;
+            expect((305 - left - 8) / (withOld.length + 1)).toBeLessThan(20);
+        });
         it('never draws narrower than 240px', () => {
             expect(renderMonthlyChart(months(3), i18n, 100)).toContain('viewBox="0 0 240 280"');
         });

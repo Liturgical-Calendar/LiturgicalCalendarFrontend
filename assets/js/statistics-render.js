@@ -118,9 +118,13 @@ const axisLeft = (axisMax, locale) => 16 + number(axisMax, locale, { maximumFrac
 export const chartMonths = (monthly, width, locale) => {
     if (!(width < NARROW_BELOW)) return monthly;
     const W = Math.max(width, 240);
-    const left = axisLeft(niceMax(Math.max(0, ...monthly.map(monthTotal))), locale);
-    const fits = Math.max(1, Math.floor((W - left - 8) / MIN_SLOT));
-    return monthly.length > fits ? monthly.slice(-fits) : monthly;
+    // The axis labels' width depends on the months shown, so size each candidate window by its own maximum.
+    for (let n = monthly.length; n > 1; n--) {
+        const shown = monthly.slice(-n);
+        const left = axisLeft(niceMax(Math.max(0, ...shown.map(monthTotal))), locale);
+        if ((W - left - 8) / n >= MIN_SLOT) return shown;
+    }
+    return monthly.slice(-1);
 };
 
 /**
