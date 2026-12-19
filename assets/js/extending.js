@@ -4188,6 +4188,7 @@ const loadDiocesanCalendarData = () => {
     API.locale = document.querySelector('.currentLocalizationChoices').value;
     // What this load asked for, kept apart from API, which a later load changes (see DiocesanLoadSeq).
     const loadSeq = ++DiocesanLoadSeq;
+    DiocesanLoadPending = true;
     const isStale = () => loadSeq !== DiocesanLoadSeq;
     const requestLocale = API.locale;
     const requestPath = API.path;
@@ -4249,34 +4250,31 @@ const loadDiocesanCalendarData = () => {
             const otherLocalizations = Array.from(document.querySelector('.calendarLocales').selectedOptions)
                                         .filter(({ value }) => value !== requestLocale)
                                         .map(({ value }) => value);
-            // For the calendar loaded last, only the locales not cached yet: one switched away
-            // from, or one added since. A different calendar reloads them all.
-            const cached = DataLoader.lastRequestPath === requestPath ? TranslationData.get(requestPath) : undefined;
-            const missingLocalizations = otherLocalizations.filter(localization => cached?.has(localization) !== true);
-            if (missingLocalizations.length === 0) {
-                refreshOtherLocalizationInputs(otherLocalizations);
-            } else {
-                translationsLoaded = mapWithConcurrency(
-                    missingLocalizations,
-                    TRANSLATION_FETCH_CONCURRENCY,
-                    localization => fetchLocalization(requestPath, localization)
-                ).then(data => {
-                    if (false === TranslationData.has(requestPath)) {
-                        TranslationData.set(requestPath, new Map());
-                    }
-                    data.forEach((localizationData, i) => {
-                        TranslationData.get(requestPath).set(missingLocalizations[i], localizationData);
-                    });
-                    console.log('TranslationData:', TranslationData);
-                    if (isStale()) {
-                        return;
-                    }
-                    toastr["success"]("Diocesan Calendar translation data was retrieved successfully", Messages['Success']);
-                    refreshOtherLocalizationInputs(otherLocalizations);
-                    DataLoader.lastRequestPath = requestPath;
-                    DataLoader.lastRequestLocale = requestLocale;
-                });
+            // Every other locale's names are fetched again on each load, never reused: a save
+            // copies the patron titles from them, so a map cached before someone else changed a
+            // title would put the old one back. Until they arrive, none counts as loaded.
+            if (false === TranslationData.has(requestPath)) {
+                TranslationData.set(requestPath, new Map());
             }
+            otherLocalizations.forEach(localization => TranslationData.get(requestPath).delete(localization));
+            translationsLoaded = mapWithConcurrency(
+                otherLocalizations,
+                TRANSLATION_FETCH_CONCURRENCY,
+                localization => fetchLocalization(requestPath, localization)
+            ).then(data => {
+                // A newer load fetches its own, which this one's must not overwrite.
+                if (isStale()) {
+                    return;
+                }
+                data.forEach((localizationData, i) => {
+                    TranslationData.get(requestPath).set(otherLocalizations[i], localizationData);
+                });
+                console.log('TranslationData:', TranslationData);
+                toastr["success"]("Diocesan Calendar translation data was retrieved successfully", Messages['Success']);
+                refreshOtherLocalizationInputs(otherLocalizations);
+                DataLoader.lastRequestPath = requestPath;
+                DataLoader.lastRequestLocale = requestLocale;
+            });
         }
 
         setFocusFirstTabWithData();
@@ -4292,8 +4290,9 @@ const loadDiocesanCalendarData = () => {
         }
         toastr["error"](error.message, Messages['Error']);
     }).finally(() => {
-        // The newer load hides it when it ends.
+        // A newer load hides it when it ends; a cancelled one (cancelDiocesanLoads) already has.
         if (!isStale()) {
+            DiocesanLoadPending = false;
             document.querySelector('#overlay').classList.add('hidden');
         }
     });
@@ -4454,6 +4453,22 @@ let DiocesanLoadedLocale = null;
  */
 let DiocesanLoadSeq = 0;
 
+/** Whether the latest diocesan load is still in flight. @type {boolean} */
+let DiocesanLoadPending = false;
+
+/**
+ * Makes every diocesan load in flight stale, when the selection moves to a diocese that starts no
+ * load of its own (one without a calendar, or none), so a late answer cannot fill the form with
+ * the previous diocese's data. The overlay that load put up comes down here, since it no longer will.
+ */
+const cancelDiocesanLoads = () => {
+    DiocesanLoadSeq++;
+    if (DiocesanLoadPending) {
+        DiocesanLoadPending = false;
+        document.querySelector('#overlay').classList.add('hidden');
+    }
+};
+
 /**
  * Whether an existing diocesan calendar can be saved without losing names: its data is loaded in
  * the selected locale, and every other locale it had when it loaded, and still has, has its
@@ -4584,6 +4599,7 @@ const resetDiocesanCarouselForms = () => {
             litEventNames[i].setAttribute('data-valuewas', '');
         }
     });
+    cancelDiocesanLoads();
     DiocesanPatronTitles = {};
     DiocesanLoadedLocale = null;
     showDiocesanPatronRows([]);
@@ -4701,6 +4717,8 @@ const diocesanCalendarDioceseNameChanged = (ev) => {
     // escapes the name itself where it becomes markup.
     const currentVal = ev.target.value;
     CalendarData = { litcal: [], i18n: {} };
+    // A load of this diocese, if it has a calendar, starts below; one of the previous is dropped.
+    cancelDiocesanLoads();
     DiocesanPatronTitles = {};
     DiocesanLoadedLocale = null;
     showDiocesanPatronRows([]);

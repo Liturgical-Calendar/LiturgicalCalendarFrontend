@@ -129,8 +129,12 @@ let writes;
  */
 const served = {
     rows: servedRows, enUS: () => EN_US, locales: ['it_IT', 'en_US'],
-    failNextCalendarGet: false, holdNextCalendarGet: false, release: null, failNextWrite: false
+    failNextCalendarGet: false, holdNextCalendarGet: false, holdNextEnUS: false, release: null, failNextWrite: false,
+    otherEnUSFails: true
 };
+
+/** The en_US title the held, older translations response gives Saints Peter and Paul. */
+const STALE_PETER_EN = 'Old title, from the older translations';
 
 /** The name the held, older response gives the cathedral's dedication. */
 const STALE_NAME = 'Old name, from the older load';
@@ -217,6 +221,9 @@ function installGlobals() {
             return json({ success: 'updated', disposition: 'applied', data: {} });
         }
         const { pathname } = new URL(request.url);
+        if (pathname.endsWith(`/diocese/${OTHER_ID}/en_US`) && !served.otherEnUSFails) {
+            return json({});
+        }
         if (pathname.endsWith(`/diocese/${OTHER_ID}/en_US`)) {
             // A 500, which fetchWithRetry does not retry, so the failure is immediate.
             return { ok: false, status: 500, statusText: 'Internal Server Error', json: async () => ({}) };
@@ -228,6 +235,11 @@ function installGlobals() {
             });
         }
         if (pathname.endsWith(`/diocese/${DIOCESE_ID}/en_US`)) {
+            if (served.holdNextEnUS) {
+                served.holdNextEnUS = false;
+                await new Promise(resolve => { served.release = resolve; });
+                return json({ ...served.enUS(), StsPeterPaulAp: STALE_PETER_EN });
+            }
             return json(served.enUS());
         }
         if (pathname.endsWith(`/diocese/${DIOCESE_ID}`)) {
@@ -490,5 +502,52 @@ describe('extending.js — loads and saves of a diocese in more than one locale 
         expect(method).toBe('PATCH');
         expect(Object.keys(body.i18n).sort()).toEqual(['de_DE', 'en_US', 'it_IT']);
         served.locales = ['it_IT', 'en_US'];
+    });
+
+    it('drops a load still running when a diocese without a calendar is chosen', async () => {
+        await chooseDiocese('Nowhere');
+        served.holdNextCalendarGet = true;
+        await chooseDiocese(DIOCESE_NAME);
+        expect(document.getElementById('overlay').classList.contains('hidden')).toBe(false);
+
+        await chooseDiocese('Nowhere');
+        expect(document.getElementById('overlay').classList.contains('hidden')).toBe(true);
+        served.release();
+        await settle();
+        const list = document.getElementById('diocesanPatronCelebrations');
+        expect(list.hidden).toBe(true);
+        expect(document.querySelector('.litEventName[data-valuewas="DedicationCathedralRome"]')).toBeNull();
+    });
+
+    it('keeps the newer load\'s translations when an older load\'s arrive after them', async () => {
+        // Another diocese loaded last, so both loads below fetch Rome's en_US names.
+        served.otherEnUSFails = false;
+        await chooseDiocese(OTHER_NAME);
+        served.otherEnUSFails = true;
+        served.release = null;
+        served.holdNextEnUS = true;
+        await chooseDiocese(DIOCESE_NAME);
+        await chooseLocale('it_IT');
+        expect(served.release).not.toBeNull();
+        served.release();
+        await settle();
+
+        const { body } = await save();
+        expect(body.i18n.en_US.StsPeterPaulAp).toBe(PETER_EN);
+    });
+
+    it('fetches the other locales again on each load, so a title changed since is not put back', async () => {
+        const PETER_EN_NEW = 'Saints Peter and Paul, principal patrons of Rome';
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(DIOCESE_NAME);
+        await chooseLocale('en_US');
+        await chooseLocale('it_IT');
+        served.enUS = () => ({ ...EN_US, StsPeterPaulAp: PETER_EN_NEW });
+        await chooseLocale('en_US');
+        await chooseLocale('it_IT');
+
+        const { body } = await save();
+        expect(body.i18n.en_US.StsPeterPaulAp).toBe(PETER_EN_NEW);
+        served.enUS = () => EN_US;
     });
 });
