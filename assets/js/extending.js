@@ -4186,17 +4186,25 @@ const loadDiocesanCalendarData = () => {
 
     //let dioceseMetadata = LitCalMetadata.diocesan_calendars.filter(item => item.calendar_id === API.key)[0];
     API.locale = document.querySelector('.currentLocalizationChoices').value;
+    // What this load asked for, kept apart from API, which a later load changes (see DiocesanLoadSeq).
+    const loadSeq = ++DiocesanLoadSeq;
+    const isStale = () => loadSeq !== DiocesanLoadSeq;
+    const requestLocale = API.locale;
+    const requestPath = API.path;
     const headers = new Headers({
         'Accept': 'application/json'
     });
-    if (API.locale) {
-        headers.append('Accept-Language', API.locale.replaceAll('_', '-'));
+    if (requestLocale) {
+        headers.append('Accept-Language', requestLocale.replaceAll('_', '-'));
     }
-    const request = new Request(withClientKey(API.path), {
+    const request = new Request(withClientKey(requestPath), {
         method: 'GET',
         headers
     });
     fetch(request).then(response => {
+        if (isStale()) {
+            return null;
+        }
         if (response.ok) {
             return response.json();
         } else if (response.status === 404) {
@@ -4208,8 +4216,8 @@ const loadDiocesanCalendarData = () => {
             throw new Error(response.status + ' ' + response.statusText + ': ' + response.url);
         }
     }).then(data => {
-        if (!data || !Array.isArray(data.litcal)) {
-            // 404 / new calendar case: nothing to fill, remain in PUT mode
+        if (isStale() || !data || !Array.isArray(data.litcal)) {
+            // A newer load has taken over, or the 404 / new calendar case: nothing to fill, remain in PUT mode
             return;
         }
         API.method = 'PATCH';
@@ -4217,7 +4225,7 @@ const loadDiocesanCalendarData = () => {
         toastr["success"]("Diocesan Calendar was retrieved successfully", Messages['Success']);
         CalendarData = data;
         CalendarData.i18n = {};
-        DiocesanLoadedLocale = API.locale;
+        DiocesanLoadedLocale = requestLocale;
         if (data.hasOwnProperty('settings')) {
             if (data.settings.hasOwnProperty('epiphany')) {
                 document.getElementById('diocesanCalendarOverrideEpiphany').value = data.settings.epiphany;
@@ -4238,46 +4246,36 @@ const loadDiocesanCalendarData = () => {
         // while `metadata.locales` announces two, which the API rejects (issue #462).
         let translationsLoaded = Promise.resolve();
         if (document.querySelector('.calendarLocales').selectedOptions.length > 1) {
-            const currentLocalization = document.querySelector('.currentLocalizationChoices').value;
             const otherLocalizations = Array.from(document.querySelector('.calendarLocales').selectedOptions)
-                                        .filter(({ value }) => value !== currentLocalization)
+                                        .filter(({ value }) => value !== requestLocale)
                                         .map(({ value }) => value);
-            if (DataLoader.lastRequestPath !== API.path) {
-                // We are requesting a totally different calendar, we need to reload ALL i18n data
+            // For the calendar loaded last, only the locales not cached yet: one switched away
+            // from, or one added since. A different calendar reloads them all.
+            const cached = DataLoader.lastRequestPath === requestPath ? TranslationData.get(requestPath) : undefined;
+            const missingLocalizations = otherLocalizations.filter(localization => cached?.has(localization) !== true);
+            if (missingLocalizations.length === 0) {
+                refreshOtherLocalizationInputs(otherLocalizations);
+            } else {
                 translationsLoaded = mapWithConcurrency(
-                    otherLocalizations,
+                    missingLocalizations,
                     TRANSLATION_FETCH_CONCURRENCY,
-                    localization => fetchLocalization(API.path, localization)
+                    localization => fetchLocalization(requestPath, localization)
                 ).then(data => {
-                    toastr["success"]("Diocesan Calendar translation data was retrieved successfully", Messages['Success']);
-                    if (false === TranslationData.has(API.path)) {
-                        TranslationData.set(API.path, new Map());
+                    if (false === TranslationData.has(requestPath)) {
+                        TranslationData.set(requestPath, new Map());
                     }
                     data.forEach((localizationData, i) => {
-                        TranslationData.get(API.path).set(otherLocalizations[i], localizationData);
+                        TranslationData.get(requestPath).set(missingLocalizations[i], localizationData);
                     });
                     console.log('TranslationData:', TranslationData);
+                    if (isStale()) {
+                        return;
+                    }
+                    toastr["success"]("Diocesan Calendar translation data was retrieved successfully", Messages['Success']);
                     refreshOtherLocalizationInputs(otherLocalizations);
-                    DataLoader.lastRequestPath = API.path;
-                    DataLoader.lastRequestLocale = currentLocalization;
+                    DataLoader.lastRequestPath = requestPath;
+                    DataLoader.lastRequestLocale = requestLocale;
                 });
-            }
-            else {
-                // We are requesting the same calendar, just with a different locale
-                // We don't need to reload ALL i18n data, just the data for the last locale, if we haven't already
-                if (DataLoader.allLocalesLoaded.hasOwnProperty(API.path)) {
-                    refreshOtherLocalizationInputs(otherLocalizations);
-                } else {
-                    translationsLoaded = fetchLocalization(API.path, DataLoader.lastRequestLocale).then(localizationData => {
-                        if (false === TranslationData.has(API.path)) {
-                            TranslationData.set(API.path, new Map());
-                        }
-                        TranslationData.get(API.path).set(DataLoader.lastRequestLocale, localizationData);
-                        console.log('TranslationData:', TranslationData);
-                        refreshOtherLocalizationInputs(otherLocalizations);
-                        DataLoader.allLocalesLoaded[API.path] = true;
-                    });
-                }
             }
         }
 
@@ -4286,12 +4284,18 @@ const loadDiocesanCalendarData = () => {
         // locale is on screen — only the overlay waits for the translations.
         return translationsLoaded;
     }).catch(error => {
+        if (isStale()) {
+            return;
+        }
         if ( error instanceof Error && error.message.startsWith('404') ) { //we have already handled 404 Not Found above
             return;
         }
         toastr["error"](error.message, Messages['Error']);
     }).finally(() => {
-        document.querySelector('#overlay').classList.add('hidden');
+        // The newer load hides it when it ends.
+        if (!isStale()) {
+            document.querySelector('#overlay').classList.add('hidden');
+        }
     });
 }
 
@@ -4443,21 +4447,33 @@ let DiocesanPatronTitles = {};
 let DiocesanLoadedLocale = null;
 
 /**
+ * Counts the diocesan loads started. A load whose number is no longer the latest is stale: the
+ * locale or diocese changed while it was in flight (the overlay does not stop the keyboard), and
+ * its response, older names, must not replace the newer load's data.
+ * @type {number}
+ */
+let DiocesanLoadSeq = 0;
+
+/**
  * Whether an existing diocesan calendar can be saved without losing names: its data is loaded in
- * the selected locale, and every other locale it had when it loaded has its translations loaded.
- * The API replaces each locale's file of names with the save's, so a locale whose names failed to
- * load would be saved empty. A locale added since the load has no names to lose, and is not asked for.
+ * the selected locale, and every other locale it had when it loaded, and still has, has its
+ * translations loaded. The API replaces each locale's file of names with the save's, so a locale
+ * whose names failed to load would be saved empty. A locale added since the load has no names to
+ * lose, and a locale being removed keeps none, so neither is asked for.
  *
  * @param {string} currentLocale - The selected locale.
+ * @param {string[]} savedLocales - The locales the save keeps.
  * @returns {boolean}
  */
-const diocesanSaveReady = (currentLocale) => {
+const diocesanSaveReady = (currentLocale, savedLocales) => {
     if (DiocesanLoadedLocale !== currentLocale) {
         return false;
     }
     const loadedLocales = Array.isArray(CalendarData.metadata?.locales) ? CalendarData.metadata.locales : [];
     const translations = TranslationData.get(API.path);
-    return loadedLocales.every(locale => locale === currentLocale || translations?.has(locale) === true);
+    return loadedLocales.every(locale => locale === currentLocale
+        || !savedLocales.includes(locale)
+        || translations?.has(locale) === true);
 };
 
 /**
@@ -4871,7 +4887,8 @@ const saveDiocesanCalendar_btnClicked = () => {
     }
 
     // An existing calendar is saved only once its names are loaded in all its locales (see diocesanSaveReady).
-    if (API.method === 'PATCH' && !diocesanSaveReady(document.querySelector('.currentLocalizationChoices').value)) {
+    const savedLocales = Array.from(document.querySelector('#diocesanCalendarLocales').selectedOptions, ({ value }) => value);
+    if (API.method === 'PATCH' && !diocesanSaveReady(document.querySelector('.currentLocalizationChoices').value, savedLocales)) {
         toastr['error'](Messages['Calendar not loaded in this language'], Messages['Error']);
         return;
     }
@@ -4880,7 +4897,9 @@ const saveDiocesanCalendar_btnClicked = () => {
     const diocese = document.querySelector('#diocesanCalendarDioceseName').value;
     const option = findDioceseOption(diocese);
     const diocese_id = option ? option.getAttribute('data-value') : null;
-    const saveObj = { payload: { ...CalendarData } };
+    // A fresh i18n for each save: maps left on the loaded calendar by a failed attempt would
+    // carry a locale removed since.
+    const saveObj = { payload: { ...CalendarData, i18n: {} } };
     API.category = 'diocese';
     if (API.method === 'PATCH') {
         API.key = diocese_id;
