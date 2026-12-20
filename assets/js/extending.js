@@ -39,7 +39,8 @@ import {
 import { holydaysOfObligationSetting } from './Settings.js';
 import { emptyTranslations } from './calendarTranslations.js';
 import {
-    isPatronRow, addPatronTitles, patronEditorHtml, patronStateFromLoad, updatePatron, removePatron, patronRowErrors, patronPayloadRows
+    isPatronRow, addPatron, addPatronTitles, patronCandidates, patronEditorHtml, patronStateFromLoad, updatePatron, removePatron,
+    patronRowErrors, patronPayloadRows
 } from './diocesanPatronRows.js';
 import { fetchWithRetry, mapWithConcurrency } from './boundedFetch.js';
 import { withClientKey } from './apiKey.js';
@@ -3196,6 +3197,11 @@ const populateExistingEventData = (eventKey, existingLiturgicalEvent, controlsRo
 const actionPromptButtonClicked = (ev) => {
     const currentUniqid = FormControls.uniqid;
     const modal = ev.target.closest('.actionPromptModal');
+    // Opened by the diocesan patron editor: the row goes to its state, and the national code is not reached.
+    if (modal?.dataset.patronTarget === 'diocesan') {
+        addDiocesanPatronFromPrompt(modal);
+        return;
+    }
     const modalForm = modal.querySelector('form');
     const actionButtonId = ev.target.id;
     // Raw, not escapeHtml()'d: it is data — a `.value`, createEventKey()'s input and
@@ -4228,6 +4234,8 @@ const loadDiocesanCalendarData = () => {
     // reload, a save would otherwise send the earlier load's data, older than what is stored.
     TranslationData.set(requestPath, new Map());
     DiocesanLoadedLocale = null;
+    // The add button of the patron editor is disabled until the load ends.
+    renderDiocesanPatronRows();
     const headers = new Headers({
         'Accept': 'application/json'
     });
@@ -4347,6 +4355,7 @@ const loadDiocesanCalendarData = () => {
         if (!isStale()) {
             DiocesanLoadPending = false;
             document.querySelector('#overlay').classList.add('hidden');
+            renderDiocesanPatronRows();
         }
     });
 }
@@ -4519,6 +4528,7 @@ const cancelDiocesanLoads = () => {
     if (DiocesanLoadPending) {
         DiocesanLoadPending = false;
         document.querySelector('#overlay').classList.add('hidden');
+        renderDiocesanPatronRows();
     }
 };
 
@@ -4554,16 +4564,59 @@ const diocesanSaveReady = (currentLocale, savedLocales) => {
  * @returns {string|undefined}
  */
 const catalogEventName = (eventKey) => {
-    for (const url of [`${EventsUrl}/${API.category}/${API.key}`, EventsUrl]) {
-        const byLocale = EventsCollection.get(url);
-        const events = byLocale?.get(API.locale) ?? byLocale?.get(LOCALE);
-        const name = events?.find(event => event.event_key === eventKey)?.name;
+    for (const events of catalogsInLookupOrder()) {
+        const name = events.find(event => event.event_key === eventKey)?.name;
         if (name) {
             return name;
         }
     }
     return undefined;
 };
+
+/**
+ * The events catalogs the diocesan editor reads, in the order it reads them: the diocese's own
+ * (which has its nation's celebrations too) if loaded, then the General Roman Calendar's, each
+ * in the current locale if loaded, else in the interface's.
+ *
+ * @returns {LiturgicalEvent[][]}
+ */
+const catalogsInLookupOrder = () => [`${EventsUrl}/${API.category}/${API.key}`, EventsUrl]
+    .map(url => {
+        const byLocale = EventsCollection.get(url);
+        return byLocale?.get(API.locale) ?? byLocale?.get(LOCALE);
+    })
+    .filter(Array.isArray);
+
+/**
+ * The grade the events catalog gives a celebration, looked up as catalogEventName looks up its name.
+ *
+ * @param {string} eventKey
+ * @returns {number|undefined}
+ */
+const catalogEventGrade = (eventKey) => {
+    for (const events of catalogsInLookupOrder()) {
+        const grade = events.find(event => event.event_key === eventKey)?.grade;
+        if (Number.isInteger(grade) && grade >= 0) {
+            return grade;
+        }
+    }
+    return undefined;
+};
+
+/**
+ * The diocese's own celebrations, which cannot be made its patrons: the keys of the carousel's
+ * named rows, unsaved ones included, and of the loaded calendar's rows other than patron rows.
+ *
+ * @returns {Set<string>}
+ */
+const diocesanOwnEventKeys = () => new Set([
+    ...Array.from(document.querySelectorAll('.carousel-item .litEventName'))
+        .filter(input => input.value !== '' && input.dataset.valuewas)
+        .map(input => input.dataset.valuewas),
+    ...(Array.isArray(CalendarData.litcal) ? CalendarData.litcal : [])
+        .filter(row => !isPatronRow(row) && typeof row?.liturgical_event?.event_key === 'string')
+        .map(row => row.liturgical_event.event_key)
+]);
 
 /**
  * The locales the patron editor shows a title column for, and which of them cannot be edited.
@@ -4588,15 +4641,106 @@ const diocesanPatronLocales = () => {
 };
 
 /**
+ * A control of the patron editor, described so that it can be found again once the editor is
+ * drawn anew: the add button, or a row's field (a title by its locale) or remove button.
+ *
+ * @typedef {Object} PatronFocusTarget
+ * @property {boolean} [add] - The add button.
+ * @property {string} [eventKey] - The row.
+ * @property {string} [field] - The row's `data-field`.
+ * @property {string} [locale] - The title's `data-locale`.
+ * @property {boolean} [remove] - The row's remove button.
+ * @property {boolean} [firstTitle] - The row's first enabled title input.
+ * @property {number|null} [selectionStart]
+ * @property {number|null} [selectionEnd]
+ */
+
+/**
+ * Describes the patron editor's control that has the focus, if one has.
+ *
+ * @param {HTMLElement} container - #diocesanPatronCelebrations.
+ * @returns {PatronFocusTarget|null}
+ */
+const patronFocusTarget = (container) => {
+    const active = document.activeElement;
+    if (!(active instanceof HTMLElement) || !container.contains(active)) {
+        return null;
+    }
+    if (active.id === 'addDiocesanPatron') {
+        return { add: true };
+    }
+    const eventKey = active.closest('tr[data-event-key]')?.dataset.eventKey;
+    if (eventKey === undefined) {
+        return null;
+    }
+    if (active.classList.contains('removePatronRow')) {
+        return { eventKey, remove: true };
+    }
+    if (!active.dataset.field) {
+        return null;
+    }
+    const target = { eventKey, field: active.dataset.field, locale: active.dataset.locale };
+    if (active instanceof HTMLInputElement && active.type === 'text') {
+        target.selectionStart = active.selectionStart;
+        target.selectionEnd = active.selectionEnd;
+    }
+    return target;
+};
+
+/**
+ * Focuses the patron editor's control a {@link PatronFocusTarget} describes, if it is there.
+ *
+ * @param {HTMLElement} container - #diocesanPatronCelebrations.
+ * @param {PatronFocusTarget} target
+ */
+const focusPatronControl = (container, target) => {
+    let el;
+    if (target.add) {
+        el = container.querySelector('#addDiocesanPatron');
+    } else {
+        // Compared, not put in a selector: an event key is data.
+        const tr = Array.from(container.querySelectorAll('tr[data-event-key]')).find(row => row.dataset.eventKey === target.eventKey);
+        if (target.remove) {
+            el = tr?.querySelector('.removePatronRow') ?? null;
+        } else if (target.firstTitle) {
+            el = Array.from(tr?.querySelectorAll('[data-field="title"]') ?? []).find(input => !input.disabled) ?? null;
+        } else {
+            el = Array.from(tr?.querySelectorAll('[data-field]') ?? [])
+                .find(control => control.dataset.field === target.field && control.dataset.locale === target.locale) ?? null;
+        }
+    }
+    if (!el || el.disabled) {
+        return;
+    }
+    el.focus();
+    if (el instanceof HTMLInputElement && el.type === 'text' && Number.isInteger(target.selectionStart)) {
+        try {
+            el.setSelectionRange(target.selectionStart, target.selectionEnd ?? target.selectionStart);
+        } catch {
+            // The caret stays where focus put it.
+        }
+    }
+};
+
+/**
  * Draws the patron editor from DiocesanPatronState into #diocesanPatronCelebrations, shown
  * whenever a diocese is chosen (even one without a calendar, so it can be given patrons) and
  * hidden and emptied otherwise. Values typed survive it: the input handler keeps them in the state.
+ *
+ * The focus survives it too: a control of the editor that had it has it again once drawn, unless
+ * `focus` names the control to move it to. The add button is drawn disabled while a load is
+ * pending, and disabled and hidden, as initPermissionUI() does with the page's other
+ * `data-requires-auth` buttons, while the user is not authenticated.
+ *
+ * @param {Object} [options]
+ * @param {PatronFocusTarget} [options.focus] - Where to move the focus, if not where it was.
  */
-const renderDiocesanPatronRows = () => {
+const renderDiocesanPatronRows = ({ focus } = {}) => {
     const container = document.getElementById('diocesanPatronCelebrations');
     if (!container) {
         return;
     }
+    const focusTarget = focus ?? patronFocusTarget(container);
     if (!diocesanCalendarChosen()) {
         container.innerHTML = '';
         container.hidden = true;
@@ -4624,7 +4768,108 @@ const renderDiocesanPatronRows = () => {
         messages:        Messages,
         localeName
     });
+    const addButton = container.querySelector('#addDiocesanPatron');
+    if (addButton) {
+        const authenticated = typeof Auth !== 'undefined' && Auth.isAuthenticated();
+        addButton.disabled = DiocesanLoadPending || !authenticated;
+        addButton.classList.toggle('d-none', !authenticated);
+    }
     container.hidden = false;
+    if (focusTarget) {
+        focusPatronControl(container, focusTarget);
+    }
+};
+
+/**
+ * Where the focus goes when the "Designate patron" pop-up, opened by the diocesan patron editor,
+ * has closed: the row it added, or nothing (the pop-up was cancelled).
+ * @type {PatronFocusTarget|null}
+ */
+let PendingPatronFocus = null;
+
+/**
+ * Points the "Designate patron" pop-up at the diocesan patron editor, as it opens from the
+ * editor's add button: its input offers the celebrations of the diocese's events catalog that
+ * are neither the diocese's own nor already a patron row, from a datalist of its own, and must
+ * be one of them. The national form never sees that list (restorePatronPrompt).
+ *
+ * @param {HTMLElement} modal - #makePatronActionPrompt.
+ */
+const openPatronPromptForDiocese = (modal) => {
+    const input = modal.querySelector('.existingLiturgicalEventName');
+    const list = document.getElementById('diocesanPatronCandidatesList');
+    if (!input || !list) {
+        return;
+    }
+    const excluded = new Set([...diocesanOwnEventKeys(), ...DiocesanPatronState.map(row => row.event_key)]);
+    list.innerHTML = patronCandidates(catalogsInLookupOrder()[0] ?? [], excluded)
+        .map(event => `<option value="${escapeHtml(event.event_key)}">${escapeHtml(event.name ?? '')}</option>`)
+        .join('');
+    // Kept from the national form's state only, should the pop-up open again before it has closed.
+    if (modal.dataset.patronTarget !== 'diocesan') {
+        modal.dataset.patronRequiredWas = String(input.required);
+    }
+    modal.dataset.patronTarget = 'diocesan';
+    PendingPatronFocus = null;
+    input.setAttribute('list', 'diocesanPatronCandidatesList');
+    input.required = true;
+    validateActionPromptInput(input);
+};
+
+/**
+ * Gives the "Designate patron" pop-up back to the national form, as the diocesan patron editor
+ * found it: its input on #existingLiturgicalEventsList, required as it was.
+ *
+ * @param {HTMLElement} modal - #makePatronActionPrompt.
+ */
+const restorePatronPrompt = (modal) => {
+    const input = modal.querySelector('.existingLiturgicalEventName');
+    if (input) {
+        input.setAttribute('list', 'existingLiturgicalEventsList');
+        input.required = modal.dataset.patronRequiredWas === 'true';
+    }
+    delete modal.dataset.patronTarget;
+    delete modal.dataset.patronRequiredWas;
+    const list = document.getElementById('diocesanPatronCandidatesList');
+    if (list) {
+        list.innerHTML = '';
+    }
+};
+
+/**
+ * Adds the celebration chosen in the "Designate patron" pop-up to the diocese's patron rows: at
+ * its grade in the events catalog (a solemnity's at most), from this year, without an end and
+ * with empty titles in every locale, even one whose names the diocese had for it before the row
+ * was removed. Then closes the pop-up, which focuses the new row once it has closed.
+ *
+ * @param {HTMLElement} modal - #makePatronActionPrompt.
+ */
+const addDiocesanPatronFromPrompt = (modal) => {
+    const input = modal.querySelector('.existingLiturgicalEventName');
+    const eventKey = input?.value ?? '';
+    const offered = Array.from(input?.list?.options ?? []).some(option => option.value === eventKey);
+    const before = DiocesanPatronState;
+    if (offered) {
+        DiocesanPatronState = addPatron(DiocesanPatronState, {
+            event_key: eventKey,
+            grade:     catalogEventGrade(eventKey) ?? 6,
+            year:      new Date().getUTCFullYear()
+        });
+    }
+    if (DiocesanPatronState !== before) {
+        const locales = new Set([
+            ...diocesanPatronLocales().locales,
+            ...(Array.isArray(CalendarData.metadata?.locales) ? CalendarData.metadata.locales : []),
+            ...(TranslationData.get(API.path)?.keys() ?? [])
+        ]);
+        DiocesanPatronState = updatePatron(DiocesanPatronState, eventKey, {
+            titles: Object.fromEntries(Array.from(locales, locale => [locale, '']))
+        });
+        PendingPatronFocus = { eventKey, firstTitle: true };
+        renderDiocesanPatronRows();
+        refreshMissingEventsRule();
+    }
+    bootstrap.Modal.getInstance(modal)?.hide();
 };
 
 /**
@@ -5324,7 +5569,8 @@ const diocesanCalendarDefinitionsCardLinksClicked = (ev) => {
  * When a liturgical_event name is changed (whether selected from a list or entered manually),
  * the 'was-validated' class is removed from the form in the modal.
  * Then, if the input is set to required, the selected liturgical_event is validated
- * by looking for an option with the same value in the #existingLiturgicalEventsList datalist element.
+ * by looking for an option with the same value in the input's datalist (#existingLiturgicalEventsList,
+ * or #diocesanPatronCandidatesList while the diocesan patron editor has the pop-up open).
  * If the liturgical_event name is not valid, an 'is-invalid' class is added to the input element.
  * If instead the input is not set to required, no validations will take place,
  * but simply a warning message will be displayed to ensure the user understands
@@ -5344,11 +5590,13 @@ const validateActionPromptInput = (input) => {
     if (!form) return;
     form.classList.remove('was-validated');
 
-    // #existingLiturgicalEventsList is a datalist element containing all existing liturgical_event names, and is not contained in the modal but in the main document
-    const option = document.querySelector(`#existingLiturgicalEventsList option[value="${input.value}"]`);
+    // The input's datalist, in the main document rather than the modal: #existingLiturgicalEventsList,
+    // every existing liturgical_event, or the diocesan patron candidates while the diocesan add
+    // has the pop-up open (#diocesanPatronCandidatesList). Compared, not put in a selector: the value is typed.
+    const inList = Array.from(input.list?.options ?? []).some(o => o.value === input.value);
     // if no option corresponding to the selected liturgical_event name is found, disable the submission buttons
-    const invalidState = !option && input.required;
-    const warningState = !option && !input.required;
+    const invalidState = !inList && input.required;
+    const warningState = !inList && !input.required;
     input.classList.toggle('is-invalid', invalidState);
     if (!input.required) {
         const warningEl = modal.querySelector('.text-warning');
@@ -5357,7 +5605,7 @@ const validateActionPromptInput = (input) => {
     }
     // Empty value should always be considered invalid, regardless of whether the input is required
     const isEmpty = input.value.trim() === '';
-    console.log(`input is required to have an existing value from the list: ${input.required}, selected value: ${input.value}, option found: ${!!option}, isEmpty: ${isEmpty}`);
+    console.log(`input is required to have an existing value from the list: ${input.required}, selected value: ${input.value}, option found: ${!!inList}, isEmpty: ${isEmpty}`);
     console.log(`invalidState: ${invalidState}, warningState: ${warningState}`);
     switch (modal.id) {
         case 'makePatronActionPrompt':
@@ -5372,7 +5620,7 @@ const validateActionPromptInput = (input) => {
             break;
         case 'newLiturgicalEventActionPrompt': {
             const actionPromptButton = modal.querySelector('.actionPromptButton');
-            if (option) {
+            if (inList) {
                 actionPromptButton.id = 'newLiturgicalEventFromExistingButton';
                 actionPromptButton.disabled = isEmpty;
             } else {
@@ -5483,10 +5731,14 @@ document.addEventListener('click', (ev) => {
      */
     const removePatronButton = ev.target.closest?.('#diocesanPatronCelebrations .removePatronRow');
     if (removePatronButton) {
-        const eventKey = removePatronButton.closest('tr[data-event-key]')?.dataset.eventKey;
+        const tr = removePatronButton.closest('tr[data-event-key]');
+        const eventKey = tr?.dataset.eventKey;
         if (eventKey !== undefined) {
+            // The focus moves to the next row's remove button, else the previous row's, else the add button.
+            const neighbour = (tr.nextElementSibling ?? tr.previousElementSibling)?.dataset?.eventKey;
             DiocesanPatronState = removePatron(DiocesanPatronState, eventKey);
-            renderDiocesanPatronRows();
+            renderDiocesanPatronRows({ focus: neighbour === undefined ? { add: true } : { eventKey: neighbour, remove: true } });
+            refreshMissingEventsRule();
         }
     }
     if (ev.target.closest('#diocesanCalendarDefinitionCardLinks a.page-link')) {
@@ -5534,8 +5786,26 @@ document.addEventListener('hide.bs.modal', () => {
     document.activeElement.blur();
 });
 
+// The diocesan patron editor's add button opens the national form's "Designate patron" pop-up
+// with a list of its own (issue #702).
+document.addEventListener('show.bs.modal', (ev) => {
+    if (ev.target.id !== 'makePatronActionPrompt') {
+        return;
+    }
+    if (ev.relatedTarget?.id === 'addDiocesanPatron') {
+        openPatronPromptForDiocese(ev.target);
+    } else if (ev.target.dataset.patronTarget) {
+        restorePatronPrompt(ev.target);
+    }
+});
+
 document.addEventListener('hidden.bs.modal', (ev) => {
     if (ev.target.classList.contains('actionPromptModal')) {
+        const patronTarget = ev.target.dataset.patronTarget;
+        if (patronTarget) {
+            restorePatronPrompt(ev.target);
+        }
+
         // Reset form to default state
         const form = ev.target.querySelector('form');
         if (form) {
@@ -5561,11 +5831,20 @@ document.addEventListener('hidden.bs.modal', (ev) => {
             btn.disabled = true;
         });
 
-        // Focus on newly created row's name input if present
-        console.log(`attempting to focus on input element with id: #onTheFly${FormControls.uniqid}Name`);
-        const litEventNameElements = document.querySelectorAll(`.litEventName`);
-        if (litEventNameElements.length > 0) {
-            litEventNameElements[litEventNameElements.length-1].focus();
+        if (patronTarget === 'diocesan') {
+            // The new patron row's first title, or back to the add button if none was added.
+            const container = document.getElementById('diocesanPatronCelebrations');
+            if (container) {
+                focusPatronControl(container, PendingPatronFocus ?? { add: true });
+            }
+            PendingPatronFocus = null;
+        } else {
+            // Focus on newly created row's name input if present
+            console.log(`attempting to focus on input element with id: #onTheFly${FormControls.uniqid}Name`);
+            const litEventNameElements = document.querySelectorAll(`.litEventName`);
+            if (litEventNameElements.length > 0) {
+                litEventNameElements[litEventNameElements.length-1].focus();
+            }
         }
     }
     if (ev.target.id === 'removeCalendarDataPrompt') {
@@ -5673,6 +5952,9 @@ document.addEventListener('auth:logout', () => {
     // Disable action buttons
     document.querySelectorAll('.litcalActionButton').forEach(btn => btn.disabled = true);
     document.querySelector('.serializeRegionalNationalData')?.setAttribute('disabled', 'disabled');
+
+    // The patron editor's add button, drawn after the page loaded
+    renderDiocesanPatronRows();
 });
 
 // Handle auth:login event to enable page-specific form controls
@@ -5706,6 +5988,9 @@ document.addEventListener('auth:login', () => {
 
     // Re-validate action prompt buttons based on current input values
     revalidateActionPromptButtons();
+
+    // The patron editor's add button, drawn after the page loaded
+    renderDiocesanPatronRows();
 });
 
 // Re-evaluate the "at least one event" rule whenever event rows come, go or are named.

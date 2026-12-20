@@ -19,7 +19,13 @@ vi.hoisted(() => {
     globalThis.MissalsUrl      = 'http://localhost:8000/missals';
     globalThis.RegionalDataUrl = 'http://localhost:8000/data';
     globalThis.LiturgicalEventCollection = [
-        { event_key: 'StMartinPope', grade: 3, name: 'Saint Martin I, Pope and Martyr' }
+        { event_key: 'StMartinPope', grade: 3, name: 'Saint Martin I, Pope and Martyr' },
+        // In no row of the fixture: offered as patrons.
+        { event_key: 'StAgnes', grade: 3, name: 'Saint Agnes, Virgin and Martyr' },
+        { event_key: 'StJoseph', grade: 7, name: 'Saint Joseph, Spouse of the Blessed Virgin Mary' },
+        // The diocese's own celebrations (its `createNew` rows): never offered.
+        { event_key: 'DedicationCathedralRome', grade: 6, name: 'Dedicazione della Cattedrale' },
+        { event_key: 'StsFabianSebastian', grade: 3, name: 'Santi Fabiano e Sebastiano' }
     ];
 });
 
@@ -77,6 +83,18 @@ const FIXTURE_HTML = `
     </form>
     <button type="button" id="saveDiocesanCalendar_btn" disabled>Save</button>
     <button type="button" id="removeExistingDiocesanDataBtn" disabled>Remove</button>
+
+    <div class="modal fade actionPromptModal" id="makePatronActionPrompt" tabindex="-1" role="dialog">
+        <div class="modal-body"><form class="row needs-validation" novalidate>
+            <input list="existingLiturgicalEventsList" class="form-control existingLiturgicalEventName" id="existingLiturgicalEventName_0">
+            <div class="form-text text-warning d-none">This liturgical event does not exist, so it will be created.</div>
+        </form></div>
+        <div class="modal-footer">
+            <button type="button" id="designatePatronButton" class="btn btn-primary actionPromptButton" disabled>Designate patron</button>
+        </div>
+    </div>
+    <datalist id="existingLiturgicalEventsList"><option value="StMartinPope">Saint Martin I, Pope and Martyr</option></datalist>
+    <datalist id="diocesanPatronCandidatesList"></datalist>
 `;
 
 const PETER_IT = 'Santi Pietro e Paolo, patroni di Roma';
@@ -189,7 +207,7 @@ function installGlobals() {
     globalThis.Auth = { isAuthenticated: () => true, refreshToken: vi.fn() };
     globalThis.bootstrap = {
         Carousel: class { static getInstance() { return { to() {} }; } },
-        Modal:    { getInstance: () => null, getOrCreateInstance: () => ({ show() {}, hide() {} }) }
+        Modal:    { getInstance: () => ({ show() {}, hide() {}, toggle() {} }), getOrCreateInstance: () => ({ show() {}, hide() {} }) }
     };
     globalThis.alert = vi.fn();
     // bootstrap-multiselect is what selects the diocese's locales in #diocesanCalendarLocales,
@@ -942,5 +960,219 @@ describe('extending.js — editing a diocese\'s patron rows (issue #702)', () =>
         await save();
         expect(writes).toHaveLength(writesBefore);
         expect(toastr.error).toHaveBeenLastCalledWith(Messages['Add at least one liturgical event before saving'], 'Error');
+    });
+});
+
+describe('extending.js — adding a diocese\'s patron rows through the pop-up (issue #702)', () => {
+    afterEach(() => {
+        served.rows = servedRows;
+        served.enUS = () => EN_US;
+        globalThis.Auth = { isAuthenticated: () => true, refreshToken: vi.fn() };
+    });
+
+    const THIS_YEAR = new Date().getUTCFullYear();
+    const chooseDiocese = async name => {
+        const input = document.getElementById('diocesanCalendarDioceseName');
+        input.value = name;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+    };
+    const loadRome = async () => {
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(DIOCESE_NAME);
+    };
+    const modal = () => document.getElementById('makePatronActionPrompt');
+    const promptInput = () => modal().querySelector('.existingLiturgicalEventName');
+    const modalEvent = (type, relatedTarget) => {
+        const ev = new Event(type, { bubbles: true });
+        Object.defineProperty(ev, 'relatedTarget', { value: relatedTarget });
+        modal().dispatchEvent(ev);
+    };
+    /** Opens the pop-up as Bootstrap does: the add button is the event's relatedTarget. */
+    const openFromAddButton = () => modalEvent('show.bs.modal', document.getElementById('addDiocesanPatron'));
+    const closePrompt = () => modalEvent('hidden.bs.modal', null);
+    const candidates = () => Array.from(document.querySelectorAll('#diocesanPatronCandidatesList option'), option => option.value);
+    const choose = value => {
+        promptInput().value = value;
+        promptInput().dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    const designate = () => document.getElementById('designatePatronButton').dispatchEvent(new Event('click', { bubbles: true }));
+    const addThroughPrompt = value => {
+        openFromAddButton();
+        choose(value);
+        designate();
+        closePrompt();
+    };
+    const patronRow = key => document.querySelector(`#diocesanPatronCelebrations tr[data-event-key="${key}"]`);
+    const field = (key, name, locale) => patronRow(key)?.querySelector(
+        locale === undefined ? `[data-field="${name}"]` : `[data-field="${name}"][data-locale="${locale}"]`
+    );
+    const savedPatrons = body => body.litcal.filter(row => row.metadata.action === 'makePatron');
+
+    it('adds a patron celebration from the pop-up, at its catalog grade, from this year', async () => {
+        await loadRome();
+        openFromAddButton();
+        expect(modal().dataset.patronTarget).toBe('diocesan');
+        expect(promptInput().getAttribute('list')).toBe('diocesanPatronCandidatesList');
+        expect(promptInput().required).toBe(true);
+        expect(candidates()).not.toContain('StMartinPope');
+        expect(candidates()).toContain('StAgnes');
+
+        // A celebration that is not offered cannot be chosen.
+        choose('StMartinPope');
+        expect(document.getElementById('designatePatronButton').disabled).toBe(true);
+        choose('StAgnes');
+        expect(document.getElementById('designatePatronButton').disabled).toBe(false);
+        designate();
+        closePrompt();
+
+        expect(field('StAgnes', 'grade').value).toBe('3');
+        expect(field('StAgnes', 'since_year').value).toBe(String(THIS_YEAR));
+        expect(field('StAgnes', 'until_year').value).toBe('');
+
+        // A grade above a solemnity's is brought down to it.
+        addThroughPrompt('StJoseph');
+        expect(field('StJoseph', 'grade').value).toBe('6');
+
+        const { method, body } = await save();
+        expect(method).toBe('PATCH');
+        const patrons = savedPatrons(body);
+        expect(patrons.at(-2)).toEqual({
+            liturgical_event: { event_key: 'StAgnes', grade: 3 },
+            metadata:         { action: 'makePatron', since_year: THIS_YEAR, form_rownum: 3 }
+        });
+        expect(patrons.at(-1).metadata.form_rownum).toBe(patrons.length - 1);
+    });
+
+    it('does not offer the diocese\'s own celebrations', async () => {
+        await loadRome();
+        openFromAddButton();
+        const ownKeys = servedRows().filter(row => row.metadata.action !== 'makePatron').map(row => row.liturgical_event.event_key);
+        for (const key of ownKeys) {
+            expect(candidates()).not.toContain(key);
+        }
+        expect(candidates()).toContain('StAgnes');
+        closePrompt();
+    });
+
+    it('offers a removed celebration again, with empty titles', async () => {
+        served.enUS = () => ({ ...EN_US, StMartinPope: 'Saint Martin, patron of Rome' });
+        await loadRome();
+        expect(field('StMartinPope', 'title', 'en_US').value).toBe('Saint Martin, patron of Rome');
+        patronRow('StMartinPope').querySelector('.removePatronRow').dispatchEvent(new Event('click', { bubbles: true }));
+
+        openFromAddButton();
+        expect(candidates()).toContain('StMartinPope');
+        choose('StMartinPope');
+        designate();
+        closePrompt();
+        expect(field('StMartinPope', 'title', 'it_IT').value).toBe('');
+        expect(field('StMartinPope', 'title', 'en_US').value).toBe('');
+
+        const { body } = await save();
+        for (const names of Object.values(body.i18n)) {
+            expect(names).not.toHaveProperty('StMartinPope');
+        }
+    });
+
+    it('creates a calendar of patron rows alone', async () => {
+        const metadataBefore = structuredClone(LitCalMetadata);
+        onTestFinished(() => {
+            globalThis.LitCalMetadata = metadataBefore;
+        });
+        LitCalMetadata.diocesan_calendars = LitCalMetadata.diocesan_calendars.filter(el => el.calendar_id !== OTHER_ID);
+        LitCalMetadata.diocesan_calendars_keys = LitCalMetadata.diocesan_calendars_keys.filter(el => el !== OTHER_ID);
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(OTHER_NAME);
+
+        addThroughPrompt('StAgnes');
+        const { method, body } = await save();
+        expect(method).toBe('PUT');
+        expect(body.litcal).toEqual([{
+            liturgical_event: { event_key: 'StAgnes', grade: 3 },
+            metadata:         { action: 'makePatron', since_year: THIS_YEAR, form_rownum: 0 }
+        }]);
+        expect(Object.keys(body.i18n).sort()).toEqual([...body.metadata.locales].sort());
+        for (const names of Object.values(body.i18n)) {
+            expect(names).toEqual({});
+        }
+    });
+
+    it('leaves the national pop-up\'s list as it was', async () => {
+        await loadRome();
+        openFromAddButton();
+        closePrompt();
+
+        expect(modal().dataset.patronTarget).toBeUndefined();
+        expect(promptInput().getAttribute('list')).toBe('existingLiturgicalEventsList');
+        expect(promptInput().required).toBe(false);
+        const warning = modal().querySelector('.text-warning');
+        // A value of the national list is found there: no warning, and the button is enabled.
+        choose('StMartinPope');
+        expect(document.getElementById('designatePatronButton').disabled).toBe(false);
+        expect(warning.classList.contains('d-none')).toBe(true);
+        // One only the diocesan list had is looked up in the national list, and not found there.
+        choose('StAgnes');
+        expect(warning.classList.contains('d-block')).toBe(true);
+        closePrompt();
+    });
+
+    it('focuses the next row\'s remove button after a remove, else the previous one\'s, else the add button', async () => {
+        await loadRome();
+        const removeOf = key => patronRow(key).querySelector('.removePatronRow');
+        const clickRemove = key => {
+            removeOf(key).focus();
+            removeOf(key).dispatchEvent(new Event('click', { bubbles: true }));
+        };
+        clickRemove('StsPeterPaulAp');
+        expect(document.activeElement).toBe(removeOf('DedicationLateran'));
+        clickRemove('DedicationLateran');
+        expect(document.activeElement).toBe(removeOf('StMartinPope'));
+        clickRemove('StMartinPope');
+        expect(document.activeElement).toBe(document.getElementById('addDiocesanPatron'));
+    });
+
+    it('focuses the new row\'s first title input after an add', async () => {
+        await loadRome();
+        addThroughPrompt('StAgnes');
+        expect(document.activeElement).toBe(field('StAgnes', 'title', 'it_IT'));
+    });
+
+    it('keeps the focus and the caret in the field being edited when the editor is drawn again', async () => {
+        await loadRome();
+        const title = field('StsPeterPaulAp', 'title', 'it_IT');
+        title.focus();
+        title.setSelectionRange(5, 5);
+        const select = document.getElementById('diocesanCalendarLocales');
+        select.querySelector('option[value="de_DE"]').selected = true;
+        select.dispatchEvent(new CustomEvent('change', { bubbles: true, cancelable: true }));
+        await settle();
+
+        const redrawn = field('StsPeterPaulAp', 'title', 'it_IT');
+        expect(redrawn).not.toBe(title);
+        expect(document.activeElement).toBe(redrawn);
+        expect(redrawn.selectionStart).toBe(5);
+        select.querySelector('option[value="de_DE"]').selected = false;
+        select.dispatchEvent(new CustomEvent('change', { bubbles: true, cancelable: true }));
+        await settle();
+    });
+
+    it('disables the add button while a load is pending, and while the user is not authenticated', async () => {
+        await chooseDiocese('Nowhere');
+        served.holdNextCalendarGet = true;
+        await chooseDiocese(DIOCESE_NAME);
+        expect(document.getElementById('addDiocesanPatron').disabled).toBe(true);
+        served.release();
+        await settle();
+        expect(document.getElementById('addDiocesanPatron').disabled).toBe(false);
+
+        globalThis.Auth = { isAuthenticated: () => false, refreshToken: vi.fn() };
+        document.dispatchEvent(new Event('auth:logout'));
+        expect(document.getElementById('addDiocesanPatron').disabled).toBe(true);
+        expect(document.getElementById('addDiocesanPatron').classList.contains('d-none')).toBe(true);
+        globalThis.Auth = { isAuthenticated: () => true, refreshToken: vi.fn() };
+        document.dispatchEvent(new Event('auth:login'));
+        expect(document.getElementById('addDiocesanPatron').disabled).toBe(false);
+        expect(document.getElementById('addDiocesanPatron').classList.contains('d-none')).toBe(false);
     });
 });

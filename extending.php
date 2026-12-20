@@ -947,6 +947,9 @@ foreach ($LiturgicalEventCollection as $liturgical_event) {
 ?>
 </datalist>
 
+<!-- Filled by extending.js when the diocesan patron editor opens the "Designate patron" pop-up -->
+<datalist id="diocesanPatronCandidatesList"></datalist>
+
 <datalist id="languageEditionRomanMissalList"></datalist>
 
 <div id="overlay">
