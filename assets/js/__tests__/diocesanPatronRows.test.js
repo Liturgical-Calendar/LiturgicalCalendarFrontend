@@ -1,10 +1,13 @@
 /**
- * The patron rows of a diocesan calendar (issue #702): which rows they are, which own titles
- * they carry, how those titles reach a save's `i18n`, and how the read-only list shows them.
+ * The patron rows of a diocesan calendar (issue #702): which rows they are, how the editor's state
+ * of them changes, how their titles reach a save's `i18n`, and how the editor shows them.
  */
 
 import { describe, it, expect } from 'vitest';
-import { isPatronRow, ownTitlesOf, addPatronTitles, patronCelebrationsHtml } from '../diocesanPatronRows.js';
+import {
+    isPatronRow, addPatronTitles, patronEditorHtml, patronStateFromLoad, titleOf, addPatron, clampGrade,
+    updatePatron, removePatron, patronRowErrors, patronPayloadRows, patronCandidates, patronErrorId
+} from '../diocesanPatronRows.js';
 
 const patron = (event_key, grade, extra = {}, metadata = {}) => ({
     liturgical_event: { event_key, grade, ...extra },
@@ -12,8 +15,6 @@ const patron = (event_key, grade, extra = {}, metadata = {}) => ({
 });
 
 const MARTIN = patron('StMartinPope', 3, {}, { until_year: 2023 });
-const PETER  = patron('StsPeterPaulAp', 6, { name: 'Santi Pietro e Paolo, patroni di Roma' });
-const LATERAN = patron('DedicationLateran', 5, { name: '' });
 
 describe('isPatronRow', () => {
     it('is true only for a makePatron row', () => {
@@ -24,79 +25,221 @@ describe('isPatronRow', () => {
     });
 });
 
-describe('ownTitlesOf', () => {
-    it('keeps only the rows with a title of their own', () => {
-        expect(ownTitlesOf([MARTIN, PETER, LATERAN])).toEqual({ StsPeterPaulAp: 'Santi Pietro e Paolo, patroni di Roma' });
-    });
-});
-
 describe('addPatronTitles', () => {
-    const titles = {
-        it_IT: { StsPeterPaulAp: 'Santi Pietro e Paolo, patroni di Roma' },
-        en_US: { StsPeterPaulAp: 'Saints Peter and Paul, patrons of Rome', StMartinPope: '' }
-    };
+    const state = [
+        { event_key: 'StsPeterPaulAp', grade: 6, since_year: 1973, until_year: null, titles: { it_IT: 'Santi Pietro e Paolo, patroni di Roma' } },
+        { event_key: 'StMartinPope', grade: 3, since_year: 1973, until_year: 2023, titles: { en_US: '' } },
+        { event_key: 'DedicationLateran', grade: 5, since_year: 1973, until_year: null, titles: {} }
+    ];
+    const cached = { en_US: { StMartinPope: 'Pope Martin', DedicationLateran: 'Lateran' } };
 
-    it('adds every known title in every locale, and nothing for a row without one', () => {
-        const i18n = { it_IT: { Other: 'Altro' }, en_US: { Other: 'Other' } };
-        addPatronTitles(i18n, [MARTIN, PETER, LATERAN], ['it_IT', 'en_US'], locale => titles[locale]);
+    it('writes a typed title, a cached title, and not an explicit empty one over a cached title', () => {
+        const i18n = { it_IT: { Other: 'Altro' }, en_US: {} };
+        addPatronTitles(i18n, state, ['it_IT', 'en_US'], locale => cached[locale]);
         expect(i18n).toEqual({
             it_IT: { Other: 'Altro', StsPeterPaulAp: 'Santi Pietro e Paolo, patroni di Roma' },
-            en_US: { Other: 'Other', StsPeterPaulAp: 'Saints Peter and Paul, patrons of Rome' }
+            en_US: { DedicationLateran: 'Lateran' }
         });
     });
 
-    it('never writes the text "undefined", and survives a locale with no titles loaded', () => {
-        const i18n = { it_IT: {} };
-        addPatronTitles(i18n, [MARTIN, LATERAN], ['it_IT', 'fr_FR'], () => undefined);
-        expect(i18n).toEqual({ it_IT: {}, fr_FR: {} });
-        expect(JSON.stringify(i18n)).not.toContain('undefined');
-    });
-
-    it('gives every announced locale a map, even without titles: the API refuses a missing locale', () => {
-        // A calendar of patron rows alone has no other rows to create the maps.
+    it('never writes the text "undefined", and gives every locale a map', () => {
         const i18n = {};
-        addPatronTitles(i18n, [MARTIN], ['it_IT', 'en_US'], locale => titles[locale]);
-        expect(i18n).toEqual({ it_IT: {}, en_US: {} });
+        addPatronTitles(i18n, state, ['fr_FR', 'it_IT'], () => undefined);
+        expect(i18n).toEqual({ fr_FR: {}, it_IT: { StsPeterPaulAp: 'Santi Pietro e Paolo, patroni di Roma' } });
+        expect(JSON.stringify(i18n)).not.toContain('undefined');
     });
 });
 
-describe('patronCelebrationsHtml', () => {
+describe('patronStateFromLoad', () => {
+    it('keeps the key, grade, years, url, and the current locale\'s own title', () => {
+        const rows = [
+            { liturgical_event: { event_key: 'StsPeterPaulAp', grade: 6, name: 'Santi Pietro e Paolo, patroni' },
+              metadata: { action: 'makePatron', since_year: 1970, form_rownum: 0, url: 'https://example.org/%s' } },
+            { liturgical_event: { event_key: 'StPiusV', grade: 3 },
+              metadata: { action: 'makePatron', since_year: 1980, until_year: 2030, form_rownum: 1 } },
+        ];
+        expect(patronStateFromLoad(rows, 'it_IT')).toEqual([
+            { event_key: 'StsPeterPaulAp', grade: 6, since_year: 1970, until_year: null, url: 'https://example.org/%s',
+              titles: { it_IT: 'Santi Pietro e Paolo, patroni' } },
+            { event_key: 'StPiusV', grade: 3, since_year: 1980, until_year: 2030, titles: {} },
+        ]);
+    });
+});
+
+describe('titleOf', () => {
+    const row = { event_key: 'StPiusV', titles: { en_US: '' } };
+    it('an explicit empty title wins over the cache', () => {
+        expect(titleOf(row, 'en_US', { StPiusV: 'Saint Pius V, patron' })).toBe('');
+    });
+    it('falls back to the cache, else empty', () => {
+        expect(titleOf(row, 'de_DE', { StPiusV: 'Hl. Pius V.' })).toBe('Hl. Pius V.');
+        expect(titleOf(row, 'de_DE', undefined)).toBe('');
+    });
+});
+
+describe('addPatron / updatePatron / removePatron', () => {
+    it('adds once per key, clamps the grade into 2..6, and starts with no titles', () => {
+        let s = addPatron([], { event_key: 'Willibrord', grade: 7, year: 2026 });
+        s = addPatron(s, { event_key: 'Willibrord', grade: 3, year: 2026 });
+        expect(s).toEqual([{ event_key: 'Willibrord', grade: 6, since_year: 2026, until_year: null, titles: {} }]);
+        expect(addPatron([], { event_key: 'X', grade: 0, year: 2026 })[0].grade).toBe(2);
+        expect(clampGrade(4)).toBe(4);
+    });
+    it('merges titles on update and removes by key, without mutating', () => {
+        const s0 = addPatron([], { event_key: 'Willibrord', grade: 6, year: 2026 });
+        let s = updatePatron(s0, 'Willibrord', { titles: { nl_NL: 'Willibrord, patroon' } });
+        s = updatePatron(s, 'Willibrord', { titles: { en_US: '' }, until_year: 2040 });
+        expect(s0[0].titles).toEqual({});
+        expect(s[0].titles).toEqual({ nl_NL: 'Willibrord, patroon', en_US: '' });
+        expect(s[0].until_year).toBe(2040);
+        expect(removePatron(s, 'Willibrord')).toEqual([]);
+    });
+});
+
+describe('patronRowErrors', () => {
+    const row = y => ({ event_key: 'K', grade: 3, titles: {}, ...y });
+    it.each([
+        [{ since_year: null, until_year: null }, { since_year: 'Patron since year invalid' }],
+        [{ since_year: 1969, until_year: null }, { since_year: 'Patron since year invalid' }],
+        [{ since_year: 1970.5, until_year: null }, { since_year: 'Patron since year invalid' }],
+        [{ since_year: 2000, until_year: 2000 }, { until_year: 'Patron until year invalid' }],
+        [{ since_year: 2000, until_year: 10000 }, { until_year: 'Patron until year invalid' }],
+        [{ since_year: 1970, until_year: 9999 }, {}],
+        [{ since_year: 1970, until_year: null }, {}],
+    ])('%o gives %o', (years, errors) => expect(patronRowErrors(row(years))).toEqual(errors));
+});
+
+describe('patronPayloadRows', () => {
+    it('writes the saved shape, numbered by position, with until_year and url only when present', () => {
+        const s = [
+            { event_key: 'A', grade: 5, since_year: 1970, until_year: null, url: 'https://e.org', titles: { it_IT: 'x' } },
+            { event_key: 'B', grade: 3, since_year: 1990, until_year: 2001, titles: {} },
+        ];
+        expect(patronPayloadRows(s)).toEqual([
+            { liturgical_event: { event_key: 'A', grade: 5 }, metadata: { action: 'makePatron', since_year: 1970, form_rownum: 0, url: 'https://e.org' } },
+            { liturgical_event: { event_key: 'B', grade: 3 }, metadata: { action: 'makePatron', since_year: 1990, form_rownum: 1, until_year: 2001 } },
+        ]);
+    });
+});
+
+describe('patronCandidates', () => {
+    it('drops the excluded keys and keeps the catalog order', () => {
+        const catalog = [{ event_key: 'A', name: 'a' }, { event_key: 'B', name: 'b' }, { event_key: 'C', name: 'c' }];
+        expect(patronCandidates(catalog, new Set(['B']))).toEqual([catalog[0], catalog[2]]);
+    });
+});
+
+describe('patronEditorHtml', () => {
     const messages = {
-        'Patronal celebrations':      'Patronal celebrations',
-        'Patronal celebrations help': 'Kept as they are.',
-        Name:                         'Name',
-        Grade:                        'Grade',
-        Since:                        'Since',
-        Until:                        'Until',
-        GradeNames:                   { 3: 'Memorial', 5: 'FEAST OF THE LORD', 6: 'SOLEMNITY' }
+        'Patronal celebrations':               'Patronal celebrations',
+        'Patronal celebrations help':          'Kept as they are.',
+        'Add patronal celebration':            'Add patronal celebration',
+        'Remove patronal celebration':         'Remove',
+        'Calendar not loaded in this language': 'Not loaded',
+        'Title in %1$s':                       'Title in %1$s',
+        'Patron since year invalid':           'Since year is invalid',
+        'Patron until year invalid':           'Until year is invalid',
+        Celebration:                           'Celebration',
+        Grade:                                 'Grade',
+        Since:                                 'Since',
+        Until:                                 'Until',
+        GradeNames:                            { 1: 'Commemoration', 2: 'Optional', 3: 'Memorial', 4: 'Feast', 5: 'Feast of the Lord', 6: 'Solemnity' }
     };
-    const render = rows => {
+    const row = (event_key, extra = {}) => ({
+        event_key, grade: 3, since_year: 1973, until_year: null, titles: {}, ...extra
+    });
+    const render = (state, extra = {}) => {
         const div = document.createElement('div');
-        div.innerHTML = patronCelebrationsHtml(rows, {
-            titles:      ownTitlesOf(rows),
-            catalogName: key => ({ StMartinPope: 'San Martino I, papa e martire' })[key],
-            messages
+        div.innerHTML = patronEditorHtml(state, {
+            locales:         ['it_IT', 'en_US'],
+            currentLocale:   'it_IT',
+            unloadedLocales: new Set(),
+            cachedFor:       locale => (locale === 'en_US' ? { A: 'English A' } : undefined),
+            catalogName:     key => ({ A: 'Catalog A' })[key],
+            messages,
+            localeName:      locale => ({ it_IT: 'Italian', en_US: 'English' })[locale] ?? locale,
+            ...extra
         });
         return div;
     };
 
-    it('is empty without patron rows', () => {
-        expect(patronCelebrationsHtml([], { titles: {}, catalogName: () => undefined, messages })).toBe('');
+    it('has one title input per selected locale, current first, filled by titleOf', () => {
+        const div = render([row('A', { titles: { it_IT: 'Titolo A' } })]);
+        const inputs = [...div.querySelectorAll('tbody tr input[data-field="title"]')];
+        expect(inputs.map(i => i.dataset.locale)).toEqual(['it_IT', 'en_US']);
+        expect(inputs.map(i => i.value)).toEqual(['Titolo A', 'English A']);
+        expect([...div.querySelectorAll('thead th')].map(th => th.textContent)).toContain('Title in English');
+        expect(div.querySelector('thead th').textContent).toBe('Celebration');
     });
 
-    it('shows the own title, else the catalog name, else the event key, with grade and years', () => {
-        const cells = [...render([MARTIN, PETER, LATERAN]).querySelectorAll('tbody tr')]
-            .map(tr => [...tr.cells].map(td => td.textContent));
-        expect(cells).toEqual([
-            ['San Martino I, papa e martire', 'Memorial', '1973', '2023'],
-            ['Santi Pietro e Paolo, patroni di Roma', 'SOLEMNITY', '1973', ''],
-            ['DedicationLateran', 'FEAST OF THE LORD', '1973', '']
-        ]);
+    it('names the celebration by the catalog, else by its key, never by its own title', () => {
+        const div = render([row('A', { titles: { it_IT: 'Titolo A' } }), row('B', { titles: { it_IT: 'Titolo B' } })]);
+        expect([...div.querySelectorAll('tbody tr')].map(tr => tr.cells[0].textContent)).toEqual(['Catalog A', 'B']);
     });
 
-    it('escapes what it shows', () => {
-        const div = render([patron('X', 3, { name: '<img src=x onerror=alert(1)>' })]);
-        expect(div.querySelector('img')).toBeNull();
-        expect(div.querySelector('tbody td').textContent).toBe('<img src=x onerror=alert(1)>');
+    it('disables, empties and labels the title input of an unloaded locale', () => {
+        const div = render([row('A', { titles: { en_US: 'typed' } })], { unloadedLocales: new Set(['en_US']) });
+        const input = div.querySelector('input[data-locale="en_US"]');
+        expect(input.disabled).toBe(true);
+        expect(input.value).toBe('');
+        expect(input.title).toBe('Not loaded');
+    });
+
+    it('selects the row\'s grade, and keeps one outside 2..6 as an extra option', () => {
+        const normal = render([row('A', { grade: 5 })]).querySelector('select[data-field="grade"]');
+        expect(normal.options).toHaveLength(5);
+        expect(normal.value).toBe('5');
+        const odd = render([row('A', { grade: 1 })]).querySelector('select[data-field="grade"]');
+        expect(odd.options).toHaveLength(6);
+        expect(odd.value).toBe('1');
+    });
+
+    it('marks year errors with feedback and sets the year input attributes', () => {
+        const div = render([row('A', { since_year: 1969 })]);
+        const since = div.querySelector('[data-field="since_year"]');
+        expect(since.classList.contains('is-invalid')).toBe(true);
+        expect(since.nextElementSibling.textContent).toBe('Since year is invalid');
+        expect(since.required).toBe(true);
+        expect(div.querySelector('[data-field="until_year"]').required).toBe(false);
+        expect(div.querySelector('[data-field="until_year"]').classList.contains('is-invalid')).toBe(false);
+    });
+
+    it('tells assistive technology which year field is invalid, and by which error', () => {
+        const div = render([row('A', {}), row('B', { since_year: 2000, until_year: 1990 })]);
+        const until = div.querySelector('tr[data-event-key="B"] [data-field="until_year"]');
+        expect(until.getAttribute('aria-invalid')).toBe('true');
+        expect(until.getAttribute('aria-describedby')).toBe(patronErrorId(1, 'until_year'));
+        expect(div.querySelector(`#${patronErrorId(1, 'until_year')}`).textContent).toBe('Until year is invalid');
+        const valid = div.querySelector('tr[data-event-key="A"] [data-field="since_year"]');
+        expect(valid.hasAttribute('aria-invalid')).toBe(false);
+        expect(valid.hasAttribute('aria-describedby')).toBe(false);
+    });
+
+    it('takes the row errors it is given, beside the ones a row has', () => {
+        const div = render([row('A', {})], { rowErrors: () => ({ until_year: 'Patron until year invalid' }) });
+        expect(div.querySelector('[data-field="until_year"]').classList.contains('is-invalid')).toBe(true);
+    });
+
+    it('shows the add button and no table without rows', () => {
+        const div = render([]);
+        expect(div.querySelector('table')).toBeNull();
+        expect(div.querySelector('h5').textContent).toBe('Patronal celebrations');
+        const add = div.querySelector('#addDiocesanPatron');
+        expect(add.textContent).toBe('Add patronal celebration');
+        expect(add.dataset.requiresAuth).toBe('true');
+    });
+
+    it('has a remove button and the event key on each row', () => {
+        const div = render([row('A')]);
+        expect(div.querySelector('tbody tr').dataset.eventKey).toBe('A');
+        expect(div.querySelector('button.removePatronRow').getAttribute('aria-label')).toBe('Remove');
+    });
+
+    it('escapes event keys, names and titles', () => {
+        const div = render([row('X"<i>', { titles: { it_IT: '<b>"x"</b>' } })]);
+        expect(div.querySelector('b')).toBeNull();
+        expect(div.querySelector('input[data-locale="it_IT"]').value).toBe('<b>"x"</b>');
+        expect(div.querySelector('tbody tr').dataset.eventKey).toBe('X"<i>');
+        expect(div.querySelector('tbody td').querySelector('i')).toBeNull();
     });
 });

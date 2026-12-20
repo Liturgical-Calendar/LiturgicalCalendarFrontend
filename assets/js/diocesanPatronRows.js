@@ -7,8 +7,9 @@
  * where the diocese's translation file has its key.
  *
  * The dated forms of the diocesan editor cannot show such a row, so the editor lists these rows
- * apart, read-only, and saves them back exactly as it loaded them: the same rows, and in every
- * locale the same own titles, never a title made up from an empty name field.
+ * apart and edits them as a state of {@link PatronRow}s: the functions here are pure, return new
+ * arrays and rows, and build the saved rows and titles from the state, never a title made up
+ * from an empty name field.
  *
  * @module diocesanPatronRows
  */
@@ -24,42 +25,148 @@ import { escapeHtml } from './escapeHtml.js';
 export const isPatronRow = entry => entry?.metadata?.action === 'makePatron';
 
 /**
- * The own titles of the patron rows that carry one, by event key.
- *
- * @param {Array<{ liturgical_event: { event_key: string, name?: string } }>} patronRows
- * @returns {Object<string, string>}
+ * @typedef {Object} PatronRow
+ * @property {string} event_key
+ * @property {number} grade
+ * @property {number|null} since_year
+ * @property {number|null} until_year
+ * @property {string} [url]
+ * @property {Object<string, string>} titles - Only the locales whose title is known from the load or typed;
+ *     a locale absent from it falls back to the cache.
  */
-export const ownTitlesOf = patronRows => Object.fromEntries(
-    patronRows
-        .filter(({ liturgical_event }) => typeof liturgical_event.name === 'string' && liturgical_event.name !== '')
-        .map(({ liturgical_event }) => [liturgical_event.event_key, liturgical_event.name])
-);
 
 /**
- * Adds the patron rows' own titles to a save's `i18n`, locale by locale.
+ * The editor state of a diocese's patron rows, from the rows of a load.
+ *
+ * @param {Array<Object>} patronRows - The `makePatron` rows of `litcal`.
+ * @param {string} currentLocale - The locale the rows were loaded in.
+ * @returns {PatronRow[]}
+ */
+export const patronStateFromLoad = (patronRows, currentLocale) => patronRows.map(({ liturgical_event, metadata }) => {
+    const row = {
+        event_key:  liturgical_event.event_key,
+        grade:      liturgical_event.grade,
+        since_year: metadata.since_year ?? null,
+        until_year: metadata.until_year ?? null,
+        titles:     typeof liturgical_event.name === 'string' && liturgical_event.name !== ''
+            ? { [currentLocale]: liturgical_event.name }
+            : {}
+    };
+    if (metadata.url !== undefined) {
+        row.url = metadata.url;
+    }
+    return row;
+});
+
+/**
+ * A row's title in a locale: the typed or loaded one if the key is present (even empty), else the cache's.
+ *
+ * @param {PatronRow} row
+ * @param {string} locale
+ * @param {Object<string, string>|undefined} cached - The known titles of the locale, by event key.
+ * @returns {string}
+ */
+export const titleOf = (row, locale, cached) => Object.hasOwn(row.titles, locale)
+    ? row.titles[locale]
+    : (cached?.[row.event_key] ?? '');
+
+/**
+ * @param {number} grade
+ * @returns {number} The grade within 2..6.
+ */
+export const clampGrade = grade => Math.min(6, Math.max(2, grade));
+
+/**
+ * @param {PatronRow[]} state
+ * @param {{ event_key: string, grade: number, year: number }} added
+ * @returns {PatronRow[]} A new state; `state` itself if the key is already in it.
+ */
+export const addPatron = (state, { event_key, grade, year }) => state.some(row => row.event_key === event_key)
+    ? state
+    : [...state, { event_key, grade: clampGrade(grade), since_year: year, until_year: null, titles: {} }];
+
+/**
+ * @param {PatronRow[]} state
+ * @param {string} eventKey
+ * @param {Partial<PatronRow>} changes - `titles` merges into the row's titles.
+ * @returns {PatronRow[]}
+ */
+export const updatePatron = (state, eventKey, changes) => state.map(row => row.event_key === eventKey
+    ? { ...row, ...changes, titles: { ...row.titles, ...(changes.titles ?? {}) } }
+    : row);
+
+/**
+ * @param {PatronRow[]} state
+ * @param {string} eventKey
+ * @returns {PatronRow[]}
+ */
+export const removePatron = (state, eventKey) => state.filter(row => row.event_key !== eventKey);
+
+/**
+ * @param {PatronRow} row
+ * @returns {{ since_year?: string, until_year?: string }} Message keys of what is invalid.
+ */
+export const patronRowErrors = row => {
+    const errors = {};
+    const validYear = y => Number.isInteger(y) && y >= 1970 && y <= 9999;
+    if (!validYear(row.since_year)) {
+        errors.since_year = 'Patron since year invalid';
+    }
+    if (row.until_year !== null && row.until_year !== undefined
+        && (!validYear(row.until_year) || (validYear(row.since_year) && row.until_year <= row.since_year))) {
+        errors.until_year = 'Patron until year invalid';
+    }
+    return errors;
+};
+
+/**
+ * The saved `litcal` rows of the state.
+ *
+ * @param {PatronRow[]} state
+ * @returns {Array<Object>}
+ */
+export const patronPayloadRows = state => state.map((row, index) => {
+    const metadata = { action: 'makePatron', since_year: row.since_year, form_rownum: index };
+    if (row.until_year !== null && row.until_year !== undefined) {
+        metadata.until_year = row.until_year;
+    }
+    if (row.url !== undefined) {
+        metadata.url = row.url;
+    }
+    return { liturgical_event: { event_key: row.event_key, grade: row.grade }, metadata };
+});
+
+/**
+ * The catalog's celebrations that may still be made patron.
+ *
+ * @param {Array<{ event_key: string, name: string }>} catalog
+ * @param {Set<string>} excludedKeys
+ * @returns {Array<{ event_key: string, name: string }>}
+ */
+export const patronCandidates = (catalog, excludedKeys) => catalog.filter(({ event_key }) => !excludedKeys.has(event_key));
+
+/**
+ * Adds the patron rows' titles to a save's `i18n`, locale by locale.
  *
  * The API replaces each locale's translation file with the save's `i18n`, so a title left out
  * here would be deleted. A row without a title in a locale gets no key there, which the API
- * accepts for a patron row: the celebration then keeps the name it has. Every locale in `locales`
- * gets a map, empty if it must be.
+ * accepts for a patron row. Every locale in `locales` gets a map, empty if it must be.
  *
  * @param {Object<string, Object<string, string>>} i18n - The save's `i18n`, changed in place.
- * @param {Array<{ liturgical_event: { event_key: string } }>} patronRows
+ * @param {PatronRow[]} state
  * @param {string[]} locales - The locales the calendar announces.
- * @param {(locale: string) => (Object<string, string>|undefined)} titlesFor - The known titles of a locale.
+ * @param {(locale: string) => (Object<string, string>|undefined)} cachedFor - The cached titles of a locale.
  * @returns {Object<string, Object<string, string>>} The same `i18n`.
  */
-export const addPatronTitles = (i18n, patronRows, locales, titlesFor) => {
+export const addPatronTitles = (i18n, state, locales, cachedFor) => {
     for (const locale of locales) {
-        // Every announced locale gets its map, even an empty one: the API refuses an `i18n` whose
-        // locales differ from `metadata.locales`, and a calendar of patron rows alone has no other
-        // rows to create the map.
+        // The API refuses an `i18n` whose locales differ from `metadata.locales`.
         i18n[locale] ??= {};
-        const titles = titlesFor(locale) ?? {};
-        for (const { liturgical_event: { event_key } } of patronRows) {
-            const title = titles[event_key];
+        const cached = cachedFor(locale);
+        for (const row of state) {
+            const title = titleOf(row, locale, cached);
             if (typeof title === 'string' && title !== '') {
-                i18n[locale][event_key] = title;
+                i18n[locale][row.event_key] = title;
             }
         }
     }
@@ -67,40 +174,92 @@ export const addPatronTitles = (i18n, patronRows, locales, titlesFor) => {
 };
 
 /**
- * The read-only list of a diocese's patron rows.
+ * The id of the error under a year field of the patron editor, by the row's position.
  *
- * Each row shows the diocese's own title for the celebration if it has one, otherwise the name
- * the celebration has in the catalog, otherwise its event key.
- *
- * @param {Array<{ liturgical_event: { event_key: string, grade: number }, metadata: { since_year: number, until_year?: number } }>} patronRows
- * @param {Object} options
- * @param {Object<string, string>} options.titles - The own titles, by event key.
- * @param {(eventKey: string) => (string|undefined)} options.catalogName - The catalog's name of a celebration.
- * @param {Object} options.messages - The page's Messages.
- * @returns {string} The list's HTML, or an empty string without patron rows.
+ * @param {number} index - The row's position in the editor
+ * @param {'since_year'|'until_year'} field
+ * @returns {string}
  */
-export const patronCelebrationsHtml = (patronRows, { titles, catalogName, messages }) => {
-    if (patronRows.length === 0) {
-        return '';
-    }
-    const rows = patronRows.map(({ liturgical_event: { event_key, grade }, metadata }) => {
-        const name = titles[event_key] ?? catalogName(event_key) ?? event_key;
-        const gradeName = messages.GradeNames?.[grade] ?? String(grade);
-        const until = metadata.until_year ?? '';
-        return `<tr data-event-key="${escapeHtml(event_key)}">`
-            + `<td>${escapeHtml(name)}</td>`
-            + `<td>${escapeHtml(gradeName)}</td>`
-            + `<td>${escapeHtml(metadata.since_year)}</td>`
-            + `<td>${escapeHtml(until)}</td>`
+export const patronErrorId = (index, field) => `diocesanPatron${index}-${field}-error`;
+
+/**
+ * The editable list of a diocese's patron rows.
+ *
+ * Each row names its celebration by the catalog's name, else its event key, and edits its grade,
+ * years and one title per selected locale. A locale whose calendar is not loaded has its title
+ * input disabled and empty.
+ *
+ * @param {PatronRow[]} state
+ * @param {Object} options
+ * @param {string[]} options.locales - The live locale selection, current locale first.
+ * @param {Set<string>} options.unloadedLocales
+ * @param {(locale: string) => (Object<string, string>|undefined)} options.cachedFor
+ * @param {(eventKey: string) => (string|undefined)} options.catalogName
+ * @param {Object} options.messages - The page's Messages.
+ * @param {(locale: string) => string} options.localeName
+ * @param {(row: PatronRow) => Object<string, string>} [options.rowErrors] - A row's errors, by field (patronRowErrors by default).
+ * @returns {string} The editor's HTML: heading, help, the table if there are rows, and the add button.
+ */
+export const patronEditorHtml = (state, { locales, unloadedLocales, cachedFor, catalogName, messages, localeName, rowErrors = patronRowErrors }) => {
+    const e = escapeHtml;
+    const feedback = (errors, field, index) => errors[field] === undefined
+        ? ''
+        : `<div class="invalid-feedback" id="${patronErrorId(index, field)}">${e(messages[errors[field]])}</div>`;
+    const invalid = (errors, field) => errors[field] === undefined ? '' : ' is-invalid';
+    // Told to assistive technology too: the field is invalid, and its error describes it.
+    const invalidAria = (errors, field, index) => errors[field] === undefined
+        ? ''
+        : ` aria-invalid="true" aria-describedby="${patronErrorId(index, field)}"`;
+    const gradeOptions = grade => {
+        const grades = [2, 3, 4, 5, 6];
+        if (!grades.includes(grade)) {
+            grades.unshift(grade);
+        }
+        return grades.map(g => `<option value="${e(g)}"${g === grade ? ' selected' : ''}>${e(messages.GradeNames?.[g] ?? String(g))}</option>`).join('');
+    };
+    const rows = state.map((row, index) => {
+        const errors = rowErrors(row);
+        const key = e(row.event_key);
+        // The catalog's name: the diocese's own title is in the title inputs beside it.
+        const name = catalogName(row.event_key) ?? row.event_key;
+        const titles = locales.map(locale => {
+            const unloaded = unloadedLocales.has(locale);
+            const value = unloaded ? '' : titleOf(row, locale, cachedFor(locale));
+            const attrs = unloaded ? ` disabled title="${e(messages['Calendar not loaded in this language'])}"` : '';
+            return `<td><input type="text" class="form-control form-control-sm patronField" data-field="title" data-locale="${e(locale)}"`
+                + ` value="${e(value)}"${attrs}></td>`;
+        }).join('');
+        return `<tr data-event-key="${key}">`
+            + `<td>${e(name)}</td>`
+            + `<td><select class="form-select form-select-sm patronField" data-field="grade">${gradeOptions(row.grade)}</select></td>`
+            + `<td><input type="number" class="form-control form-control-sm patronField${invalid(errors, 'since_year')}" data-field="since_year"`
+            + ` required min="1970" max="9999" step="1" value="${e(row.since_year ?? '')}"${invalidAria(errors, 'since_year', index)}>`
+            + `${feedback(errors, 'since_year', index)}</td>`
+            + `<td><input type="number" class="form-control form-control-sm patronField${invalid(errors, 'until_year')}" data-field="until_year"`
+            + ` min="1970" max="9999" step="1" value="${e(row.until_year ?? '')}"${invalidAria(errors, 'until_year', index)}>`
+            + `${feedback(errors, 'until_year', index)}</td>`
+            + titles
+            + '<td><button type="button" class="btn btn-sm btn-outline-danger removePatronRow"'
+            + ` aria-label="${e(messages['Remove patronal celebration'])}">&times;</button></td>`
             + '</tr>';
     }).join('');
-    return `<h5 class="fw-bold text-primary">${escapeHtml(messages['Patronal celebrations'])}</h5>`
-        + `<p class="small text-muted">${escapeHtml(messages['Patronal celebrations help'])}</p>`
-        + '<div class="table-responsive"><table class="table table-sm align-middle">'
-        + '<thead><tr>'
-        + `<th scope="col">${escapeHtml(messages.Name)}</th>`
-        + `<th scope="col">${escapeHtml(messages.Grade)}</th>`
-        + `<th scope="col">${escapeHtml(messages.Since)}</th>`
-        + `<th scope="col">${escapeHtml(messages.Until)}</th>`
-        + `</tr></thead><tbody>${rows}</tbody></table></div>`;
+    const titleHeads = locales
+        .map(locale => `<th scope="col">${e(messages['Title in %1$s'].replace('%1$s', localeName(locale)))}</th>`)
+        .join('');
+    const table = state.length === 0
+        ? ''
+        : '<div class="table-responsive"><table class="table table-sm align-middle">'
+            + '<thead><tr>'
+            + `<th scope="col">${e(messages.Celebration)}</th>`
+            + `<th scope="col">${e(messages.Grade)}</th>`
+            + `<th scope="col">${e(messages.Since)}</th>`
+            + `<th scope="col">${e(messages.Until)}</th>`
+            + `${titleHeads}<th scope="col"></th>`
+            + `</tr></thead><tbody>${rows}</tbody></table></div>`;
+    return `<h5 class="fw-bold text-primary">${e(messages['Patronal celebrations'])}</h5>`
+        + `<p class="small text-muted">${e(messages['Patronal celebrations help'])}</p>`
+        + table
+        + '<button type="button" id="addDiocesanPatron" class="btn btn-sm btn-primary" data-requires-auth="true"'
+        + ' data-bs-toggle="modal" data-bs-target="#makePatronActionPrompt">'
+        + `${e(messages['Add patronal celebration'])}</button>`;
 };
