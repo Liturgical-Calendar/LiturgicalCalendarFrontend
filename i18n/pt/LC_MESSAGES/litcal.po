@@ -13,7 +13,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 23:07+0000\n"
 "PO-Revision-Date: 2026-12-20 23:21+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Portuguese <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/pt/>\n"
 "Language: pt\n"
@@ -2342,24 +2342,24 @@ msgstr ""
 #. translators: introduces the list of which grade to give a diocese's patronal celebrations; the Table of Liturgical Days is the one in the General Norms for the Liturgical Year and the Calendar
 #: includes/messages.php:297
 msgid "Which grade to choose, according to the Table of Liturgical Days:"
-msgstr "Que grau escolher, de acordo com a Tabela dos Dias Litúrgicos:"
+msgstr "Que grau escolher, segundo a Tabela dos dias litúrgicos:"
 
 #. translators: an item of the list of which grade to give a diocese's patronal celebrations
 #: includes/messages.php:299
 msgid "the principal patron of the diocese is kept as a feast;"
-msgstr "o principal padroeiro da diocese é celebrado como festa;"
+msgstr "o padroeiro principal da diocese celebra-se como festa;"
 
 #. translators: an item of the list of which grade to give a diocese's patronal celebrations
 #: includes/messages.php:301
 msgid "the principal patron of a place or city is kept as a solemnity;"
 msgstr ""
-"o principal padroeiro de um lugar ou de uma cidade é celebrado como "
+"o padroeiro principal de um lugar ou de uma cidade celebra-se como "
 "solenidade;"
 
 #. translators: an item of the list of which grade to give a diocese's patronal celebrations
 #: includes/messages.php:303
 msgid "a secondary patron is kept as an obligatory memorial."
-msgstr "um padroeiro secundário é celebrado como memória obrigatória."
+msgstr "um padroeiro secundário celebra-se como memória obrigatória."
 
 #. translators: button that adds a celebration to a diocese's patronal celebrations
 #: includes/messages.php:305
