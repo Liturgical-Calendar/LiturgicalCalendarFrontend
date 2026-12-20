@@ -1019,6 +1019,16 @@ describe('extending.js — editing a diocese\'s patron rows (issue #702)', () =>
         expect(until.classList.contains('is-invalid')).toBe(false);
     });
 
+    it('keeps a loaded grade outside the patron grades on offer after it is changed and the editor redrawn', async () => {
+        await loadRome();
+        const gradeValues = () => [...field('DedicationLateran', 'grade').options].map(o => o.value);
+        expect(gradeValues()).toEqual(['3', '4', '5', '6']);
+        typeInto(field('DedicationLateran', 'grade'), '4');
+        document.dispatchEvent(new Event('auth:logout'));
+        expect(field('DedicationLateran', 'grade').value).toBe('4');
+        expect(gradeValues()).toEqual(['3', '4', '5', '6']);
+    });
+
     it('shows no year error while typing, only once the field is left', async () => {
         await loadRome();
         const until = field('StsPeterPaulAp', 'until_year');

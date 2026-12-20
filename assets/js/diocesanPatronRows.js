@@ -209,9 +209,12 @@ export const patronErrorId = (index, field) => `diocesanPatron${index}-${field}-
  * @param {Object} options.messages - The page's Messages.
  * @param {(locale: string) => string} options.localeName
  * @param {(row: PatronRow) => Object<string, string>} [options.rowErrors] - A row's errors, by field (patronRowErrors by default).
+ * @param {(eventKey: string) => (number|undefined)} [options.loadedGrade] - The grade a row was loaded with, kept on offer once changed.
  * @returns {string} The editor's HTML: heading, help, the table if there are rows, and the add button.
  */
-export const patronEditorHtml = (state, { locales, unloadedLocales, cachedFor, catalogName, messages, localeName, rowErrors = patronRowErrors }) => {
+export const patronEditorHtml = (state, {
+    locales, unloadedLocales, cachedFor, catalogName, messages, localeName, rowErrors = patronRowErrors, loadedGrade = () => undefined
+}) => {
     const e = escapeHtml;
     const feedback = (errors, field, index) => errors[field] === undefined
         ? ''
@@ -221,8 +224,9 @@ export const patronEditorHtml = (state, { locales, unloadedLocales, cachedFor, c
     const invalidAria = (errors, field, index) => errors[field] === undefined
         ? ''
         : ` aria-invalid="true" aria-describedby="${patronErrorId(index, field)}"`;
-    const gradeOptions = grade => {
-        const grades = PATRON_GRADES.includes(grade) ? [...PATRON_GRADES] : [...PATRON_GRADES, grade].sort((a, b) => a - b);
+    // The row's grade, and the one it was loaded with, are offered beside the patron grades.
+    const gradeOptions = (grade, loaded) => {
+        const grades = [...new Set([...PATRON_GRADES, grade, loaded])].filter(Number.isInteger).sort((a, b) => a - b);
         return grades.map(g => `<option value="${e(g)}"${g === grade ? ' selected' : ''}>${e(messages.GradeNames?.[g] ?? String(g))}</option>`).join('');
     };
     const rows = state.map((row, index) => {
@@ -240,7 +244,7 @@ export const patronEditorHtml = (state, { locales, unloadedLocales, cachedFor, c
         return `<tr data-event-key="${key}">`
             + `<td>${e(name)}</td>`
             + '<td><select class="form-select form-select-sm patronField" data-field="grade"'
-            + ` aria-describedby="${PATRON_GRADE_GUIDANCE_ID}">${gradeOptions(row.grade)}</select></td>`
+            + ` aria-describedby="${PATRON_GRADE_GUIDANCE_ID}">${gradeOptions(row.grade, loadedGrade(row.event_key))}</select></td>`
             + `<td><input type="number" class="form-control form-control-sm patronField${invalid(errors, 'since_year')}" data-field="since_year"`
             + ` required min="1970" max="9999" step="1" value="${e(row.since_year ?? '')}"${invalidAria(errors, 'since_year', index)}>`
             + `${feedback(errors, 'since_year', index)}</td>`

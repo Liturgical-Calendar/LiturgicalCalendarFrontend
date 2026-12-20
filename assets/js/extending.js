@@ -4500,6 +4500,7 @@ const fillDiocesanFormWithData = (data, locale) => {
     // edited apart, as the state the save builds them from (issue #702). Their names are in the
     // locale the load asked for.
     DiocesanPatronState = patronStateFromLoad(data.litcal.filter(isPatronRow), locale);
+    LoadedPatronGrades = new Map(DiocesanPatronState.map(row => [row.event_key, row.grade]));
     forgetUnreadableYears();
     renderDiocesanPatronRows();
 
@@ -4527,6 +4528,13 @@ const fillDiocesanFormWithData = (data, locale) => {
  * @type {import('./diocesanPatronRows.js').PatronRow[]}
  */
 let DiocesanPatronState = [];
+
+/**
+ * The grade each patron row was loaded with, by event key: one outside the patron grades stays on
+ * offer after it is changed, so the change can be undone without reloading.
+ * @type {Map<string, number>}
+ */
+let LoadedPatronGrades = new Map();
 
 /**
  * The patron year fields whose text is not a number (`1e`, `-`), as `eventKey|field`: such a field
@@ -5067,7 +5075,8 @@ const renderDiocesanPatronRows = ({ focus } = {}) => {
         catalogName:     catalogEventName,
         messages:        Messages,
         localeName,
-        rowErrors:       row => withoutTypedYearError(row, typing)
+        rowErrors:       row => withoutTypedYearError(row, typing),
+        loadedGrade:     eventKey => LoadedPatronGrades.get(eventKey)
     });
     restoreUnreadableYearDrafts(container, drafts, typing);
     const addButton = container.querySelector('#addDiocesanPatron');
@@ -5512,6 +5521,7 @@ const resetDiocesanCarouselForms = () => {
         }
     });
     DiocesanPatronState = [];
+    LoadedPatronGrades = new Map();
     forgetUnreadableYears();
     DiocesanLoadedLocale = null;
     renderDiocesanPatronRows();
@@ -5634,6 +5644,7 @@ const diocesanCalendarDioceseNameChanged = (ev) => {
     cancelDiocesanLoads();
     // Rendered now, so a diocese without a calendar shows the editor's add button.
     DiocesanPatronState = [];
+    LoadedPatronGrades = new Map();
     forgetUnreadableYears();
     DiocesanLoadedLocale = null;
     renderDiocesanPatronRows();

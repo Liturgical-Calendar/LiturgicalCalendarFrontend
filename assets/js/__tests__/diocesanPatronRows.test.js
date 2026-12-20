@@ -248,6 +248,13 @@ describe('patronEditorHtml', () => {
         expect(render([]).querySelector(`#${PATRON_GRADE_GUIDANCE_ID}`)).toBeNull();
     });
 
+    it('keeps offering the grade a row was loaded with once it is changed', () => {
+        const div = render([row('A', { grade: 4 })], { loadedGrade: key => (key === 'A' ? 5 : undefined) });
+        const select = div.querySelector('[data-field="grade"]');
+        expect([...select.options].map(o => Number(o.value))).toEqual([3, 4, 5, 6]);
+        expect(select.value).toBe('4');
+    });
+
     it('shows the add button and no table without rows', () => {
         const div = render([]);
         expect(div.querySelector('table')).toBeNull();
