@@ -40,8 +40,7 @@ import { holydaysOfObligationSetting } from './Settings.js';
 import { emptyTranslations } from './calendarTranslations.js';
 import {
     isPatronRow, addPatron, addPatronTitles, patronCandidates, patronEditorHtml, patronStateFromLoad, updatePatron, removePatron,
-    patronRowErrors, patronPayloadRows
-} from './diocesanPatronRows.js';
+    patronRowErrors, patronPayloadRows, patronErrorId } from './diocesanPatronRows.js';
 import { fetchWithRetry, mapWithConcurrency } from './boundedFetch.js';
 import { withClientKey } from './apiKey.js';
 import { editsWholeWiderRegion, editsWiderRegionLocale, localeWrites } from './widerRegionEditRights.js';
@@ -1439,6 +1438,9 @@ const updateExistingEventKey = (oldEventKey, newEventKey, eventName, row, target
     const litEvent = CalendarData.litcal.find(item => item.liturgical_event.event_key === oldEventKey) ?? null;
     if (litEvent !== null && oldEventKey !== newEventKey) {
         if (refusePatronEventKey(newEventKey, targetInput)) {
+            // The row keeps the name it had, so the form shows what will be saved.
+            targetInput.value = litEvent.liturgical_event.name ?? '';
+            targetInput.classList.remove('is-invalid');
             return;
         }
         console.log(`Name change on existing event: <${oldEventKey}> to <${newEventKey}>`);
@@ -4498,6 +4500,7 @@ const fillDiocesanFormWithData = (data, locale) => {
     // edited apart, as the state the save builds them from (issue #702). Their names are in the
     // locale the load asked for.
     DiocesanPatronState = patronStateFromLoad(data.litcal.filter(isPatronRow), locale);
+    forgetUnreadableYears();
     renderDiocesanPatronRows();
 
     for (const entry of data.litcal) {
@@ -4524,6 +4527,25 @@ const fillDiocesanFormWithData = (data, locale) => {
  * @type {import('./diocesanPatronRows.js').PatronRow[]}
  */
 let DiocesanPatronState = [];
+
+/**
+ * The patron year fields whose text is not a number (`1e`, `-`), as `eventKey|field`: such a field
+ * reads as empty, so the state alone cannot tell it from a cleared one. Kept apart from the inputs
+ * so a redraw of the editor does not forget it.
+ * @type {Set<string>}
+ */
+let PatronUnreadableYears = new Set();
+
+/** Forgets the unreadable years of one patron row, or of all when no key is given. */
+const forgetUnreadableYears = (eventKey) => {
+    if (eventKey === undefined) {
+        PatronUnreadableYears = new Set();
+        return;
+    }
+    for (const field of ['since_year', 'until_year']) {
+        PatronUnreadableYears.delete(`${eventKey}|${field}`);
+    }
+};
 
 /**
  * The locale the existing diocesan calendar's data was last loaded in, or null when none is
@@ -4879,7 +4901,8 @@ const renderDiocesanPatronRows = ({ focus } = {}) => {
         cachedFor:       locale => TranslationData.get(API.path)?.get(locale),
         catalogName:     catalogEventName,
         messages:        Messages,
-        localeName
+        localeName,
+        rowErrors:       patronYearErrors
     });
     const addButton = container.querySelector('#addDiocesanPatron');
     if (addButton) {
@@ -4990,6 +5013,12 @@ const showPatronPromptWording = (modal, input) => {
     }
     if (feedback.dataset.patronFeedback === 'true') {
         feedback.textContent = Messages['Patron celebration not in list'];
+        feedback.id = 'diocesanPatronPromptFeedback';
+        // The error describes the input; what described it before is given back on restore.
+        if (input.dataset.nationalDescribedby === undefined) {
+            input.dataset.nationalDescribedby = input.getAttribute('aria-describedby') ?? '';
+        }
+        input.setAttribute('aria-describedby', feedback.id);
     }
     const warning = modal.querySelector('.text-warning');
     warning?.classList.add('d-none');
@@ -5010,6 +5039,15 @@ const restoreNationalPromptWording = (modal, input) => {
         delete label.dataset.nationalText;
     }
     modal.querySelectorAll('.invalid-feedback[data-patron-feedback="true"]').forEach(feedback => feedback.remove());
+    if (input.dataset.nationalDescribedby !== undefined) {
+        if (input.dataset.nationalDescribedby === '') {
+            input.removeAttribute('aria-describedby');
+        } else {
+            input.setAttribute('aria-describedby', input.dataset.nationalDescribedby);
+        }
+        delete input.dataset.nationalDescribedby;
+    }
+    input.removeAttribute('aria-invalid');
 };
 
 /**
@@ -5062,6 +5100,7 @@ const addDiocesanPatronFromPrompt = (modal) => {
     const offered = Array.from(input?.list?.options ?? []).some(option => option.value === eventKey);
     const before = DiocesanPatronState;
     if (offered) {
+        forgetUnreadableYears(eventKey);
         DiocesanPatronState = addPatron(DiocesanPatronState, {
             event_key: eventKey,
             grade:     catalogEventGrade(eventKey) ?? 6,
@@ -5080,37 +5119,15 @@ const addDiocesanPatronFromPrompt = (modal) => {
 };
 
 /**
- * Marks the patron year fields holding text that is not a number, which read as empty. They are
- * marked where they are, since drawing the editor again would erase what was typed.
- *
- * @returns {boolean} Whether any was found
- */
-const markUnreadablePatronYears = () => {
-    const unreadableRows = Array.from(document.querySelectorAll('#diocesanPatronCelebrations tr[data-event-key]'))
-        .filter(tr => ['since_year', 'until_year'].some(field => tr.querySelector(`[data-field="${field}"]`)?.validity?.badInput));
-    for (const tr of unreadableRows) {
-        const row = DiocesanPatronState.find(patronRow => patronRow.event_key === tr.dataset.eventKey);
-        if (row) {
-            showPatronYearErrors(tr, patronYearErrors(tr, row));
-        }
-    }
-    return unreadableRows.length > 0;
-};
-
-/**
  * Whether the patron rows stop a diocesan save, with the reason shown: a year field holding text
  * that is not a number, a row with an invalid year, or a dated row sharing a patron row's key.
  *
  * @returns {boolean}
  */
 const diocesanPatronSaveRefused = () => {
-    if (markUnreadablePatronYears()) {
-        toastr['error'](Messages['Patron rows invalid'], Messages['Error']);
-        return true;
-    }
-
-    // A patron row with an invalid year is not sent: drawn again, the editor marks every such field.
-    if (DiocesanPatronState.some(row => Object.keys(patronRowErrors(row)).length > 0)) {
+    // A patron row with an invalid or unreadable year is not sent: drawn again, the editor marks
+    // every such field.
+    if (DiocesanPatronState.some(row => Object.keys(patronYearErrors(row)).length > 0)) {
         renderDiocesanPatronRows();
         toastr['error'](Messages['Patron rows invalid'], Messages['Error']);
         return true;
@@ -5132,6 +5149,7 @@ const diocesanPatronSaveRefused = () => {
  * @param {{ since_year?: string, until_year?: string }} errors - Message keys, from patronRowErrors.
  */
 const showPatronYearErrors = (tr, errors) => {
+    const index = Array.from(tr.parentElement?.children ?? []).indexOf(tr);
     for (const field of ['since_year', 'until_year']) {
         const input = tr.querySelector(`[data-field="${field}"]`);
         if (!input) {
@@ -5142,6 +5160,8 @@ const showPatronYearErrors = (tr, errors) => {
         let feedback = input.parentElement.querySelector('.invalid-feedback');
         if (!invalid) {
             feedback?.remove();
+            input.removeAttribute('aria-invalid');
+            input.removeAttribute('aria-describedby');
             continue;
         }
         if (!feedback) {
@@ -5149,7 +5169,10 @@ const showPatronYearErrors = (tr, errors) => {
             feedback.className = 'invalid-feedback';
             input.after(feedback);
         }
+        feedback.id = patronErrorId(index, field);
         feedback.textContent = Messages[errors[field]];
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', feedback.id);
     }
 };
 
@@ -5173,13 +5196,21 @@ const diocesanPatronFieldInput = (ev) => {
     } else if (['grade', 'since_year', 'until_year'].includes(field)) {
         const number = el.value === '' ? null : Number(el.value);
         changes = { [field]: Number.isNaN(number) ? null : number };
+        if (field !== 'grade') {
+            const unreadable = `${eventKey}|${field}`;
+            if (el.validity?.badInput) {
+                PatronUnreadableYears.add(unreadable);
+            } else {
+                PatronUnreadableYears.delete(unreadable);
+            }
+        }
     } else {
         return;
     }
     DiocesanPatronState = updatePatron(DiocesanPatronState, eventKey, changes);
     const row = DiocesanPatronState.find(patronRow => patronRow.event_key === eventKey);
     if (row) {
-        showPatronYearErrors(tr, patronYearErrors(tr, row));
+        showPatronYearErrors(tr, patronYearErrors(row));
     }
 };
 
@@ -5187,15 +5218,14 @@ const diocesanPatronFieldInput = (ev) => {
  * A patron row's year errors, counting a year field whose text is not a number (`1e`, `-`):
  * such a field reads as empty, which for Until would otherwise save the row with no end year.
  *
- * @param {HTMLTableRowElement} tr - The row in the editor
- * @param {import('./diocesanPatronRows.js').PatronRow} row - Its state
+ * @param {import('./diocesanPatronRows.js').PatronRow} row
  * @returns {Object<string, string>} The message keys, by field
  */
-const patronYearErrors = (tr, row) => {
+const patronYearErrors = (row) => {
     const errors = { ...patronRowErrors(row) };
     const unreadable = { since_year: 'Patron since year invalid', until_year: 'Patron until year invalid' };
     for (const [field, messageKey] of Object.entries(unreadable)) {
-        if (tr.querySelector(`[data-field="${field}"]`)?.validity?.badInput) {
+        if (PatronUnreadableYears.has(`${row.event_key}|${field}`)) {
             errors[field] = messageKey;
         }
     }
@@ -5275,6 +5305,7 @@ const resetDiocesanCarouselForms = () => {
         }
     });
     DiocesanPatronState = [];
+    forgetUnreadableYears();
     DiocesanLoadedLocale = null;
     renderDiocesanPatronRows();
 };
@@ -5396,6 +5427,7 @@ const diocesanCalendarDioceseNameChanged = (ev) => {
     cancelDiocesanLoads();
     // Rendered now, so a diocese without a calendar shows the editor's add button.
     DiocesanPatronState = [];
+    forgetUnreadableYears();
     DiocesanLoadedLocale = null;
     renderDiocesanPatronRows();
     document.querySelectorAll('.carousel-item form').forEach(form => {
@@ -5878,6 +5910,11 @@ const validateActionPromptInput = (input) => {
     const invalidState = !inList && input.required;
     const warningState = !inList && !input.required;
     input.classList.toggle('is-invalid', invalidState);
+    if (invalidState) {
+        input.setAttribute('aria-invalid', 'true');
+    } else {
+        input.removeAttribute('aria-invalid');
+    }
     if (!input.required) {
         const warningEl = modal.querySelector('.text-warning');
         warningEl?.classList.toggle('d-block', warningState);
@@ -6017,6 +6054,7 @@ document.addEventListener('click', (ev) => {
             // The focus moves to the next row's remove button, else the previous row's, else the add button.
             const neighbour = (tr.nextElementSibling ?? tr.previousElementSibling)?.dataset?.eventKey;
             DiocesanPatronState = removePatron(DiocesanPatronState, eventKey);
+            forgetUnreadableYears(eventKey);
             renderDiocesanPatronRows({ focus: neighbour === undefined ? { add: true } : { eventKey: neighbour, remove: true } });
             refreshMissingEventsRule();
         }

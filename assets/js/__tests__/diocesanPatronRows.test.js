@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import {
     isPatronRow, addPatronTitles, patronEditorHtml, patronStateFromLoad, titleOf, addPatron, clampGrade,
-    updatePatron, removePatron, patronRowErrors, patronPayloadRows, patronCandidates
+    updatePatron, removePatron, patronRowErrors, patronPayloadRows, patronCandidates, patronErrorId
 } from '../diocesanPatronRows.js';
 
 const patron = (event_key, grade, extra = {}, metadata = {}) => ({
@@ -202,6 +202,22 @@ describe('patronEditorHtml', () => {
         expect(since.required).toBe(true);
         expect(div.querySelector('[data-field="until_year"]').required).toBe(false);
         expect(div.querySelector('[data-field="until_year"]').classList.contains('is-invalid')).toBe(false);
+    });
+
+    it('tells assistive technology which year field is invalid, and by which error', () => {
+        const div = render([row('A', {}), row('B', { since_year: 2000, until_year: 1990 })]);
+        const until = div.querySelector('tr[data-event-key="B"] [data-field="until_year"]');
+        expect(until.getAttribute('aria-invalid')).toBe('true');
+        expect(until.getAttribute('aria-describedby')).toBe(patronErrorId(1, 'until_year'));
+        expect(div.querySelector(`#${patronErrorId(1, 'until_year')}`).textContent).toBe('Until year is invalid');
+        const valid = div.querySelector('tr[data-event-key="A"] [data-field="since_year"]');
+        expect(valid.hasAttribute('aria-invalid')).toBe(false);
+        expect(valid.hasAttribute('aria-describedby')).toBe(false);
+    });
+
+    it('takes the row errors it is given, beside the ones a row has', () => {
+        const div = render([row('A', {})], { rowErrors: () => ({ until_year: 'Patron until year invalid' }) });
+        expect(div.querySelector('[data-field="until_year"]').classList.contains('is-invalid')).toBe(true);
     });
 
     it('shows the add button and no table without rows', () => {

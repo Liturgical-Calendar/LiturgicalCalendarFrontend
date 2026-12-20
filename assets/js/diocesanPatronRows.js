@@ -174,6 +174,15 @@ export const addPatronTitles = (i18n, state, locales, cachedFor) => {
 };
 
 /**
+ * The id of the error under a year field of the patron editor, by the row's position.
+ *
+ * @param {number} index - The row's position in the editor
+ * @param {'since_year'|'until_year'} field
+ * @returns {string}
+ */
+export const patronErrorId = (index, field) => `diocesanPatron${index}-${field}-error`;
+
+/**
  * The editable list of a diocese's patron rows.
  *
  * Each row names its celebration by the catalog's name, else its event key, and edits its grade,
@@ -188,14 +197,19 @@ export const addPatronTitles = (i18n, state, locales, cachedFor) => {
  * @param {(eventKey: string) => (string|undefined)} options.catalogName
  * @param {Object} options.messages - The page's Messages.
  * @param {(locale: string) => string} options.localeName
+ * @param {(row: PatronRow) => Object<string, string>} [options.rowErrors] - A row's errors, by field (patronRowErrors by default).
  * @returns {string} The editor's HTML: heading, help, the table if there are rows, and the add button.
  */
-export const patronEditorHtml = (state, { locales, unloadedLocales, cachedFor, catalogName, messages, localeName }) => {
+export const patronEditorHtml = (state, { locales, unloadedLocales, cachedFor, catalogName, messages, localeName, rowErrors = patronRowErrors }) => {
     const e = escapeHtml;
-    const feedback = (errors, field) => errors[field] === undefined
+    const feedback = (errors, field, index) => errors[field] === undefined
         ? ''
-        : `<div class="invalid-feedback">${e(messages[errors[field]])}</div>`;
+        : `<div class="invalid-feedback" id="${patronErrorId(index, field)}">${e(messages[errors[field]])}</div>`;
     const invalid = (errors, field) => errors[field] === undefined ? '' : ' is-invalid';
+    // Told to assistive technology too: the field is invalid, and its error describes it.
+    const invalidAria = (errors, field, index) => errors[field] === undefined
+        ? ''
+        : ` aria-invalid="true" aria-describedby="${patronErrorId(index, field)}"`;
     const gradeOptions = grade => {
         const grades = [2, 3, 4, 5, 6];
         if (!grades.includes(grade)) {
@@ -203,8 +217,8 @@ export const patronEditorHtml = (state, { locales, unloadedLocales, cachedFor, c
         }
         return grades.map(g => `<option value="${e(g)}"${g === grade ? ' selected' : ''}>${e(messages.GradeNames?.[g] ?? String(g))}</option>`).join('');
     };
-    const rows = state.map(row => {
-        const errors = patronRowErrors(row);
+    const rows = state.map((row, index) => {
+        const errors = rowErrors(row);
         const key = e(row.event_key);
         // The catalog's name: the diocese's own title is in the title inputs beside it.
         const name = catalogName(row.event_key) ?? row.event_key;
@@ -219,9 +233,11 @@ export const patronEditorHtml = (state, { locales, unloadedLocales, cachedFor, c
             + `<td>${e(name)}</td>`
             + `<td><select class="form-select form-select-sm patronField" data-field="grade">${gradeOptions(row.grade)}</select></td>`
             + `<td><input type="number" class="form-control form-control-sm patronField${invalid(errors, 'since_year')}" data-field="since_year"`
-            + ` required min="1970" max="9999" step="1" value="${e(row.since_year ?? '')}">${feedback(errors, 'since_year')}</td>`
+            + ` required min="1970" max="9999" step="1" value="${e(row.since_year ?? '')}"${invalidAria(errors, 'since_year', index)}>`
+            + `${feedback(errors, 'since_year', index)}</td>`
             + `<td><input type="number" class="form-control form-control-sm patronField${invalid(errors, 'until_year')}" data-field="until_year"`
-            + ` min="1970" max="9999" step="1" value="${e(row.until_year ?? '')}">${feedback(errors, 'until_year')}</td>`
+            + ` min="1970" max="9999" step="1" value="${e(row.until_year ?? '')}"${invalidAria(errors, 'until_year', index)}>`
+            + `${feedback(errors, 'until_year', index)}</td>`
             + titles
             + '<td><button type="button" class="btn btn-sm btn-outline-danger removePatronRow"'
             + ` aria-label="${e(messages['Remove patronal celebration'])}">&times;</button></td>`

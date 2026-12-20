@@ -930,17 +930,26 @@ describe('extending.js — editing a diocese\'s patron rows (issue #702)', () =>
         typeInto(until, '');
         expect(until.classList.contains('is-invalid')).toBe(true);
 
+        expect(until.getAttribute('aria-invalid')).toBe('true');
+        expect(document.getElementById(until.getAttribute('aria-describedby'))?.textContent).toBe(Messages['Patron until year invalid']);
+
         const writesBefore = writes.length;
         await save();
         expect(writes).toHaveLength(writesBefore);
         expect(toastr.error).toHaveBeenLastCalledWith(Messages['Patron rows invalid'], 'Error');
-        // Marked where it is: the editor is not drawn again over what was typed.
-        expect(field('StsPeterPaulAp', 'until_year')).toBe(until);
-        expect(until.parentElement.querySelector('.invalid-feedback')?.textContent).toBe(Messages['Patron until year invalid']);
+        // Still marked once the editor is drawn again (the save draws it to mark every error).
+        const redrawn = field('StsPeterPaulAp', 'until_year');
+        expect(redrawn).not.toBe(until);
+        expect(redrawn.classList.contains('is-invalid')).toBe(true);
+        expect(redrawn.getAttribute('aria-invalid')).toBe('true');
+        expect(document.getElementById(redrawn.getAttribute('aria-describedby'))?.textContent).toBe(Messages['Patron until year invalid']);
+        expect(writes).toHaveLength(writesBefore);
 
-        delete until.validity;
-        typeInto(until, '');
-        expect(until.classList.contains('is-invalid')).toBe(false);
+        // Cleared for real, the Until year is valid again and the row saves with no end year.
+        typeInto(redrawn, '');
+        expect(redrawn.classList.contains('is-invalid')).toBe(false);
+        expect(redrawn.hasAttribute('aria-invalid')).toBe(false);
+        expect(redrawn.hasAttribute('aria-describedby')).toBe(false);
         expect((await save()).method).toBe('PATCH');
     });
 
@@ -1175,6 +1184,34 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
         expect(body.litcal.map(row => row.liturgical_event.event_key)).toEqual(['StAgnes']);
     });
 
+    it('keeps a dated row\'s name when renaming it as a patron celebration is refused', async () => {
+        const metadataBefore = structuredClone(LitCalMetadata);
+        onTestFinished(() => {
+            globalThis.LitCalMetadata = metadataBefore;
+        });
+        LitCalMetadata.diocesan_calendars = LitCalMetadata.diocesan_calendars.filter(el => el.calendar_id !== OTHER_ID);
+        LitCalMetadata.diocesan_calendars_keys = LitCalMetadata.diocesan_calendars_keys.filter(el => el !== OTHER_ID);
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(OTHER_NAME);
+        const nameInput = document.querySelector('.carousel-item .litEventName');
+        nameInput.value = 'Local Feast';
+        nameInput.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        await addThroughPrompt('StAgnes');
+        toastr.error.mockClear();
+
+        nameInput.value = 'St Agnes';
+        nameInput.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        expect(toastr.error).toHaveBeenLastCalledWith(Messages['Event key is a patron celebration'], 'Error');
+        expect(nameInput.value).toBe('Local Feast');
+        expect(nameInput.classList.contains('is-invalid')).toBe(false);
+
+        const { body } = await save();
+        expect(body.litcal.map(row => row.liturgical_event.event_key).sort()).toEqual(['LocalFeast', 'StAgnes']);
+        expect(body.i18n[body.metadata.locales[0]].LocalFeast).toBe('Local Feast');
+    });
+
     it('leaves the national pop-up\'s list as it was', async () => {
         await loadRome();
         await openFromAddButton();
@@ -1320,6 +1357,9 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
         const feedback = modal().querySelector('.invalid-feedback');
         expect(feedback?.textContent).toBe(Messages['Patron celebration not in list']);
         expect(promptInput().nextElementSibling).toBe(feedback);
+        // Told to assistive technology: the input is invalid, and the error describes it.
+        expect(promptInput().getAttribute('aria-invalid')).toBe('true');
+        expect(document.getElementById(promptInput().getAttribute('aria-describedby'))).toBe(feedback);
         expect(warning.classList.contains('d-none')).toBe(true);
         expect(warning.classList.contains('d-block')).toBe(false);
         closePrompt();
@@ -1329,6 +1369,9 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
         expect(promptInput().hasAttribute('aria-busy')).toBe(false);
         expect(promptInput().hasAttribute('placeholder')).toBe(false);
         expect(Object.keys(label().dataset)).toEqual([]);
+        expect(promptInput().hasAttribute('aria-invalid')).toBe(false);
+        expect(promptInput().hasAttribute('aria-describedby')).toBe(false);
+        expect(promptInput().dataset.nationalDescribedby).toBeUndefined();
     });
 
     it('draws the add button again once the auth state is known', async () => {
