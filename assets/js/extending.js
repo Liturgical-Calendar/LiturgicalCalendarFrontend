@@ -4283,7 +4283,7 @@ const loadDiocesanCalendarData = () => {
                 document.getElementById('diocesanCalendarOverrideCorpusChristi').value = data.settings.corpus_christi;
             }
         }
-        fillDiocesanFormWithData(data);
+        fillDiocesanFormWithData(data, requestLocale);
         refreshMissingEventsRule();
         // The secondary-locale fetches MUST stay in the outer chain. The `.finally()`
         // below hides #overlay, and the save handler builds `payload.i18n` by reading
@@ -4466,11 +4466,13 @@ const convertToFixedDateFields = (row, LiturgicalEvent) => {
  *
  * @param {Object} data - The data object containing the liturgical calendar information.
  * @param {Array} data.litcal - An array of objects representing festivities with their metadata.
+ * @param {string} locale - The locale the data was loaded in.
  */
-const fillDiocesanFormWithData = (data) => {
+const fillDiocesanFormWithData = (data, locale) => {
     // Patron rows have no date and often no name, so the dated forms cannot hold them: they are
-    // edited apart, as the state the save builds them from (issue #702).
-    DiocesanPatronState = patronStateFromLoad(data.litcal.filter(isPatronRow), API.locale);
+    // edited apart, as the state the save builds them from (issue #702). Their names are in the
+    // locale the load asked for.
+    DiocesanPatronState = patronStateFromLoad(data.litcal.filter(isPatronRow), locale);
     renderDiocesanPatronRows();
 
     for (const entry of data.litcal) {
@@ -4574,6 +4576,13 @@ const catalogEventName = (eventKey) => {
 };
 
 /**
+ * The diocesan form's current locale, as selected: API.locale follows it on a load only, which a
+ * calendar not created yet (PUT) does not start when the locale changes.
+ * @returns {string}
+ */
+const diocesanCurrentLocale = () => document.querySelector('.currentLocalizationChoices')?.value ?? API.locale;
+
+/**
  * The nation the diocesan form depends on, or '' when none is chosen.
  * @returns {string}
  */
@@ -4596,11 +4605,13 @@ const nationalEventsUrl = nation => `${EventsUrl}/nation/${nation}`;
  * @returns {LiturgicalEvent[][]}
  */
 const catalogsInLookupOrder = () => {
-    const nation = API.category === 'diocese' ? diocesanNation() : '';
+    const isDiocese = API.category === 'diocese';
+    const nation = isDiocese ? diocesanNation() : '';
+    const locale = isDiocese ? diocesanCurrentLocale() : API.locale;
     return [`${EventsUrl}/${API.category}/${API.key}`, ...(nation === '' ? [] : [nationalEventsUrl(nation)]), EventsUrl]
         .map(url => {
             const byLocale = EventsCollection.get(url);
-            return byLocale?.get(API.locale) ?? byLocale?.get(LOCALE);
+            return byLocale?.get(locale) ?? byLocale?.get(LOCALE);
         })
         .filter(Array.isArray);
 };
@@ -4863,12 +4874,15 @@ const openPatronPromptForDiocese = (modal) => {
     PendingPatronFocus = null;
     input.setAttribute('list', 'diocesanPatronCandidatesList');
     input.required = true;
+    showPatronPromptWording(modal, input);
     // Empty until the nation's catalog is there, so nothing can be designated meanwhile.
     list.innerHTML = '';
+    input.setAttribute('aria-busy', 'true');
+    input.placeholder = Messages['Loading celebrations'];
     validateActionPromptInput(input);
 
     const nation = diocesanNation();
-    const locale = API.locale;
+    const locale = diocesanCurrentLocale();
     const request = `${nation}|${locale}`;
     modal.dataset.patronCandidatesFor = request;
     const fill = events => {
@@ -4876,6 +4890,8 @@ const openPatronPromptForDiocese = (modal) => {
         if (modal.dataset.patronTarget !== 'diocesan' || modal.dataset.patronCandidatesFor !== request) {
             return;
         }
+        input.removeAttribute('aria-busy');
+        input.removeAttribute('placeholder');
         const excluded = new Set([...diocesanOwnEventKeys(), ...DiocesanPatronState.map(row => row.event_key)]);
         list.innerHTML = patronCandidates(events, excluded)
             .map(event => `<option value="${escapeHtml(event.event_key)}">${escapeHtml(event.name ?? '')}</option>`)
@@ -4900,6 +4916,55 @@ const openPatronPromptForDiocese = (modal) => {
 };
 
 /**
+ * Words the "Designate patron" pop-up for the diocesan patron editor. The national form's input
+ * is not required there, so its label offers to create a celebration and its only feedback is
+ * the "will be created" warning; here a celebration must be chosen from the list. The label's
+ * own text is kept to give back (restoreNationalPromptWording), and an error is added under the
+ * input, shown by Bootstrap while the input is invalid.
+ *
+ * @param {HTMLElement} modal - #makePatronActionPrompt.
+ * @param {HTMLInputElement} input - Its `.existingLiturgicalEventName`.
+ */
+const showPatronPromptWording = (modal, input) => {
+    const label = input.id ? modal.querySelector(`label[for="${input.id}"]`) : null;
+    if (label && label.dataset.nationalText === undefined) {
+        label.dataset.nationalText = label.textContent;
+    }
+    if (label) {
+        label.textContent = Messages['Choose a patron celebration'];
+    }
+    let feedback = modal.querySelector('.invalid-feedback');
+    if (!feedback) {
+        feedback = document.createElement('div');
+        feedback.className = 'invalid-feedback';
+        feedback.dataset.patronFeedback = 'true';
+        input.after(feedback);
+    }
+    if (feedback.dataset.patronFeedback === 'true') {
+        feedback.textContent = Messages['Patron celebration not in list'];
+    }
+    const warning = modal.querySelector('.text-warning');
+    warning?.classList.add('d-none');
+    warning?.classList.remove('d-block');
+};
+
+/**
+ * Gives the "Designate patron" pop-up its national wording back: the label's own text, and no
+ * error of the patron editor's under the input.
+ *
+ * @param {HTMLElement} modal - #makePatronActionPrompt.
+ * @param {HTMLInputElement} input - Its `.existingLiturgicalEventName`.
+ */
+const restoreNationalPromptWording = (modal, input) => {
+    const label = input.id ? modal.querySelector(`label[for="${input.id}"]`) : null;
+    if (label && label.dataset.nationalText !== undefined) {
+        label.textContent = label.dataset.nationalText;
+        delete label.dataset.nationalText;
+    }
+    modal.querySelectorAll('.invalid-feedback[data-patron-feedback="true"]').forEach(feedback => feedback.remove());
+};
+
+/**
  * Gives the "Designate patron" pop-up back to the national form, as the diocesan patron editor
  * found it: its input on #existingLiturgicalEventsList, required as it was.
  *
@@ -4910,6 +4975,9 @@ const restorePatronPrompt = (modal) => {
     if (input) {
         input.setAttribute('list', 'existingLiturgicalEventsList');
         input.required = modal.dataset.patronRequiredWas === 'true';
+        input.removeAttribute('aria-busy');
+        input.removeAttribute('placeholder');
+        restoreNationalPromptWording(modal, input);
     }
     delete modal.dataset.patronTarget;
     delete modal.dataset.patronRequiredWas;
@@ -5869,6 +5937,19 @@ document.addEventListener('click', (ev) => {
 document.addEventListener('hide.bs.modal', () => {
     document.activeElement.blur();
 });
+
+// The patron editor's add button is drawn from the auth state, which the page may learn only after
+// drawing it: login-modal.php marks the body `auth-ready` once /auth/me has answered, as it calls
+// initPermissionUI() for the buttons the page rendered. Drawn again then, once.
+if (!document.body.classList.contains('auth-ready')) {
+    const authReadyObserver = new MutationObserver(() => {
+        if (document.body.classList.contains('auth-ready')) {
+            authReadyObserver.disconnect();
+            renderDiocesanPatronRows();
+        }
+    });
+    authReadyObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+}
 
 // The diocesan patron editor's add button opens the national form's "Designate patron" pop-up
 // with a list of its own (issue #702).

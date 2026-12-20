@@ -139,7 +139,7 @@ describe('patronEditorHtml', () => {
         'Title in %1$s':                       'Title in %1$s',
         'Patron since year invalid':           'Since year is invalid',
         'Patron until year invalid':           'Until year is invalid',
-        Name:                                  'Name',
+        Celebration:                           'Celebration',
         Grade:                                 'Grade',
         Since:                                 'Since',
         Until:                                 'Until',
@@ -169,6 +169,7 @@ describe('patronEditorHtml', () => {
         expect(inputs.map(i => i.dataset.locale)).toEqual(['it_IT', 'en_US']);
         expect(inputs.map(i => i.value)).toEqual(['Titolo A', 'English A']);
         expect([...div.querySelectorAll('thead th')].map(th => th.textContent)).toContain('Title in English');
+        expect(div.querySelector('thead th').textContent).toBe('Celebration');
     });
 
     it('names the celebration by the catalog, else by its key, never by its own title', () => {

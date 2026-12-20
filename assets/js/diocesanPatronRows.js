@@ -234,7 +234,7 @@ export const patronEditorHtml = (state, { locales, unloadedLocales, cachedFor, c
         ? ''
         : '<div class="table-responsive"><table class="table table-sm align-middle">'
             + '<thead><tr>'
-            + `<th scope="col">${e(messages.Name)}</th>`
+            + `<th scope="col">${e(messages.Celebration)}</th>`
             + `<th scope="col">${e(messages.Grade)}</th>`
             + `<th scope="col">${e(messages.Since)}</th>`
             + `<th scope="col">${e(messages.Until)}</th>`

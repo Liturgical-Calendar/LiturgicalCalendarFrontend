@@ -50,6 +50,9 @@ const ROW = `
         <input type="number" class="litEvent litEventUntilYear" min="1970" max="9999">
     </div>`;
 
+/** The pop-up's label as the national form has it (its input is not required there). */
+const NATIONAL_PROMPT_LABEL = 'Choose from existing liturgical events (or create a new one):';
+
 const CAROUSEL_ITEM = id => `<div class="carousel-item" id="${id}"><div class="card-body"><form>${ROW}${ROW}${ROW}</form></div></div>`;
 
 const FIXTURE_HTML = `
@@ -86,8 +89,11 @@ const FIXTURE_HTML = `
 
     <div class="modal fade actionPromptModal" id="makePatronActionPrompt" tabindex="-1" role="dialog">
         <div class="modal-body"><form class="row needs-validation" novalidate>
-            <input list="existingLiturgicalEventsList" class="form-control existingLiturgicalEventName" id="existingLiturgicalEventName_0">
-            <div class="form-text text-warning d-none">This liturgical event does not exist, so it will be created.</div>
+            <div class="form-group col col-md-10">
+                <label for="existingLiturgicalEventName_0" class="fw-bold">${NATIONAL_PROMPT_LABEL}</label>
+                <input list="existingLiturgicalEventsList" class="form-control existingLiturgicalEventName" id="existingLiturgicalEventName_0">
+                <div class="form-text text-warning d-none">This liturgical event does not exist, so it will be created.</div>
+            </div>
         </form></div>
         <div class="modal-footer">
             <button type="button" id="designatePatronButton" class="btn btn-primary actionPromptButton" disabled>Designate patron</button>
@@ -197,6 +203,10 @@ function installGlobals() {
         'Patron rows invalid':         'Correct the patronal celebrations marked in red.',
         'Patron candidates national unavailable': 'Only the General Roman Calendar is offered.',
         Warning:                       'Warning',
+        'Choose a patron celebration':    'Choose a celebration of the General Roman Calendar or of the nation',
+        'Patron celebration not in list': 'Choose a celebration from the list.',
+        'Loading celebrations':           'Loading the celebrations…',
+        Celebration:                   'Celebration',
         'Add at least one liturgical event before saving': 'Add at least one liturgical event before saving.',
         Name:                          'Name',
         Grade:                         'Grade',
@@ -321,8 +331,8 @@ const GET_ROUTES = [
     [`/diocese/${DIOCESE_ID}`, serveCalendar]
 ];
 
-const serveRequest = async input => {
-    const request = input instanceof Request ? input : new Request(input);
+const serveRequest = async (input, init) => {
+    const request = input instanceof Request ? input : new Request(input, init);
     if (request.method !== 'GET') {
         return serveWrite(request);
     }
@@ -1193,6 +1203,7 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
         expect(document.getElementById('addDiocesanPatron').disabled).toBe(false);
         expect(document.getElementById('addDiocesanPatron').classList.contains('d-none')).toBe(false);
     });
+
     it('offers the nation\'s celebrations, at their catalog grade', async () => {
         await loadRome();
         await openFromAddButton();
@@ -1213,16 +1224,22 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
             localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
             await settle();
         };
+        // en_US, which no test before has opened the pop-up in, so its national catalog is not loaded yet.
+        const localeSelect = document.getElementById('currentLocalizationDiocesan');
+        localeSelect.append(new Option('English (United States)', 'en_US'));
         onTestFinished(async () => {
             served.nationalEventsFail = false;
             await chooseLocale('it_IT');
+            localeSelect.querySelector('option[value="en_US"]').remove();
         });
         await loadRome();
-        // A locale whose national catalog is not loaded yet (the fixture's select has no such option, so its value is empty).
         await chooseLocale('en_US');
+        expect(localeSelect.value).toBe('en_US');
+        served.nationalEventsRequests = [];
         served.nationalEventsFail = true;
         toastr.warning.mockClear();
         await openFromAddButton();
+        expect(served.nationalEventsRequests).toEqual(['en-US']);
         expect(toastr.warning).toHaveBeenCalledWith(Messages['Patron candidates national unavailable'], Messages.Warning);
         expect(candidates()).toContain('StAgnes');
         expect(candidates()).not.toContain(NATIONAL_ONLY.event_key);
@@ -1231,12 +1248,55 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
         // A failure is not kept: the next open asks again, and the button waits for the answer.
         served.nationalEventsFail = false;
         modalEvent('show.bs.modal', document.getElementById('addDiocesanPatron'));
+        expect(promptInput().getAttribute('aria-busy')).toBe('true');
+        expect(promptInput().placeholder).toBe(Messages['Loading celebrations']);
         choose('StAgnes');
         expect(document.getElementById('designatePatronButton').disabled).toBe(true);
         await settle();
+        expect(promptInput().hasAttribute('aria-busy')).toBe(false);
+        expect(promptInput().placeholder).toBe('');
         expect(candidates()).toContain(NATIONAL_ONLY.event_key);
         expect(document.getElementById('designatePatronButton').disabled).toBe(false);
         closePrompt();
     });
 
+    it('words the pop-up for a patron, without offering to create one, and gives the national wording back', async () => {
+        await loadRome();
+        const label = () => modal().querySelector('label[for="existingLiturgicalEventName_0"]');
+        const warning = modal().querySelector('.text-warning');
+        await openFromAddButton();
+        expect(label().textContent).toBe(Messages['Choose a patron celebration']);
+        choose('StMartinPope');
+        expect(promptInput().classList.contains('is-invalid')).toBe(true);
+        const feedback = modal().querySelector('.invalid-feedback');
+        expect(feedback?.textContent).toBe(Messages['Patron celebration not in list']);
+        expect(promptInput().nextElementSibling).toBe(feedback);
+        expect(warning.classList.contains('d-none')).toBe(true);
+        expect(warning.classList.contains('d-block')).toBe(false);
+        closePrompt();
+
+        expect(label().textContent).toBe(NATIONAL_PROMPT_LABEL);
+        expect(modal().querySelector('.invalid-feedback')).toBeNull();
+        expect(promptInput().hasAttribute('aria-busy')).toBe(false);
+        expect(promptInput().hasAttribute('placeholder')).toBe(false);
+        expect(Object.keys(label().dataset)).toEqual([]);
+    });
+
+    it('draws the add button again once the auth state is known', async () => {
+        await loadRome();
+        globalThis.Auth = { isAuthenticated: () => false, refreshToken: vi.fn() };
+        document.dispatchEvent(new Event('auth:logout'));
+        expect(document.getElementById('addDiocesanPatron').disabled).toBe(true);
+        // The page learns the state from /auth/me after the editor was drawn, and marks the body.
+        globalThis.Auth = { isAuthenticated: () => true, refreshToken: vi.fn() };
+        document.body.classList.add('auth-ready');
+        await settle();
+        expect(document.getElementById('addDiocesanPatron').disabled).toBe(false);
+        expect(document.getElementById('addDiocesanPatron').classList.contains('d-none')).toBe(false);
+    });
+
+    it('heads the first column "Celebration"', async () => {
+        await loadRome();
+        expect(document.querySelector('#diocesanPatronCelebrations thead th').textContent).toBe(Messages.Celebration);
+    });
 });
