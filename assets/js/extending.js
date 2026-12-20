@@ -4858,6 +4858,63 @@ const restorePatronCaret = (el, target) => {
 };
 
 /**
+ * The year inputs of the patron editor holding text that is not a number, by `eventKey|field`.
+ * Such text cannot be written back into a new number input, so a redraw keeps these inputs
+ * themselves (restoreUnreadableYearDrafts): what was typed stays there to correct.
+ *
+ * @param {HTMLElement} container - #diocesanPatronCelebrations
+ * @returns {Map<string, HTMLInputElement>}
+ */
+const unreadableYearDrafts = (container) => {
+    const drafts = new Map();
+    for (const input of container.querySelectorAll('tr[data-event-key] input[data-field$="_year"]')) {
+        const key = `${input.closest('tr').dataset.eventKey}|${input.dataset.field}`;
+        if (PatronUnreadableYears.has(key) && input.validity?.badInput) {
+            drafts.set(key, input);
+        }
+    }
+    return drafts;
+};
+
+/**
+ * Puts the inputs unreadableYearDrafts kept in place of the ones just drawn, marked as invalid.
+ * An unreadable year without its input to correct is forgotten, so it cannot block a save that
+ * nothing in the editor could unblock.
+ *
+ * @param {HTMLElement} container - #diocesanPatronCelebrations
+ * @param {Map<string, HTMLInputElement>} drafts
+ */
+const restoreUnreadableYearDrafts = (container, drafts) => {
+    for (const key of Array.from(PatronUnreadableYears)) {
+        if (!drafts.has(key)) {
+            PatronUnreadableYears.delete(key);
+        }
+    }
+    for (const [key, draft] of drafts) {
+        const [eventKey, field] = key.split('|');
+        const tr = Array.from(container.querySelectorAll('tr[data-event-key]')).find(row => row.dataset.eventKey === eventKey);
+        const drawn = tr?.querySelector(`[data-field="${field}"]`);
+        if (drawn) {
+            drawn.parentElement.querySelector('.invalid-feedback')?.remove();
+            drawn.replaceWith(draft);
+            markPatronRowYears(tr);
+        }
+    }
+};
+
+/**
+ * Shows a patron row's year errors from its state.
+ *
+ * @param {HTMLTableRowElement} tr
+ */
+const markPatronRowYears = (tr) => {
+    const row = DiocesanPatronState.find(patronRow => patronRow.event_key === tr.dataset.eventKey);
+    if (row) {
+        showPatronYearErrors(tr, patronYearErrors(row));
+    }
+};
+
+/**
  * Draws the patron editor from DiocesanPatronState into #diocesanPatronCelebrations, shown
  * whenever a diocese is chosen (even one without a calendar, so it can be given patrons) and
  * hidden and emptied otherwise. Values typed survive it: the input handler keeps them in the state.
@@ -4895,6 +4952,7 @@ const renderDiocesanPatronRows = ({ focus } = {}) => {
             return locale;
         }
     };
+    const drafts = unreadableYearDrafts(container);
     container.innerHTML = patronEditorHtml(DiocesanPatronState, {
         locales,
         unloadedLocales,
@@ -4904,6 +4962,7 @@ const renderDiocesanPatronRows = ({ focus } = {}) => {
         localeName,
         rowErrors:       patronYearErrors
     });
+    restoreUnreadableYearDrafts(container, drafts);
     const addButton = container.querySelector('#addDiocesanPatron');
     if (addButton) {
         const authenticated = typeof Auth !== 'undefined' && Auth.isAuthenticated();

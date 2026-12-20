@@ -937,15 +937,18 @@ describe('extending.js — editing a diocese\'s patron rows (issue #702)', () =>
         await save();
         expect(writes).toHaveLength(writesBefore);
         expect(toastr.error).toHaveBeenLastCalledWith(Messages['Patron rows invalid'], 'Error');
-        // Still marked once the editor is drawn again (the save draws it to mark every error).
+        // Drawn again (the save draws the editor to mark every error), the field keeps what was
+        // typed: the same input stays, marked, so the user can correct it there.
         const redrawn = field('StsPeterPaulAp', 'until_year');
-        expect(redrawn).not.toBe(until);
+        expect(redrawn).toBe(until);
         expect(redrawn.classList.contains('is-invalid')).toBe(true);
         expect(redrawn.getAttribute('aria-invalid')).toBe('true');
+        expect(redrawn.parentElement.querySelectorAll('.invalid-feedback')).toHaveLength(1);
         expect(document.getElementById(redrawn.getAttribute('aria-describedby'))?.textContent).toBe(Messages['Patron until year invalid']);
         expect(writes).toHaveLength(writesBefore);
 
-        // Cleared for real, the Until year is valid again and the row saves with no end year.
+        // The user deletes the text: the Until year is valid again and the row saves with no end year.
+        delete redrawn.validity;
         typeInto(redrawn, '');
         expect(redrawn.classList.contains('is-invalid')).toBe(false);
         expect(redrawn.hasAttribute('aria-invalid')).toBe(false);
