@@ -71,10 +71,18 @@ export const titleOf = (row, locale, cached) => Object.hasOwn(row.titles, locale
     : (cached?.[row.event_key] ?? '');
 
 /**
- * @param {number} grade
- * @returns {number} The grade within 2..6.
+ * The grades a patron row is offered: memorial (a secondary patron), feast (the principal patron
+ * of a diocese) and solemnity (the principal patron of a place), as the Table of Liturgical Days
+ * gives them. A row loaded at another grade keeps it as one more choice.
+ * @type {number[]}
  */
-export const clampGrade = grade => Math.min(6, Math.max(2, grade));
+export const PATRON_GRADES = [3, 4, 6];
+
+/**
+ * @param {number} grade
+ * @returns {number} The grade within 3..6: raised to memorial if lower, lowered to solemnity if higher.
+ */
+export const clampGrade = grade => Math.min(6, Math.max(3, grade));
 
 /**
  * @param {PatronRow[]} state
@@ -211,10 +219,7 @@ export const patronEditorHtml = (state, { locales, unloadedLocales, cachedFor, c
         ? ''
         : ` aria-invalid="true" aria-describedby="${patronErrorId(index, field)}"`;
     const gradeOptions = grade => {
-        const grades = [2, 3, 4, 5, 6];
-        if (!grades.includes(grade)) {
-            grades.unshift(grade);
-        }
+        const grades = PATRON_GRADES.includes(grade) ? [...PATRON_GRADES] : [...PATRON_GRADES, grade].sort((a, b) => a - b);
         return grades.map(g => `<option value="${e(g)}"${g === grade ? ' selected' : ''}>${e(messages.GradeNames?.[g] ?? String(g))}</option>`).join('');
     };
     const rows = state.map((row, index) => {

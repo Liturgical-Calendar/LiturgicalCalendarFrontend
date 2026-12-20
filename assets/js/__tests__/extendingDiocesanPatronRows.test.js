@@ -865,14 +865,14 @@ describe('extending.js — editing a diocese\'s patron rows (issue #702)', () =>
 
     it('changes a patron row\'s grade, years and titles, and saves them', async () => {
         await loadRome();
-        typeInto(field('StsPeterPaulAp', 'grade'), '5');
+        typeInto(field('StsPeterPaulAp', 'grade'), '4');
         typeInto(field('StsPeterPaulAp', 'until_year'), '2040');
         typeInto(field('StsPeterPaulAp', 'title', 'en_US'), 'Saints Peter and Paul, patrons');
 
         const { method, body } = await save();
         expect(method).toBe('PATCH');
         expect(savedPatron(body, 'StsPeterPaulAp')).toEqual({
-            liturgical_event: { event_key: 'StsPeterPaulAp', grade: 5 },
+            liturgical_event: { event_key: 'StsPeterPaulAp', grade: 4 },
             metadata:         { action: 'makePatron', since_year: 1970, form_rownum: 1, until_year: 2040 }
         });
         expect(body.i18n.en_US.StsPeterPaulAp).toBe('Saints Peter and Paul, patrons');
