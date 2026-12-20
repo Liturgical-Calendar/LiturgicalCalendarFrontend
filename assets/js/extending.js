@@ -4784,31 +4784,54 @@ const patronFocusTarget = (container) => {
  * @param {PatronFocusTarget} target
  */
 const focusPatronControl = (container, target) => {
-    let el;
-    if (target.add) {
-        el = container.querySelector('#addDiocesanPatron');
-    } else {
-        // Compared, not put in a selector: an event key is data.
-        const tr = Array.from(container.querySelectorAll('tr[data-event-key]')).find(row => row.dataset.eventKey === target.eventKey);
-        if (target.remove) {
-            el = tr?.querySelector('.removePatronRow') ?? null;
-        } else if (target.firstTitle) {
-            el = Array.from(tr?.querySelectorAll('[data-field="title"]') ?? []).find(input => !input.disabled) ?? null;
-        } else {
-            el = Array.from(tr?.querySelectorAll('[data-field]') ?? [])
-                .find(control => control.dataset.field === target.field && control.dataset.locale === target.locale) ?? null;
-        }
-    }
+    const el = findPatronControl(container, target);
     if (!el || el.disabled) {
         return;
     }
     el.focus();
-    if (el instanceof HTMLInputElement && el.type === 'text' && Number.isInteger(target.selectionStart)) {
-        try {
-            el.setSelectionRange(target.selectionStart, target.selectionEnd ?? target.selectionStart);
-        } catch {
-            // The caret stays where focus put it.
-        }
+    restorePatronCaret(el, target);
+};
+
+/**
+ * The control of the patron editor a focus target names.
+ *
+ * @param {HTMLElement} container - #diocesanPatronCelebrations
+ * @param {PatronFocusTarget} target
+ * @returns {HTMLElement|null}
+ */
+const findPatronControl = (container, target) => {
+    if (target.add) {
+        return container.querySelector('#addDiocesanPatron');
+    }
+    // Compared, not put in a selector: an event key is data.
+    const tr = Array.from(container.querySelectorAll('tr[data-event-key]')).find(row => row.dataset.eventKey === target.eventKey);
+    if (!tr) {
+        return null;
+    }
+    if (target.remove) {
+        return tr.querySelector('.removePatronRow');
+    }
+    const controls = Array.from(tr.querySelectorAll('[data-field]'));
+    if (target.firstTitle) {
+        return controls.find(control => control.dataset.field === 'title' && !control.disabled) ?? null;
+    }
+    return controls.find(control => control.dataset.field === target.field && control.dataset.locale === target.locale) ?? null;
+};
+
+/**
+ * Puts the caret of a text input back where the focus target says it was.
+ *
+ * @param {HTMLElement} el
+ * @param {PatronFocusTarget} target
+ */
+const restorePatronCaret = (el, target) => {
+    if (!(el instanceof HTMLInputElement) || el.type !== 'text' || !Number.isInteger(target.selectionStart)) {
+        return;
+    }
+    try {
+        el.setSelectionRange(target.selectionStart, target.selectionEnd ?? target.selectionStart);
+    } catch {
+        // The caret stays where focus put it.
     }
 };
 
@@ -5021,6 +5044,18 @@ const restorePatronPrompt = (modal) => {
  *
  * @param {HTMLElement} modal - #makePatronActionPrompt.
  */
+/**
+ * Every locale the diocese has or may have names in: the selected ones, the loaded calendar's,
+ * and those of its cached names.
+ *
+ * @returns {Set<string>}
+ */
+const knownDiocesanLocales = () => new Set([
+    ...diocesanPatronLocales().locales,
+    ...(Array.isArray(CalendarData.metadata?.locales) ? CalendarData.metadata.locales : []),
+    ...(TranslationData.get(API.path)?.keys() ?? [])
+]);
+
 const addDiocesanPatronFromPrompt = (modal) => {
     const input = modal.querySelector('.existingLiturgicalEventName');
     const eventKey = input?.value ?? '';
@@ -5034,19 +5069,60 @@ const addDiocesanPatronFromPrompt = (modal) => {
         });
     }
     if (DiocesanPatronState !== before) {
-        const locales = new Set([
-            ...diocesanPatronLocales().locales,
-            ...(Array.isArray(CalendarData.metadata?.locales) ? CalendarData.metadata.locales : []),
-            ...(TranslationData.get(API.path)?.keys() ?? [])
-        ]);
         DiocesanPatronState = updatePatron(DiocesanPatronState, eventKey, {
-            titles: Object.fromEntries(Array.from(locales, locale => [locale, '']))
+            titles: Object.fromEntries(Array.from(knownDiocesanLocales(), locale => [locale, '']))
         });
         PendingPatronFocus = { eventKey, firstTitle: true };
         renderDiocesanPatronRows();
         refreshMissingEventsRule();
     }
     bootstrap.Modal.getInstance(modal)?.hide();
+};
+
+/**
+ * Marks the patron year fields holding text that is not a number, which read as empty. They are
+ * marked where they are, since drawing the editor again would erase what was typed.
+ *
+ * @returns {boolean} Whether any was found
+ */
+const markUnreadablePatronYears = () => {
+    const unreadableRows = Array.from(document.querySelectorAll('#diocesanPatronCelebrations tr[data-event-key]'))
+        .filter(tr => ['since_year', 'until_year'].some(field => tr.querySelector(`[data-field="${field}"]`)?.validity?.badInput));
+    for (const tr of unreadableRows) {
+        const row = DiocesanPatronState.find(patronRow => patronRow.event_key === tr.dataset.eventKey);
+        if (row) {
+            showPatronYearErrors(tr, patronYearErrors(tr, row));
+        }
+    }
+    return unreadableRows.length > 0;
+};
+
+/**
+ * Whether the patron rows stop a diocesan save, with the reason shown: a year field holding text
+ * that is not a number, a row with an invalid year, or a dated row sharing a patron row's key.
+ *
+ * @returns {boolean}
+ */
+const diocesanPatronSaveRefused = () => {
+    if (markUnreadablePatronYears()) {
+        toastr['error'](Messages['Patron rows invalid'], Messages['Error']);
+        return true;
+    }
+
+    // A patron row with an invalid year is not sent: drawn again, the editor marks every such field.
+    if (DiocesanPatronState.some(row => Object.keys(patronRowErrors(row)).length > 0)) {
+        renderDiocesanPatronRows();
+        toastr['error'](Messages['Patron rows invalid'], Messages['Error']);
+        return true;
+    }
+
+    // Nor is a dated row sharing its key with a patron row: they would share one name in i18n.
+    const patronKeys = new Set(DiocesanPatronState.map(row => row.event_key));
+    if (CalendarData.litcal.some(item => !isPatronRow(item) && patronKeys.has(item.liturgical_event.event_key))) {
+        toastr['error'](Messages['Event key is a patron celebration'], Messages['Error']);
+        return true;
+    }
+    return false;
 };
 
 /**
@@ -5512,32 +5588,7 @@ const saveDiocesanCalendar_btnClicked = () => {
         return;
     }
 
-    // A year field holding text that is not a number reads as empty: it is marked where it is,
-    // since drawing the editor again would erase what was typed.
-    const unreadableRows = Array.from(document.querySelectorAll('#diocesanPatronCelebrations tr[data-event-key]'))
-        .filter(tr => ['since_year', 'until_year'].some(field => tr.querySelector(`[data-field="${field}"]`)?.validity?.badInput));
-    if (unreadableRows.length > 0) {
-        for (const tr of unreadableRows) {
-            const row = DiocesanPatronState.find(patronRow => patronRow.event_key === tr.dataset.eventKey);
-            if (row) {
-                showPatronYearErrors(tr, patronYearErrors(tr, row));
-            }
-        }
-        toastr['error'](Messages['Patron rows invalid'], Messages['Error']);
-        return;
-    }
-
-    // A patron row with an invalid year is not sent: drawn again, the editor marks every such field.
-    if (DiocesanPatronState.some(row => Object.keys(patronRowErrors(row)).length > 0)) {
-        renderDiocesanPatronRows();
-        toastr['error'](Messages['Patron rows invalid'], Messages['Error']);
-        return;
-    }
-
-    // Nor is a dated row sharing its key with a patron row: they would share one name in i18n.
-    const patronKeys = new Set(DiocesanPatronState.map(row => row.event_key));
-    if (CalendarData.litcal.some(item => !isPatronRow(item) && patronKeys.has(item.liturgical_event.event_key))) {
-        toastr['error'](Messages['Event key is a patron celebration'], Messages['Error']);
+    if (diocesanPatronSaveRefused()) {
         return;
     }
 
@@ -5782,6 +5833,20 @@ const diocesanCalendarDefinitionsCardLinksClicked = (ev) => {
 }
 
 /**
+ * Whether an input's value is one of its datalist's options. The datalist is in the main document
+ * rather than the modal: #existingLiturgicalEventsList, every existing liturgical_event, or the
+ * diocesan patron candidates while the diocesan add has the pop-up open
+ * (#diocesanPatronCandidatesList). Compared, not put in a selector: the value is typed.
+ *
+ * @param {HTMLInputElement} input
+ * @returns {boolean}
+ */
+const valueInInputList = (input) => {
+    const options = input.list ? Array.from(input.list.options) : [];
+    return options.some(option => option.value === input.value);
+};
+
+/**
  * Validates an action prompt input and updates the corresponding button state.
  *
  * When a liturgical_event name is changed (whether selected from a list or entered manually),
@@ -5808,10 +5873,7 @@ const validateActionPromptInput = (input) => {
     if (!form) return;
     form.classList.remove('was-validated');
 
-    // The input's datalist, in the main document rather than the modal: #existingLiturgicalEventsList,
-    // every existing liturgical_event, or the diocesan patron candidates while the diocesan add
-    // has the pop-up open (#diocesanPatronCandidatesList). Compared, not put in a selector: the value is typed.
-    const inList = Array.from(input.list?.options ?? []).some(o => o.value === input.value);
+    const inList = valueInInputList(input);
     // if no option corresponding to the selected liturgical_event name is found, disable the submission buttons
     const invalidState = !inList && input.required;
     const warningState = !inList && !input.required;
