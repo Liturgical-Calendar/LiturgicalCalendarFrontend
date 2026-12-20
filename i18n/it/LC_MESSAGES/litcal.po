@@ -12,7 +12,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 17:10+0000\n"
 "PO-Revision-Date: 2026-12-20 23:07+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Italian <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/it/>\n"
 "Language: it\n"
@@ -2354,19 +2354,19 @@ msgid ""
 "language. Leave a title empty to keep the celebration's usual name."
 msgstr ""
 "La diocesi mantiene queste celebrazioni del Calendario Romano Generale o "
-"della nazione a un grado a sé, e può dar loro un titolo proprio in ciascuna "
-"lingua. Lasciare vuoto un titolo per mantenere il nome abituale della "
+"della nazione con un grado proprio, e può dar loro un titolo proprio in "
+"ciascuna lingua. Lascia vuoto un titolo per mantenere il nome abituale della "
 "celebrazione."
 
 #. translators: button that adds a celebration to a diocese's patronal celebrations
 #: includes/messages.php:297
 msgid "Add patronal celebration"
-msgstr "Aggiungi la celebrazione del patrono"
+msgstr "Aggiungi celebrazione patronale"
 
 #. translators: accessible label of the button that removes a row from a diocese's patronal celebrations
 #: includes/messages.php:299
 msgid "Remove patronal celebration"
-msgstr "Rimuovi la celebrazione del santo patrono"
+msgstr "Rimuovi celebrazione patronale"
 
 #. translators: column heading in a diocese's patronal celebrations; %1$s is the name of a language
 #: includes/messages.php:301
@@ -2392,7 +2392,7 @@ msgid ""
 "give it a title there, or remove it from them first."
 msgstr ""
 "Questa celebrazione è già una delle celebrazioni patronali della diocesi: "
-"assegnale un titolo lì, oppure rimuovila prima da loro."
+"assegnale lì un titolo, oppure prima toglila da quelle."
 
 #. translators: error when saving a diocesan calendar whose patronal celebrations have invalid years
 #: includes/messages.php:309
