@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import {
     isPatronRow, addPatronTitles, patronEditorHtml, patronStateFromLoad, titleOf, addPatron, clampGrade,
-    updatePatron, removePatron, patronRowErrors, patronPayloadRows, patronCandidates, patronErrorId, PATRON_GRADES
+    updatePatron, removePatron, patronRowErrors, patronPayloadRows, patronCandidates, patronErrorId, PATRON_GRADES, PATRON_GRADE_GUIDANCE_ID
 } from '../diocesanPatronRows.js';
 
 const patron = (event_key, grade, extra = {}, metadata = {}) => ({
@@ -136,6 +136,10 @@ describe('patronEditorHtml', () => {
     const messages = {
         'Patronal celebrations':               'Patronal celebrations',
         'Patronal celebrations help':          'Kept as they are.',
+        'Patron grade guidance':          'Which grade to choose:',
+        'Patron grade principal diocese': 'principal patron of the diocese: feast;',
+        'Patron grade principal place':   'principal patron of a place: solemnity;',
+        'Patron grade secondary':         'secondary patron: memorial.',
         'Add patronal celebration':            'Add patronal celebration',
         'Remove patronal celebration':         'Remove',
         'Calendar not loaded in this language': 'Not loaded',
@@ -231,6 +235,17 @@ describe('patronEditorHtml', () => {
         expect(offered('B')).toEqual([3, 4, 5, 6]);
         expect(offered('C')).toEqual([2, 3, 4, 6]);
         expect(div.querySelector('tr[data-event-key="B"] [data-field="grade"]').value).toBe('5');
+    });
+
+    it('gives the grade guidance of the Table of Liturgical Days, and points each grade list to it', () => {
+        const div = render([row('A', { grade: 4 })]);
+        const guidance = div.querySelector(`#${PATRON_GRADE_GUIDANCE_ID}`);
+        expect(guidance.querySelector('p').textContent).toBe('Which grade to choose:');
+        expect([...guidance.querySelectorAll('li')].map(li => li.textContent)).toEqual([
+            'principal patron of the diocese: feast;', 'principal patron of a place: solemnity;', 'secondary patron: memorial.'
+        ]);
+        expect(div.querySelector('[data-field="grade"]').getAttribute('aria-describedby')).toBe(PATRON_GRADE_GUIDANCE_ID);
+        expect(render([]).querySelector(`#${PATRON_GRADE_GUIDANCE_ID}`)).toBeNull();
     });
 
     it('shows the add button and no table without rows', () => {

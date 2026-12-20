@@ -78,6 +78,9 @@ export const titleOf = (row, locale, cached) => Object.hasOwn(row.titles, locale
  */
 export const PATRON_GRADES = [3, 4, 6];
 
+/** The id of the guidance on those grades, which each grade list is described by. */
+export const PATRON_GRADE_GUIDANCE_ID = 'diocesanPatronGradeGuidance';
+
 /**
  * @param {number} grade
  * @returns {number} The grade within 3..6: raised to memorial if lower, lowered to solemnity if higher.
@@ -236,7 +239,8 @@ export const patronEditorHtml = (state, { locales, unloadedLocales, cachedFor, c
         }).join('');
         return `<tr data-event-key="${key}">`
             + `<td>${e(name)}</td>`
-            + `<td><select class="form-select form-select-sm patronField" data-field="grade">${gradeOptions(row.grade)}</select></td>`
+            + '<td><select class="form-select form-select-sm patronField" data-field="grade"'
+            + ` aria-describedby="${PATRON_GRADE_GUIDANCE_ID}">${gradeOptions(row.grade)}</select></td>`
             + `<td><input type="number" class="form-control form-control-sm patronField${invalid(errors, 'since_year')}" data-field="since_year"`
             + ` required min="1970" max="9999" step="1" value="${e(row.since_year ?? '')}"${invalidAria(errors, 'since_year', index)}>`
             + `${feedback(errors, 'since_year', index)}</td>`
@@ -251,6 +255,15 @@ export const patronEditorHtml = (state, { locales, unloadedLocales, cachedFor, c
     const titleHeads = locales
         .map(locale => `<th scope="col">${e(messages['Title in %1$s'].replace('%1$s', localeName(locale)))}</th>`)
         .join('');
+    // Shown only with rows: it is about their grade lists, which each point to it.
+    const gradeGuidance = state.length === 0
+        ? ''
+        : `<div id="${PATRON_GRADE_GUIDANCE_ID}" class="small text-muted mb-2">`
+            + `<p class="mb-1">${e(messages['Patron grade guidance'])}</p>`
+            + '<ul class="mb-0">'
+            + ['Patron grade principal diocese', 'Patron grade principal place', 'Patron grade secondary']
+                .map(key => `<li>${e(messages[key])}</li>`).join('')
+            + '</ul></div>';
     const table = state.length === 0
         ? ''
         : '<div class="table-responsive"><table class="table table-sm align-middle">'
@@ -263,6 +276,7 @@ export const patronEditorHtml = (state, { locales, unloadedLocales, cachedFor, c
             + `</tr></thead><tbody>${rows}</tbody></table></div>`;
     return `<h5 class="fw-bold text-primary">${e(messages['Patronal celebrations'])}</h5>`
         + `<p class="small text-muted">${e(messages['Patronal celebrations help'])}</p>`
+        + gradeGuidance
         + table
         + '<button type="button" id="addDiocesanPatron" class="btn btn-sm btn-primary" data-requires-auth="true"'
         + ' data-bs-toggle="modal" data-bs-target="#makePatronActionPrompt">'

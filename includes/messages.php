@@ -293,6 +293,14 @@ $messages = [
     /** translators: help under the editable list of a diocese's patronal celebrations */
     'Patronal celebrations help'                      => _('The diocese keeps these celebrations of the General Roman Calendar or of the nation at a grade of its own, '
         . 'and may give them a title of its own in each language. Leave a title empty to keep the celebration\'s usual name.'),
+    /** translators: introduces the list of which grade to give a diocese's patronal celebrations; the Table of Liturgical Days is the one in the General Norms for the Liturgical Year and the Calendar */
+    'Patron grade guidance'                           => _('Which grade to choose, according to the Table of Liturgical Days:'),
+    /** translators: an item of the list of which grade to give a diocese's patronal celebrations */
+    'Patron grade principal diocese'                  => _('the principal patron of the diocese is kept as a feast;'),
+    /** translators: an item of the list of which grade to give a diocese's patronal celebrations */
+    'Patron grade principal place'                    => _('the principal patron of a place or city is kept as a solemnity;'),
+    /** translators: an item of the list of which grade to give a diocese's patronal celebrations */
+    'Patron grade secondary'                          => _('a secondary patron is kept as an obligatory memorial.'),
     /** translators: button that adds a celebration to a diocese's patronal celebrations */
     'Add patronal celebration'                        => _('Add patronal celebration'),
     /** translators: accessible label of the button that removes a row from a diocese's patronal celebrations */
