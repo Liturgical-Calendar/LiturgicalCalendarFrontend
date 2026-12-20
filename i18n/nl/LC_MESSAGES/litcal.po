@@ -11,7 +11,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 23:07+0000\n"
 "PO-Revision-Date: 2026-12-20 23:21+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Dutch <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/nl/>\n"
 "Language: nl\n"
@@ -2348,23 +2348,22 @@ msgstr ""
 #. translators: introduces the list of which grade to give a diocese's patronal celebrations; the Table of Liturgical Days is the one in the General Norms for the Liturgical Year and the Calendar
 #: includes/messages.php:297
 msgid "Which grade to choose, according to the Table of Liturgical Days:"
-msgstr "Welke graad je moet kiezen, volgens de Tabel van liturgische dagen:"
+msgstr "Welke graad je kiest, volgens de Tabel van de liturgische dagen:"
 
 #. translators: an item of the list of which grade to give a diocese's patronal celebrations
 #: includes/messages.php:299
 msgid "the principal patron of the diocese is kept as a feast;"
-msgstr "de voornaamste patroon van het bisdom wordt als feest gevierd;"
+msgstr "de hoofdpatroon van het bisdom wordt als feest gevierd;"
 
 #. translators: an item of the list of which grade to give a diocese's patronal celebrations
 #: includes/messages.php:301
 msgid "the principal patron of a place or city is kept as a solemnity;"
-msgstr ""
-"de voornaamste patroon van een plaats of stad wordt als plechtigheid gevierd;"
+msgstr "de hoofdpatroon van een plaats of stad wordt als hoogfeest gevierd;"
 
 #. translators: an item of the list of which grade to give a diocese's patronal celebrations
 #: includes/messages.php:303
 msgid "a secondary patron is kept as an obligatory memorial."
-msgstr "een secundaire patroon wordt als verplichte gedachtenis gevierd."
+msgstr "een nevenpatroon wordt als verplichte gedachtenis gevierd."
 
 #. translators: button that adds a celebration to a diocese's patronal celebrations
 #: includes/messages.php:305
