@@ -11,9 +11,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 06:41+0000\n"
-"PO-Revision-Date: 2026-12-19 07:44+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"POT-Creation-Date: 2026-12-20 23:07+0000\n"
+"PO-Revision-Date: 2026-12-20 23:21+0000\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: French <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/fr/>\n"
 "Language: fr\n"
@@ -668,19 +668,19 @@ msgstr ""
 "Par exemple, tu peux rechercher la liturgie du jour à partir du jour de ton "
 "baptême."
 
-#: easter.php:62
+#: easter.php:63
 msgid "Date of Easter from 1583 to 9999"
 msgstr "Date de Pâques de 1583 à 9999"
 
-#: easter.php:82
+#: easter.php:83
 msgid "Go back"
 msgstr "Retourner"
 
-#: easter.php:97
+#: easter.php:98
 msgid "Century"
 msgstr "Siècle"
 
-#: easter.php:104
+#: easter.php:105
 msgid ""
 "Easter Day Calculation in PHP (Years in which Julian and Gregorian easter "
 "coincide are marked in yellow)"
@@ -688,19 +688,19 @@ msgstr ""
 "Calcul de la date de Pâques en PHP (Les années où Pâques julienne et "
 "grégorienne coïncident sont marquées en jaune)"
 
-#: easter.php:109
+#: easter.php:110
 msgid "Gregorian Easter"
 msgstr "Pâques grégorienne"
 
-#: easter.php:110
+#: easter.php:111
 msgid "Julian Easter"
 msgstr "Pâques julienne"
 
-#: easter.php:111
+#: easter.php:112
 msgid "Julian Easter in Gregorian Calendar"
 msgstr "Pâques julienne dans le calendrier grégorien"
 
-#: easter.php:132
+#: easter.php:133
 msgid "The last coinciding Easter will be:"
 msgstr "La dernière Pâques coïncidente sera :"
 
@@ -1406,8 +1406,10 @@ msgstr "Propriété à modifier"
 msgid "Name"
 msgstr "Nom"
 
-#: src/Utilities.php:302 src/FormControls.php:320 admin-decrees.php:472
-#: admin-decrees.php:534 temporale.php:75 temporale.php:136 sanctorale.php:264
+#. translators: column heading, the grade of a celebration
+#: src/Utilities.php:302 src/FormControls.php:320 includes/messages.php:331
+#: admin-decrees.php:472 admin-decrees.php:534 temporale.php:75
+#: temporale.php:136 sanctorale.php:264
 msgid "Grade"
 msgstr "Grade"
 
@@ -1544,7 +1546,7 @@ msgid "Decrees"
 msgstr "Décrets"
 
 #. translators: first, linked item of the breadcrumb above a particular calendar form; points back to the navigator hub
-#: layout/header.php:300 includes/messages.php:485
+#: layout/header.php:300 includes/messages.php:526
 msgid "Particular Calendars"
 msgstr "Calendriers particuliers"
 
@@ -2347,138 +2349,257 @@ msgstr "Définir un calendrier diocésain"
 msgid "National calendar settings"
 msgstr "Paramètres du calendrier national"
 
-#. translators: heading for diocesan overrides section
+#. translators: heading of the list of the celebrations a diocese keeps as its patrons
 #: includes/messages.php:292
+msgid "Patronal celebrations"
+msgstr "Célébrations du saint patron"
+
+#. translators: help under the editable list of a diocese's patronal celebrations
+#: includes/messages.php:294
+msgid ""
+"The diocese keeps these celebrations of the General Roman Calendar or of the "
+"nation at a grade of its own, and may give them a title of its own in each "
+"language. Leave a title empty to keep the celebration's usual name."
+msgstr ""
+"Le diocèse garde ces célébrations du Calendrier Romain Général ou de la "
+"nation à un grade qui lui est propre, et peut leur donner un titre propre "
+"dans chaque langue. Laisse un titre vide pour garder le nom habituel de la "
+"célébration."
+
+#. translators: introduces the list of which grade to give a diocese's patronal celebrations; the Table of Liturgical Days is the one in the General Norms for the Liturgical Year and the Calendar
+#: includes/messages.php:297
+msgid "Which grade to choose, according to the Table of Liturgical Days:"
+msgstr "Quel grade choisir, selon le Tableau des jours liturgiques :"
+
+#. translators: an item of the list of which grade to give a diocese's patronal celebrations
+#: includes/messages.php:299
+msgid "the principal patron of the diocese is kept as a feast;"
+msgstr "le patron principal du diocèse est célébré comme fête ;"
+
+#. translators: an item of the list of which grade to give a diocese's patronal celebrations
+#: includes/messages.php:301
+msgid "the principal patron of a place or city is kept as a solemnity;"
+msgstr ""
+"le patron principal d’un lieu ou d’une ville est célébré comme solennité ;"
+
+#. translators: an item of the list of which grade to give a diocese's patronal celebrations
+#: includes/messages.php:303
+msgid "a secondary patron is kept as an obligatory memorial."
+msgstr "un patron secondaire est célébré comme mémoire obligatoire."
+
+#. translators: button that adds a celebration to a diocese's patronal celebrations
+#: includes/messages.php:305
+msgid "Add patronal celebration"
+msgstr "Ajouter une célébration patronale"
+
+#. translators: accessible label of the button that removes a row from a diocese's patronal celebrations
+#: includes/messages.php:307
+msgid "Remove patronal celebration"
+msgstr "Retirer la célébration patronale"
+
+#. translators: column heading in a diocese's patronal celebrations; %1$s is the name of a language
+#: includes/messages.php:309
+#, php-format
+msgid "Title in %1$s"
+msgstr "Titre en %1$s"
+
+#. translators: error under the start year of a diocese's patronal celebration
+#: includes/messages.php:311
+msgid "Enter a year from 1970 to 9999."
+msgstr "Saisis une année entre 1970 et 9999."
+
+#. translators: error under the end year of a diocese's patronal celebration
+#: includes/messages.php:313
+msgid "Leave empty, or enter a year after the start year, up to 9999."
+msgstr ""
+"Laisse vide, ou saisis une année postérieure à l’année de début, jusqu’à "
+"9999."
+
+#. translators: error when a celebration of a diocesan calendar would take the same name as one of its patronal celebrations
+#: includes/messages.php:315
+msgid ""
+"This celebration is already one of the patronal celebrations of the diocese: "
+"give it a title there, or remove it from them first."
+msgstr ""
+"Cette célébration fait déjà partie des célébrations patronales du diocèse : "
+"donne-lui un titre là-bas, ou retire-la d’abord de celles-ci."
+
+#. translators: error when saving a diocesan calendar whose patronal celebrations have invalid years
+#: includes/messages.php:317
+msgid "Correct the patronal celebrations marked in red before saving."
+msgstr ""
+"Corrige les célébrations patronales marquées en rouge avant d’enregistrer."
+
+#. translators: warning when the "Designate patron" pop-up of a diocesan calendar cannot load the celebrations of the diocese's nation
+#: includes/messages.php:319
+msgid ""
+"The celebrations of the nation could not be loaded: only those of the "
+"General Roman Calendar are offered."
+msgstr ""
+"Les célébrations de la nation n’ont pas pu être chargées : seules celles du "
+"Calendrier Romain Général sont proposées."
+
+#. translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to a diocesan calendar
+#: includes/messages.php:321
+msgid "Choose a celebration of the General Roman Calendar or of the nation"
+msgstr "Choisis une célébration du Calendrier Romain Général ou de la nation"
+
+#. translators: error under the input of the "Designate patron" pop-up of a diocesan calendar, when the value is not one of those offered
+#: includes/messages.php:323
+msgid "Choose a celebration from the list."
+msgstr "Choisis une célébration dans la liste."
+
+#. translators: placeholder of the input of the "Designate patron" pop-up of a diocesan calendar, while the celebrations it offers load
+#: includes/messages.php:325
+msgid "Loading the celebrations…"
+msgstr "Chargement des célébrations…"
+
+#. translators: column heading, the celebration a patron row of a diocesan calendar names
+#: includes/messages.php:327 sanctorale.php:143 sanctorale.php:196
+msgid "Celebration"
+msgstr "Célébration"
+
+#. translators: error when saving a diocesan calendar whose data could not be loaded in all its languages
+#: includes/messages.php:329
+msgid ""
+"The calendar could not be loaded in all its languages, so it cannot be "
+"saved. Choose the language again, or reload the page."
+msgstr ""
+"Le calendrier n’a pas été chargé dans toutes ses langues, donc il ne peut "
+"pas être enregistré. Choisissez à nouveau la langue, ou rechargez la page."
+
+#. translators: heading for diocesan overrides section
+#: includes/messages.php:333
 msgid "Diocesan overrides to the national calendar for …"
 msgstr "Personnalisation diocésaine par rapport au calendrier national pour …"
 
 #. translators: label for Epiphany setting
-#: includes/messages.php:298
+#: includes/messages.php:339
 msgid "EPIPHANY"
 msgstr "ÉPIPHANIE"
 
 #. translators: option for Epiphany on January 6
-#: includes/messages.php:300
+#: includes/messages.php:341
 msgid "January 6"
 msgstr "6 janvier"
 
 #. translators: option for Epiphany on Sunday
-#: includes/messages.php:302
+#: includes/messages.php:343
 msgid "Sunday between January 2 and January 8"
 msgstr "Dimanche entre le 2 janvier et le 8 janvier"
 
 #. translators: label for Ascension setting
-#: includes/messages.php:304
+#: includes/messages.php:345
 msgid "ASCENSION"
 msgstr "ASCENSION"
 
 #. translators: label for Corpus Christi setting
-#: includes/messages.php:306
+#: includes/messages.php:347
 msgid "CORPUS CHRISTI"
 msgstr "CORPUS CHRISTI"
 
 #. translators: label for Eternal High Priest setting
-#: includes/messages.php:308
+#: includes/messages.php:349
 msgid "ETERNAL HIGH PRIEST"
 msgstr "PRÊTRE ÉTERNEL ET SOUVERAIN"
 
 #. translators: label for the national calendar's holy days of obligation setting
-#: includes/messages.php:310
+#: includes/messages.php:351
 msgid "HOLY DAYS OF OBLIGATION"
 msgstr "Jours de précepte"
 
 #. translators: a holy day of obligation (Nativity of the Lord)
-#: includes/messages.php:312 temporale.php:67
+#: includes/messages.php:353 temporale.php:67
 msgid "Christmas"
 msgstr "Noël"
 
 #. translators: a holy day of obligation
-#: includes/messages.php:314
+#: includes/messages.php:355
 msgid "Epiphany"
 msgstr "Épiphanie"
 
 #. translators: a holy day of obligation
-#: includes/messages.php:316
+#: includes/messages.php:357
 msgid "Ascension"
 msgstr "Ascension"
 
 #. translators: a holy day of obligation
-#: includes/messages.php:318
+#: includes/messages.php:359
 msgid "Corpus Christi"
 msgstr "Fête-Dieu"
 
 #. translators: a holy day of obligation (Solemnity of Mary, Mother of God, January 1)
-#: includes/messages.php:320
+#: includes/messages.php:361
 msgid "Mary, Mother of God"
 msgstr "Marie, Mère de Dieu"
 
 #. translators: a holy day of obligation
-#: includes/messages.php:322
+#: includes/messages.php:363
 msgid "Immaculate Conception"
 msgstr "Immaculée Conception"
 
 #. translators: a holy day of obligation (Assumption of the Blessed Virgin Mary)
-#: includes/messages.php:324
+#: includes/messages.php:365
 msgid "Assumption"
 msgstr "Assomption"
 
 #. translators: a holy day of obligation (Saint Joseph, Spouse of the Blessed Virgin Mary)
-#: includes/messages.php:326
+#: includes/messages.php:367
 msgid "St. Joseph"
 msgstr "Saint Joseph"
 
 #. translators: a holy day of obligation
-#: includes/messages.php:328
+#: includes/messages.php:369
 msgid "Sts. Peter and Paul, Apostles"
 msgstr "Saints Pierre et Paul, Apôtres"
 
 #. translators: a holy day of obligation
-#: includes/messages.php:330
+#: includes/messages.php:371
 msgid "All Saints"
 msgstr "Tous les Saints"
 
 #. translators: tab label for solemnities section
-#: includes/messages.php:336
+#: includes/messages.php:377
 msgid "Solemnities"
 msgstr "Solennités"
 
 #. translators: tab label for feasts section
-#: includes/messages.php:338
+#: includes/messages.php:379
 msgid "Feasts"
 msgstr "Fêtes"
 
 #. translators: tab label for memorials section
-#: includes/messages.php:340
+#: includes/messages.php:381
 msgid "Memorials"
 msgstr "Mémoires"
 
 #. translators: tab label for optional memorials section
-#: includes/messages.php:342
+#: includes/messages.php:383
 msgid "Optional memorials"
 msgstr "Mémoires facultatives"
 
 #. translators: subtitle for defining solemnities
-#: includes/messages.php:348
+#: includes/messages.php:389
 msgid "Define the Solemnities"
 msgstr "Définis les Solennités"
 
 #. translators: subtitle for defining feasts
-#: includes/messages.php:350
+#: includes/messages.php:391
 msgid "Define the Feasts"
 msgstr "Définis les Fêtes"
 
 #. translators: subtitle for defining memorials
-#: includes/messages.php:352
+#: includes/messages.php:393
 msgid "Define the Memorials"
 msgstr "Définis les mémoires"
 
 #. translators: subtitle for defining optional memorials
-#: includes/messages.php:354
+#: includes/messages.php:395
 msgid "Define the Optional Memorials"
 msgstr "Définis les mémoires facultatives"
 
 #. translators: row title for principal patron solemnity
-#: includes/messages.php:360
+#: includes/messages.php:401
 msgid ""
 "Principal Patron(s) of the Place, Diocese, Region, Province or Territory"
 msgstr ""
@@ -2486,18 +2607,18 @@ msgstr ""
 "du territoire"
 
 #. translators: row title for dedication of cathedral
-#: includes/messages.php:362
+#: includes/messages.php:403
 msgid "Dedication of the Cathedral"
 msgstr "Dédicace de la cathédrale"
 
 #. translators: row title for patron feast
-#: includes/messages.php:364
+#: includes/messages.php:405
 msgid "Patron(s) of the Place, Diocese, Region, Province or Territory"
 msgstr ""
 "Patron(s) du lieu, du diocèse, de la région, de la province ou du territoire"
 
 #. translators: row title for secondary patron memorial
-#: includes/messages.php:366
+#: includes/messages.php:407
 msgid ""
 "Secondary Patron(s) of the Place, Diocese, Region, Province or Territory"
 msgstr ""
@@ -2505,7 +2626,7 @@ msgstr ""
 "du territoire"
 
 #. translators: row title for local saints optional memorial
-#: includes/messages.php:368
+#: includes/messages.php:409
 msgid ""
 "Saints whose veneration is local to the Place, Diocese, Region, Province or "
 "Territory"
@@ -2514,52 +2635,52 @@ msgstr ""
 "province ou au territoire"
 
 #. translators: button to save wider region calendar data
-#: includes/messages.php:374
+#: includes/messages.php:415
 msgid "Save Wider Region Calendar Data"
 msgstr "Enregistrer les données du calendrier de la région élargie"
 
 #. translators: button to save national calendar data
-#: includes/messages.php:376
+#: includes/messages.php:417
 msgid "Save National Calendar Data"
 msgstr "Enregistrer les données du calendrier national"
 
 #. translators: button to save diocesan calendar data
-#: includes/messages.php:378
+#: includes/messages.php:419
 msgid "Save Diocesan Calendar Data"
 msgstr "Enregistrer les données du calendrier diocésain"
 
 #. translators: modal title for changing name or grade
-#: includes/messages.php:384
+#: includes/messages.php:425
 msgid "Change the name or grade of an existing liturgical event"
 msgstr "Modifier le nom ou le grade d'un événement liturgique existant"
 
 #. translators: modal title for moving event
-#: includes/messages.php:386
+#: includes/messages.php:427
 msgid "Move a liturgical event to a new date"
 msgstr "Déplacer un événement liturgique à une nouvelle date"
 
 #. translators: modal title for creating new event
-#: includes/messages.php:388
+#: includes/messages.php:429
 msgid "Create a new liturgical event"
 msgstr "Créer un nouvel événement liturgique"
 
 #. translators: modal title for choosing missal
-#: includes/messages.php:390
+#: includes/messages.php:431
 msgid "Choose from known Roman Missal language editions"
 msgstr "Choisis parmi les éditions connues du Missel romain"
 
 #. translators: modal title for deleting a diocesan calendar
-#: includes/messages.php:392
+#: includes/messages.php:433
 msgid "Delete diocesan calendar"
 msgstr "Supprimer le calendrier diocésain"
 
 #. translators: validation error when field is empty
-#: includes/messages.php:398
+#: includes/messages.php:439
 msgid "This value cannot be empty."
 msgstr "Cette valeur ne peut pas être vide."
 
 #. translators: validation error for unknown missal
-#: includes/messages.php:400
+#: includes/messages.php:441
 msgid ""
 "This Missal is unknown to the Liturgical Calendar API. Please choose from a "
 "value in the list, or contact the curator of the API to have the Missal "
@@ -2570,7 +2691,7 @@ msgstr ""
 "Missel aux éditions linguistiques de missels répertoriées."
 
 #. translators: warning message when deleting a calendar
-#: includes/messages.php:406
+#: includes/messages.php:447
 msgid ""
 "If you choose to delete this calendar, the liturgical events defined for the "
 "calendar and the corresponding index entries will be removed and no longer "
@@ -2581,7 +2702,7 @@ msgstr ""
 "et ne seront plus disponibles dans les applications clientes."
 
 #. translators: tooltip explaining the first step in defining a national calendar
-#: includes/messages.php:412
+#: includes/messages.php:453
 msgid ""
 "please keep in mind that the first step to creating a national calendar, is "
 "to translate the already existing calendar data into the correct language. "
@@ -2593,14 +2714,14 @@ msgstr ""
 "plus de détails)"
 
 #. translators: help text shown when diocese input is disabled
-#: includes/messages.php:414
+#: includes/messages.php:455
 msgid "Select a national calendar first to see available dioceses."
 msgstr ""
 "Sélectionne d'abord un calendrier national pour voir les diocèses "
 "disponibles."
 
 #. translators: tooltip explaining the Eternal High Priest feast
-#: includes/messages.php:416
+#: includes/messages.php:457
 msgid ""
 "In 2012, Pope Benedict XVI gave faculty to the Episcopal Conferences to "
 "insert the Feast of Jesus Christ Eternal High Priest in their own liturgical "
@@ -2611,7 +2732,7 @@ msgstr ""
 "propres calendriers liturgiques le jeudi après la Pentecôte."
 
 #. translators: tooltip explaining published Roman Missals selection
-#: includes/messages.php:418
+#: includes/messages.php:459
 msgid ""
 "if data from the Proper of Saints of a given Missal for this nation has "
 "already been incorporated into the main LitCal engine, you can choose the "
@@ -2627,7 +2748,7 @@ msgstr ""
 
 #. translators: tooltip explaining wider region association
 #. translators: tooltip of the wider regions of a national calendar
-#: includes/messages.php:421
+#: includes/messages.php:462
 msgid ""
 "The wider regions whose data this national calendar inherits. Only the wider "
 "regions that list this nation are offered."
@@ -2636,136 +2757,136 @@ msgstr ""
 "Seules les régions plus vastes qui répertorient cette nation sont proposées."
 
 #. translators: screen reader text for previous button
-#: includes/messages.php:427 temporale.php:173
+#: includes/messages.php:468 temporale.php:173
 msgid "Previous"
 msgstr "Précédent"
 
 #. translators: screen reader text for next button
-#: includes/messages.php:429 temporale.php:179
+#: includes/messages.php:470 temporale.php:179
 msgid "Next"
 msgstr "Suivant"
 
 #. translators: aria-label for diocesan calendar definition navigation
-#: includes/messages.php:431
+#: includes/messages.php:472
 msgid "Diocesan calendar definition"
 msgstr "Définition du calendrier diocésain"
 
 #. translators: navigator view toggle - only the calendars the user holds rights on
-#: includes/messages.php:437
+#: includes/messages.php:478
 msgid "My calendars"
 msgstr "Mes calendriers"
 
 #. translators: navigator view toggle - every wider region, nation and diocese
-#: includes/messages.php:439
+#: includes/messages.php:480
 msgid "Show all"
 msgstr "Afficher tout"
 
 #. translators: placeholder and label of the navigator's text filter on calendar names
-#: includes/messages.php:441
+#: includes/messages.php:482
 msgid "Filter"
 msgstr "Filtrer"
 
 #. translators: screen reader text of the empty status dot of a calendar that does not exist yet
-#: includes/messages.php:443
+#: includes/messages.php:484
 msgid "Not yet created"
 msgstr "Pas encore créé"
 
 #. translators: screen reader text of the filled status dot of a calendar that exists
-#: includes/messages.php:445 admin-applications.php:130
+#: includes/messages.php:486 admin-applications.php:130
 #: developer-dashboard.php:305
 msgid "Created"
 msgstr "Créé"
 
 #. translators: navigator action button - open an existing calendar in its form
-#: includes/messages.php:447 includes/admin-blocks.php:98 admin-decrees.php:711
+#: includes/messages.php:488 includes/admin-blocks.php:98 admin-decrees.php:711
 #: admin-tests.php:357 developer-dashboard.php:295 sanctorale.php:320
 msgid "Edit"
 msgstr "Modifier"
 
 #. translators: navigator action button - create a calendar that does not exist yet
-#: includes/messages.php:449
+#: includes/messages.php:490
 msgid "Create"
 msgstr "Créer"
 
 #. translators: navigator action button - translate a wider region into the user's nation's language
-#: includes/messages.php:451
+#: includes/messages.php:492
 msgid "Translate"
 msgstr "Traduire"
 
 #. translators: navigator action button - open the nation's Missal edition in the sanctorale editor. %1$s = the Missal ids, e.g. "IT_1983"
-#: includes/messages.php:453
+#: includes/messages.php:494
 #, php-format
 msgid "Proper of Saints (%1$s)"
 msgstr "Propre des saints (%1$s)"
 
 #. translators: navigator action button - ask for rights on a calendar
-#: includes/messages.php:455
+#: includes/messages.php:496
 msgid "Request access"
 msgstr "Demander l'accès"
 
 #. translators: note on a nation that has no national Missal edition
-#: includes/messages.php:457
+#: includes/messages.php:498
 msgid "No national Missal data: the national calendar alone defines it"
 msgstr ""
 "Aucune donnée du Missel national : seul le calendrier national le définit."
 
 #. translators: note on an Ambrosian rite diocese in the navigator, which offers no Edit button for it
-#: includes/messages.php:459
+#: includes/messages.php:500
 msgid "Ambrosian diocesan calendars cannot be edited here yet"
 msgstr ""
 "Les calendriers diocésains ambrosiens ne peuvent pas encore être modifiés "
 "ici."
 
 #. translators: why a diocese's Create button is disabled
-#: includes/messages.php:461
+#: includes/messages.php:502
 msgid "Create the national calendar first"
 msgstr "Crée d'abord le calendrier national"
 
 #. translators: navigator group of the nations that belong to no wider region
-#: includes/messages.php:463
+#: includes/messages.php:504
 msgid "Nations in no wider region"
 msgstr "Des nations sans région plus étendue"
 
 #. translators: navigator group of the Ambrosian rite's diocesan calendars
-#: includes/messages.php:465
+#: includes/messages.php:506
 msgid "Ambrosian rite"
 msgstr "rite ambrosien"
 
 #. translators: error shown under a nation when its list of dioceses could not be fetched
-#: includes/messages.php:467
+#: includes/messages.php:508
 msgid "Could not load the dioceses"
 msgstr "Impossible de charger les diocèses."
 
 #. translators: button to fetch the list of dioceses again
-#: includes/messages.php:469 admin-permissions.php:459
+#: includes/messages.php:510 admin-permissions.php:459
 #: permission-requests.php:277
 msgid "Retry"
 msgstr "Réessayer"
 
 #. translators: "My calendars" view of a user who holds no rights on any calendar
-#: includes/messages.php:471
+#: includes/messages.php:512
 msgid "You have no particular calendars yet"
 msgstr "Tu n'as pas encore de calendriers particuliers."
 
 #. translators: button of the empty "My calendars" view, switching to "Show all"
-#: includes/messages.php:473
+#: includes/messages.php:514
 msgid "Browse all calendars"
 msgstr "Parcourez tous les calendriers"
 
 #. translators: screen reader label of the button that expands a nation. %1$s = the nation's name
-#: includes/messages.php:475
+#: includes/messages.php:516
 #, php-format
 msgid "Dioceses of %1$s"
 msgstr "Diocèses de %1$s"
 
 #. translators: shown while a nation's dioceses are being fetched
-#: includes/messages.php:477 admin-decrees.php:650 admin-locales.php:112
+#: includes/messages.php:518 admin-decrees.php:650 admin-locales.php:112
 #: admin-statistics.php:140 sanctorale.php:193
 msgid "Loading…"
 msgstr "Chargement…"
 
 #. translators: shown when no calendar name matches the navigator's text filter
-#: includes/messages.php:479
+#: includes/messages.php:520
 msgid "No calendars match the filter"
 msgstr "Aucun calendrier ne correspond au filtre."
 
@@ -4386,10 +4507,11 @@ msgstr ""
 "candidat a tout ce dont il a besoin"
 
 #: admin-dashboard.php:150
-msgid "See how many websites and applications use the API, and how much"
+msgid ""
+"See how many websites and applications use the API, and how much they use it"
 msgstr ""
-"Vois combien de sites web et d’applications utilisent l’API, et dans quelle "
-"mesure"
+"Voir combien de sites web et d'applications utilisent l'API, et dans quelle "
+"mesure ils l'utilisent"
 
 #: admin-dashboard.php:203
 msgid "Access Requests to Review"
@@ -5408,10 +5530,6 @@ msgstr "Correspond à tous les mois, et vous amène à celui qui a un résultat.
 msgid "New celebration"
 msgstr "Nouvelle célébration"
 
-#: sanctorale.php:143 sanctorale.php:196
-msgid "Celebration"
-msgstr "Célébration"
-
 #: sanctorale.php:197
 msgid "Names by locale"
 msgstr "Noms par locale."
@@ -6173,9 +6291,6 @@ msgstr "Session expirée"
 
 #~ msgid "Calendars available on selected route"
 #~ msgstr "Calendriers disponibles sur l'itinéraire sélectionné"
-
-#~ msgid "You must choose a value from the list."
-#~ msgstr "Vous devez choisir une valeur dans la liste."
 
 #~ msgid "Wider Region is multilingual"
 #~ msgstr "La région élargie est multilingue"
