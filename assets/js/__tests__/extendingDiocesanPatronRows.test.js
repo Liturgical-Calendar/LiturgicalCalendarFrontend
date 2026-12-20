@@ -183,8 +183,10 @@ function installGlobals() {
     globalThis.Messages = {
         LOCALE:                        'en_US',
         LOCALE_WITH_REGION:            'en_US',
-        AvailableLocales:              { en: 'English', it: 'Italian' },
-        AvailableLocalesWithRegion:    { it_IT: 'Italian (Italy)', en_US: 'English (United States)' },
+        AvailableLocales:              { en: 'English', it: 'Italian', fr: 'French', es: 'Spanish' },
+        AvailableLocalesWithRegion:    {
+            it_IT: 'Italian (Italy)', en_US: 'English (United States)', fr_FR: 'French (France)', es_ES: 'Spanish (Spain)'
+        },
         CountriesWithCatholicDioceses: { IT: 'Italy' },
         DiocesesList:                  [{ country_iso: 'IT', dioceses: [
             { diocese_id: DIOCESE_ID, diocese_name: DIOCESE_NAME, province: 'Roma' },
@@ -977,6 +979,22 @@ describe('extending.js — editing a diocese\'s patron rows (issue #702)', () =>
         typeInto(until, '');
         expect(until.classList.contains('is-invalid')).toBe(false);
         expect(until.parentElement.querySelector('.invalid-feedback')).toBeNull();
+    });
+
+    it('keeps a year error hidden while typing when the editor is drawn again meanwhile', async () => {
+        await loadRome();
+        const until = field('StsPeterPaulAp', 'until_year');
+        until.focus();
+        typeInto(until, '2');
+        // Something draws the editor while the year is unfinished (here, the auth state arriving).
+        document.dispatchEvent(new Event('auth:logout'));
+        const redrawn = field('StsPeterPaulAp', 'until_year');
+        expect(document.activeElement).toBe(redrawn);
+        expect(redrawn.classList.contains('is-invalid')).toBe(false);
+        leave(redrawn);
+        expect(redrawn.classList.contains('is-invalid')).toBe(true);
+        typeInto(redrawn, '');
+        expect(redrawn.classList.contains('is-invalid')).toBe(false);
     });
 
     it('shows no year error while typing, only once the field is left', async () => {

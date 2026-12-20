@@ -4971,6 +4971,37 @@ const prefetchNationalEvents = () => {
 const PrefetchFailed = new Set();
 
 /**
+ * The year field of the patron editor being typed in, if it shows no error yet: a redraw then
+ * leaves its error, if any, for when the field is left, as typing alone would.
+ *
+ * @param {HTMLElement} container - #diocesanPatronCelebrations
+ * @returns {{ eventKey: string, field: string }|null}
+ */
+const yearBeingTyped = (container) => {
+    const el = document.activeElement;
+    if (!(el instanceof HTMLInputElement) || !container.contains(el) || !/^(since|until)_year$/.test(el.dataset.field ?? '')
+        || el.classList.contains('is-invalid')) {
+        return null;
+    }
+    return { eventKey: el.closest('tr[data-event-key]')?.dataset.eventKey, field: el.dataset.field };
+};
+
+/**
+ * A patron row's year errors, less the one of the field being typed in (see yearBeingTyped).
+ *
+ * @param {import('./diocesanPatronRows.js').PatronRow} row
+ * @param {{ eventKey: string, field: string }|null} typing
+ * @returns {Object<string, string>}
+ */
+const withoutTypedYearError = (row, typing) => {
+    const errors = patronYearErrors(row);
+    if (typing?.eventKey === row.event_key) {
+        delete errors[typing.field];
+    }
+    return errors;
+};
+
+/**
  * Draws the patron editor from DiocesanPatronState into #diocesanPatronCelebrations, shown
  * whenever a diocese is chosen (even one without a calendar, so it can be given patrons) and
  * hidden and emptied otherwise. Values typed survive it: the input handler keeps them in the state.
@@ -5010,6 +5041,7 @@ const renderDiocesanPatronRows = ({ focus } = {}) => {
         }
     };
     const drafts = unreadableYearDrafts(container);
+    const typing = yearBeingTyped(container);
     container.innerHTML = patronEditorHtml(DiocesanPatronState, {
         locales,
         unloadedLocales,
@@ -5017,7 +5049,7 @@ const renderDiocesanPatronRows = ({ focus } = {}) => {
         catalogName:     catalogEventName,
         messages:        Messages,
         localeName,
-        rowErrors:       patronYearErrors
+        rowErrors:       row => withoutTypedYearError(row, typing)
     });
     restoreUnreadableYearDrafts(container, drafts);
     const addButton = container.querySelector('#addDiocesanPatron');
