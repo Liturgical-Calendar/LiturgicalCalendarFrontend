@@ -13,7 +13,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 17:10+0000\n"
 "PO-Revision-Date: 2026-12-20 23:07+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Spanish <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/es/>\n"
 "Language: es\n"
@@ -2362,7 +2362,7 @@ msgstr "Añadir celebración patronal"
 #. translators: accessible label of the button that removes a row from a diocese's patronal celebrations
 #: includes/messages.php:299
 msgid "Remove patronal celebration"
-msgstr "Quitar la celebración patronal"
+msgstr "Quitar celebración patronal"
 
 #. translators: column heading in a diocese's patronal celebrations; %1$s is the name of a language
 #: includes/messages.php:301
@@ -2389,7 +2389,7 @@ msgid ""
 "give it a title there, or remove it from them first."
 msgstr ""
 "Esta celebración ya es una de las celebraciones patronales de la diócesis: "
-"dale un título allí o quíitala primero de ellas."
+"dale allí un título, o antes quítala de ellas."
 
 #. translators: error when saving a diocesan calendar whose patronal celebrations have invalid years
 #: includes/messages.php:309
