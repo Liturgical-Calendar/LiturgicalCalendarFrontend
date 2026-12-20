@@ -4915,7 +4915,7 @@ const unreadableYearDrafts = (container) => {
  *
  * @param {HTMLElement} container - #diocesanPatronCelebrations
  * @param {Map<string, HTMLInputElement>} drafts
- * @param {{ eventKey: string, field: string }|null} typing - From yearBeingTyped
+ * @param {{ eventKey: string, shown: Set<string> }|null} typing - From yearBeingTyped
  */
 const restoreUnreadableYearDrafts = (container, drafts, typing) => {
     for (const key of Array.from(PatronUnreadableYears)) {
@@ -4998,34 +4998,38 @@ const redrawWhenRowNamesChange = (nation, locale) => {
 const PrefetchFailed = new Set();
 
 /**
- * The year field of the patron editor being typed in, if it shows no error yet: a redraw then
- * leaves its error, if any, for when the field is left, as typing alone would.
+ * The patron row whose year field is being typed in, with the year fields that show an error: a
+ * redraw keeps that row's errors as they were shown (an error shown follows the state, a new one
+ * waits until the field is left), as typing alone would.
  *
  * @param {HTMLElement} container - #diocesanPatronCelebrations
- * @returns {{ eventKey: string, field: string }|null}
+ * @returns {{ eventKey: string, shown: Set<string> }|null}
  */
 const yearBeingTyped = (container) => {
     const el = document.activeElement;
-    if (!(el instanceof HTMLInputElement) || !container.contains(el) || !/^(since|until)_year$/.test(el.dataset.field ?? '')
-        || el.classList.contains('is-invalid')) {
+    if (!(el instanceof HTMLInputElement) || !container.contains(el) || !/^(since|until)_year$/.test(el.dataset.field ?? '')) {
         return null;
     }
-    return { eventKey: el.closest('tr[data-event-key]')?.dataset.eventKey, field: el.dataset.field };
+    const tr = el.closest('tr[data-event-key]');
+    const shown = new Set(['since_year', 'until_year']
+        .filter(field => tr?.querySelector(`[data-field="${field}"]`)?.classList.contains('is-invalid')));
+    return { eventKey: tr?.dataset.eventKey, shown };
 };
 
 /**
- * A patron row's year errors, less the one of the field being typed in (see yearBeingTyped).
+ * A patron row's year errors; for the row being typed in (see yearBeingTyped), only those of the
+ * fields that already show one.
  *
  * @param {import('./diocesanPatronRows.js').PatronRow} row
- * @param {{ eventKey: string, field: string }|null} typing
+ * @param {{ eventKey: string, shown: Set<string> }|null} typing
  * @returns {Object<string, string>}
  */
 const withoutTypedYearError = (row, typing) => {
     const errors = patronYearErrors(row);
-    if (typing?.eventKey === row.event_key) {
-        delete errors[typing.field];
+    if (typing?.eventKey !== row.event_key) {
+        return errors;
     }
-    return errors;
+    return Object.fromEntries(Object.entries(errors).filter(([field]) => typing.shown.has(field)));
 };
 
 /**

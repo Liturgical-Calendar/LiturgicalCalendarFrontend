@@ -1031,6 +1031,21 @@ describe('extending.js — editing a diocese\'s patron rows (issue #702)', () =>
         expect(gradeValues()).toEqual(['3', '4', '5', '6']);
     });
 
+    it('keeps the other year field\'s new error hidden too while typing when the editor is drawn again', async () => {
+        await loadRome();
+        typeInto(field('StsPeterPaulAp', 'until_year'), '2023');
+        leave(field('StsPeterPaulAp', 'until_year'));
+        const since = field('StsPeterPaulAp', 'since_year');
+        since.focus();
+        // A since year after the until year: the until field's error waits until the since field is left.
+        typeInto(since, '2030');
+        document.dispatchEvent(new Event('auth:logout'));
+        expect(field('StsPeterPaulAp', 'until_year').classList.contains('is-invalid')).toBe(false);
+        expect(field('StsPeterPaulAp', 'since_year').classList.contains('is-invalid')).toBe(false);
+        leave(field('StsPeterPaulAp', 'since_year'));
+        expect(field('StsPeterPaulAp', 'until_year').classList.contains('is-invalid')).toBe(true);
+    });
+
     it('shows no year error while typing, only once the field is left', async () => {
         await loadRome();
         const until = field('StsPeterPaulAp', 'until_year');
