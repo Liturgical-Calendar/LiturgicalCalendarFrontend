@@ -11,7 +11,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 23:07+0000\n"
 "PO-Revision-Date: 2026-12-20 23:21+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Croatian <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/hr/>\n"
 "Language: hr\n"
@@ -2317,22 +2317,22 @@ msgstr ""
 #. translators: introduces the list of which grade to give a diocese's patronal celebrations; the Table of Liturgical Days is the one in the General Norms for the Liturgical Year and the Calendar
 #: includes/messages.php:297
 msgid "Which grade to choose, according to the Table of Liturgical Days:"
-msgstr "Koji razred odabrati, prema Tablici liturgijskih dana:"
+msgstr "Koji rang odabrati, prema Tablici liturgijskih dana:"
 
 #. translators: an item of the list of which grade to give a diocese's patronal celebrations
 #: includes/messages.php:299
 msgid "the principal patron of the diocese is kept as a feast;"
-msgstr "glavni zaštitnik biskupije čuva se kao svetkovina;"
+msgstr "glavni zaštitnik biskupije slavi se kao blagdan;"
 
 #. translators: an item of the list of which grade to give a diocese's patronal celebrations
 #: includes/messages.php:301
 msgid "the principal patron of a place or city is kept as a solemnity;"
-msgstr "glavni zaštitnik mjesta ili grada čuva se kao svetkovina;"
+msgstr "glavni zaštitnik mjesta ili grada slavi se kao svetkovina;"
 
 #. translators: an item of the list of which grade to give a diocese's patronal celebrations
 #: includes/messages.php:303
 msgid "a secondary patron is kept as an obligatory memorial."
-msgstr "sporedni zaštitnik čuva se kao obvezni spomendan."
+msgstr "sporedni zaštitnik slavi se kao obvezni spomendan."
 
 #. translators: button that adds a celebration to a diocese's patronal celebrations
 #: includes/messages.php:305
