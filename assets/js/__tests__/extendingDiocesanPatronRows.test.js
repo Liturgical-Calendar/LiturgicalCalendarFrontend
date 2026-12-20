@@ -23,6 +23,8 @@ vi.hoisted(() => {
         // In no row of the fixture: offered as patrons.
         { event_key: 'StAgnes', grade: 3, name: 'Saint Agnes, Virgin and Martyr' },
         { event_key: 'StJoseph', grade: 7, name: 'Saint Joseph, Spouse of the Blessed Virgin Mary' },
+        // A feast of the Lord: a grade outside the patron grades.
+        { event_key: 'Transfiguration', grade: 5, name: 'The Transfiguration of the Lord' },
         // The diocese's own celebrations (its `createNew` rows): never offered.
         { event_key: 'DedicationCathedralRome', grade: 6, name: 'Dedicazione della Cattedrale' },
         { event_key: 'StsFabianSebastian', grade: 3, name: 'Santi Fabiano e Sebastiano' }
@@ -1448,6 +1450,32 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
         await openFromAddButton();
         expect(nameCell()?.textContent).toBe(NATIONAL_ONLY_PT);
         closePrompt();
+    });
+
+    it('keeps a new row\'s starting grade on offer, and forgets a removed row\'s', async () => {
+        // StAgnes loaded at grade 2, which its catalog grade (3) is not.
+        served.rows = () => [...servedRows(), {
+            liturgical_event: { event_key: 'StAgnes', grade: 2 },
+            metadata:         { action: 'makePatron', form_rownum: 3, since_year: 1980 }
+        }];
+        await loadRome();
+        const gradeValues = key => [...patronRow(key).querySelector('[data-field="grade"]').options].map(o => o.value);
+        expect(gradeValues('StAgnes')).toEqual(['2', '3', '4', '6']);
+        patronRow('StAgnes').querySelector('.removePatronRow').dispatchEvent(new Event('click', { bubbles: true }));
+        await addThroughPrompt('StAgnes');
+        // Designated again, it starts at its catalog grade, and the grade it was loaded with is gone.
+        expect(patronRow('StAgnes').querySelector('[data-field="grade"]').value).toBe('3');
+        expect(gradeValues('StAgnes')).toEqual(['3', '4', '6']);
+
+        // Added at a grade outside the patron grades, a row keeps it on offer once changed and redrawn.
+        await addThroughPrompt('Transfiguration');
+        expect(gradeValues('Transfiguration')).toEqual(['3', '4', '5', '6']);
+        const grade = patronRow('Transfiguration').querySelector('[data-field="grade"]');
+        grade.value = '6';
+        grade.dispatchEvent(new Event('input', { bubbles: true }));
+        document.dispatchEvent(new Event('auth:logout'));
+        expect(gradeValues('Transfiguration')).toEqual(['3', '4', '5', '6']);
+        expect(patronRow('Transfiguration').querySelector('[data-field="grade"]').value).toBe('6');
     });
 
     it('falls back to the General Roman Calendar when the national catalog fails', async () => {

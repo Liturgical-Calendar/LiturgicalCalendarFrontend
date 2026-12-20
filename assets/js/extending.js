@@ -4530,8 +4530,9 @@ const fillDiocesanFormWithData = (data, locale) => {
 let DiocesanPatronState = [];
 
 /**
- * The grade each patron row was loaded with, by event key: one outside the patron grades stays on
- * offer after it is changed, so the change can be undone without reloading.
+ * The grade each patron row started with, loaded or added, by event key: one outside the patron
+ * grades stays on offer after it is changed, so the change can be undone without reloading. A
+ * row removed is forgotten, so designating it again does not offer the grade it had.
  * @type {Map<string, number>}
  */
 let LoadedPatronGrades = new Map();
@@ -5289,6 +5290,8 @@ const addDiocesanPatronFromPrompt = (modal) => {
         });
     }
     if (DiocesanPatronState !== before) {
+        // Its starting grade stays on offer, as a loaded row's does.
+        LoadedPatronGrades.set(eventKey, DiocesanPatronState.find(row => row.event_key === eventKey).grade);
         DiocesanPatronState = updatePatron(DiocesanPatronState, eventKey, {
             titles: Object.fromEntries(Array.from(knownDiocesanLocales(), locale => [locale, '']))
         });
@@ -6339,6 +6342,7 @@ document.addEventListener('click', (ev) => {
             const neighbour = (tr.nextElementSibling ?? tr.previousElementSibling)?.dataset?.eventKey;
             DiocesanPatronState = removePatron(DiocesanPatronState, eventKey);
             forgetUnreadableYears(eventKey);
+            LoadedPatronGrades.delete(eventKey);
             renderDiocesanPatronRows({ focus: neighbour === undefined ? { add: true } : { eventKey: neighbour, remove: true } });
             refreshMissingEventsRule();
         }
