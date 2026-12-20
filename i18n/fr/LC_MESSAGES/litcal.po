@@ -13,7 +13,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 17:10+0000\n"
 "PO-Revision-Date: 2026-12-20 23:07+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: French <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/fr/>\n"
 "Language: fr\n"
@@ -2361,20 +2361,20 @@ msgid ""
 "nation at a grade of its own, and may give them a title of its own in each "
 "language. Leave a title empty to keep the celebration's usual name."
 msgstr ""
-"Le diocèse célèbre ces célébrations du Calendrier romain général ou celles "
-"de la nation avec un rang qui lui est propre, et il peut leur donner un "
-"titre qui lui est propre dans chaque langue. Laissez un titre vide pour "
-"conserver le nom habituel de la célébration."
+"Le diocèse garde ces célébrations du Calendrier Romain Général ou de la "
+"nation à un grade qui lui est propre, et peut leur donner un titre propre "
+"dans chaque langue. Laisse un titre vide pour garder le nom habituel de la "
+"célébration."
 
 #. translators: button that adds a celebration to a diocese's patronal celebrations
 #: includes/messages.php:297
 msgid "Add patronal celebration"
-msgstr "Ajouter une célébration du saint patron"
+msgstr "Ajouter une célébration patronale"
 
 #. translators: accessible label of the button that removes a row from a diocese's patronal celebrations
 #: includes/messages.php:299
 msgid "Remove patronal celebration"
-msgstr "Supprimer la célébration patronale"
+msgstr "Retirer la célébration patronale"
 
 #. translators: column heading in a diocese's patronal celebrations; %1$s is the name of a language
 #: includes/messages.php:301
@@ -2385,13 +2385,14 @@ msgstr "Titre en %1$s"
 #. translators: error under the start year of a diocese's patronal celebration
 #: includes/messages.php:303
 msgid "Enter a year from 1970 to 9999."
-msgstr "Saisissez une année comprise entre 1970 et 9999."
+msgstr "Saisis une année entre 1970 et 9999."
 
 #. translators: error under the end year of a diocese's patronal celebration
 #: includes/messages.php:305
 msgid "Leave empty, or enter a year after the start year, up to 9999."
 msgstr ""
-"Laissez vide ou saisissez une année après l’année de départ, jusqu’à 9999."
+"Laisse vide, ou saisis une année postérieure à l’année de début, jusqu’à "
+"9999."
 
 #. translators: error when a celebration of a diocesan calendar would take the same name as one of its patronal celebrations
 #: includes/messages.php:307
@@ -2400,13 +2401,13 @@ msgid ""
 "give it a title there, or remove it from them first."
 msgstr ""
 "Cette célébration fait déjà partie des célébrations patronales du diocèse : "
-"donnez-lui un titre là-bas, ou retirez-la d’abord de ces célébrations."
+"donne-lui un titre là-bas, ou retire-la d’abord de celles-ci."
 
 #. translators: error when saving a diocesan calendar whose patronal celebrations have invalid years
 #: includes/messages.php:309
 msgid "Correct the patronal celebrations marked in red before saving."
 msgstr ""
-"Corrigez les célébrations patronales marquées en rouge avant d’enregistrer."
+"Corrige les célébrations patronales marquées en rouge avant d’enregistrer."
 
 #. translators: warning when the "Designate patron" pop-up of a diocesan calendar cannot load the celebrations of the diocese's nation
 #: includes/messages.php:311
@@ -2415,17 +2416,17 @@ msgid ""
 "General Roman Calendar are offered."
 msgstr ""
 "Les célébrations de la nation n’ont pas pu être chargées : seules celles du "
-"Calendrier romain général sont proposées."
+"Calendrier Romain Général sont proposées."
 
 #. translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to a diocesan calendar
 #: includes/messages.php:313
 msgid "Choose a celebration of the General Roman Calendar or of the nation"
-msgstr "Choisissez une célébration du Calendrier romain général ou de la nation"
+msgstr "Choisis une célébration du Calendrier Romain Général ou de la nation"
 
 #. translators: error under the input of the "Designate patron" pop-up of a diocesan calendar, when the value is not one of those offered
 #: includes/messages.php:315
 msgid "Choose a celebration from the list."
-msgstr "Choisissez une célébration dans la liste."
+msgstr "Choisis une célébration dans la liste."
 
 #. translators: placeholder of the input of the "Designate patron" pop-up of a diocesan calendar, while the celebrations it offers load
 #: includes/messages.php:317
