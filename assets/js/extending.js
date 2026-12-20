@@ -38,7 +38,7 @@ import {
 
 import { holydaysOfObligationSetting } from './Settings.js';
 import { emptyTranslations } from './calendarTranslations.js';
-import { isPatronRow, ownTitlesOf, addPatronTitles, patronCelebrationsHtml } from './diocesanPatronRows.js';
+import { isPatronRow, ownTitlesOf, addPatronTitles, patronCelebrationsHtml, patronStateFromLoad } from './diocesanPatronRows.js';
 import { fetchWithRetry, mapWithConcurrency } from './boundedFetch.js';
 import { withClientKey } from './apiKey.js';
 import { editsWholeWiderRegion, editsWiderRegionLocale, localeWrites } from './widerRegionEditRights.js';
@@ -5086,11 +5086,18 @@ const saveDiocesanCalendar_btnClicked = () => {
 
         // The patron rows' own titles, in every locale: the API replaces each locale's file of
         // names, so a title left out would be deleted (issue #702).
+        // The reduce above deleted the patron rows' names, so the current locale's titles come from DiocesanPatronTitles.
+        const patronState = patronStateFromLoad(saveObj.payload.litcal.filter(isPatronRow), API.locale);
+        for (const row of patronState) {
+            if (DiocesanPatronTitles[row.event_key] !== undefined) {
+                row.titles[API.locale] = DiocesanPatronTitles[row.event_key];
+            }
+        }
         addPatronTitles(
             saveObj.payload.i18n,
-            saveObj.payload.litcal.filter(isPatronRow),
+            patronState,
             saveObj.payload.metadata.locales,
-            locale => locale === API.locale ? DiocesanPatronTitles : TranslationData.get(API.path)?.get(locale)
+            locale => TranslationData.get(API.path)?.get(locale)
         );
 
         // For a patch request, we only need to provide the payload with `litcal` and `i18n` properties
