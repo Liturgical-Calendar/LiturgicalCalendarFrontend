@@ -183,9 +183,10 @@ function installGlobals() {
     globalThis.Messages = {
         LOCALE:                        'en_US',
         LOCALE_WITH_REGION:            'en_US',
-        AvailableLocales:              { en: 'English', it: 'Italian', fr: 'French', es: 'Spanish' },
+        AvailableLocales:              { en: 'English', it: 'Italian', fr: 'French', es: 'Spanish', pt: 'Portuguese' },
         AvailableLocalesWithRegion:    {
-            it_IT: 'Italian (Italy)', en_US: 'English (United States)', fr_FR: 'French (France)', es_ES: 'Spanish (Spain)'
+            it_IT: 'Italian (Italy)', en_US: 'English (United States)', fr_FR: 'French (France)', es_ES: 'Spanish (Spain)',
+            pt_PT: 'Portuguese (Portugal)'
         },
         CountriesWithCatholicDioceses: { IT: 'Italy' },
         DiocesesList:                  [{ country_iso: 'IT', dioceses: [
@@ -288,12 +289,16 @@ const serveOtherCalendar = () => okJson({
     metadata: { diocese_id: OTHER_ID, locales: ['it_IT', 'en_US'] }
 });
 
+/** Italy's own celebration as the national catalog names it: in Portuguese, by a name of its own. */
+const NATIONAL_ONLY_PT = 'Santa Catarina de Sena, padroeira de Itália';
+const nationalOnlyIn = language => (language === 'pt-PT' ? { ...NATIONAL_ONLY, name: NATIONAL_ONLY_PT } : NATIONAL_ONLY);
+
 /** The national events catalog, `/events/nation/IT`: the General Roman Calendar's celebrations and Italy's. */
 const serveNationalEvents = request => {
     served.nationalEventsRequests.push(request.headers.get('Accept-Language'));
     return served.nationalEventsFail
         ? failed(500, 'Internal Server Error')
-        : okJson({ litcal_events: [...globalThis.LiturgicalEventCollection, NATIONAL_ONLY] });
+        : okJson({ litcal_events: [...globalThis.LiturgicalEventCollection, nationalOnlyIn(request.headers.get('Accept-Language'))] });
 };
 
 const serveDeDE = () => (served.deDEFails ? failed(500, 'Internal Server Error') : okJson({}));
@@ -997,6 +1002,23 @@ describe('extending.js — editing a diocese\'s patron rows (issue #702)', () =>
         expect(redrawn.classList.contains('is-invalid')).toBe(false);
     });
 
+    it('keeps an unreadable year\'s error hidden while typing when the editor is drawn again', async () => {
+        await loadRome();
+        const until = field('StsPeterPaulAp', 'until_year');
+        until.focus();
+        Object.defineProperty(until, 'validity', { configurable: true, value: { badInput: true, valid: false } });
+        typeInto(until, '');
+        expect(until.classList.contains('is-invalid')).toBe(false);
+        document.dispatchEvent(new Event('auth:logout'));
+        expect(field('StsPeterPaulAp', 'until_year')).toBe(until);
+        expect(until.classList.contains('is-invalid')).toBe(false);
+        leave(until);
+        expect(until.classList.contains('is-invalid')).toBe(true);
+        delete until.validity;
+        typeInto(until, '');
+        expect(until.classList.contains('is-invalid')).toBe(false);
+    });
+
     it('shows no year error while typing, only once the field is left', async () => {
         await loadRome();
         const until = field('StsPeterPaulAp', 'until_year');
@@ -1382,6 +1404,39 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
         await openFromAddButton();
         expect(served.nationalEventsRequests).toEqual(['fr-FR']);
         expect(candidates()).toContain(NATIONAL_ONLY.event_key);
+        closePrompt();
+    });
+
+    it('names the rows by the nation\'s catalog once the pop-up has loaded it', async () => {
+        const chooseLocale = async locale => {
+            const localeSelect = document.getElementById('currentLocalizationDiocesan');
+            localeSelect.value = locale;
+            localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            await settle();
+        };
+        // A patron row of Italy's own celebration, in pt_PT, which no other test loads a catalog in.
+        served.rows = () => [...servedRows(), {
+            liturgical_event: { event_key: NATIONAL_ONLY.event_key, grade: 4 },
+            metadata:         { action: 'makePatron', form_rownum: 3, since_year: 1980 }
+        }];
+        await loadRome();
+        const localeSelect = document.getElementById('currentLocalizationDiocesan');
+        localeSelect.append(new Option('Portuguese (Portugal)', 'pt_PT'));
+        onTestFinished(async () => {
+            served.nationalEventsFail = false;
+            served.rows = servedRows;
+            await chooseLocale('it_IT');
+            localeSelect.querySelector('option[value="pt_PT"]')?.remove();
+        });
+        served.nationalEventsFail = true;
+        await chooseLocale('pt_PT');
+        const nameCell = () => patronRow(NATIONAL_ONLY.event_key)?.querySelector('td');
+        // The prefetch failed: the row is named by a catalog in another locale.
+        expect(nameCell()?.textContent).not.toBe(NATIONAL_ONLY_PT);
+
+        served.nationalEventsFail = false;
+        await openFromAddButton();
+        expect(nameCell()?.textContent).toBe(NATIONAL_ONLY_PT);
         closePrompt();
     });
 

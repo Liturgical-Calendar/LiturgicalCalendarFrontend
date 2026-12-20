@@ -4899,14 +4899,16 @@ const unreadableYearDrafts = (container) => {
 };
 
 /**
- * Puts the inputs unreadableYearDrafts kept in place of the ones just drawn, marked as invalid.
- * An unreadable year without its input to correct is forgotten, so it cannot block a save that
- * nothing in the editor could unblock.
+ * Puts the inputs unreadableYearDrafts kept in place of the ones just drawn, with their row's
+ * errors as the editor draws them: the field being typed in keeps its error hidden until it is
+ * left. An unreadable year without its input to correct is forgotten, so it cannot block a save
+ * that nothing in the editor could unblock.
  *
  * @param {HTMLElement} container - #diocesanPatronCelebrations
  * @param {Map<string, HTMLInputElement>} drafts
+ * @param {{ eventKey: string, field: string }|null} typing - From yearBeingTyped
  */
-const restoreUnreadableYearDrafts = (container, drafts) => {
+const restoreUnreadableYearDrafts = (container, drafts, typing) => {
     for (const key of Array.from(PatronUnreadableYears)) {
         if (!drafts.has(key)) {
             PatronUnreadableYears.delete(key);
@@ -4919,7 +4921,10 @@ const restoreUnreadableYearDrafts = (container, drafts) => {
         if (drawn) {
             drawn.parentElement.querySelector('.invalid-feedback')?.remove();
             drawn.replaceWith(draft);
-            markPatronRowYears(tr);
+            const row = DiocesanPatronState.find(patronRow => patronRow.event_key === eventKey);
+            if (row) {
+                showPatronYearErrors(tr, withoutTypedYearError(row, typing));
+            }
         }
     }
 };
@@ -4949,18 +4954,31 @@ const prefetchNationalEvents = () => {
     if (nation === '' || !locale || PrefetchFailed.has(key) || Array.isArray(EventsCollection.get(nationalEventsUrl(nation))?.get(locale))) {
         return;
     }
-    const namesBefore = DiocesanPatronState.map(row => catalogEventName(row.event_key));
-    loadNationalEvents(nation, locale).then(() => {
-        // Drawn again only if a row's name changes, and only for the catalog the editor still reads.
-        const stillRead = diocesanNation() === nation && diocesanCurrentLocale() === locale;
-        if (stillRead && DiocesanPatronState.some((row, i) => catalogEventName(row.event_key) !== namesBefore[i])) {
-            renderDiocesanPatronRows();
-        }
-    }, error => {
+    const redraw = redrawWhenRowNamesChange(nation, locale);
+    loadNationalEvents(nation, locale).then(redraw, error => {
         // Not tried again on every redraw: the pop-up asks again itself, and warns if it fails.
         PrefetchFailed.add(key);
         console.warn(error);
     });
+};
+
+/**
+ * Notes the patron rows' catalog names now, and returns what draws the editor again once a
+ * national catalog has arrived: only if a row's name changed, and only while the editor still
+ * reads that nation's catalog in that locale.
+ *
+ * @param {string} nation
+ * @param {string} locale
+ * @returns {() => void}
+ */
+const redrawWhenRowNamesChange = (nation, locale) => {
+    const namesBefore = new Map(DiocesanPatronState.map(row => [row.event_key, catalogEventName(row.event_key)]));
+    return () => {
+        const stillRead = diocesanNation() === nation && diocesanCurrentLocale() === locale;
+        if (stillRead && DiocesanPatronState.some(row => catalogEventName(row.event_key) !== namesBefore.get(row.event_key))) {
+            renderDiocesanPatronRows();
+        }
+    };
 };
 
 /**
@@ -5051,7 +5069,7 @@ const renderDiocesanPatronRows = ({ focus } = {}) => {
         localeName,
         rowErrors:       row => withoutTypedYearError(row, typing)
     });
-    restoreUnreadableYearDrafts(container, drafts);
+    restoreUnreadableYearDrafts(container, drafts, typing);
     const addButton = container.querySelector('#addDiocesanPatron');
     if (addButton) {
         const authenticated = typeof Auth !== 'undefined' && Auth.isAuthenticated();
@@ -5125,9 +5143,12 @@ const openPatronPromptForDiocese = (modal) => {
         fill(generalRomanEvents());
         return;
     }
+    // The rows name the nation's own celebrations once its catalog is there.
+    const redraw = redrawWhenRowNamesChange(nation, locale);
     loadNationalEvents(nation, locale).then(events => {
         PrefetchFailed.delete(request);
         fill(events);
+        redraw();
     }, error => {
         console.error(error);
         if (modal.dataset.patronTarget === 'diocesan' && modal.dataset.patronCandidatesFor === request) {
