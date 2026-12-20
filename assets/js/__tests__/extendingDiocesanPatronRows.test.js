@@ -148,8 +148,12 @@ let writes;
 const served = {
     rows: servedRows, enUS: () => EN_US, locales: ['it_IT', 'en_US'],
     failNextCalendarGet: false, holdNextCalendarGet: false, holdNextEnUS: false, release: null, failNextWrite: false,
-    otherEnUSFails: true, deDEFails: false, goneNextCalendarGet: false
+    otherEnUSFails: true, deDEFails: false, goneNextCalendarGet: false,
+    nationalEventsFail: false, nationalEventsRequests: []
 };
+
+/** A celebration of Italy's calendar alone: only the national events catalog has it. */
+const NATIONAL_ONLY = { event_key: 'StCatherineSiena', grade: 4, name: 'Santa Caterina da Siena, patrona d\'Italia' };
 
 /** The en_US title the held, older translations response gives Saints Peter and Paul. */
 const STALE_PETER_EN = 'Old title, from the older translations';
@@ -191,6 +195,8 @@ function installGlobals() {
         'Patron since year invalid':   'Since year is invalid',
         'Patron until year invalid':   'Until year is invalid',
         'Patron rows invalid':         'Correct the patronal celebrations marked in red.',
+        'Patron candidates national unavailable': 'Only the General Roman Calendar is offered.',
+        Warning:                       'Warning',
         'Add at least one liturgical event before saving': 'Add at least one liturgical event before saving.',
         Name:                          'Name',
         Grade:                         'Grade',
@@ -265,6 +271,14 @@ const serveOtherCalendar = () => okJson({
     metadata: { diocese_id: OTHER_ID, locales: ['it_IT', 'en_US'] }
 });
 
+/** The national events catalog, `/events/nation/IT`: the General Roman Calendar's celebrations and Italy's. */
+const serveNationalEvents = request => {
+    served.nationalEventsRequests.push(request.headers.get('Accept-Language'));
+    return served.nationalEventsFail
+        ? failed(500, 'Internal Server Error')
+        : okJson({ litcal_events: [...globalThis.LiturgicalEventCollection, NATIONAL_ONLY] });
+};
+
 const serveDeDE = () => (served.deDEFails ? failed(500, 'Internal Server Error') : okJson({}));
 
 const serveEnUS = async () => {
@@ -299,6 +313,7 @@ const serveCalendar = async request => {
 
 /** The GET routes, by the end of the path; the first match answers. */
 const GET_ROUTES = [
+    ['/events/nation/IT', serveNationalEvents],
     [`/diocese/${OTHER_ID}/en_US`, serveOtherEnUS],
     [`/diocese/${OTHER_ID}`, serveOtherCalendar],
     [`/diocese/${DIOCESE_ID}/de_DE`, serveDeDE],
@@ -988,8 +1003,11 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
         Object.defineProperty(ev, 'relatedTarget', { value: relatedTarget });
         modal().dispatchEvent(ev);
     };
-    /** Opens the pop-up as Bootstrap does: the add button is the event's relatedTarget. */
-    const openFromAddButton = () => modalEvent('show.bs.modal', document.getElementById('addDiocesanPatron'));
+    /** Opens the pop-up as Bootstrap does: the add button is the event's relatedTarget. Its list may be fetched. */
+    const openFromAddButton = async () => {
+        modalEvent('show.bs.modal', document.getElementById('addDiocesanPatron'));
+        await settle();
+    };
     const closePrompt = () => modalEvent('hidden.bs.modal', null);
     const candidates = () => Array.from(document.querySelectorAll('#diocesanPatronCandidatesList option'), option => option.value);
     const choose = value => {
@@ -997,8 +1015,8 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
         promptInput().dispatchEvent(new Event('change', { bubbles: true }));
     };
     const designate = () => document.getElementById('designatePatronButton').dispatchEvent(new Event('click', { bubbles: true }));
-    const addThroughPrompt = value => {
-        openFromAddButton();
+    const addThroughPrompt = async value => {
+        await openFromAddButton();
         choose(value);
         designate();
         closePrompt();
@@ -1011,7 +1029,7 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
 
     it('adds a patron celebration from the pop-up, at its catalog grade, from this year', async () => {
         await loadRome();
-        openFromAddButton();
+        await openFromAddButton();
         expect(modal().dataset.patronTarget).toBe('diocesan');
         expect(promptInput().getAttribute('list')).toBe('diocesanPatronCandidatesList');
         expect(promptInput().required).toBe(true);
@@ -1031,7 +1049,7 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
         expect(field('StAgnes', 'until_year').value).toBe('');
 
         // A grade above a solemnity's is brought down to it.
-        addThroughPrompt('StJoseph');
+        await addThroughPrompt('StJoseph');
         expect(field('StJoseph', 'grade').value).toBe('6');
 
         const { method, body } = await save();
@@ -1046,7 +1064,7 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
 
     it('does not offer the diocese\'s own celebrations', async () => {
         await loadRome();
-        openFromAddButton();
+        await openFromAddButton();
         const ownKeys = servedRows().filter(row => row.metadata.action !== 'makePatron').map(row => row.liturgical_event.event_key);
         for (const key of ownKeys) {
             expect(candidates()).not.toContain(key);
@@ -1061,7 +1079,7 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
         expect(field('StMartinPope', 'title', 'en_US').value).toBe('Saint Martin, patron of Rome');
         patronRow('StMartinPope').querySelector('.removePatronRow').dispatchEvent(new Event('click', { bubbles: true }));
 
-        openFromAddButton();
+        await openFromAddButton();
         expect(candidates()).toContain('StMartinPope');
         choose('StMartinPope');
         designate();
@@ -1085,7 +1103,7 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
         await chooseDiocese('Nowhere');
         await chooseDiocese(OTHER_NAME);
 
-        addThroughPrompt('StAgnes');
+        await addThroughPrompt('StAgnes');
         const { method, body } = await save();
         expect(method).toBe('PUT');
         expect(body.litcal).toEqual([{
@@ -1100,7 +1118,7 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
 
     it('leaves the national pop-up\'s list as it was', async () => {
         await loadRome();
-        openFromAddButton();
+        await openFromAddButton();
         closePrompt();
 
         expect(modal().dataset.patronTarget).toBeUndefined();
@@ -1134,7 +1152,7 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
 
     it('focuses the new row\'s first title input after an add', async () => {
         await loadRome();
-        addThroughPrompt('StAgnes');
+        await addThroughPrompt('StAgnes');
         expect(document.activeElement).toBe(field('StAgnes', 'title', 'it_IT'));
     });
 
@@ -1175,4 +1193,50 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
         expect(document.getElementById('addDiocesanPatron').disabled).toBe(false);
         expect(document.getElementById('addDiocesanPatron').classList.contains('d-none')).toBe(false);
     });
+    it('offers the nation\'s celebrations, at their catalog grade', async () => {
+        await loadRome();
+        await openFromAddButton();
+        expect(candidates()).toContain(NATIONAL_ONLY.event_key);
+        expect(candidates()).toContain('StAgnes');
+        expect(candidates()).not.toContain('StMartinPope');
+        choose(NATIONAL_ONLY.event_key);
+        designate();
+        closePrompt();
+        expect(field(NATIONAL_ONLY.event_key, 'grade').value).toBe(String(NATIONAL_ONLY.grade));
+        expect(patronRow(NATIONAL_ONLY.event_key).cells[0].textContent).toBe(NATIONAL_ONLY.name);
+    });
+
+    it('falls back to the General Roman Calendar when the national catalog fails', async () => {
+        const chooseLocale = async locale => {
+            const localeSelect = document.getElementById('currentLocalizationDiocesan');
+            localeSelect.value = locale;
+            localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            await settle();
+        };
+        onTestFinished(async () => {
+            served.nationalEventsFail = false;
+            await chooseLocale('it_IT');
+        });
+        await loadRome();
+        // A locale whose national catalog is not loaded yet (the fixture's select has no such option, so its value is empty).
+        await chooseLocale('en_US');
+        served.nationalEventsFail = true;
+        toastr.warning.mockClear();
+        await openFromAddButton();
+        expect(toastr.warning).toHaveBeenCalledWith(Messages['Patron candidates national unavailable'], Messages.Warning);
+        expect(candidates()).toContain('StAgnes');
+        expect(candidates()).not.toContain(NATIONAL_ONLY.event_key);
+        closePrompt();
+
+        // A failure is not kept: the next open asks again, and the button waits for the answer.
+        served.nationalEventsFail = false;
+        modalEvent('show.bs.modal', document.getElementById('addDiocesanPatron'));
+        choose('StAgnes');
+        expect(document.getElementById('designatePatronButton').disabled).toBe(true);
+        await settle();
+        expect(candidates()).toContain(NATIONAL_ONLY.event_key);
+        expect(document.getElementById('designatePatronButton').disabled).toBe(false);
+        closePrompt();
+    });
+
 });

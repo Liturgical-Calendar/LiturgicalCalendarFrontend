@@ -305,6 +305,8 @@ $messages = [
     'Patron until year invalid'                       => _('Leave empty, or enter a year after the start year, up to 9999.'),
     /** translators: error when saving a diocesan calendar whose patronal celebrations have invalid years */
     'Patron rows invalid'                             => _('Correct the patronal celebrations marked in red before saving.'),
+    /** translators: warning when the "Designate patron" pop-up of a diocesan calendar cannot load the celebrations of the diocese's nation */
+    'Patron candidates national unavailable'          => _('The celebrations of the nation could not be loaded: only those of the General Roman Calendar are offered.'),
     /** translators: error when saving a diocesan calendar whose data could not be loaded in all its languages */
     'Calendar not loaded in this language'            => _('The calendar could not be loaded in all its languages, so it cannot be saved. Choose the language again, or reload the page.'),
     /** translators: column heading, the grade of a celebration */

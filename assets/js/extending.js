@@ -4574,18 +4574,72 @@ const catalogEventName = (eventKey) => {
 };
 
 /**
+ * The nation the diocesan form depends on, or '' when none is chosen.
+ * @returns {string}
+ */
+const diocesanNation = () => document.getElementById('diocesanCalendarNationalDependency')?.value ?? '';
+
+/**
+ * The URL of a nation's events catalog, which lists the General Roman Calendar's celebrations
+ * together with the nation's own (what the national form loads as its catalog).
+ *
+ * @param {string} nation - An ISO 3166-1 alpha-2 code.
+ * @returns {string}
+ */
+const nationalEventsUrl = nation => `${EventsUrl}/nation/${nation}`;
+
+/**
  * The events catalogs the diocesan editor reads, in the order it reads them: the diocese's own
- * (which has its nation's celebrations too) if loaded, then the General Roman Calendar's, each
- * in the current locale if loaded, else in the interface's.
+ * if loaded, then its nation's (the General Roman Calendar's celebrations and the nation's), then
+ * the General Roman Calendar's, each in the current locale if loaded, else in the interface's.
  *
  * @returns {LiturgicalEvent[][]}
  */
-const catalogsInLookupOrder = () => [`${EventsUrl}/${API.category}/${API.key}`, EventsUrl]
-    .map(url => {
-        const byLocale = EventsCollection.get(url);
-        return byLocale?.get(API.locale) ?? byLocale?.get(LOCALE);
-    })
-    .filter(Array.isArray);
+const catalogsInLookupOrder = () => {
+    const nation = API.category === 'diocese' ? diocesanNation() : '';
+    return [`${EventsUrl}/${API.category}/${API.key}`, ...(nation === '' ? [] : [nationalEventsUrl(nation)]), EventsUrl]
+        .map(url => {
+            const byLocale = EventsCollection.get(url);
+            return byLocale?.get(API.locale) ?? byLocale?.get(LOCALE);
+        })
+        .filter(Array.isArray);
+};
+
+/**
+ * The national events catalog of `nation` in `locale`, from EventsCollection or fetched into it.
+ * Stored apart from what the national form loads: EventsLoader and #existingLiturgicalEventsList
+ * are left as they are. A failed fetch is not stored, so the next open asks again.
+ *
+ * @param {string} nation
+ * @param {string} locale
+ * @returns {Promise<LiturgicalEvent[]>} Rejects if the catalog could not be loaded.
+ */
+const loadNationalEvents = async (nation, locale) => {
+    const url = nationalEventsUrl(nation);
+    const cached = EventsCollection.get(url)?.get(locale);
+    if (Array.isArray(cached)) {
+        return cached;
+    }
+    const headers = { Accept: 'application/json' };
+    if (locale) {
+        headers['Accept-Language'] = locale.replaceAll('_', '-');
+    }
+    // Public: the events catalog answers with a wildcard Access-Control-Allow-Origin.
+    const response = await fetch(withClientKey(url), { method: 'GET', headers, credentials: 'omit' });
+    if (!response.ok) {
+        throw new Error(`${response.status} ${response.statusText}: ${url}`);
+    }
+    const json = await response.json();
+    if (!Array.isArray(json?.litcal_events)) {
+        throw new Error(`No litcal_events in ${url}`);
+    }
+    const events = json.litcal_events.map(el => LiturgicalEvent.fromObject(el));
+    if (!EventsCollection.has(url)) {
+        EventsCollection.set(url, new Map());
+    }
+    EventsCollection.get(url).set(locale, events);
+    return events;
+};
 
 /**
  * The grade the events catalog gives a celebration, looked up as catalogEventName looks up its name.
@@ -4801,10 +4855,6 @@ const openPatronPromptForDiocese = (modal) => {
     if (!input || !list) {
         return;
     }
-    const excluded = new Set([...diocesanOwnEventKeys(), ...DiocesanPatronState.map(row => row.event_key)]);
-    list.innerHTML = patronCandidates(catalogsInLookupOrder()[0] ?? [], excluded)
-        .map(event => `<option value="${escapeHtml(event.event_key)}">${escapeHtml(event.name ?? '')}</option>`)
-        .join('');
     // Kept from the national form's state only, should the pop-up open again before it has closed.
     if (modal.dataset.patronTarget !== 'diocesan') {
         modal.dataset.patronRequiredWas = String(input.required);
@@ -4813,7 +4863,40 @@ const openPatronPromptForDiocese = (modal) => {
     PendingPatronFocus = null;
     input.setAttribute('list', 'diocesanPatronCandidatesList');
     input.required = true;
+    // Empty until the nation's catalog is there, so nothing can be designated meanwhile.
+    list.innerHTML = '';
     validateActionPromptInput(input);
+
+    const nation = diocesanNation();
+    const locale = API.locale;
+    const request = `${nation}|${locale}`;
+    modal.dataset.patronCandidatesFor = request;
+    const fill = events => {
+        // Closed since, or opened again for another nation or locale: this answer is not for it.
+        if (modal.dataset.patronTarget !== 'diocesan' || modal.dataset.patronCandidatesFor !== request) {
+            return;
+        }
+        const excluded = new Set([...diocesanOwnEventKeys(), ...DiocesanPatronState.map(row => row.event_key)]);
+        list.innerHTML = patronCandidates(events, excluded)
+            .map(event => `<option value="${escapeHtml(event.event_key)}">${escapeHtml(event.name ?? '')}</option>`)
+            .join('');
+        validateActionPromptInput(input);
+    };
+    const generalRomanEvents = () => {
+        const byLocale = EventsCollection.get(EventsUrl);
+        return byLocale?.get(locale) ?? byLocale?.get(LOCALE) ?? [];
+    };
+    if (nation === '') {
+        fill(generalRomanEvents());
+        return;
+    }
+    loadNationalEvents(nation, locale).then(fill, error => {
+        console.error(error);
+        if (modal.dataset.patronTarget === 'diocesan' && modal.dataset.patronCandidatesFor === request) {
+            toastr['warning'](Messages['Patron candidates national unavailable'], Messages['Warning']);
+        }
+        fill(generalRomanEvents());
+    });
 };
 
 /**
@@ -4830,6 +4913,7 @@ const restorePatronPrompt = (modal) => {
     }
     delete modal.dataset.patronTarget;
     delete modal.dataset.patronRequiredWas;
+    delete modal.dataset.patronCandidatesFor;
     const list = document.getElementById('diocesanPatronCandidatesList');
     if (list) {
         list.innerHTML = '';
