@@ -1,11 +1,11 @@
 /**
- * The patron rows of a diocesan calendar (issue #702): which rows they are, which own titles
- * they carry, how those titles reach a save's `i18n`, and how the read-only list shows them.
+ * The patron rows of a diocesan calendar (issue #702): which rows they are, how the editor's state
+ * of them changes, how their titles reach a save's `i18n`, and how the editor shows them.
  */
 
 import { describe, it, expect } from 'vitest';
 import {
-    isPatronRow, ownTitlesOf, addPatronTitles, patronEditorHtml, patronStateFromLoad, titleOf, addPatron, clampGrade,
+    isPatronRow, addPatronTitles, patronEditorHtml, patronStateFromLoad, titleOf, addPatron, clampGrade,
     updatePatron, removePatron, patronRowErrors, patronPayloadRows, patronCandidates
 } from '../diocesanPatronRows.js';
 
@@ -15,8 +15,6 @@ const patron = (event_key, grade, extra = {}, metadata = {}) => ({
 });
 
 const MARTIN = patron('StMartinPope', 3, {}, { until_year: 2023 });
-const PETER  = patron('StsPeterPaulAp', 6, { name: 'Santi Pietro e Paolo, patroni di Roma' });
-const LATERAN = patron('DedicationLateran', 5, { name: '' });
 
 describe('isPatronRow', () => {
     it('is true only for a makePatron row', () => {
@@ -24,12 +22,6 @@ describe('isPatronRow', () => {
         expect(isPatronRow({ liturgical_event: { event_key: 'X' }, metadata: { since_year: 1970 } })).toBe(false);
         expect(isPatronRow({ liturgical_event: { event_key: 'X' }, metadata: { action: 'createNew' } })).toBe(false);
         expect(isPatronRow(undefined)).toBe(false);
-    });
-});
-
-describe('ownTitlesOf', () => {
-    it('keeps only the rows with a title of their own', () => {
-        expect(ownTitlesOf([MARTIN, PETER, LATERAN])).toEqual({ StsPeterPaulAp: 'Santi Pietro e Paolo, patroni di Roma' });
     });
 });
 
@@ -177,6 +169,11 @@ describe('patronEditorHtml', () => {
         expect(inputs.map(i => i.dataset.locale)).toEqual(['it_IT', 'en_US']);
         expect(inputs.map(i => i.value)).toEqual(['Titolo A', 'English A']);
         expect([...div.querySelectorAll('thead th')].map(th => th.textContent)).toContain('Title in English');
+    });
+
+    it('names the celebration by the catalog, else by its key, never by its own title', () => {
+        const div = render([row('A', { titles: { it_IT: 'Titolo A' } }), row('B', { titles: { it_IT: 'Titolo B' } })]);
+        expect([...div.querySelectorAll('tbody tr')].map(tr => tr.cells[0].textContent)).toEqual(['Catalog A', 'B']);
     });
 
     it('disables, empties and labels the title input of an unloaded locale', () => {

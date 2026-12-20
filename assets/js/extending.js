@@ -38,7 +38,9 @@ import {
 
 import { holydaysOfObligationSetting } from './Settings.js';
 import { emptyTranslations } from './calendarTranslations.js';
-import { isPatronRow, ownTitlesOf, addPatronTitles, patronEditorHtml, patronStateFromLoad } from './diocesanPatronRows.js';
+import {
+    isPatronRow, addPatronTitles, patronEditorHtml, patronStateFromLoad, updatePatron, removePatron, patronRowErrors, patronPayloadRows
+} from './diocesanPatronRows.js';
 import { fetchWithRetry, mapWithConcurrency } from './boundedFetch.js';
 import { withClientKey } from './apiKey.js';
 import { editsWholeWiderRegion, editsWiderRegionLocale, localeWrites } from './widerRegionEditRights.js';
@@ -110,7 +112,7 @@ const regionalSaveBlockedForMissingEvents = () => {
 /** How many events the diocesan calendar has: the named rows of its form, and its patron rows (issue #702). */
 const diocesanEventCount = () =>
     Array.from(document.querySelectorAll('.carousel-item form .litEventName')).filter(el => el.value !== '').length
-    + CalendarData.litcal.filter(isPatronRow).length;
+    + DiocesanPatronState.length;
 
 /**
  * A diocese the list knows is entered. Not the empty name: #DiocesesList starts with a
@@ -1835,6 +1837,10 @@ const calendarLocalesChanged = (ev) => {
     }
     if (ev.target.id === 'widerRegionLocales') {
         mountWiderRegionLabels();
+    }
+    if (API.category === 'diocese') {
+        // The patron editor has a title column per selected locale.
+        renderDiocesanPatronRows();
     }
 }
 
@@ -4305,6 +4311,9 @@ const loadDiocesanCalendarData = () => {
                     }
                 });
                 console.log('TranslationData:', TranslationData);
+                // The patron editor's titles in these locales come from the names just loaded,
+                // and a locale that failed stays disabled there.
+                renderDiocesanPatronRows();
                 // The inputs follow the locales selected now, which may have changed while the
                 // names were fetched; a locale that failed gets none, as it cannot be saved.
                 const loadedTranslations = TranslationData.get(requestPath);
@@ -4451,10 +4460,9 @@ const convertToFixedDateFields = (row, LiturgicalEvent) => {
  */
 const fillDiocesanFormWithData = (data) => {
     // Patron rows have no date and often no name, so the dated forms cannot hold them: they are
-    // listed apart and saved back as loaded (issue #702).
-    const patronRows = data.litcal.filter(isPatronRow);
-    DiocesanPatronTitles = ownTitlesOf(patronRows);
-    showDiocesanPatronRows(patronRows);
+    // edited apart, as the state the save builds them from (issue #702).
+    DiocesanPatronState = patronStateFromLoad(data.litcal.filter(isPatronRow), API.locale);
+    renderDiocesanPatronRows();
 
     for (const entry of data.litcal) {
         if (isPatronRow(entry)) {
@@ -4474,16 +4482,17 @@ const fillDiocesanFormWithData = (data) => {
 }
 
 /**
- * The own titles of the loaded diocese's patron rows in the locale it was loaded in, by event
- * key. Kept apart from CalendarData because a save deletes the names from its rows.
- * @type {Object<string, string>}
+ * The diocese's patron rows as the editor holds them: filled by a load, changed by the editor,
+ * and the source of the saved `makePatron` rows and their titles (issue #702). The rendered
+ * table is drawn from it, never read back.
+ * @type {import('./diocesanPatronRows.js').PatronRow[]}
  */
-let DiocesanPatronTitles = {};
+let DiocesanPatronState = [];
 
 /**
  * The locale the existing diocesan calendar's data was last loaded in, or null when none is
  * loaded. A save of an existing calendar (PATCH) is refused unless it is the selected locale:
- * after a failed reload the forms and DiocesanPatronTitles still hold the previous locale's
+ * after a failed reload the forms and DiocesanPatronState still hold the previous locale's
  * names, which a save would write into the selected one.
  * @type {string|null}
  */
@@ -4557,37 +4566,123 @@ const catalogEventName = (eventKey) => {
 };
 
 /**
- * Shows the loaded diocese's patron rows read-only, or hides their list when it has none.
+ * The locales the patron editor shows a title column for, and which of them cannot be edited.
  *
- * @param {Array<Object>} patronRows
+ * `locales` are the selected locales of the calendar, the current one first. `unloadedLocales`
+ * are those of an existing calendar (other than the current one) whose names it had when it
+ * loaded but which have not loaded: their titles on the server are unknown, so none may be
+ * typed over them. A locale added since the load has no names to lose, and is editable.
+ *
+ * @returns {{ locales: string[], unloadedLocales: Set<string> }}
  */
-const showDiocesanPatronRows = (patronRows) => {
+const diocesanPatronLocales = () => {
+    const current = document.querySelector('.currentLocalizationChoices')?.value ?? '';
+    const selected = Array.from(document.querySelector('#diocesanCalendarLocales')?.selectedOptions ?? [], ({ value }) => value);
+    const locales = selected.includes(current) ? [current, ...selected.filter(locale => locale !== current)] : selected;
+    const loadedLocales = Array.isArray(CalendarData.metadata?.locales) ? CalendarData.metadata.locales : [];
+    const translations = TranslationData.get(API.path);
+    const unloadedLocales = new Set(API.method === 'PATCH'
+        ? locales.filter(locale => locale !== current && loadedLocales.includes(locale) && translations?.has(locale) !== true)
+        : []);
+    return { locales, unloadedLocales };
+};
+
+/**
+ * Draws the patron editor from DiocesanPatronState into #diocesanPatronCelebrations, shown
+ * whenever a diocese is chosen (even one without a calendar, so it can be given patrons) and
+ * hidden and emptied otherwise. Values typed survive it: the input handler keeps them in the state.
+ */
+const renderDiocesanPatronRows = () => {
     const container = document.getElementById('diocesanPatronCelebrations');
     if (!container) {
         return;
     }
-    const state = patronStateFromLoad(patronRows, API.locale).map(row => DiocesanPatronTitles[row.event_key] === undefined
-        ? row
-        : { ...row, titles: { ...row.titles, [API.locale]: DiocesanPatronTitles[row.event_key] } });
-    const selected = Array.from(document.querySelector('#diocesanCalendarLocales')?.selectedOptions ?? [], ({ value }) => value)
-        .filter(locale => locale !== API.locale);
+    if (!diocesanCalendarChosen()) {
+        container.innerHTML = '';
+        container.hidden = true;
+        return;
+    }
+    const { locales, unloadedLocales } = diocesanPatronLocales();
+    let displayNames = null;
+    try {
+        displayNames = new Intl.DisplayNames([LOCALE.replaceAll('_', '-')], { type: 'language' });
+    } catch {
+        // No display names here: each column is headed by its locale code.
+    }
     const localeName = locale => {
         try {
-            return new Intl.DisplayNames([LOCALE.replaceAll('_', '-')], { type: 'language' }).of(locale.replaceAll('_', '-')) ?? locale;
+            return displayNames?.of(locale.replaceAll('_', '-')) ?? locale;
         } catch {
             return locale;
         }
     };
-    container.innerHTML = patronRows.length === 0 ? '' : patronEditorHtml(state, {
-        locales:         [API.locale, ...selected],
-        currentLocale:   API.locale,
-        unloadedLocales: new Set(),
+    container.innerHTML = patronEditorHtml(DiocesanPatronState, {
+        locales,
+        unloadedLocales,
         cachedFor:       locale => TranslationData.get(API.path)?.get(locale),
         catalogName:     catalogEventName,
         messages:        Messages,
         localeName
     });
-    container.hidden = patronRows.length === 0;
+    container.hidden = false;
+};
+
+/**
+ * Shows a patron row's year errors on its two year inputs, as the editor would render them.
+ *
+ * @param {HTMLTableRowElement} tr
+ * @param {{ since_year?: string, until_year?: string }} errors - Message keys, from patronRowErrors.
+ */
+const showPatronYearErrors = (tr, errors) => {
+    for (const field of ['since_year', 'until_year']) {
+        const input = tr.querySelector(`[data-field="${field}"]`);
+        if (!input) {
+            continue;
+        }
+        const invalid = errors[field] !== undefined;
+        input.classList.toggle('is-invalid', invalid);
+        let feedback = input.parentElement.querySelector('.invalid-feedback');
+        if (!invalid) {
+            feedback?.remove();
+            continue;
+        }
+        if (!feedback) {
+            feedback = document.createElement('div');
+            feedback.className = 'invalid-feedback';
+            input.after(feedback);
+        }
+        feedback.textContent = Messages[errors[field]];
+    }
+};
+
+/**
+ * Keeps a value typed in the patron editor in DiocesanPatronState, without drawing the editor
+ * again (which would move the caret): only the row's year errors are updated.
+ *
+ * @param {Event} ev - An input event from a `.patronField`.
+ */
+const diocesanPatronFieldInput = (ev) => {
+    const el = ev.target;
+    const tr = el.closest('tr[data-event-key]');
+    if (!tr) {
+        return;
+    }
+    const eventKey = tr.dataset.eventKey;
+    const { field } = el.dataset;
+    let changes;
+    if (field === 'title') {
+        changes = { titles: { [el.dataset.locale]: el.value } };
+    } else if (['grade', 'since_year', 'until_year'].includes(field)) {
+        const number = el.value === '' ? null : Number(el.value);
+        changes = { [field]: Number.isNaN(number) ? null : number };
+    } else {
+        return;
+    }
+    DiocesanPatronState = updatePatron(DiocesanPatronState, eventKey, changes);
+    const row = DiocesanPatronState.find(patronRow => patronRow.event_key === eventKey);
+    if (row) {
+        showPatronYearErrors(tr, patronRowErrors(row));
+    }
 };
 
 /**
@@ -4662,9 +4757,9 @@ const resetDiocesanCarouselForms = () => {
             litEventNames[i].setAttribute('data-valuewas', '');
         }
     });
-    DiocesanPatronTitles = {};
+    DiocesanPatronState = [];
     DiocesanLoadedLocale = null;
-    showDiocesanPatronRows([]);
+    renderDiocesanPatronRows();
 };
 
 /**
@@ -4782,9 +4877,10 @@ const diocesanCalendarDioceseNameChanged = (ev) => {
     CalendarData = { litcal: [], i18n: {} };
     // A load of this diocese, if it has a calendar, starts below; one of the previous is dropped.
     cancelDiocesanLoads();
-    DiocesanPatronTitles = {};
+    // Rendered now, so a diocese without a calendar shows the editor's add button.
+    DiocesanPatronState = [];
     DiocesanLoadedLocale = null;
-    showDiocesanPatronRows([]);
+    renderDiocesanPatronRows();
     document.querySelectorAll('.carousel-item form').forEach(form => {
         form.reset();
         form.querySelectorAll('.row').forEach((row, idx) => {
@@ -4975,6 +5071,13 @@ const saveDiocesanCalendar_btnClicked = () => {
         return;
     }
 
+    // A patron row with an invalid year is not sent: drawn again, the editor marks every such field.
+    if (DiocesanPatronState.some(row => Object.keys(patronRowErrors(row)).length > 0)) {
+        renderDiocesanPatronRows();
+        toastr['error'](Messages['Patron rows invalid'], Messages['Error']);
+        return;
+    }
+
     document.querySelector('#overlay').classList.remove('hidden');
     const diocese = document.querySelector('#diocesanCalendarDioceseName').value;
     const option = findDioceseOption(diocese);
@@ -4988,13 +5091,13 @@ const saveDiocesanCalendar_btnClicked = () => {
     }
     API.locale = document.querySelector('.currentLocalizationChoices').value;
 
-    saveObj.payload.i18n[API.locale] = saveObj.payload.litcal.reduce((obj, item) => {
+    // The dated rows; the patron rows are built from the editor's state, after them (issue #702).
+    const datedRows = saveObj.payload.litcal.filter(item => !isPatronRow(item));
+    saveObj.payload.litcal = [...datedRows, ...patronPayloadRows(DiocesanPatronState)];
+
+    // The patron rows' titles are added below, for every locale, from the state; none is read from the forms.
+    saveObj.payload.i18n[API.locale] = datedRows.reduce((obj, item) => {
         const liturgicalEventCopy = { ...item.liturgical_event };
-        if (isPatronRow(item)) {
-            // Its own titles are added below, for every locale; none is read from the form (issue #702).
-            delete item.liturgical_event.name;
-            return obj;
-        }
         if (liturgicalEventCopy.hasOwnProperty('name')) {
             // The name is payload data, stored and served as-is; escaping belongs to
             // whatever renders it. escapeHtml() here saved "d'Arc" as "d&#x27;Arc".
@@ -5100,18 +5203,12 @@ const saveDiocesanCalendar_btnClicked = () => {
             });
         }
 
-        // The patron rows' own titles, in every locale: the API replaces each locale's file of
-        // names, so a title left out would be deleted (issue #702).
-        // The reduce above deleted the patron rows' names, so the current locale's titles come from DiocesanPatronTitles.
-        const patronState = patronStateFromLoad(saveObj.payload.litcal.filter(isPatronRow), API.locale);
-        for (const row of patronState) {
-            if (DiocesanPatronTitles[row.event_key] !== undefined) {
-                row.titles[API.locale] = DiocesanPatronTitles[row.event_key];
-            }
-        }
+        // The patron rows' titles, in every locale: the API replaces each locale's file of
+        // names, so a title left out would be deleted (issue #702). A title neither typed nor
+        // loaded with the rows comes from the locale's loaded names.
         addPatronTitles(
             saveObj.payload.i18n,
-            patronState,
+            DiocesanPatronState,
             saveObj.payload.metadata.locales,
             locale => TranslationData.get(API.path)?.get(locale)
         );
@@ -5351,6 +5448,8 @@ document.addEventListener('change', (ev) => {
                                             .filter(({ value }) => value !== currentLocalization)
                                             .map(({ value }) => value);
                 refreshOtherLocalizationInputs(otherLocalizations);
+                // The current locale's title column comes first in the patron editor.
+                renderDiocesanPatronRows();
             }
         }
         else if (API.method === 'PATCH') {
@@ -5371,10 +5470,25 @@ document.addEventListener('change', (ev) => {
     }
 });
 
+// The patron editor is drawn anew, so its listeners are delegated (issue #702).
+document.addEventListener('input', (ev) => {
+    if (ev.target.closest?.('#diocesanPatronCelebrations') && ev.target.classList.contains('patronField')) {
+        diocesanPatronFieldInput(ev);
+    }
+});
+
 document.addEventListener('click', (ev) => {
     /**
      * Diocesan calendar interactions
      */
+    const removePatronButton = ev.target.closest?.('#diocesanPatronCelebrations .removePatronRow');
+    if (removePatronButton) {
+        const eventKey = removePatronButton.closest('tr[data-event-key]')?.dataset.eventKey;
+        if (eventKey !== undefined) {
+            DiocesanPatronState = removePatron(DiocesanPatronState, eventKey);
+            renderDiocesanPatronRows();
+        }
+    }
     if (ev.target.closest('#diocesanCalendarDefinitionCardLinks a.page-link')) {
         diocesanCalendarDefinitionsCardLinksClicked(ev);
     }

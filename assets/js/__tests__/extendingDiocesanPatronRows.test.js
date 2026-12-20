@@ -172,6 +172,8 @@ function installGlobals() {
         'Title in %1$s':               'Title in %1$s',
         'Patron since year invalid':   'Since year is invalid',
         'Patron until year invalid':   'Until year is invalid',
+        'Patron rows invalid':         'Correct the patronal celebrations marked in red.',
+        'Add at least one liturgical event before saving': 'Add at least one liturgical event before saving.',
         Name:                          'Name',
         Grade:                         'Grade',
         Since:                         'Since',
@@ -343,6 +345,7 @@ describe('extending.js — a diocese with patron rows (issue #702)', () => {
         expect(names).not.toContain('undefined');
     });
 
+    // The name is the catalog's, else the key; the diocese's own title is in the title inputs.
     it('lists the patron rows with their names, grades and years', () => {
         const list = document.getElementById('diocesanPatronCelebrations');
         expect(list.hidden).toBe(false);
@@ -354,9 +357,10 @@ describe('extending.js — a diocese with patron rows (issue #702)', () => {
         ]);
         expect(cells).toEqual([
             ['Saint Martin I, Pope and Martyr', 'Memorial', '1973', '2023'],
-            [PETER_IT, 'SOLEMNITY', '1970', ''],
+            ['StsPeterPaulAp', 'SOLEMNITY', '1970', ''],
             ['DedicationLateran', 'FEAST OF THE LORD', '1970', '']
         ]);
+        expect(list.querySelector('tr[data-event-key="StsPeterPaulAp"] [data-field="title"][data-locale="it_IT"]').value).toBe(PETER_IT);
     });
 
     it('saves the patron rows unchanged, with their own titles in every locale and no made-up ones', async () => {
@@ -366,11 +370,12 @@ describe('extending.js — a diocese with patron rows (issue #702)', () => {
         const patronRows = body.litcal.filter(row => row.metadata.action === 'makePatron');
         expect(patronRows).toEqual(servedRows()
             .filter(row => row.metadata.action === 'makePatron')
-            .map(({ liturgical_event, metadata }) => {
-                // The save carries names in `i18n`, never in the rows.
+            .map(({ liturgical_event, metadata }, index) => {
+                // The save carries names in `i18n`, never in the rows, and numbers the rows by
+                // their place in the patron table.
                 const event = { ...liturgical_event };
                 delete event.name;
-                return { liturgical_event: event, metadata };
+                return { liturgical_event: event, metadata: { ...metadata, form_rownum: index } };
             }));
 
         expect(body.i18n).toEqual({
@@ -766,10 +771,176 @@ describe('extending.js — loads and saves of a diocese in more than one locale 
             served.release();
             await settle();
 
-            // Only the dated forms' inputs: the patron editor's title inputs are Task 3's to rebuild on a locale change.
             expect(document.querySelector('input.litEvent[data-locale="de_DE"]')).toBeNull();
+            expect(document.querySelector('#diocesanPatronCelebrations input[data-locale="de_DE"]')).toBeNull();
             const { body } = await save();
             expect(Object.keys(body.i18n).sort()).toEqual(['en_US', 'it_IT']);
         });
+    });
+});
+
+describe('extending.js — editing a diocese\'s patron rows (issue #702)', () => {
+    afterEach(() => {
+        served.rows = servedRows;
+        served.enUS = () => EN_US;
+    });
+
+    const chooseDiocese = async name => {
+        const input = document.getElementById('diocesanCalendarDioceseName');
+        input.value = name;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+    };
+    const loadRome = async () => {
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(DIOCESE_NAME);
+    };
+    const chooseLocale = async locale => {
+        const localeSelect = document.getElementById('currentLocalizationDiocesan');
+        localeSelect.value = locale;
+        localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+    };
+    /** Selects or deselects a locale of the calendar, as the multiselect does: with a change event. */
+    const keepLocale = async (locale, kept) => {
+        const select = document.getElementById('diocesanCalendarLocales');
+        select.querySelector(`option[value="${locale}"]`).selected = kept;
+        select.dispatchEvent(new CustomEvent('change', { bubbles: true, cancelable: true }));
+        await settle();
+    };
+    const patronRow = key => document.querySelector(`#diocesanPatronCelebrations tr[data-event-key="${key}"]`);
+    const field = (key, name, locale) => patronRow(key)?.querySelector(
+        locale === undefined ? `[data-field="${name}"]` : `[data-field="${name}"][data-locale="${locale}"]`
+    );
+    const typeInto = (el, value) => {
+        el.value = value;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    const savedPatron = (body, key) => body.litcal.find(row => row.metadata.action === 'makePatron' && row.liturgical_event.event_key === key);
+
+    it('changes a patron row\'s grade, years and titles, and saves them', async () => {
+        await loadRome();
+        typeInto(field('StsPeterPaulAp', 'grade'), '5');
+        typeInto(field('StsPeterPaulAp', 'until_year'), '2040');
+        typeInto(field('StsPeterPaulAp', 'title', 'en_US'), 'Saints Peter and Paul, patrons');
+
+        const { method, body } = await save();
+        expect(method).toBe('PATCH');
+        expect(savedPatron(body, 'StsPeterPaulAp')).toEqual({
+            liturgical_event: { event_key: 'StsPeterPaulAp', grade: 5 },
+            metadata:         { action: 'makePatron', since_year: 1970, form_rownum: 1, until_year: 2040 }
+        });
+        expect(body.i18n.en_US.StsPeterPaulAp).toBe('Saints Peter and Paul, patrons');
+        expect(body.i18n.it_IT.StsPeterPaulAp).toBe(PETER_IT);
+    });
+
+    it('clearing a title writes no key for it', async () => {
+        await loadRome();
+        typeInto(field('StsPeterPaulAp', 'title', 'it_IT'), '');
+
+        const { body } = await save();
+        expect(body.i18n.it_IT).not.toHaveProperty('StsPeterPaulAp');
+        expect(body.i18n.en_US.StsPeterPaulAp).toBe(PETER_EN);
+        expect(JSON.stringify(body)).not.toContain('undefined');
+    });
+
+    it('removes a patron row', async () => {
+        await loadRome();
+        patronRow('StsPeterPaulAp').querySelector('.removePatronRow').dispatchEvent(new Event('click', { bubbles: true }));
+        expect(patronRow('StsPeterPaulAp')).toBeNull();
+
+        const { body } = await save();
+        expect(savedPatron(body, 'StsPeterPaulAp')).toBeUndefined();
+        expect(body.litcal.filter(row => row.metadata.action === 'makePatron').map(row => row.metadata.form_rownum)).toEqual([0, 1]);
+        for (const names of Object.values(body.i18n)) {
+            expect(names).not.toHaveProperty('StsPeterPaulAp');
+        }
+    });
+
+    it('refuses a save with an invalid year, and marks it', async () => {
+        await loadRome();
+        toastr.error.mockClear();
+        const since = field('StsPeterPaulAp', 'since_year');
+        typeInto(since, '1969');
+        expect(since.classList.contains('is-invalid')).toBe(true);
+        expect(since.parentElement.querySelector('.invalid-feedback')?.textContent).toBe(Messages['Patron since year invalid']);
+
+        const writesBefore = writes.length;
+        await save();
+        expect(writes).toHaveLength(writesBefore);
+        expect(toastr.error).toHaveBeenLastCalledWith(Messages['Patron rows invalid'], 'Error');
+        expect(field('StsPeterPaulAp', 'since_year').classList.contains('is-invalid')).toBe(true);
+
+        typeInto(field('StsPeterPaulAp', 'since_year'), '1970');
+        expect(field('StsPeterPaulAp', 'since_year').classList.contains('is-invalid')).toBe(false);
+        expect(field('StsPeterPaulAp', 'since_year').parentElement.querySelector('.invalid-feedback')).toBeNull();
+        expect((await save()).method).toBe('PATCH');
+    });
+
+    it('marks an until year not after the since year, and clears it when corrected', async () => {
+        await loadRome();
+        const until = field('StsPeterPaulAp', 'until_year');
+        typeInto(until, '1960');
+        expect(until.classList.contains('is-invalid')).toBe(true);
+        expect(until.parentElement.querySelector('.invalid-feedback')?.textContent).toBe(Messages['Patron until year invalid']);
+        typeInto(until, '');
+        expect(until.classList.contains('is-invalid')).toBe(false);
+        expect(until.parentElement.querySelector('.invalid-feedback')).toBeNull();
+    });
+
+    it('follows the locale selection: a locale added shows an empty title column, a removed one is not saved', async () => {
+        await loadRome();
+        typeInto(field('StsPeterPaulAp', 'title', 'it_IT'), 'Titolo digitato');
+        await keepLocale('de_DE', true);
+        expect(field('StsPeterPaulAp', 'title', 'de_DE')?.value).toBe('');
+        expect(field('StsPeterPaulAp', 'title', 'de_DE')?.disabled).toBe(false);
+        // A re-render keeps what was typed: the state, not the DOM, holds it.
+        expect(field('StsPeterPaulAp', 'title', 'it_IT').value).toBe('Titolo digitato');
+
+        await keepLocale('en_US', false);
+        expect(field('StsPeterPaulAp', 'title', 'en_US')).toBeNull();
+        const { body } = await save();
+        expect(body.metadata.locales).toEqual(['it_IT', 'de_DE']);
+        expect(Object.keys(body.i18n).sort()).toEqual(['de_DE', 'it_IT']);
+        expect(body.i18n.it_IT.StsPeterPaulAp).toBe('Titolo digitato');
+    });
+
+    it('disables the title inputs of a locale whose names failed to load', async () => {
+        served.otherEnUSFails = true;
+        await chooseDiocese(OTHER_NAME);
+        expect(field('StMartinPope', 'title', 'en_US')?.disabled).toBe(true);
+        expect(field('StMartinPope', 'title', 'it_IT')?.disabled).toBe(false);
+        expect(field('StMartinPope', 'title', 'it_IT').value).toBe('San Martino, patrono');
+    });
+
+    it('drops unsaved patron edits on a locale reload', async () => {
+        await loadRome();
+        typeInto(field('StsPeterPaulAp', 'title', 'en_US'), 'Typed, never saved');
+        await chooseLocale('en_US');
+        await chooseLocale('it_IT');
+
+        const { body } = await save();
+        expect(body.i18n.en_US.StsPeterPaulAp).toBe(PETER_EN);
+    });
+
+    it('shows the add button for a new diocese, and still refuses an empty save', async () => {
+        const metadataBefore = structuredClone(LitCalMetadata);
+        onTestFinished(() => {
+            globalThis.LitCalMetadata = metadataBefore;
+        });
+        LitCalMetadata.diocesan_calendars = LitCalMetadata.diocesan_calendars.filter(el => el.calendar_id !== OTHER_ID);
+        LitCalMetadata.diocesan_calendars_keys = LitCalMetadata.diocesan_calendars_keys.filter(el => el !== OTHER_ID);
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(OTHER_NAME);
+
+        const list = document.getElementById('diocesanPatronCelebrations');
+        expect(list.hidden).toBe(false);
+        expect(list.querySelector('#addDiocesanPatron')).not.toBeNull();
+        expect(list.querySelectorAll('tbody tr')).toHaveLength(0);
+
+        const writesBefore = writes.length;
+        await save();
+        expect(writes).toHaveLength(writesBefore);
+        expect(toastr.error).toHaveBeenLastCalledWith(Messages['Add at least one liturgical event before saving'], 'Error');
     });
 });

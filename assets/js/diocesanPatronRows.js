@@ -25,18 +25,6 @@ import { escapeHtml } from './escapeHtml.js';
 export const isPatronRow = entry => entry?.metadata?.action === 'makePatron';
 
 /**
- * The own titles of the patron rows that carry one, by event key.
- *
- * @param {Array<{ liturgical_event: { event_key: string, name?: string } }>} patronRows
- * @returns {Object<string, string>}
- */
-export const ownTitlesOf = patronRows => Object.fromEntries(
-    patronRows
-        .filter(({ liturgical_event }) => typeof liturgical_event.name === 'string' && liturgical_event.name !== '')
-        .map(({ liturgical_event }) => [liturgical_event.event_key, liturgical_event.name])
-);
-
-/**
  * @typedef {Object} PatronRow
  * @property {string} event_key
  * @property {number} grade
@@ -188,14 +176,13 @@ export const addPatronTitles = (i18n, state, locales, cachedFor) => {
 /**
  * The editable list of a diocese's patron rows.
  *
- * Each row names its celebration by the diocese's own title in the current locale, else the catalog's name, else its event key, and edits its grade,
+ * Each row names its celebration by the catalog's name, else its event key, and edits its grade,
  * years and one title per selected locale. A locale whose calendar is not loaded has its title
  * input disabled and empty.
  *
  * @param {PatronRow[]} state
  * @param {Object} options
  * @param {string[]} options.locales - The live locale selection, current locale first.
- * @param {string} options.currentLocale
  * @param {Set<string>} options.unloadedLocales
  * @param {(locale: string) => (Object<string, string>|undefined)} options.cachedFor
  * @param {(eventKey: string) => (string|undefined)} options.catalogName
@@ -203,7 +190,7 @@ export const addPatronTitles = (i18n, state, locales, cachedFor) => {
  * @param {(locale: string) => string} options.localeName
  * @returns {string} The editor's HTML: heading, help, the table if there are rows, and the add button.
  */
-export const patronEditorHtml = (state, { locales, currentLocale, unloadedLocales, cachedFor, catalogName, messages, localeName }) => {
+export const patronEditorHtml = (state, { locales, unloadedLocales, cachedFor, catalogName, messages, localeName }) => {
     const e = escapeHtml;
     const feedback = (errors, field) => errors[field] === undefined
         ? ''
@@ -219,7 +206,8 @@ export const patronEditorHtml = (state, { locales, currentLocale, unloadedLocale
     const rows = state.map(row => {
         const errors = patronRowErrors(row);
         const key = e(row.event_key);
-        const name = titleOf(row, currentLocale, cachedFor(currentLocale)) || (catalogName(row.event_key) ?? row.event_key);
+        // The catalog's name: the diocese's own title is in the title inputs beside it.
+        const name = catalogName(row.event_key) ?? row.event_key;
         const titles = locales.map(locale => {
             const unloaded = unloadedLocales.has(locale);
             const value = unloaded ? '' : titleOf(row, locale, cachedFor(locale));

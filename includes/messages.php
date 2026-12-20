@@ -290,8 +290,21 @@ $messages = [
     'National calendar settings'                      => _('National calendar settings'),
     /** translators: heading of the list of the celebrations a diocese keeps as its patrons */
     'Patronal celebrations'                           => _('Patronal celebrations'),
-    /** translators: help under the list of a diocese's patronal celebrations, which the editor cannot change yet */
-    'Patronal celebrations help'                      => _('The diocese keeps these celebrations of the calendar as its patrons, at the grade shown. They cannot be changed here yet: saving the calendar keeps them as they are.'),
+    /** translators: help under the editable list of a diocese's patronal celebrations */
+    'Patronal celebrations help'                      => _('The diocese keeps these celebrations of the General Roman Calendar or of the nation at a grade of its own, '
+        . 'and may give them a title of its own in each language. Leave a title empty to keep the celebration\'s usual name.'),
+    /** translators: button that adds a celebration to a diocese's patronal celebrations */
+    'Add patronal celebration'                        => _('Add patronal celebration'),
+    /** translators: accessible label of the button that removes a row from a diocese's patronal celebrations */
+    'Remove patronal celebration'                     => _('Remove patronal celebration'),
+    /** translators: column heading in a diocese's patronal celebrations; %1$s is the name of a language */
+    'Title in %1$s'                                   => _('Title in %1$s'),
+    /** translators: error under the start year of a diocese's patronal celebration */
+    'Patron since year invalid'                       => _('Enter a year from 1970 to 9999.'),
+    /** translators: error under the end year of a diocese's patronal celebration */
+    'Patron until year invalid'                       => _('Leave empty, or enter a year after the start year, up to 9999.'),
+    /** translators: error when saving a diocesan calendar whose patronal celebrations have invalid years */
+    'Patron rows invalid'                             => _('Correct the patronal celebrations marked in red before saving.'),
     /** translators: error when saving a diocesan calendar whose data could not be loaded in all its languages */
     'Calendar not loaded in this language'            => _('The calendar could not be loaded in all its languages, so it cannot be saved. Choose the language again, or reload the page.'),
     /** translators: column heading, the grade of a celebration */
