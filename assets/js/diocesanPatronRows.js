@@ -71,10 +71,21 @@ export const titleOf = (row, locale, cached) => Object.hasOwn(row.titles, locale
     : (cached?.[row.event_key] ?? '');
 
 /**
- * @param {number} grade
- * @returns {number} The grade within 2..6.
+ * The grades a patron row is offered: memorial (a secondary patron), feast (the principal patron
+ * of a diocese) and solemnity (the principal patron of a place), as the Table of Liturgical Days
+ * gives them. A row loaded at another grade keeps it as one more choice.
+ * @type {number[]}
  */
-export const clampGrade = grade => Math.min(6, Math.max(2, grade));
+export const PATRON_GRADES = [3, 4, 6];
+
+/** The id of the guidance on those grades, which each grade list is described by. */
+export const PATRON_GRADE_GUIDANCE_ID = 'diocesanPatronGradeGuidance';
+
+/**
+ * @param {number} grade
+ * @returns {number} The grade within 3..6: raised to memorial if lower, lowered to solemnity if higher.
+ */
+export const clampGrade = grade => Math.min(6, Math.max(3, grade));
 
 /**
  * @param {PatronRow[]} state
@@ -198,9 +209,12 @@ export const patronErrorId = (index, field) => `diocesanPatron${index}-${field}-
  * @param {Object} options.messages - The page's Messages.
  * @param {(locale: string) => string} options.localeName
  * @param {(row: PatronRow) => Object<string, string>} [options.rowErrors] - A row's errors, by field (patronRowErrors by default).
+ * @param {(eventKey: string) => (number|undefined)} [options.loadedGrade] - The grade a row was loaded with, kept on offer once changed.
  * @returns {string} The editor's HTML: heading, help, the table if there are rows, and the add button.
  */
-export const patronEditorHtml = (state, { locales, unloadedLocales, cachedFor, catalogName, messages, localeName, rowErrors = patronRowErrors }) => {
+export const patronEditorHtml = (state, {
+    locales, unloadedLocales, cachedFor, catalogName, messages, localeName, rowErrors = patronRowErrors, loadedGrade = () => undefined
+}) => {
     const e = escapeHtml;
     const feedback = (errors, field, index) => errors[field] === undefined
         ? ''
@@ -210,11 +224,9 @@ export const patronEditorHtml = (state, { locales, unloadedLocales, cachedFor, c
     const invalidAria = (errors, field, index) => errors[field] === undefined
         ? ''
         : ` aria-invalid="true" aria-describedby="${patronErrorId(index, field)}"`;
-    const gradeOptions = grade => {
-        const grades = [2, 3, 4, 5, 6];
-        if (!grades.includes(grade)) {
-            grades.unshift(grade);
-        }
+    // The row's grade, and the one it was loaded with, are offered beside the patron grades.
+    const gradeOptions = (grade, loaded) => {
+        const grades = [...new Set([...PATRON_GRADES, grade, loaded])].filter(Number.isInteger).sort((a, b) => a - b);
         return grades.map(g => `<option value="${e(g)}"${g === grade ? ' selected' : ''}>${e(messages.GradeNames?.[g] ?? String(g))}</option>`).join('');
     };
     const rows = state.map((row, index) => {
@@ -231,7 +243,8 @@ export const patronEditorHtml = (state, { locales, unloadedLocales, cachedFor, c
         }).join('');
         return `<tr data-event-key="${key}">`
             + `<td>${e(name)}</td>`
-            + `<td><select class="form-select form-select-sm patronField" data-field="grade">${gradeOptions(row.grade)}</select></td>`
+            + '<td><select class="form-select form-select-sm patronField" data-field="grade"'
+            + ` aria-describedby="${PATRON_GRADE_GUIDANCE_ID}">${gradeOptions(row.grade, loadedGrade(row.event_key))}</select></td>`
             + `<td><input type="number" class="form-control form-control-sm patronField${invalid(errors, 'since_year')}" data-field="since_year"`
             + ` required min="1970" max="9999" step="1" value="${e(row.since_year ?? '')}"${invalidAria(errors, 'since_year', index)}>`
             + `${feedback(errors, 'since_year', index)}</td>`
@@ -246,6 +259,15 @@ export const patronEditorHtml = (state, { locales, unloadedLocales, cachedFor, c
     const titleHeads = locales
         .map(locale => `<th scope="col">${e(messages['Title in %1$s'].replace('%1$s', localeName(locale)))}</th>`)
         .join('');
+    // Shown only with rows: it is about their grade lists, which each point to it.
+    const gradeGuidance = state.length === 0
+        ? ''
+        : `<div id="${PATRON_GRADE_GUIDANCE_ID}" class="small text-muted mb-2">`
+            + `<p class="mb-1">${e(messages['Patron grade guidance'])}</p>`
+            + '<ul class="mb-0">'
+            + ['Patron grade principal diocese', 'Patron grade principal place', 'Patron grade secondary']
+                .map(key => `<li>${e(messages[key])}</li>`).join('')
+            + '</ul></div>';
     const table = state.length === 0
         ? ''
         : '<div class="table-responsive"><table class="table table-sm align-middle">'
@@ -258,6 +280,7 @@ export const patronEditorHtml = (state, { locales, unloadedLocales, cachedFor, c
             + `</tr></thead><tbody>${rows}</tbody></table></div>`;
     return `<h5 class="fw-bold text-primary">${e(messages['Patronal celebrations'])}</h5>`
         + `<p class="small text-muted">${e(messages['Patronal celebrations help'])}</p>`
+        + gradeGuidance
         + table
         + '<button type="button" id="addDiocesanPatron" class="btn btn-sm btn-primary" data-requires-auth="true"'
         + ' data-bs-toggle="modal" data-bs-target="#makePatronActionPrompt">'

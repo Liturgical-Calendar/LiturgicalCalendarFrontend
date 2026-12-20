@@ -23,6 +23,8 @@ vi.hoisted(() => {
         // In no row of the fixture: offered as patrons.
         { event_key: 'StAgnes', grade: 3, name: 'Saint Agnes, Virgin and Martyr' },
         { event_key: 'StJoseph', grade: 7, name: 'Saint Joseph, Spouse of the Blessed Virgin Mary' },
+        // A feast of the Lord: a grade outside the patron grades.
+        { event_key: 'Transfiguration', grade: 5, name: 'The Transfiguration of the Lord' },
         // The diocese's own celebrations (its `createNew` rows): never offered.
         { event_key: 'DedicationCathedralRome', grade: 6, name: 'Dedicazione della Cattedrale' },
         { event_key: 'StsFabianSebastian', grade: 3, name: 'Santi Fabiano e Sebastiano' }
@@ -183,8 +185,11 @@ function installGlobals() {
     globalThis.Messages = {
         LOCALE:                        'en_US',
         LOCALE_WITH_REGION:            'en_US',
-        AvailableLocales:              { en: 'English', it: 'Italian' },
-        AvailableLocalesWithRegion:    { it_IT: 'Italian (Italy)', en_US: 'English (United States)' },
+        AvailableLocales:              { en: 'English', it: 'Italian', fr: 'French', es: 'Spanish', pt: 'Portuguese' },
+        AvailableLocalesWithRegion:    {
+            it_IT: 'Italian (Italy)', en_US: 'English (United States)', fr_FR: 'French (France)', es_ES: 'Spanish (Spain)',
+            pt_PT: 'Portuguese (Portugal)'
+        },
         CountriesWithCatholicDioceses: { IT: 'Italy' },
         DiocesesList:                  [{ country_iso: 'IT', dioceses: [
             { diocese_id: DIOCESE_ID, diocese_name: DIOCESE_NAME, province: 'Roma' },
@@ -195,6 +200,10 @@ function installGlobals() {
         'Pending Review':              'Pending review',
         'Patronal celebrations':       'Patronal celebrations',
         'Patronal celebrations help':  'Kept as they are.',
+        'Patron grade guidance':          'Which grade to choose:',
+        'Patron grade principal diocese': 'principal patron of the diocese: feast;',
+        'Patron grade principal place':   'principal patron of a place: solemnity;',
+        'Patron grade secondary':         'secondary patron: memorial.',
         'Add patronal celebration':    'Add patronal celebration',
         'Remove patronal celebration': 'Remove patronal celebration',
         'Title in %1$s':               'Title in %1$s',
@@ -282,12 +291,16 @@ const serveOtherCalendar = () => okJson({
     metadata: { diocese_id: OTHER_ID, locales: ['it_IT', 'en_US'] }
 });
 
+/** Italy's own celebration as the national catalog names it: in Portuguese, by a name of its own. */
+const NATIONAL_ONLY_PT = 'Santa Catarina de Sena, padroeira de Itália';
+const nationalOnlyIn = language => (language === 'pt-PT' ? { ...NATIONAL_ONLY, name: NATIONAL_ONLY_PT } : NATIONAL_ONLY);
+
 /** The national events catalog, `/events/nation/IT`: the General Roman Calendar's celebrations and Italy's. */
 const serveNationalEvents = request => {
     served.nationalEventsRequests.push(request.headers.get('Accept-Language'));
     return served.nationalEventsFail
         ? failed(500, 'Internal Server Error')
-        : okJson({ litcal_events: [...globalThis.LiturgicalEventCollection, NATIONAL_ONLY] });
+        : okJson({ litcal_events: [...globalThis.LiturgicalEventCollection, nationalOnlyIn(request.headers.get('Accept-Language'))] });
 };
 
 const serveDeDE = () => (served.deDEFails ? failed(500, 'Internal Server Error') : okJson({}));
@@ -860,18 +873,19 @@ describe('extending.js — editing a diocese\'s patron rows (issue #702)', () =>
         el.value = value;
         el.dispatchEvent(new Event('input', { bubbles: true }));
     };
+    const leave = el => el.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
     const savedPatron = (body, key) => body.litcal.find(row => row.metadata.action === 'makePatron' && row.liturgical_event.event_key === key);
 
     it('changes a patron row\'s grade, years and titles, and saves them', async () => {
         await loadRome();
-        typeInto(field('StsPeterPaulAp', 'grade'), '5');
+        typeInto(field('StsPeterPaulAp', 'grade'), '4');
         typeInto(field('StsPeterPaulAp', 'until_year'), '2040');
         typeInto(field('StsPeterPaulAp', 'title', 'en_US'), 'Saints Peter and Paul, patrons');
 
         const { method, body } = await save();
         expect(method).toBe('PATCH');
         expect(savedPatron(body, 'StsPeterPaulAp')).toEqual({
-            liturgical_event: { event_key: 'StsPeterPaulAp', grade: 5 },
+            liturgical_event: { event_key: 'StsPeterPaulAp', grade: 4 },
             metadata:         { action: 'makePatron', since_year: 1970, form_rownum: 1, until_year: 2040 }
         });
         expect(body.i18n.en_US.StsPeterPaulAp).toBe('Saints Peter and Paul, patrons');
@@ -906,6 +920,9 @@ describe('extending.js — editing a diocese\'s patron rows (issue #702)', () =>
         toastr.error.mockClear();
         const since = field('StsPeterPaulAp', 'since_year');
         typeInto(since, '1969');
+        // Not while typing: "1969" may be on its way to another year.
+        expect(since.classList.contains('is-invalid')).toBe(false);
+        leave(since);
         expect(since.classList.contains('is-invalid')).toBe(true);
         expect(since.parentElement.querySelector('.invalid-feedback')?.textContent).toBe(Messages['Patron since year invalid']);
 
@@ -928,6 +945,7 @@ describe('extending.js — editing a diocese\'s patron rows (issue #702)', () =>
         // A number input holding "1e" reads as empty and reports badInput; jsdom does not parse it.
         Object.defineProperty(until, 'validity', { configurable: true, value: { badInput: true, valid: false } });
         typeInto(until, '');
+        leave(until);
         expect(until.classList.contains('is-invalid')).toBe(true);
 
         expect(until.getAttribute('aria-invalid')).toBe('true');
@@ -960,11 +978,94 @@ describe('extending.js — editing a diocese\'s patron rows (issue #702)', () =>
         await loadRome();
         const until = field('StsPeterPaulAp', 'until_year');
         typeInto(until, '1960');
+        expect(until.classList.contains('is-invalid')).toBe(false);
+        leave(until);
         expect(until.classList.contains('is-invalid')).toBe(true);
         expect(until.parentElement.querySelector('.invalid-feedback')?.textContent).toBe(Messages['Patron until year invalid']);
+        // Once shown, an error follows the typing: it clears as soon as the year is right.
         typeInto(until, '');
         expect(until.classList.contains('is-invalid')).toBe(false);
         expect(until.parentElement.querySelector('.invalid-feedback')).toBeNull();
+    });
+
+    it('keeps a year error hidden while typing when the editor is drawn again meanwhile', async () => {
+        await loadRome();
+        const until = field('StsPeterPaulAp', 'until_year');
+        until.focus();
+        typeInto(until, '2');
+        // Something draws the editor while the year is unfinished (here, the auth state arriving).
+        document.dispatchEvent(new Event('auth:logout'));
+        const redrawn = field('StsPeterPaulAp', 'until_year');
+        expect(document.activeElement).toBe(redrawn);
+        expect(redrawn.classList.contains('is-invalid')).toBe(false);
+        leave(redrawn);
+        expect(redrawn.classList.contains('is-invalid')).toBe(true);
+        typeInto(redrawn, '');
+        expect(redrawn.classList.contains('is-invalid')).toBe(false);
+    });
+
+    it('keeps an unreadable year\'s error hidden while typing when the editor is drawn again', async () => {
+        await loadRome();
+        const until = field('StsPeterPaulAp', 'until_year');
+        until.focus();
+        Object.defineProperty(until, 'validity', { configurable: true, value: { badInput: true, valid: false } });
+        typeInto(until, '');
+        expect(until.classList.contains('is-invalid')).toBe(false);
+        document.dispatchEvent(new Event('auth:logout'));
+        expect(field('StsPeterPaulAp', 'until_year')).toBe(until);
+        expect(until.classList.contains('is-invalid')).toBe(false);
+        leave(until);
+        expect(until.classList.contains('is-invalid')).toBe(true);
+        delete until.validity;
+        typeInto(until, '');
+        expect(until.classList.contains('is-invalid')).toBe(false);
+    });
+
+    it('keeps a loaded grade outside the patron grades on offer after it is changed and the editor redrawn', async () => {
+        await loadRome();
+        const gradeValues = () => [...field('DedicationLateran', 'grade').options].map(o => o.value);
+        expect(gradeValues()).toEqual(['3', '4', '5', '6']);
+        typeInto(field('DedicationLateran', 'grade'), '4');
+        document.dispatchEvent(new Event('auth:logout'));
+        expect(field('DedicationLateran', 'grade').value).toBe('4');
+        expect(gradeValues()).toEqual(['3', '4', '5', '6']);
+    });
+
+    it('keeps the other year field\'s new error hidden too while typing when the editor is drawn again', async () => {
+        await loadRome();
+        typeInto(field('StsPeterPaulAp', 'until_year'), '2023');
+        leave(field('StsPeterPaulAp', 'until_year'));
+        const since = field('StsPeterPaulAp', 'since_year');
+        since.focus();
+        // A since year after the until year: the until field's error waits until the since field is left.
+        typeInto(since, '2030');
+        document.dispatchEvent(new Event('auth:logout'));
+        expect(field('StsPeterPaulAp', 'until_year').classList.contains('is-invalid')).toBe(false);
+        expect(field('StsPeterPaulAp', 'since_year').classList.contains('is-invalid')).toBe(false);
+        leave(field('StsPeterPaulAp', 'since_year'));
+        expect(field('StsPeterPaulAp', 'until_year').classList.contains('is-invalid')).toBe(true);
+    });
+
+    it('shows no year error while typing, only once the field is left', async () => {
+        await loadRome();
+        const until = field('StsPeterPaulAp', 'until_year');
+        // "2" on its way to "2040": below the since year, but not an error yet.
+        typeInto(until, '2');
+        expect(until.classList.contains('is-invalid')).toBe(false);
+        expect(until.hasAttribute('aria-invalid')).toBe(false);
+        typeInto(until, '2040');
+        leave(until);
+        expect(until.classList.contains('is-invalid')).toBe(false);
+
+        // Correcting the since year clears an until error already shown.
+        const since = field('StsPeterPaulAp', 'since_year');
+        typeInto(since, '1990');
+        leave(since);
+        typeInto(until, '1980');
+        leave(until);
+        expect(until.classList.contains('is-invalid')).toBe(true);
+        typeInto(since, '1975');
+        expect(until.classList.contains('is-invalid')).toBe(false);
     });
 
     it('follows the locale selection: a locale added shows an empty title column, a removed one is not saved', async () => {
@@ -1306,6 +1407,92 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
         expect(patronRow(NATIONAL_ONLY.event_key).cells[0].textContent).toBe(NATIONAL_ONLY.name);
     });
 
+    it('loads the nation\'s catalog once the diocese and locale are known, before the pop-up opens', async () => {
+        const chooseLocale = async locale => {
+            const localeSelect = document.getElementById('currentLocalizationDiocesan');
+            localeSelect.value = locale;
+            localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            await settle();
+        };
+        // fr_FR, which no test before has loaded a national catalog in.
+        await loadRome();
+        const localeSelect = document.getElementById('currentLocalizationDiocesan');
+        localeSelect.append(new Option('French (France)', 'fr_FR'));
+        onTestFinished(async () => {
+            await chooseLocale('it_IT');
+            localeSelect.querySelector('option[value="fr_FR"]')?.remove();
+        });
+        served.nationalEventsRequests = [];
+        await chooseLocale('fr_FR');
+        expect(localeSelect.value).toBe('fr_FR');
+        expect(served.nationalEventsRequests).toEqual(['fr-FR']);
+
+        // The pop-up finds it there: no second request, and the nation's own celebrations offered at once.
+        await openFromAddButton();
+        expect(served.nationalEventsRequests).toEqual(['fr-FR']);
+        expect(candidates()).toContain(NATIONAL_ONLY.event_key);
+        closePrompt();
+    });
+
+    it('names the rows by the nation\'s catalog once the pop-up has loaded it', async () => {
+        const chooseLocale = async locale => {
+            const localeSelect = document.getElementById('currentLocalizationDiocesan');
+            localeSelect.value = locale;
+            localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            await settle();
+        };
+        // A patron row of Italy's own celebration, in pt_PT, which no other test loads a catalog in.
+        served.rows = () => [...servedRows(), {
+            liturgical_event: { event_key: NATIONAL_ONLY.event_key, grade: 4 },
+            metadata:         { action: 'makePatron', form_rownum: 3, since_year: 1980 }
+        }];
+        await loadRome();
+        const localeSelect = document.getElementById('currentLocalizationDiocesan');
+        localeSelect.append(new Option('Portuguese (Portugal)', 'pt_PT'));
+        onTestFinished(async () => {
+            served.nationalEventsFail = false;
+            served.rows = servedRows;
+            await chooseLocale('it_IT');
+            localeSelect.querySelector('option[value="pt_PT"]')?.remove();
+        });
+        served.nationalEventsFail = true;
+        await chooseLocale('pt_PT');
+        const nameCell = () => patronRow(NATIONAL_ONLY.event_key)?.querySelector('td');
+        // The prefetch failed: the row is named by a catalog in another locale.
+        expect(nameCell()?.textContent).not.toBe(NATIONAL_ONLY_PT);
+
+        served.nationalEventsFail = false;
+        await openFromAddButton();
+        expect(nameCell()?.textContent).toBe(NATIONAL_ONLY_PT);
+        closePrompt();
+    });
+
+    it('keeps a new row\'s starting grade on offer, and forgets a removed row\'s', async () => {
+        // StAgnes loaded at grade 2, which its catalog grade (3) is not.
+        served.rows = () => [...servedRows(), {
+            liturgical_event: { event_key: 'StAgnes', grade: 2 },
+            metadata:         { action: 'makePatron', form_rownum: 3, since_year: 1980 }
+        }];
+        await loadRome();
+        const gradeValues = key => [...patronRow(key).querySelector('[data-field="grade"]').options].map(o => o.value);
+        expect(gradeValues('StAgnes')).toEqual(['2', '3', '4', '6']);
+        patronRow('StAgnes').querySelector('.removePatronRow').dispatchEvent(new Event('click', { bubbles: true }));
+        await addThroughPrompt('StAgnes');
+        // Designated again, it starts at its catalog grade, and the grade it was loaded with is gone.
+        expect(patronRow('StAgnes').querySelector('[data-field="grade"]').value).toBe('3');
+        expect(gradeValues('StAgnes')).toEqual(['3', '4', '6']);
+
+        // Added at a grade outside the patron grades, a row keeps it on offer once changed and redrawn.
+        await addThroughPrompt('Transfiguration');
+        expect(gradeValues('Transfiguration')).toEqual(['3', '4', '5', '6']);
+        const grade = patronRow('Transfiguration').querySelector('[data-field="grade"]');
+        grade.value = '6';
+        grade.dispatchEvent(new Event('input', { bubbles: true }));
+        document.dispatchEvent(new Event('auth:logout'));
+        expect(gradeValues('Transfiguration')).toEqual(['3', '4', '5', '6']);
+        expect(patronRow('Transfiguration').querySelector('[data-field="grade"]').value).toBe('6');
+    });
+
     it('falls back to the General Roman Calendar when the national catalog fails', async () => {
         const chooseLocale = async locale => {
             const localeSelect = document.getElementById('currentLocalizationDiocesan');
@@ -1313,22 +1500,25 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
             localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
             await settle();
         };
-        // en_US, which no test before has opened the pop-up in, so its national catalog is not loaded yet.
+        // es_ES, which no test before has loaded a national catalog in.
+        await loadRome();
         const localeSelect = document.getElementById('currentLocalizationDiocesan');
-        localeSelect.append(new Option('English (United States)', 'en_US'));
+        localeSelect.append(new Option('Spanish (Spain)', 'es_ES'));
         onTestFinished(async () => {
             served.nationalEventsFail = false;
             await chooseLocale('it_IT');
-            localeSelect.querySelector('option[value="en_US"]').remove();
+            localeSelect.querySelector('option[value="es_ES"]')?.remove();
         });
-        await loadRome();
-        await chooseLocale('en_US');
-        expect(localeSelect.value).toBe('en_US');
         served.nationalEventsRequests = [];
         served.nationalEventsFail = true;
+        await chooseLocale('es_ES');
+        expect(localeSelect.value).toBe('es_ES');
+        // The prefetch, on choosing the locale, failed: it is not tried again on each redraw, and
+        // the pop-up asks again.
+        expect(served.nationalEventsRequests).toEqual(['es-ES']);
         toastr.warning.mockClear();
         await openFromAddButton();
-        expect(served.nationalEventsRequests).toEqual(['en-US']);
+        expect(served.nationalEventsRequests).toEqual(['es-ES', 'es-ES']);
         expect(toastr.warning).toHaveBeenCalledWith(Messages['Patron candidates national unavailable'], Messages.Warning);
         expect(candidates()).toContain('StAgnes');
         expect(candidates()).not.toContain(NATIONAL_ONLY.event_key);

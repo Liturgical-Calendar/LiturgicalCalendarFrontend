@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import {
     isPatronRow, addPatronTitles, patronEditorHtml, patronStateFromLoad, titleOf, addPatron, clampGrade,
-    updatePatron, removePatron, patronRowErrors, patronPayloadRows, patronCandidates, patronErrorId
+    updatePatron, removePatron, patronRowErrors, patronPayloadRows, patronCandidates, patronErrorId, PATRON_GRADES, PATRON_GRADE_GUIDANCE_ID
 } from '../diocesanPatronRows.js';
 
 const patron = (event_key, grade, extra = {}, metadata = {}) => ({
@@ -78,12 +78,15 @@ describe('titleOf', () => {
 });
 
 describe('addPatron / updatePatron / removePatron', () => {
-    it('adds once per key, clamps the grade into 2..6, and starts with no titles', () => {
+    it('adds once per key, clamps the grade into 3..6, and starts with no titles', () => {
         let s = addPatron([], { event_key: 'Willibrord', grade: 7, year: 2026 });
         s = addPatron(s, { event_key: 'Willibrord', grade: 3, year: 2026 });
         expect(s).toEqual([{ event_key: 'Willibrord', grade: 6, since_year: 2026, until_year: null, titles: {} }]);
-        expect(addPatron([], { event_key: 'X', grade: 0, year: 2026 })[0].grade).toBe(2);
+        expect(addPatron([], { event_key: 'X', grade: 0, year: 2026 })[0].grade).toBe(3);
+        // An optional memorial becomes a memorial: a patron is kept at least as a memorial.
+        expect(clampGrade(2)).toBe(3);
         expect(clampGrade(4)).toBe(4);
+        expect(clampGrade(5)).toBe(5);
     });
     it('merges titles on update and removes by key, without mutating', () => {
         const s0 = addPatron([], { event_key: 'Willibrord', grade: 6, year: 2026 });
@@ -133,6 +136,10 @@ describe('patronEditorHtml', () => {
     const messages = {
         'Patronal celebrations':               'Patronal celebrations',
         'Patronal celebrations help':          'Kept as they are.',
+        'Patron grade guidance':          'Which grade to choose:',
+        'Patron grade principal diocese': 'principal patron of the diocese: feast;',
+        'Patron grade principal place':   'principal patron of a place: solemnity;',
+        'Patron grade secondary':         'secondary patron: memorial.',
         'Add patronal celebration':            'Add patronal celebration',
         'Remove patronal celebration':         'Remove',
         'Calendar not loaded in this language': 'Not loaded',
@@ -185,12 +192,12 @@ describe('patronEditorHtml', () => {
         expect(input.title).toBe('Not loaded');
     });
 
-    it('selects the row\'s grade, and keeps one outside 2..6 as an extra option', () => {
-        const normal = render([row('A', { grade: 5 })]).querySelector('select[data-field="grade"]');
-        expect(normal.options).toHaveLength(5);
-        expect(normal.value).toBe('5');
+    it('selects the row\'s grade, and keeps one outside memorial, feast and solemnity as an extra option', () => {
+        const normal = render([row('A', { grade: 4 })]).querySelector('select[data-field="grade"]');
+        expect(normal.options).toHaveLength(3);
+        expect(normal.value).toBe('4');
         const odd = render([row('A', { grade: 1 })]).querySelector('select[data-field="grade"]');
-        expect(odd.options).toHaveLength(6);
+        expect(odd.options).toHaveLength(4);
         expect(odd.value).toBe('1');
     });
 
@@ -218,6 +225,34 @@ describe('patronEditorHtml', () => {
     it('takes the row errors it is given, beside the ones a row has', () => {
         const div = render([row('A', {})], { rowErrors: () => ({ until_year: 'Patron until year invalid' }) });
         expect(div.querySelector('[data-field="until_year"]').classList.contains('is-invalid')).toBe(true);
+    });
+
+    it('offers memorial, feast and solemnity, and keeps a loaded row\'s other grade as one more choice', () => {
+        expect(PATRON_GRADES).toEqual([3, 4, 6]);
+        const div = render([row('A', { grade: 4 }), row('B', { grade: 5 }), row('C', { grade: 2 })]);
+        const offered = key => [...div.querySelectorAll(`tr[data-event-key="${key}"] [data-field="grade"] option`)].map(o => Number(o.value));
+        expect(offered('A')).toEqual([3, 4, 6]);
+        expect(offered('B')).toEqual([3, 4, 5, 6]);
+        expect(offered('C')).toEqual([2, 3, 4, 6]);
+        expect(div.querySelector('tr[data-event-key="B"] [data-field="grade"]').value).toBe('5');
+    });
+
+    it('gives the grade guidance of the Table of Liturgical Days, and points each grade list to it', () => {
+        const div = render([row('A', { grade: 4 })]);
+        const guidance = div.querySelector(`#${PATRON_GRADE_GUIDANCE_ID}`);
+        expect(guidance.querySelector('p').textContent).toBe('Which grade to choose:');
+        expect([...guidance.querySelectorAll('li')].map(li => li.textContent)).toEqual([
+            'principal patron of the diocese: feast;', 'principal patron of a place: solemnity;', 'secondary patron: memorial.'
+        ]);
+        expect(div.querySelector('[data-field="grade"]').getAttribute('aria-describedby')).toBe(PATRON_GRADE_GUIDANCE_ID);
+        expect(render([]).querySelector(`#${PATRON_GRADE_GUIDANCE_ID}`)).toBeNull();
+    });
+
+    it('keeps offering the grade a row was loaded with once it is changed', () => {
+        const div = render([row('A', { grade: 4 })], { loadedGrade: key => (key === 'A' ? 5 : undefined) });
+        const select = div.querySelector('[data-field="grade"]');
+        expect([...select.options].map(o => Number(o.value))).toEqual([3, 4, 5, 6]);
+        expect(select.value).toBe('4');
     });
 
     it('shows the add button and no table without rows', () => {
