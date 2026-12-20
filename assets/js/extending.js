@@ -4672,12 +4672,34 @@ const catalogsInLookupOrder = () => {
  * @param {string} locale
  * @returns {Promise<LiturgicalEvent[]>} Rejects if the catalog could not be loaded.
  */
-const loadNationalEvents = async (nation, locale) => {
+const loadNationalEvents = (nation, locale) => {
     const url = nationalEventsUrl(nation);
     const cached = EventsCollection.get(url)?.get(locale);
     if (Array.isArray(cached)) {
-        return cached;
+        return Promise.resolve(cached);
     }
+    // One request at a time per catalog: the prefetch and the pop-up share it.
+    const key = `${url}|${locale}`;
+    if (!NationalEventsRequests.has(key)) {
+        NationalEventsRequests.set(key, fetchNationalEvents(url, locale).finally(() => NationalEventsRequests.delete(key)));
+    }
+    return NationalEventsRequests.get(key);
+};
+
+/**
+ * The national events catalogs being fetched, by `url|locale`.
+ * @type {Map<string, Promise<LiturgicalEvent[]>>}
+ */
+const NationalEventsRequests = new Map();
+
+/**
+ * Fetches a national events catalog in `locale` and stores it in EventsCollection.
+ *
+ * @param {string} url - nationalEventsUrl(nation)
+ * @param {string} locale
+ * @returns {Promise<LiturgicalEvent[]>}
+ */
+const fetchNationalEvents = async (url, locale) => {
     const headers = { Accept: 'application/json' };
     if (locale) {
         headers['Accept-Language'] = locale.replaceAll('_', '-');
@@ -4915,6 +4937,40 @@ const markPatronRowYears = (tr) => {
 };
 
 /**
+ * Starts loading the national events catalog of the chosen diocese's nation, in the form's current
+ * locale, unless it is there already: the "Designate patron" pop-up then opens with its list
+ * ready, and the editor names the nation's own celebrations as soon as it has them, by drawing
+ * itself again. A failure is only logged here: the pop-up asks again, and says so if it fails.
+ */
+const prefetchNationalEvents = () => {
+    const nation = diocesanNation();
+    const locale = diocesanCurrentLocale();
+    const key = `${nation}|${locale}`;
+    if (nation === '' || !locale || PrefetchFailed.has(key) || Array.isArray(EventsCollection.get(nationalEventsUrl(nation))?.get(locale))) {
+        return;
+    }
+    const namesBefore = DiocesanPatronState.map(row => catalogEventName(row.event_key));
+    loadNationalEvents(nation, locale).then(() => {
+        // Drawn again only if a row's name changes, and only for the catalog the editor still reads.
+        const stillRead = diocesanNation() === nation && diocesanCurrentLocale() === locale;
+        if (stillRead && DiocesanPatronState.some((row, i) => catalogEventName(row.event_key) !== namesBefore[i])) {
+            renderDiocesanPatronRows();
+        }
+    }, error => {
+        // Not tried again on every redraw: the pop-up asks again itself, and warns if it fails.
+        PrefetchFailed.add(key);
+        console.warn(error);
+    });
+};
+
+/**
+ * The national catalogs, by `nation|locale`, whose prefetch failed: openPatronPromptForDiocese
+ * asks for them again, and forgets them once it has them.
+ * @type {Set<string>}
+ */
+const PrefetchFailed = new Set();
+
+/**
  * Draws the patron editor from DiocesanPatronState into #diocesanPatronCelebrations, shown
  * whenever a diocese is chosen (even one without a calendar, so it can be given patrons) and
  * hidden and emptied otherwise. Values typed survive it: the input handler keeps them in the state.
@@ -4938,6 +4994,7 @@ const renderDiocesanPatronRows = ({ focus } = {}) => {
         container.hidden = true;
         return;
     }
+    prefetchNationalEvents();
     const { locales, unloadedLocales } = diocesanPatronLocales();
     let displayNames = null;
     try {
@@ -5036,7 +5093,10 @@ const openPatronPromptForDiocese = (modal) => {
         fill(generalRomanEvents());
         return;
     }
-    loadNationalEvents(nation, locale).then(fill, error => {
+    loadNationalEvents(nation, locale).then(events => {
+        PrefetchFailed.delete(request);
+        fill(events);
+    }, error => {
         console.error(error);
         if (modal.dataset.patronTarget === 'diocesan' && modal.dataset.patronCandidatesFor === request) {
             toastr['warning'](Messages['Patron candidates national unavailable'], Messages['Warning']);
@@ -5256,20 +5316,55 @@ const diocesanPatronFieldInput = (ev) => {
         const number = el.value === '' ? null : Number(el.value);
         changes = { [field]: Number.isNaN(number) ? null : number };
         if (field !== 'grade') {
-            const unreadable = `${eventKey}|${field}`;
-            if (el.validity?.badInput) {
-                PatronUnreadableYears.add(unreadable);
-            } else {
-                PatronUnreadableYears.delete(unreadable);
-            }
+            noteUnreadableYear(eventKey, field, el);
         }
     } else {
         return;
     }
     DiocesanPatronState = updatePatron(DiocesanPatronState, eventKey, changes);
+    // While typing, an error already shown is updated or cleared, but no new one appears: that
+    // waits until the field is left (diocesanPatronYearLeft), so "2" is not an error on its way to "2030".
     const row = DiocesanPatronState.find(patronRow => patronRow.event_key === eventKey);
     if (row) {
-        showPatronYearErrors(tr, patronYearErrors(row));
+        showPatronYearErrors(tr, shownErrorsOnly(tr, patronYearErrors(row)));
+    }
+};
+
+/**
+ * Remembers whether a year input holds text that is not a number (see PatronUnreadableYears).
+ *
+ * @param {string} eventKey
+ * @param {'since_year'|'until_year'} field
+ * @param {HTMLInputElement} input
+ */
+const noteUnreadableYear = (eventKey, field, input) => {
+    const unreadable = `${eventKey}|${field}`;
+    if (input.validity?.badInput) {
+        PatronUnreadableYears.add(unreadable);
+    } else {
+        PatronUnreadableYears.delete(unreadable);
+    }
+};
+
+/**
+ * The errors of a patron row's year fields that already show one.
+ *
+ * @param {HTMLTableRowElement} tr
+ * @param {Object<string, string>} errors - The message keys, by field
+ * @returns {Object<string, string>}
+ */
+const shownErrorsOnly = (tr, errors) => Object.fromEntries(Object.entries(errors)
+    .filter(([field]) => tr.querySelector(`[data-field="${field}"]`)?.classList.contains('is-invalid')));
+
+/**
+ * Shows a patron row's year errors once one of its year fields is left.
+ *
+ * @param {FocusEvent} ev - A focusout event from a year field of the patron editor.
+ */
+const diocesanPatronYearLeft = (ev) => {
+    const tr = ev.target.closest('tr[data-event-key]');
+    if (tr) {
+        markPatronRowYears(tr);
     }
 };
 
@@ -6121,6 +6216,8 @@ document.addEventListener('change', (ev) => {
     }
     if (ev.target.id.startsWith('currentLocalization')) {
         if (API.category === 'diocese') {
+            // The pop-up's candidates in the new locale, loading meanwhile.
+            prefetchNationalEvents();
             if (API.method === 'PATCH') {
                 loadDiocesanCalendarData();
             }
@@ -6156,6 +6253,12 @@ document.addEventListener('change', (ev) => {
 document.addEventListener('input', (ev) => {
     if (ev.target.closest?.('#diocesanPatronCelebrations') && ev.target.classList.contains('patronField')) {
         diocesanPatronFieldInput(ev);
+    }
+});
+
+document.addEventListener('focusout', (ev) => {
+    if (ev.target.closest?.('#diocesanPatronCelebrations') && /^(since|until)_year$/.test(ev.target.dataset?.field ?? '')) {
+        diocesanPatronYearLeft(ev);
     }
 });
 
