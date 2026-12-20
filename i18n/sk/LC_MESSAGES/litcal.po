@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 17:10+0000\n"
+"POT-Creation-Date: 2026-12-20 23:07+0000\n"
 "PO-Revision-Date: 2026-12-20 23:07+0000\n"
 "Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Slovak <https://translate.johnromanodorazio.com/projects/"
@@ -1371,7 +1371,7 @@ msgid "Name"
 msgstr "Meno"
 
 #. translators: column heading, the grade of a celebration
-#: src/Utilities.php:302 src/FormControls.php:320 includes/messages.php:323
+#: src/Utilities.php:302 src/FormControls.php:320 includes/messages.php:331
 #: admin-decrees.php:472 admin-decrees.php:534 temporale.php:75
 #: temporale.php:136 sanctorale.php:264
 msgid "Grade"
@@ -1510,7 +1510,7 @@ msgid "Decrees"
 msgstr "Dekréty"
 
 #. translators: first, linked item of the breadcrumb above a particular calendar form; points back to the navigator hub
-#: layout/header.php:300 includes/messages.php:518
+#: layout/header.php:300 includes/messages.php:526
 msgid "Particular Calendars"
 msgstr "Partikulárne kalendáre"
 
@@ -2321,34 +2321,54 @@ msgstr ""
 "vlastnom stupni a v každom jazyku im môže dať vlastný názov. Ak chceš "
 "ponechať zvyčajný názov slávenia, nechaj názov prázdny."
 
-#. translators: button that adds a celebration to a diocese's patronal celebrations
+#. translators: introduces the list of which grade to give a diocese's patronal celebrations; the Table of Liturgical Days is the one in the General Norms for the Liturgical Year and the Calendar
 #: includes/messages.php:297
+msgid "Which grade to choose, according to the Table of Liturgical Days:"
+msgstr ""
+
+#. translators: an item of the list of which grade to give a diocese's patronal celebrations
+#: includes/messages.php:299
+msgid "the principal patron of the diocese is kept as a feast;"
+msgstr ""
+
+#. translators: an item of the list of which grade to give a diocese's patronal celebrations
+#: includes/messages.php:301
+msgid "the principal patron of a place or city is kept as a solemnity;"
+msgstr ""
+
+#. translators: an item of the list of which grade to give a diocese's patronal celebrations
+#: includes/messages.php:303
+msgid "a secondary patron is kept as an obligatory memorial."
+msgstr ""
+
+#. translators: button that adds a celebration to a diocese's patronal celebrations
+#: includes/messages.php:305
 msgid "Add patronal celebration"
 msgstr "Pridať patrónske slávenie"
 
 #. translators: accessible label of the button that removes a row from a diocese's patronal celebrations
-#: includes/messages.php:299
+#: includes/messages.php:307
 msgid "Remove patronal celebration"
 msgstr "Odstrániť patrónske slávenie"
 
 #. translators: column heading in a diocese's patronal celebrations; %1$s is the name of a language
-#: includes/messages.php:301
+#: includes/messages.php:309
 #, php-format
 msgid "Title in %1$s"
 msgstr "Názov (%1$s)"
 
 #. translators: error under the start year of a diocese's patronal celebration
-#: includes/messages.php:303
+#: includes/messages.php:311
 msgid "Enter a year from 1970 to 9999."
 msgstr "Zadaj rok od 1970 do 9999."
 
 #. translators: error under the end year of a diocese's patronal celebration
-#: includes/messages.php:305
+#: includes/messages.php:313
 msgid "Leave empty, or enter a year after the start year, up to 9999."
 msgstr "Nechaj prázdne, alebo zadaj rok po počiatočnom roku, najviac do 9999."
 
 #. translators: error when a celebration of a diocesan calendar would take the same name as one of its patronal celebrations
-#: includes/messages.php:307
+#: includes/messages.php:315
 msgid ""
 "This celebration is already one of the patronal celebrations of the diocese: "
 "give it a title there, or remove it from them first."
@@ -2357,12 +2377,12 @@ msgstr ""
 "alebo ho najprv odtiaľ odstráň."
 
 #. translators: error when saving a diocesan calendar whose patronal celebrations have invalid years
-#: includes/messages.php:309
+#: includes/messages.php:317
 msgid "Correct the patronal celebrations marked in red before saving."
 msgstr "Pred uložením oprav patrónske slávenia označené červenou."
 
 #. translators: warning when the "Designate patron" pop-up of a diocesan calendar cannot load the celebrations of the diocese's nation
-#: includes/messages.php:311
+#: includes/messages.php:319
 msgid ""
 "The celebrations of the nation could not be loaded: only those of the "
 "General Roman Calendar are offered."
@@ -2371,27 +2391,27 @@ msgstr ""
 "rímskeho kalendára."
 
 #. translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to a diocesan calendar
-#: includes/messages.php:313
+#: includes/messages.php:321
 msgid "Choose a celebration of the General Roman Calendar or of the nation"
 msgstr "Vyber slávenie Všeobecného rímskeho kalendára alebo národa"
 
 #. translators: error under the input of the "Designate patron" pop-up of a diocesan calendar, when the value is not one of those offered
-#: includes/messages.php:315
+#: includes/messages.php:323
 msgid "Choose a celebration from the list."
 msgstr "Vyber slávenie zo zoznamu."
 
 #. translators: placeholder of the input of the "Designate patron" pop-up of a diocesan calendar, while the celebrations it offers load
-#: includes/messages.php:317
+#: includes/messages.php:325
 msgid "Loading the celebrations…"
 msgstr "Načítavajú sa slávenia…"
 
 #. translators: column heading, the celebration a patron row of a diocesan calendar names
-#: includes/messages.php:319 sanctorale.php:143 sanctorale.php:196
+#: includes/messages.php:327 sanctorale.php:143 sanctorale.php:196
 msgid "Celebration"
 msgstr "Slávenie"
 
 #. translators: error when saving a diocesan calendar whose data could not be loaded in all its languages
-#: includes/messages.php:321
+#: includes/messages.php:329
 msgid ""
 "The calendar could not be loaded in all its languages, so it cannot be "
 "saved. Choose the language again, or reload the page."
@@ -2400,159 +2420,159 @@ msgstr ""
 "možné uložiť. Vyberte jazyk znova alebo znovu načítajte stránku."
 
 #. translators: heading for diocesan overrides section
-#: includes/messages.php:325
+#: includes/messages.php:333
 msgid "Diocesan overrides to the national calendar for …"
 msgstr "Diecézne výnimky z národného kalendára pre …"
 
 #. translators: label for Epiphany setting
-#: includes/messages.php:331
+#: includes/messages.php:339
 msgid "EPIPHANY"
 msgstr "Zjavenie Pána"
 
 #. translators: option for Epiphany on January 6
-#: includes/messages.php:333
+#: includes/messages.php:341
 msgid "January 6"
 msgstr "6. januára"
 
 #. translators: option for Epiphany on Sunday
-#: includes/messages.php:335
+#: includes/messages.php:343
 msgid "Sunday between January 2 and January 8"
 msgstr "Nedeľa medzi 2. januárom a 8. januárom"
 
 #. translators: label for Ascension setting
-#: includes/messages.php:337
+#: includes/messages.php:345
 msgid "ASCENSION"
 msgstr "Nanebovstúpenie"
 
 #. translators: label for Corpus Christi setting
-#: includes/messages.php:339
+#: includes/messages.php:347
 msgid "CORPUS CHRISTI"
 msgstr "Sviatok Božieho Tela"
 
 #. translators: label for Eternal High Priest setting
-#: includes/messages.php:341
+#: includes/messages.php:349
 msgid "ETERNAL HIGH PRIEST"
 msgstr "VEČNÝ VEĽKŇAZ"
 
 #. translators: label for the national calendar's holy days of obligation setting
-#: includes/messages.php:343
+#: includes/messages.php:351
 msgid "HOLY DAYS OF OBLIGATION"
 msgstr "POVINNÉ SVIATKY"
 
 #. translators: a holy day of obligation (Nativity of the Lord)
-#: includes/messages.php:345 temporale.php:67
+#: includes/messages.php:353 temporale.php:67
 msgid "Christmas"
 msgstr "Vianoce"
 
 #. translators: a holy day of obligation
-#: includes/messages.php:347
+#: includes/messages.php:355
 msgid "Epiphany"
 msgstr "Zjavenie Pána"
 
 #. translators: a holy day of obligation
-#: includes/messages.php:349
+#: includes/messages.php:357
 msgid "Ascension"
 msgstr "Nanebovstúpenie Pána"
 
 #. translators: a holy day of obligation
-#: includes/messages.php:351
+#: includes/messages.php:359
 msgid "Corpus Christi"
 msgstr "Božie Telo"
 
 #. translators: a holy day of obligation (Solemnity of Mary, Mother of God, January 1)
-#: includes/messages.php:353
+#: includes/messages.php:361
 msgid "Mary, Mother of God"
 msgstr "Panna Mária, Matka Božia"
 
 #. translators: a holy day of obligation
-#: includes/messages.php:355
+#: includes/messages.php:363
 msgid "Immaculate Conception"
 msgstr "Nepoškvrnené počatie Panny Márie"
 
 #. translators: a holy day of obligation (Assumption of the Blessed Virgin Mary)
-#: includes/messages.php:357
+#: includes/messages.php:365
 msgid "Assumption"
 msgstr "Nanebovzatie Panny Márie"
 
 #. translators: a holy day of obligation (Saint Joseph, Spouse of the Blessed Virgin Mary)
-#: includes/messages.php:359
+#: includes/messages.php:367
 msgid "St. Joseph"
 msgstr "Svätý Jozef"
 
 #. translators: a holy day of obligation
-#: includes/messages.php:361
+#: includes/messages.php:369
 msgid "Sts. Peter and Paul, Apostles"
 msgstr "Svätí apoštoli Peter a Pavol"
 
 #. translators: a holy day of obligation
-#: includes/messages.php:363
+#: includes/messages.php:371
 msgid "All Saints"
 msgstr "Všetci svätí"
 
 #. translators: tab label for solemnities section
-#: includes/messages.php:369
+#: includes/messages.php:377
 msgid "Solemnities"
 msgstr "Slávnosti"
 
 #. translators: tab label for feasts section
-#: includes/messages.php:371
+#: includes/messages.php:379
 msgid "Feasts"
 msgstr "Sviatky"
 
 #. translators: tab label for memorials section
-#: includes/messages.php:373
+#: includes/messages.php:381
 msgid "Memorials"
 msgstr "Pamätné dni"
 
 #. translators: tab label for optional memorials section
-#: includes/messages.php:375
+#: includes/messages.php:383
 msgid "Optional memorials"
 msgstr "Ľubovoľné spomienky"
 
 #. translators: subtitle for defining solemnities
-#: includes/messages.php:381
+#: includes/messages.php:389
 msgid "Define the Solemnities"
 msgstr "Definícia slávností"
 
 #. translators: subtitle for defining feasts
-#: includes/messages.php:383
+#: includes/messages.php:391
 msgid "Define the Feasts"
 msgstr "Definuj sviatky"
 
 #. translators: subtitle for defining memorials
-#: includes/messages.php:385
+#: includes/messages.php:393
 msgid "Define the Memorials"
 msgstr "Definuj pamätné dni"
 
 #. translators: subtitle for defining optional memorials
-#: includes/messages.php:387
+#: includes/messages.php:395
 msgid "Define the Optional Memorials"
 msgstr "Definuj voliteľné spomienky"
 
 #. translators: row title for principal patron solemnity
-#: includes/messages.php:393
+#: includes/messages.php:401
 msgid ""
 "Principal Patron(s) of the Place, Diocese, Region, Province or Territory"
 msgstr "Hlavný patrón(i) miesta, diecézy, regiónu, provincie alebo územia"
 
 #. translators: row title for dedication of cathedral
-#: includes/messages.php:395
+#: includes/messages.php:403
 msgid "Dedication of the Cathedral"
 msgstr "Posviacka katedrály"
 
 #. translators: row title for patron feast
-#: includes/messages.php:397
+#: includes/messages.php:405
 msgid "Patron(s) of the Place, Diocese, Region, Province or Territory"
 msgstr "Patrón(i) miesta, diecézy, regiónu, provincie alebo územia"
 
 #. translators: row title for secondary patron memorial
-#: includes/messages.php:399
+#: includes/messages.php:407
 msgid ""
 "Secondary Patron(s) of the Place, Diocese, Region, Province or Territory"
 msgstr "Sekundárny patrón(i) miesta, diecézy, regiónu, provincie alebo územia"
 
 #. translators: row title for local saints optional memorial
-#: includes/messages.php:401
+#: includes/messages.php:409
 msgid ""
 "Saints whose veneration is local to the Place, Diocese, Region, Province or "
 "Territory"
@@ -2561,52 +2581,52 @@ msgstr ""
 "alebo územie"
 
 #. translators: button to save wider region calendar data
-#: includes/messages.php:407
+#: includes/messages.php:415
 msgid "Save Wider Region Calendar Data"
 msgstr "Uložiť údaje kalendára širšieho regiónu"
 
 #. translators: button to save national calendar data
-#: includes/messages.php:409
+#: includes/messages.php:417
 msgid "Save National Calendar Data"
 msgstr "Uložiť údaje národného kalendára"
 
 #. translators: button to save diocesan calendar data
-#: includes/messages.php:411
+#: includes/messages.php:419
 msgid "Save Diocesan Calendar Data"
 msgstr "Uložiť údaje diecézneho kalendára"
 
 #. translators: modal title for changing name or grade
-#: includes/messages.php:417
+#: includes/messages.php:425
 msgid "Change the name or grade of an existing liturgical event"
 msgstr "Zmeniť názov alebo stupeň existujúcej liturgickej udalosti"
 
 #. translators: modal title for moving event
-#: includes/messages.php:419
+#: includes/messages.php:427
 msgid "Move a liturgical event to a new date"
 msgstr "Premiestniť liturgickú udalosť na nový dátum"
 
 #. translators: modal title for creating new event
-#: includes/messages.php:421
+#: includes/messages.php:429
 msgid "Create a new liturgical event"
 msgstr "Vytvoriť novú liturgickú udalosť"
 
 #. translators: modal title for choosing missal
-#: includes/messages.php:423
+#: includes/messages.php:431
 msgid "Choose from known Roman Missal language editions"
 msgstr "Vyber si z dostupných jazykových vydaní Rímskeho misála"
 
 #. translators: modal title for deleting a diocesan calendar
-#: includes/messages.php:425
+#: includes/messages.php:433
 msgid "Delete diocesan calendar"
 msgstr "Odstrániť diecézny kalendár"
 
 #. translators: validation error when field is empty
-#: includes/messages.php:431
+#: includes/messages.php:439
 msgid "This value cannot be empty."
 msgstr "Táto hodnota nemôže byť prázdna."
 
 #. translators: validation error for unknown missal
-#: includes/messages.php:433
+#: includes/messages.php:441
 msgid ""
 "This Missal is unknown to the Liturgical Calendar API. Please choose from a "
 "value in the list, or contact the curator of the API to have the Missal "
@@ -2617,7 +2637,7 @@ msgstr ""
 "jazykových vydaní misálov."
 
 #. translators: warning message when deleting a calendar
-#: includes/messages.php:439
+#: includes/messages.php:447
 msgid ""
 "If you choose to delete this calendar, the liturgical events defined for the "
 "calendar and the corresponding index entries will be removed and no longer "
@@ -2628,7 +2648,7 @@ msgstr ""
 "v klientských aplikáciách."
 
 #. translators: tooltip explaining the first step in defining a national calendar
-#: includes/messages.php:445
+#: includes/messages.php:453
 msgid ""
 "please keep in mind that the first step to creating a national calendar, is "
 "to translate the already existing calendar data into the correct language. "
@@ -2639,12 +2659,12 @@ msgstr ""
 "urobiť na serveri LitCal pre preklady (pozri podrobnosti vyššie)"
 
 #. translators: help text shown when diocese input is disabled
-#: includes/messages.php:447
+#: includes/messages.php:455
 msgid "Select a national calendar first to see available dioceses."
 msgstr "Najprv vyber národný kalendár, aby si videl dostupné diecézy."
 
 #. translators: tooltip explaining the Eternal High Priest feast
-#: includes/messages.php:449
+#: includes/messages.php:457
 msgid ""
 "In 2012, Pope Benedict XVI gave faculty to the Episcopal Conferences to "
 "insert the Feast of Jesus Christ Eternal High Priest in their own liturgical "
@@ -2655,7 +2675,7 @@ msgstr ""
 "štvrtok po Turícach."
 
 #. translators: tooltip explaining published Roman Missals selection
-#: includes/messages.php:451
+#: includes/messages.php:459
 msgid ""
 "if data from the Proper of Saints of a given Missal for this nation has "
 "already been incorporated into the main LitCal engine, you can choose the "
@@ -2670,7 +2690,7 @@ msgstr ""
 
 #. translators: tooltip explaining wider region association
 #. translators: tooltip of the wider regions of a national calendar
-#: includes/messages.php:454
+#: includes/messages.php:462
 msgid ""
 "The wider regions whose data this national calendar inherits. Only the wider "
 "regions that list this nation are offered."
@@ -2679,135 +2699,135 @@ msgstr ""
 "iba širšie regióny, ktoré uvádzajú tento štát."
 
 #. translators: screen reader text for previous button
-#: includes/messages.php:460 temporale.php:173
+#: includes/messages.php:468 temporale.php:173
 msgid "Previous"
 msgstr "Predchádzajúce"
 
 #. translators: screen reader text for next button
-#: includes/messages.php:462 temporale.php:179
+#: includes/messages.php:470 temporale.php:179
 msgid "Next"
 msgstr "Ďalšie"
 
 #. translators: aria-label for diocesan calendar definition navigation
-#: includes/messages.php:464
+#: includes/messages.php:472
 msgid "Diocesan calendar definition"
 msgstr "Definícia diecézneho kalendára"
 
 #. translators: navigator view toggle - only the calendars the user holds rights on
-#: includes/messages.php:470
+#: includes/messages.php:478
 msgid "My calendars"
 msgstr "Moje kalendáre"
 
 #. translators: navigator view toggle - every wider region, nation and diocese
-#: includes/messages.php:472
+#: includes/messages.php:480
 msgid "Show all"
 msgstr "Zobraziť všetko"
 
 #. translators: placeholder and label of the navigator's text filter on calendar names
-#: includes/messages.php:474
+#: includes/messages.php:482
 msgid "Filter"
 msgstr "Filter"
 
 #. translators: screen reader text of the empty status dot of a calendar that does not exist yet
-#: includes/messages.php:476
+#: includes/messages.php:484
 msgid "Not yet created"
 msgstr "Ešte nevytvorené"
 
 #. translators: screen reader text of the filled status dot of a calendar that exists
-#: includes/messages.php:478 admin-applications.php:130
+#: includes/messages.php:486 admin-applications.php:130
 #: developer-dashboard.php:305
 msgid "Created"
 msgstr "Vytvorené"
 
 #. translators: navigator action button - open an existing calendar in its form
-#: includes/messages.php:480 includes/admin-blocks.php:98 admin-decrees.php:711
+#: includes/messages.php:488 includes/admin-blocks.php:98 admin-decrees.php:711
 #: admin-tests.php:357 developer-dashboard.php:295 sanctorale.php:320
 msgid "Edit"
 msgstr "Upraviť"
 
 #. translators: navigator action button - create a calendar that does not exist yet
-#: includes/messages.php:482
+#: includes/messages.php:490
 msgid "Create"
 msgstr "Vytvoriť"
 
 #. translators: navigator action button - translate a wider region into the user's nation's language
-#: includes/messages.php:484
+#: includes/messages.php:492
 msgid "Translate"
 msgstr "Preložiť"
 
 #. translators: navigator action button - open the nation's Missal edition in the sanctorale editor. %1$s = the Missal ids, e.g. "IT_1983"
-#: includes/messages.php:486
+#: includes/messages.php:494
 #, php-format
 msgid "Proper of Saints (%1$s)"
 msgstr "Proprium svätých (%1$s)"
 
 #. translators: navigator action button - ask for rights on a calendar
-#: includes/messages.php:488
+#: includes/messages.php:496
 msgid "Request access"
 msgstr "Požiadať o prístup"
 
 #. translators: note on a nation that has no national Missal edition
-#: includes/messages.php:490
+#: includes/messages.php:498
 msgid "No national Missal data: the national calendar alone defines it"
 msgstr ""
 "Nie sú k dispozícii údaje o národnom Missáli: samotný národný kalendár ho "
 "definuje."
 
 #. translators: note on an Ambrosian rite diocese in the navigator, which offers no Edit button for it
-#: includes/messages.php:492
+#: includes/messages.php:500
 msgid "Ambrosian diocesan calendars cannot be edited here yet"
 msgstr "Ambroziánske diecézne kalendáre sa tu ešte nedajú upravovať"
 
 #. translators: why a diocese's Create button is disabled
-#: includes/messages.php:494
+#: includes/messages.php:502
 msgid "Create the national calendar first"
 msgstr "Vytvorte najprv národný kalendár"
 
 #. translators: navigator group of the nations that belong to no wider region
-#: includes/messages.php:496
+#: includes/messages.php:504
 msgid "Nations in no wider region"
 msgstr "Národy v žiadnom širšom regióne"
 
 #. translators: navigator group of the Ambrosian rite's diocesan calendars
-#: includes/messages.php:498
+#: includes/messages.php:506
 msgid "Ambrosian rite"
 msgstr "Ambroziánsky ritus"
 
 #. translators: error shown under a nation when its list of dioceses could not be fetched
-#: includes/messages.php:500
+#: includes/messages.php:508
 msgid "Could not load the dioceses"
 msgstr "Nepodarilo sa načítať diecézy"
 
 #. translators: button to fetch the list of dioceses again
-#: includes/messages.php:502 admin-permissions.php:459
+#: includes/messages.php:510 admin-permissions.php:459
 #: permission-requests.php:277
 msgid "Retry"
 msgstr "Skúsiť znovu"
 
 #. translators: "My calendars" view of a user who holds no rights on any calendar
-#: includes/messages.php:504
+#: includes/messages.php:512
 msgid "You have no particular calendars yet"
 msgstr "Zatiaľ nemáte žiadne konkrétne kalendáre."
 
 #. translators: button of the empty "My calendars" view, switching to "Show all"
-#: includes/messages.php:506
+#: includes/messages.php:514
 msgid "Browse all calendars"
 msgstr "Prehliadať všetky kalendáre"
 
 #. translators: screen reader label of the button that expands a nation. %1$s = the nation's name
-#: includes/messages.php:508
+#: includes/messages.php:516
 #, php-format
 msgid "Dioceses of %1$s"
 msgstr "Diecézy %1$s"
 
 #. translators: shown while a nation's dioceses are being fetched
-#: includes/messages.php:510 admin-decrees.php:650 admin-locales.php:112
+#: includes/messages.php:518 admin-decrees.php:650 admin-locales.php:112
 #: admin-statistics.php:140 sanctorale.php:193
 msgid "Loading…"
 msgstr "Načítavam…"
 
 #. translators: shown when no calendar name matches the navigator's text filter
-#: includes/messages.php:512
+#: includes/messages.php:520
 msgid "No calendars match the filter"
 msgstr "Žiadne kalendáre nezodpovedajú filtru."
 
