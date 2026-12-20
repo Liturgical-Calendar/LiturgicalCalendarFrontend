@@ -12,7 +12,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 23:07+0000\n"
 "PO-Revision-Date: 2026-12-20 23:21+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Slovak <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/sk/>\n"
 "Language: sk\n"
@@ -2324,22 +2324,22 @@ msgstr ""
 #. translators: introduces the list of which grade to give a diocese's patronal celebrations; the Table of Liturgical Days is the one in the General Norms for the Liturgical Year and the Calendar
 #: includes/messages.php:297
 msgid "Which grade to choose, according to the Table of Liturgical Days:"
-msgstr "Ktorý stupeň si vybrať podľa Tabuľľ liturgických dní:"
+msgstr "Ktorý stupeň zvoliť podľa Tabuľky liturgických dní:"
 
 #. translators: an item of the list of which grade to give a diocese's patronal celebrations
 #: includes/messages.php:299
 msgid "the principal patron of the diocese is kept as a feast;"
-msgstr "hlavný úplný patrón diecézy sa zachováva ako sviatok;"
+msgstr "hlavný patrón diecézy sa slávi ako sviatok;"
 
 #. translators: an item of the list of which grade to give a diocese's patronal celebrations
 #: includes/messages.php:301
 msgid "the principal patron of a place or city is kept as a solemnity;"
-msgstr "hlavný úplný patrón miesta alebo mesta sa zachováva ako slávnosť;"
+msgstr "hlavný patrón miesta alebo mesta sa slávi ako slávnosť;"
 
 #. translators: an item of the list of which grade to give a diocese's patronal celebrations
 #: includes/messages.php:303
 msgid "a secondary patron is kept as an obligatory memorial."
-msgstr "vedľajší patrón sa zachováva ako povinná spomienka."
+msgstr "vedľajší patrón sa slávi ako povinná spomienka."
 
 #. translators: button that adds a celebration to a diocese's patronal celebrations
 #: includes/messages.php:305
