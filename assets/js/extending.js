@@ -1317,6 +1317,9 @@ const checkCalendarExists = () => {
  * @returns {boolean} True if event was created successfully
  */
 const createNewLiturgicalEvent = (row, card, newEventKey, eventName, targetInput) => {
+    if (refusePatronEventKey(newEventKey, targetInput)) {
+        return false;
+    }
     const existingEvent = CalendarData.litcal.find(item => item.liturgical_event.event_key === newEventKey) ?? null;
 
     if (existingEvent === null) {
@@ -1355,6 +1358,25 @@ const createNewLiturgicalEvent = (row, card, newEventKey, eventName, targetInput
     } else {
         return handleEventKeyCollision(existingEvent, row, card, newEventKey, eventName, targetInput);
     }
+};
+
+/**
+ * Refuses a dated row whose event key is already one of the diocese's patron rows: the two would
+ * share one key in `litcal` and one translation key in `i18n`, the patron title overwriting the
+ * dated row's name (issue #702). The name input is emptied and marked, as for another collision.
+ *
+ * @param {string} eventKey - The key the dated row would take
+ * @param {HTMLInputElement} targetInput - The event name input element
+ * @returns {boolean} True if the key is refused
+ */
+const refusePatronEventKey = (eventKey, targetInput) => {
+    if (!DiocesanPatronState.some(row => row.event_key === eventKey)) {
+        return false;
+    }
+    targetInput.value = '';
+    targetInput.classList.add('is-invalid');
+    toastr['error'](Messages['Event key is a patron celebration'], Messages['Error']);
+    return true;
 };
 
 /**
@@ -1416,6 +1438,9 @@ const handleEventKeyCollision = (existingEvent, row, card, newEventKey, eventNam
 const updateExistingEventKey = (oldEventKey, newEventKey, eventName, row, targetInput) => {
     const litEvent = CalendarData.litcal.find(item => item.liturgical_event.event_key === oldEventKey) ?? null;
     if (litEvent !== null && oldEventKey !== newEventKey) {
+        if (refusePatronEventKey(newEventKey, targetInput)) {
+            return;
+        }
         console.log(`Name change on existing event: <${oldEventKey}> to <${newEventKey}>`);
         litEvent.liturgical_event.event_key = newEventKey;
         litEvent.liturgical_event.name = eventName;
@@ -5078,8 +5103,27 @@ const diocesanPatronFieldInput = (ev) => {
     DiocesanPatronState = updatePatron(DiocesanPatronState, eventKey, changes);
     const row = DiocesanPatronState.find(patronRow => patronRow.event_key === eventKey);
     if (row) {
-        showPatronYearErrors(tr, patronRowErrors(row));
+        showPatronYearErrors(tr, patronYearErrors(tr, row));
     }
+};
+
+/**
+ * A patron row's year errors, counting a year field whose text is not a number (`1e`, `-`):
+ * such a field reads as empty, which for Until would otherwise save the row with no end year.
+ *
+ * @param {HTMLTableRowElement} tr - The row in the editor
+ * @param {import('./diocesanPatronRows.js').PatronRow} row - Its state
+ * @returns {Object<string, string>} The message keys, by field
+ */
+const patronYearErrors = (tr, row) => {
+    const errors = { ...patronRowErrors(row) };
+    const unreadable = { since_year: 'Patron since year invalid', until_year: 'Patron until year invalid' };
+    for (const [field, messageKey] of Object.entries(unreadable)) {
+        if (tr.querySelector(`[data-field="${field}"]`)?.validity?.badInput) {
+            errors[field] = messageKey;
+        }
+    }
+    return errors;
 };
 
 /**
@@ -5468,10 +5512,32 @@ const saveDiocesanCalendar_btnClicked = () => {
         return;
     }
 
+    // A year field holding text that is not a number reads as empty: it is marked where it is,
+    // since drawing the editor again would erase what was typed.
+    const unreadableRows = Array.from(document.querySelectorAll('#diocesanPatronCelebrations tr[data-event-key]'))
+        .filter(tr => ['since_year', 'until_year'].some(field => tr.querySelector(`[data-field="${field}"]`)?.validity?.badInput));
+    if (unreadableRows.length > 0) {
+        for (const tr of unreadableRows) {
+            const row = DiocesanPatronState.find(patronRow => patronRow.event_key === tr.dataset.eventKey);
+            if (row) {
+                showPatronYearErrors(tr, patronYearErrors(tr, row));
+            }
+        }
+        toastr['error'](Messages['Patron rows invalid'], Messages['Error']);
+        return;
+    }
+
     // A patron row with an invalid year is not sent: drawn again, the editor marks every such field.
     if (DiocesanPatronState.some(row => Object.keys(patronRowErrors(row)).length > 0)) {
         renderDiocesanPatronRows();
         toastr['error'](Messages['Patron rows invalid'], Messages['Error']);
+        return;
+    }
+
+    // Nor is a dated row sharing its key with a patron row: they would share one name in i18n.
+    const patronKeys = new Set(DiocesanPatronState.map(row => row.event_key));
+    if (CalendarData.litcal.some(item => !isPatronRow(item) && patronKeys.has(item.liturgical_event.event_key))) {
+        toastr['error'](Messages['Event key is a patron celebration'], Messages['Error']);
         return;
     }
 

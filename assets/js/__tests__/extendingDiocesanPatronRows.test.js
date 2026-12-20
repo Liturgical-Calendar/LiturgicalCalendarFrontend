@@ -201,6 +201,7 @@ function installGlobals() {
         'Patron since year invalid':   'Since year is invalid',
         'Patron until year invalid':   'Until year is invalid',
         'Patron rows invalid':         'Correct the patronal celebrations marked in red.',
+        'Event key is a patron celebration': 'Already a patronal celebration of the diocese.',
         'Patron candidates national unavailable': 'Only the General Roman Calendar is offered.',
         Warning:                       'Warning',
         'Choose a patron celebration':    'Choose a celebration of the General Roman Calendar or of the nation',
@@ -920,6 +921,29 @@ describe('extending.js — editing a diocese\'s patron rows (issue #702)', () =>
         expect((await save()).method).toBe('PATCH');
     });
 
+    it('refuses a save while a year field holds text that is not a number, rather than drop the until year', async () => {
+        await loadRome();
+        toastr.error.mockClear();
+        const until = field('StsPeterPaulAp', 'until_year');
+        // A number input holding "1e" reads as empty and reports badInput; jsdom does not parse it.
+        Object.defineProperty(until, 'validity', { configurable: true, value: { badInput: true, valid: false } });
+        typeInto(until, '');
+        expect(until.classList.contains('is-invalid')).toBe(true);
+
+        const writesBefore = writes.length;
+        await save();
+        expect(writes).toHaveLength(writesBefore);
+        expect(toastr.error).toHaveBeenLastCalledWith(Messages['Patron rows invalid'], 'Error');
+        // Marked where it is: the editor is not drawn again over what was typed.
+        expect(field('StsPeterPaulAp', 'until_year')).toBe(until);
+        expect(until.parentElement.querySelector('.invalid-feedback')?.textContent).toBe(Messages['Patron until year invalid']);
+
+        delete until.validity;
+        typeInto(until, '');
+        expect(until.classList.contains('is-invalid')).toBe(false);
+        expect((await save()).method).toBe('PATCH');
+    });
+
     it('marks an until year not after the since year, and clears it when corrected', async () => {
         await loadRome();
         const until = field('StsPeterPaulAp', 'until_year');
@@ -1124,6 +1148,31 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
         for (const names of Object.values(body.i18n)) {
             expect(names).toEqual({});
         }
+    });
+
+    it('refuses a dated row named as a patron celebration, rather than save the key twice', async () => {
+        const metadataBefore = structuredClone(LitCalMetadata);
+        onTestFinished(() => {
+            globalThis.LitCalMetadata = metadataBefore;
+        });
+        LitCalMetadata.diocesan_calendars = LitCalMetadata.diocesan_calendars.filter(el => el.calendar_id !== OTHER_ID);
+        LitCalMetadata.diocesan_calendars_keys = LitCalMetadata.diocesan_calendars_keys.filter(el => el !== OTHER_ID);
+        await chooseDiocese('Nowhere');
+        await chooseDiocese(OTHER_NAME);
+        await addThroughPrompt('StAgnes');
+        toastr.error.mockClear();
+
+        const nameInput = document.querySelector('.carousel-item .litEventName');
+        nameInput.value = 'St Agnes';
+        nameInput.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        expect(nameInput.value).toBe('');
+        expect(nameInput.classList.contains('is-invalid')).toBe(true);
+        expect(toastr.error).toHaveBeenLastCalledWith(Messages['Event key is a patron celebration'], 'Error');
+
+        const { method, body } = await save();
+        expect(method).toBe('PUT');
+        expect(body.litcal.map(row => row.liturgical_event.event_key)).toEqual(['StAgnes']);
     });
 
     it('leaves the national pop-up\'s list as it was', async () => {
