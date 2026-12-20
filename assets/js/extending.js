@@ -5589,6 +5589,153 @@ const deleteDiocesanCalendarConfirmClicked = () => {
 }
 
 /**
+ * Whether a diocesan save is refused before it starts, with the reason shown: no events, names
+ * not loaded in all the calendar's locales, or patron rows that cannot be sent.
+ *
+ * @returns {boolean}
+ */
+const diocesanSaveRefused = () => {
+    // Last guard: the API answers 422 to a diocesan calendar without events.
+    if (saveBlockedForMissingEvents('diocese', diocesanEventCount())) {
+        refreshMissingEventsRule();
+        toastr['error'](Messages['Add at least one liturgical event before saving'], Messages['Error']);
+        return true;
+    }
+
+    // An existing calendar is saved only once its names are loaded in all its locales (see diocesanSaveReady).
+    const savedLocales = Array.from(document.querySelector('#diocesanCalendarLocales').selectedOptions, ({ value }) => value);
+    if (API.method === 'PATCH' && !diocesanSaveReady(document.querySelector('.currentLocalizationChoices').value, savedLocales)) {
+        toastr['error'](Messages['Calendar not loaded in this language'], Messages['Error']);
+        return true;
+    }
+
+    return diocesanPatronSaveRefused();
+};
+
+/**
+ * The diocese's overrides of the national settings for Epiphany, Ascension and Corpus Christi,
+ * only those set.
+ *
+ * @returns {{ epiphany?: string, ascension?: string, corpus_christi?: string }}
+ */
+const diocesanSettingsOverrides = () => {
+    const fields = {
+        epiphany:       '#diocesanCalendarOverrideEpiphany',
+        ascension:      '#diocesanCalendarOverrideAscension',
+        corpus_christi: '#diocesanCalendarOverrideCorpusChristi'
+    };
+    const settings = {};
+    for (const [setting, selector] of Object.entries(fields)) {
+        const value = document.querySelector(selector).value;
+        if (value !== '') {
+            settings[setting] = value;
+        }
+    }
+    return settings;
+};
+
+/**
+ * Validates the inputs of every filled row of the diocesan forms, telling the user of each
+ * invalid one.
+ *
+ * @returns {boolean} Whether all are valid
+ */
+const diocesanFormsValid = () => {
+    let formsValid = true;
+    document.querySelectorAll('.carousel-item form .row').forEach(row => {
+        if (row.querySelector('.litEventName').value !== '') {
+            row.querySelectorAll('input,select').forEach(el => {
+                if (el.checkValidity() === false) {
+                    formsValid = false;
+                    alert(el.validationMessage);
+                }
+                el.classList.add('was-validated');
+            });
+        }
+    });
+    return formsValid;
+};
+
+/**
+ * Adds to i18n the dated rows' names in the other locales, from their locale inputs.
+ *
+ * @param {Object<string, Object<string, string>>} i18n - The payload's names, by locale
+ * @param {string[]} eventKeys - The dated rows' keys
+ */
+const addDatedRowTranslations = (i18n, eventKeys) => {
+    // Pre-fetch all elements with the class `litEventName` and `data-valuewas` attribute
+    const litEventNameElements = document.querySelectorAll(`.litEventName[data-valuewas]`);
+
+    // Create a Map for fast lookups of litEventNameElements by data-valuewas
+    const litEventNameMap = new Map();
+    litEventNameElements.forEach(el => {
+        litEventNameMap.set(el.dataset.valuewas, el);
+    });
+
+    eventKeys.forEach(eventKey => {
+        // Find the specific litEventNameEl
+        const litEventNameEl = litEventNameMap.get(eventKey);
+
+        if (litEventNameEl) {
+            // Find all input elements with the data-locale attribute within the same parent
+            const localeInputs = litEventNameEl.parentElement.querySelectorAll('input[data-locale]');
+
+            localeInputs.forEach(el => {
+                const locale = el.dataset.locale;
+                const value = el.value;
+
+                // Ensure the locale object exists in i18n
+                if (false === i18n.hasOwnProperty(locale)) {
+                    i18n[locale] = {};
+                }
+
+                // Assign the value to the corresponding eventKey
+                i18n[locale][eventKey] = value;
+            });
+        }
+    });
+};
+
+/**
+ * The headers of a diocesan save, in the given locale if there is one.
+ *
+ * @param {string} locale
+ * @returns {Headers}
+ */
+const diocesanSaveHeaders = (locale) => {
+    const headers = new Headers({
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+    });
+    if (locale) {
+        headers.append('Accept-Language', locale.replaceAll('_', '-'));
+    }
+    return headers;
+};
+
+/**
+ * The metadata of a diocesan save, read from the form.
+ *
+ * @param {string|null} diocese_id
+ * @returns {Object}
+ */
+const diocesanSaveMetadata = (diocese_id) => {
+    const selectedOptions = document.querySelector('#diocesanCalendarLocales').selectedOptions;
+    const metadata = {
+        diocese_id,
+        diocese_name: document.querySelector('#diocesanCalendarDioceseName').value,
+        nation: document.querySelector('#diocesanCalendarNationalDependency').value,
+        locales: Array.from(selectedOptions).map(({ value }) => value),
+        timezone: document.querySelector('#diocesanCalendarTimezone').value
+    };
+    const diocesanGroup = document.querySelector('#diocesanCalendarGroup').value;
+    if (diocesanGroup !== '') {
+        metadata.group = diocesanGroup;
+    }
+    return metadata;
+};
+
+/**
  * Handles the save button click event for the diocesan calendar form.
  *
  * This function collects data from the form related to the diocesan calendar
@@ -5606,21 +5753,7 @@ const saveDiocesanCalendar_btnClicked = () => {
         return;
     }
 
-    // Last guard: the API answers 422 to a diocesan calendar without events.
-    if (saveBlockedForMissingEvents('diocese', diocesanEventCount())) {
-        refreshMissingEventsRule();
-        toastr['error'](Messages['Add at least one liturgical event before saving'], Messages['Error']);
-        return;
-    }
-
-    // An existing calendar is saved only once its names are loaded in all its locales (see diocesanSaveReady).
-    const savedLocales = Array.from(document.querySelector('#diocesanCalendarLocales').selectedOptions, ({ value }) => value);
-    if (API.method === 'PATCH' && !diocesanSaveReady(document.querySelector('.currentLocalizationChoices').value, savedLocales)) {
-        toastr['error'](Messages['Calendar not loaded in this language'], Messages['Error']);
-        return;
-    }
-
-    if (diocesanPatronSaveRefused()) {
+    if (diocesanSaveRefused()) {
         return;
     }
 
@@ -5658,95 +5791,20 @@ const saveDiocesanCalendar_btnClicked = () => {
     // If the diocesan calendar overrides the national calendar settings for Epiphany, Ascension and Corpus Christi,
     // then we add these `settings` to the payload
     if ( diocesanOvveridesDefined() ) {
-        saveObj.payload.settings = {};
-        const epiphanyValue = document.querySelector('#diocesanCalendarOverrideEpiphany').value;
-        if (epiphanyValue !== '') {
-            saveObj.payload.settings.epiphany = epiphanyValue;
-        }
-        const ascensionValue = document.querySelector('#diocesanCalendarOverrideAscension').value;
-        if (ascensionValue !== '') {
-            saveObj.payload.settings.ascension = ascensionValue;
-        }
-        const corpusChristiValue = document.querySelector('#diocesanCalendarOverrideCorpusChristi').value;
-        if (corpusChristiValue !== '') {
-            saveObj.payload.settings.corpus_christi = corpusChristiValue;
-        }
+        saveObj.payload.settings = diocesanSettingsOverrides();
     }
 
-    // Check if forms are valid
-    let formsValid = true;
-    document.querySelectorAll('.carousel-item form .row').forEach(row => {
-        if (row.querySelector('.litEventName').value !== '') {
-            row.querySelectorAll('input,select').forEach(el => {
-                if (el.checkValidity() === false) {
-                    formsValid = false;
-                    alert(el.validationMessage);
-                }
-                el.classList.add('was-validated');
-            });
-        }
-    });
+    const formsValid = diocesanFormsValid();
 
     // And if forms are valid, proceed to the API call
     if ( formsValid ) {
-        const headers = new Headers({
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-        });
-        if (API.locale) {
-            headers.append('Accept-Language', API.locale.replaceAll('_', '-'));
-        }
-
-        const selectedOptions = document.querySelector('#diocesanCalendarLocales').selectedOptions;
-        saveObj.payload.metadata = {
-            diocese_id,
-            diocese_name: document.querySelector('#diocesanCalendarDioceseName').value,
-            nation: document.querySelector('#diocesanCalendarNationalDependency').value,
-            locales: Array.from(selectedOptions).map(({ value }) => value),
-            timezone: document.querySelector('#diocesanCalendarTimezone').value
-        };
-
-        const diocesanGroup = document.querySelector('#diocesanCalendarGroup').value;
-        if (diocesanGroup !== '') {
-            saveObj.payload.metadata.group = diocesanGroup;
-        }
+        const headers = diocesanSaveHeaders(API.locale);
+        saveObj.payload.metadata = diocesanSaveMetadata(diocese_id);
 
         // If we are dealing with a multi-locale diocesan calendar,
         // we need to build the i18n data for each locale
         if (saveObj.payload.metadata.locales.length > 1) {
-            const eventKeys = Object.keys(saveObj.payload.i18n[API.locale]);
-
-            // Pre-fetch all elements with the class `litEventName` and `data-valuewas` attribute
-            const litEventNameElements = document.querySelectorAll(`.litEventName[data-valuewas]`);
-
-            // Create a Map for fast lookups of litEventNameElements by data-valuewas
-            const litEventNameMap = new Map();
-            litEventNameElements.forEach(el => {
-                litEventNameMap.set(el.dataset.valuewas, el);
-            });
-
-            eventKeys.forEach(eventKey => {
-                // Find the specific litEventNameEl
-                const litEventNameEl = litEventNameMap.get(eventKey);
-
-                if (litEventNameEl) {
-                    // Find all input elements with the data-locale attribute within the same parent
-                    const localeInputs = litEventNameEl.parentElement.querySelectorAll('input[data-locale]');
-
-                    localeInputs.forEach(el => {
-                        const locale = el.dataset.locale;
-                        const value = el.value;
-
-                        // Ensure the locale object exists in saveObj.payload.i18n
-                        if (false === saveObj.payload.i18n.hasOwnProperty(locale)) {
-                            saveObj.payload.i18n[locale] = {};
-                        }
-
-                        // Assign the value to the corresponding eventKey
-                        saveObj.payload.i18n[locale][eventKey] = value;
-                    });
-                }
-            });
+            addDatedRowTranslations(saveObj.payload.i18n, Object.keys(saveObj.payload.i18n[API.locale]));
         }
 
         // The patron rows' titles, in every locale: the API replaces each locale's file of
