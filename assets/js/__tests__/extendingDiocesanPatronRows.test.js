@@ -167,6 +167,11 @@ function installGlobals() {
         'Pending Review':              'Pending review',
         'Patronal celebrations':       'Patronal celebrations',
         'Patronal celebrations help':  'Kept as they are.',
+        'Add patronal celebration':    'Add patronal celebration',
+        'Remove patronal celebration': 'Remove patronal celebration',
+        'Title in %1$s':               'Title in %1$s',
+        'Patron since year invalid':   'Since year is invalid',
+        'Patron until year invalid':   'Until year is invalid',
         Name:                          'Name',
         Grade:                         'Grade',
         Since:                         'Since',
@@ -338,11 +343,15 @@ describe('extending.js — a diocese with patron rows (issue #702)', () => {
         expect(names).not.toContain('undefined');
     });
 
-    it('lists the patron rows read-only, with their names, grades and years', () => {
+    it('lists the patron rows with their names, grades and years', () => {
         const list = document.getElementById('diocesanPatronCelebrations');
         expect(list.hidden).toBe(false);
-        expect(list.querySelectorAll('input, select, textarea')).toHaveLength(0);
-        const cells = [...list.querySelectorAll('tbody tr')].map(tr => [...tr.cells].map(td => td.textContent));
+        const cells = [...list.querySelectorAll('tbody tr')].map(tr => [
+            tr.cells[0].textContent,
+            tr.querySelector('[data-field="grade"]').selectedOptions[0].textContent,
+            tr.querySelector('[data-field="since_year"]').value,
+            tr.querySelector('[data-field="until_year"]').value
+        ]);
         expect(cells).toEqual([
             ['Saint Martin I, Pope and Martyr', 'Memorial', '1973', '2023'],
             [PETER_IT, 'SOLEMNITY', '1970', ''],
@@ -757,7 +766,8 @@ describe('extending.js — loads and saves of a diocese in more than one locale 
             served.release();
             await settle();
 
-            expect(document.querySelector('input[data-locale="de_DE"]')).toBeNull();
+            // Only the dated forms' inputs: the patron editor's title inputs are Task 3's to rebuild on a locale change.
+            expect(document.querySelector('input.litEvent[data-locale="de_DE"]')).toBeNull();
             const { body } = await save();
             expect(Object.keys(body.i18n).sort()).toEqual(['en_US', 'it_IT']);
         });

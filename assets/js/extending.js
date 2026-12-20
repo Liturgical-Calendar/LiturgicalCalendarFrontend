@@ -38,7 +38,7 @@ import {
 
 import { holydaysOfObligationSetting } from './Settings.js';
 import { emptyTranslations } from './calendarTranslations.js';
-import { isPatronRow, ownTitlesOf, addPatronTitles, patronCelebrationsHtml, patronStateFromLoad } from './diocesanPatronRows.js';
+import { isPatronRow, ownTitlesOf, addPatronTitles, patronEditorHtml, patronStateFromLoad } from './diocesanPatronRows.js';
 import { fetchWithRetry, mapWithConcurrency } from './boundedFetch.js';
 import { withClientKey } from './apiKey.js';
 import { editsWholeWiderRegion, editsWiderRegionLocale, localeWrites } from './widerRegionEditRights.js';
@@ -4566,10 +4566,26 @@ const showDiocesanPatronRows = (patronRows) => {
     if (!container) {
         return;
     }
-    container.innerHTML = patronCelebrationsHtml(patronRows, {
-        titles:      DiocesanPatronTitles,
-        catalogName: catalogEventName,
-        messages:    Messages
+    const state = patronStateFromLoad(patronRows, API.locale).map(row => DiocesanPatronTitles[row.event_key] === undefined
+        ? row
+        : { ...row, titles: { ...row.titles, [API.locale]: DiocesanPatronTitles[row.event_key] } });
+    const selected = Array.from(document.querySelector('#diocesanCalendarLocales')?.selectedOptions ?? [], ({ value }) => value)
+        .filter(locale => locale !== API.locale);
+    const localeName = locale => {
+        try {
+            return new Intl.DisplayNames([LOCALE.replaceAll('_', '-')], { type: 'language' }).of(locale.replaceAll('_', '-')) ?? locale;
+        } catch {
+            return locale;
+        }
+    };
+    container.innerHTML = patronRows.length === 0 ? '' : patronEditorHtml(state, {
+        locales:         [API.locale, ...selected],
+        currentLocale:   API.locale,
+        unloadedLocales: new Set(),
+        cachedFor:       locale => TranslationData.get(API.path)?.get(locale),
+        catalogName:     catalogEventName,
+        messages:        Messages,
+        localeName
     });
     container.hidden = patronRows.length === 0;
 };

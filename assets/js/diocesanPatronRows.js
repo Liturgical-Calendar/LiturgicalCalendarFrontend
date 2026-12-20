@@ -186,40 +186,76 @@ export const addPatronTitles = (i18n, state, locales, cachedFor) => {
 };
 
 /**
- * The read-only list of a diocese's patron rows.
+ * The editable list of a diocese's patron rows.
  *
- * Each row shows the diocese's own title for the celebration if it has one, otherwise the name
- * the celebration has in the catalog, otherwise its event key.
+ * Each row names its celebration by the diocese's own title in the current locale, else the catalog's name, else its event key, and edits its grade,
+ * years and one title per selected locale. A locale whose calendar is not loaded has its title
+ * input disabled and empty.
  *
- * @param {Array<{ liturgical_event: { event_key: string, grade: number }, metadata: { since_year: number, until_year?: number } }>} patronRows
+ * @param {PatronRow[]} state
  * @param {Object} options
- * @param {Object<string, string>} options.titles - The own titles, by event key.
- * @param {(eventKey: string) => (string|undefined)} options.catalogName - The catalog's name of a celebration.
+ * @param {string[]} options.locales - The live locale selection, current locale first.
+ * @param {string} options.currentLocale
+ * @param {Set<string>} options.unloadedLocales
+ * @param {(locale: string) => (Object<string, string>|undefined)} options.cachedFor
+ * @param {(eventKey: string) => (string|undefined)} options.catalogName
  * @param {Object} options.messages - The page's Messages.
- * @returns {string} The list's HTML, or an empty string without patron rows.
+ * @param {(locale: string) => string} options.localeName
+ * @returns {string} The editor's HTML: heading, help, the table if there are rows, and the add button.
  */
-export const patronCelebrationsHtml = (patronRows, { titles, catalogName, messages }) => {
-    if (patronRows.length === 0) {
-        return '';
-    }
-    const rows = patronRows.map(({ liturgical_event: { event_key, grade }, metadata }) => {
-        const name = titles[event_key] ?? catalogName(event_key) ?? event_key;
-        const gradeName = messages.GradeNames?.[grade] ?? String(grade);
-        const until = metadata.until_year ?? '';
-        return `<tr data-event-key="${escapeHtml(event_key)}">`
-            + `<td>${escapeHtml(name)}</td>`
-            + `<td>${escapeHtml(gradeName)}</td>`
-            + `<td>${escapeHtml(metadata.since_year)}</td>`
-            + `<td>${escapeHtml(until)}</td>`
+export const patronEditorHtml = (state, { locales, currentLocale, unloadedLocales, cachedFor, catalogName, messages, localeName }) => {
+    const e = escapeHtml;
+    const feedback = (errors, field) => errors[field] === undefined
+        ? ''
+        : `<div class="invalid-feedback">${e(messages[errors[field]])}</div>`;
+    const invalid = (errors, field) => errors[field] === undefined ? '' : ' is-invalid';
+    const gradeOptions = grade => {
+        const grades = [2, 3, 4, 5, 6];
+        if (!grades.includes(grade)) {
+            grades.unshift(grade);
+        }
+        return grades.map(g => `<option value="${e(g)}"${g === grade ? ' selected' : ''}>${e(messages.GradeNames?.[g] ?? String(g))}</option>`).join('');
+    };
+    const rows = state.map(row => {
+        const errors = patronRowErrors(row);
+        const key = e(row.event_key);
+        const name = titleOf(row, currentLocale, cachedFor(currentLocale)) || (catalogName(row.event_key) ?? row.event_key);
+        const titles = locales.map(locale => {
+            const unloaded = unloadedLocales.has(locale);
+            const value = unloaded ? '' : titleOf(row, locale, cachedFor(locale));
+            const attrs = unloaded ? ` disabled title="${e(messages['Calendar not loaded in this language'])}"` : '';
+            return `<td><input type="text" class="form-control form-control-sm patronField" data-field="title" data-locale="${e(locale)}"`
+                + ` value="${e(value)}"${attrs}></td>`;
+        }).join('');
+        return `<tr data-event-key="${key}">`
+            + `<td>${e(name)}</td>`
+            + `<td><select class="form-select form-select-sm patronField" data-field="grade">${gradeOptions(row.grade)}</select></td>`
+            + `<td><input type="number" class="form-control form-control-sm patronField${invalid(errors, 'since_year')}" data-field="since_year"`
+            + ` required min="1970" max="9999" step="1" value="${e(row.since_year ?? '')}">${feedback(errors, 'since_year')}</td>`
+            + `<td><input type="number" class="form-control form-control-sm patronField${invalid(errors, 'until_year')}" data-field="until_year"`
+            + ` min="1970" max="9999" step="1" value="${e(row.until_year ?? '')}">${feedback(errors, 'until_year')}</td>`
+            + titles
+            + '<td><button type="button" class="btn btn-sm btn-outline-danger removePatronRow"'
+            + ` aria-label="${e(messages['Remove patronal celebration'])}">&times;</button></td>`
             + '</tr>';
     }).join('');
-    return `<h5 class="fw-bold text-primary">${escapeHtml(messages['Patronal celebrations'])}</h5>`
-        + `<p class="small text-muted">${escapeHtml(messages['Patronal celebrations help'])}</p>`
-        + '<div class="table-responsive"><table class="table table-sm align-middle">'
-        + '<thead><tr>'
-        + `<th scope="col">${escapeHtml(messages.Name)}</th>`
-        + `<th scope="col">${escapeHtml(messages.Grade)}</th>`
-        + `<th scope="col">${escapeHtml(messages.Since)}</th>`
-        + `<th scope="col">${escapeHtml(messages.Until)}</th>`
-        + `</tr></thead><tbody>${rows}</tbody></table></div>`;
+    const titleHeads = locales
+        .map(locale => `<th scope="col">${e(messages['Title in %1$s'].replace('%1$s', localeName(locale)))}</th>`)
+        .join('');
+    const table = state.length === 0
+        ? ''
+        : '<div class="table-responsive"><table class="table table-sm align-middle">'
+            + '<thead><tr>'
+            + `<th scope="col">${e(messages.Name)}</th>`
+            + `<th scope="col">${e(messages.Grade)}</th>`
+            + `<th scope="col">${e(messages.Since)}</th>`
+            + `<th scope="col">${e(messages.Until)}</th>`
+            + `${titleHeads}<th scope="col"></th>`
+            + `</tr></thead><tbody>${rows}</tbody></table></div>`;
+    return `<h5 class="fw-bold text-primary">${e(messages['Patronal celebrations'])}</h5>`
+        + `<p class="small text-muted">${e(messages['Patronal celebrations help'])}</p>`
+        + table
+        + '<button type="button" id="addDiocesanPatron" class="btn btn-sm btn-primary" data-requires-auth="true"'
+        + ' data-bs-toggle="modal" data-bs-target="#makePatronActionPrompt">'
+        + `${e(messages['Add patronal celebration'])}</button>`;
 };
