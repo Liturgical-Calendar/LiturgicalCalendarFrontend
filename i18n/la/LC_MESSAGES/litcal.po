@@ -11,8 +11,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-20 17:10+0000\n"
-"PO-Revision-Date: 2026-12-20 17:10+0000\n"
-"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
+"PO-Revision-Date: 2026-12-20 23:07+0000\n"
+"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Latin <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/la/>\n"
 "Language: la\n"
@@ -2311,51 +2311,40 @@ msgstr "Festa patronalis"
 
 #. translators: help under the editable list of a diocese's patronal celebrations
 #: includes/messages.php:294
-#, fuzzy
-#| msgid ""
-#| "The diocese keeps these celebrations of the calendar as its patrons, at "
-#| "the grade shown. They cannot be changed here yet: saving the calendar "
-#| "keeps them as they are."
 msgid ""
 "The diocese keeps these celebrations of the General Roman Calendar or of the "
 "nation at a grade of its own, and may give them a title of its own in each "
 "language. Leave a title empty to keep the celebration's usual name."
 msgstr ""
-"Dioecesis has celebrationes calendarii, ut patronos suos, servat, ad gradum "
-"indicatum. Hic adhuc mutari non possunt: calendarium servare eas prorsus "
-"tales retinet."
+"Dioecesis has celebrationes Calendarii Romani Generalis vel gentis gradui "
+"suo servat, easque titulum suum cuique linguae dare potest. Titulum relinque "
+"vacuum ad nomen solitum celebrationis servandum."
 
 #. translators: button that adds a celebration to a diocese's patronal celebrations
 #: includes/messages.php:297
-#, fuzzy
-#| msgid "Patronal celebrations"
 msgid "Add patronal celebration"
-msgstr "Festa patronalis"
+msgstr "Adde celebrationem patronalem"
 
 #. translators: accessible label of the button that removes a row from a diocese's patronal celebrations
 #: includes/messages.php:299
-#, fuzzy
-#| msgid "Patronal celebrations"
 msgid "Remove patronal celebration"
-msgstr "Festa patronalis"
+msgstr "Celebrationem patronalem remove"
 
 #. translators: column heading in a diocese's patronal celebrations; %1$s is the name of a language
 #: includes/messages.php:301
 #, php-format
 msgid "Title in %1$s"
-msgstr ""
+msgstr "Titulus in %1$s"
 
 #. translators: error under the start year of a diocese's patronal celebration
 #: includes/messages.php:303
-#, fuzzy
-#| msgid "Date of Easter from 1583 to 9999"
 msgid "Enter a year from 1970 to 9999."
-msgstr "Dies Paschæ ab MDLXXXIII ad MMMMMMMMMCMXCIX"
+msgstr "Anno ab 1970 ad 9999 adscribe."
 
 #. translators: error under the end year of a diocese's patronal celebration
 #: includes/messages.php:305
 msgid "Leave empty, or enter a year after the start year, up to 9999."
-msgstr ""
+msgstr "Relinque vacuum, vel annum post annum initii adde, usque ad 9999."
 
 #. translators: error when a celebration of a diocesan calendar would take the same name as one of its patronal celebrations
 #: includes/messages.php:307
@@ -2363,45 +2352,37 @@ msgid ""
 "This celebration is already one of the patronal celebrations of the diocese: "
 "give it a title there, or remove it from them first."
 msgstr ""
+"Haec celebratio iam una est celebrationum patronalium dioecesis: ei ibi "
+"titulum da, vel prius eam ab illis remove."
 
 #. translators: error when saving a diocesan calendar whose patronal celebrations have invalid years
 #: includes/messages.php:309
 msgid "Correct the patronal celebrations marked in red before saving."
-msgstr ""
+msgstr "Celebrationes patronales rubro signatas antequam salves corrige."
 
 #. translators: warning when the "Designate patron" pop-up of a diocesan calendar cannot load the celebrations of the diocese's nation
 #: includes/messages.php:311
-#, fuzzy
-#| msgid ""
-#| "The dioceses without a calendar yet could not be loaded; only existing "
-#| "calendars are listed."
 msgid ""
 "The celebrations of the nation could not be loaded: only those of the "
 "General Roman Calendar are offered."
 msgstr ""
-"Dioeceses adhuc sine calendario non poterant caricari; sola calendaria "
-"exstant indicantur."
+"Celebrationes gentis onlici non potuerunt: solae illae Calendarii Romani "
+"Generalis proponuntur."
 
 #. translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to a diocesan calendar
 #: includes/messages.php:313
-#, fuzzy
-#| msgid "Matches \"%s\" in the General Roman Calendar."
 msgid "Choose a celebration of the General Roman Calendar or of the nation"
-msgstr "Convenit \"%s\" in Calendario Romano Generali."
+msgstr "Elige celebrationem Calendarii Romani Generalis vel gentis."
 
 #. translators: error under the input of the "Designate patron" pop-up of a diocesan calendar, when the value is not one of those offered
 #: includes/messages.php:315
-#, fuzzy
-#| msgid "You must choose a value from the list."
 msgid "Choose a celebration from the list."
-msgstr "Ex indice eligere debes valorem."
+msgstr "Elige celebrationem ex indice."
 
 #. translators: placeholder of the input of the "Designate patron" pop-up of a diocesan calendar, while the celebrations it offers load
 #: includes/messages.php:317
-#, fuzzy
-#| msgid "Patronal celebrations"
 msgid "Loading the celebrations…"
-msgstr "Festa patronalis"
+msgstr "Celebrationes praeparantur…"
 
 #. translators: column heading, the celebration a patron row of a diocesan calendar names
 #: includes/messages.php:319 sanctorale.php:143 sanctorale.php:196
