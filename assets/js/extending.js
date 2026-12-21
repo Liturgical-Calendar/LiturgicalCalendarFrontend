@@ -133,6 +133,13 @@ const diocesanCalendarChosen = () => {
  * @param {() => void} reenable re-enables the button through the path that honours its other rules
  * @returns {boolean} `blocked`
  */
+/**
+ * Whether the chosen Ambrosian diocese answered 404. Nothing can be saved to it (no Ambrosian
+ * calendar is created), so Save stays disabled whatever else would enable it, until another
+ * diocese is chosen.
+ */
+let AmbrosianDioceseMissing = false;
+
 const applyMissingEventsRule = (button, blocked, reenable) => {
     const wasBlocking = button.dataset.missingEvents === '1';
     button.dataset.missingEvents = blocked ? '1' : '';
@@ -179,6 +186,9 @@ const refreshMissingEventsRule = () => {
                 diocesanButton.disabled = false;
             }
         });
+    }
+    if (diocesanButton && AmbrosianDioceseMissing) {
+        diocesanButton.disabled = true;
     }
     // On the diocesan page a chosen calendar is a known diocese, the same test that re-enables Save.
     showMissingEventsNote(blocked, diocesanButton ? diocesanCalendarChosen() : Boolean(API.key));
@@ -4489,6 +4499,7 @@ const forgetDeletedDiocese = (requestPath) => {
 const refuseMissingAmbrosianDiocese = (requestPath) => {
     toastr["error"](Messages['Calendar not found'], Messages['Error']);
     forgetDeletedDiocese(requestPath);
+    AmbrosianDioceseMissing = true;
     document.querySelector('#saveDiocesanCalendar_btn').disabled = true;
 };
 
@@ -6082,6 +6093,7 @@ const diocesanCalendarDioceseNameChanged = (ev) => {
     LoadedPatronGrades = new Map();
     forgetUnreadableYears();
     DiocesanLoadedLocale = null;
+    AmbrosianDioceseMissing = false;
     renderDiocesanPatronRows();
     forgetDiocesanPropertyRows();
     document.querySelectorAll('.carousel-item form').forEach(form => {

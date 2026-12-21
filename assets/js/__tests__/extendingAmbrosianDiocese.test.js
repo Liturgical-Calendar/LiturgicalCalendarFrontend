@@ -510,6 +510,12 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
         expect(toastedErrors()).toContain('Calendar not found');
         const saveButton = document.getElementById('saveDiocesanCalendar_btn');
         expect(saveButton.disabled).toBe(true);
+        // Entering a celebration lifts the empty-calendar rule, but not the missing calendar's.
+        const firstName = document.querySelector('.carousel-item form .litEventName');
+        firstName.value = 'S. Abbondio';
+        firstName.dispatchEvent(new Event('change', { bubbles: true }));
+        document.dispatchEvent(new Event('auth:login'));
+        expect(saveButton.disabled).toBe(true);
         // Save enabled again, as the auth:login handler can, with an event entered, so the save
         // handler runs past its missing-events guard: it must still send nothing.
         saveButton.disabled = false;
