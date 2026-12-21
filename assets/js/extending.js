@@ -2859,12 +2859,12 @@ const shouldFetchEvents = (eventsUrlForCategory) => {
             } catch (err) {
                 console.warn('likelyLanguage failed for region', API.key, err);
             }
-            const localeLabel = likelyLocale || API.key;
+            const regionLocaleLabel = likelyLocale || API.key;
             console.log(`shouldFetchEvents: API.locale is empty for national calendar ${API.key}; likely locale ${likelyLocale} is not available.`);
             return {
                 shouldFetch: false,
                 isBlocked: true,
-                reason: Messages['Locale not officially supported'].replace('%s', localeLabel)
+                reason: Messages['Locale not officially supported'].replace('%s', regionLocaleLabel)
             };
         }
         console.log('shouldFetchEvents: API.locale is empty; skipping events fetch and missing-translation checks until a locale is selected.');

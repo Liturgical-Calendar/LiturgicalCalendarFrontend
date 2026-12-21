@@ -364,9 +364,15 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
 
         expect(dataGets()).toEqual([`${DATA}/ambrosian/diocese/lugano_ch`]);
         expect(toastedErrors()).toContain('Calendar not found');
-        expect(document.getElementById('saveDiocesanCalendar_btn').disabled).toBe(true);
+        const saveButton = document.getElementById('saveDiocesanCalendar_btn');
+        expect(saveButton.disabled).toBe(true);
+        // Save enabled again, as the auth:login handler can, with an event entered, so the save
+        // handler runs past its missing-events guard: it must still send nothing.
+        saveButton.disabled = false;
+        document.querySelector('.carousel-item form .litEventName').value = 'S. Abbondio';
         await click('saveDiocesanCalendar_btn');
-        expect(writes.filter(({ method }) => method === 'PUT')).toEqual([]);
+        expect(writes.map(({ method }) => method)).toEqual([]);
+        expect(toastedErrors()).toContain(Messages['Calendar not loaded in this language']);
         expect(document.getElementById('diocesanCalendarNationalDependency').disabled).toBe(true);
         expect(document.getElementById('diocesanCalendarDioceseName').disabled).toBe(true);
     });
