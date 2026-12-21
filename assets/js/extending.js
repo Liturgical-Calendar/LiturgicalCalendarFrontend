@@ -3024,7 +3024,14 @@ const processEventsResponse = (json, eventsUrlForCategory) => {
  *
  * @returns {void}
  */
+/**
+ * Counts the loads of the national or wider-region form, as DiocesanLoadSeq does for the diocesan
+ * one: a delete's clean-up clears the form only if no later load, even of the same calendar, owns it.
+ */
+let RegionalLoadSeq = 0;
+
 const fetchEventsAndCalendarData = () => {
+    RegionalLoadSeq++;
     // A new calendar starts with nothing pending; its own load sets this again.
     translationsIncomplete = false;
     unofficialLocalesSelected = [];
@@ -3597,6 +3604,8 @@ const deleteCalendarConfirmClicked = () => {
     const confirmedId = `${API.category}/${API.key}`;
     const confirmedCategory = API.category;
     const confirmedKey = API.key;
+    // The load the confirmed form came from: a later load, even of the same calendar, owns the form.
+    const confirmedLoad = RegionalLoadSeq;
     const makeDeleteRequest = () => makeAuthenticatedRequest('DELETE', confirmedPath, { headers: baseHeaders });
 
     // Wrap the entire delete flow so retry after login goes through all handlers
@@ -3612,8 +3621,8 @@ const deleteCalendarConfirmClicked = () => {
             return response;
         }).then(response => handleDeleteResponse(response, () => {
             forgetRegionalCalendarMetadata(confirmedCategory, confirmedKey);
-            // Another calendar chosen meanwhile keeps its form: only the deleted one is cleared.
-            if (API.path !== confirmedPath) {
+            // Another calendar chosen meanwhile, or a later load, keeps its form: only the deleted one is cleared.
+            if (API.path !== confirmedPath || RegionalLoadSeq !== confirmedLoad) {
                 return;
             }
             switch ( confirmedCategory ) {
