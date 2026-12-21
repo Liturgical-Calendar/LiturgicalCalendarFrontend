@@ -16,7 +16,8 @@ vi.hoisted(() => {
     globalThis.MissalsUrl      = 'http://localhost:8000/missals';
     globalThis.RegionalDataUrl = 'http://localhost:8000/data';
     // The General Roman Calendar's catalog, which an Ambrosian diocese must never offer.
-    globalThis.LiturgicalEventCollection = [{ event_key: 'StAgnes', name: 'Saint Agnes, Virgin and Martyr', grade: 3, color: ['red'], common: [] }];    // From common.js, which the page loads first: FormControls builds the rows a load lacks with it
+    globalThis.LiturgicalEventCollection = [{ event_key: 'StAgnes', name: 'Saint Agnes, Virgin and Martyr', grade: 3, color: ['red'], common: [] }];
+    // From common.js, which the page loads first: FormControls builds the rows a load lacks with it
     // (Lugano's SanLuigiGuanella is row 6 of the solemnities, which the fixture has three of).
     String.prototype.formatUnicorn ??= function (args) {
         let str = this.toString();
@@ -299,6 +300,7 @@ function installGlobals() {
         'Patron candidates national unavailable':  'The celebrations of the nation could not be loaded.',
         'Patron candidates ambrosian unavailable': 'The celebrations of the Ambrosian rite could not be loaded.',
         'Choose a patron celebration': 'Choose a patron celebration',
+        'Choose an Ambrosian patron celebration': 'Choose a celebration of the Ambrosian rite',
         Celebration:                   'Celebration',
         Name:                          'Name',
         Grade:                         'Grade',
@@ -372,6 +374,7 @@ const click = async id => {
 const toastedErrors = () => toastr.error.mock.calls.map(([message]) => message);
 
 let openDeepLink;
+let sanitizeProxiedAPI;
 
 const follow = async search => {
     openDeepLink(search);
@@ -381,7 +384,7 @@ const follow = async search => {
 beforeAll(async () => {
     window.history.replaceState({}, '', '/extending.php?choice=diocesan');
     installGlobals();
-    ({ openDeepLink } = await import('../extending.js'));
+    ({ openDeepLink, sanitizeProxiedAPI } = await import('../extending.js'));
     await settle();
 });
 
@@ -506,7 +509,14 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
     });
 
     it('opens a Roman diocese chosen after a deleted Ambrosian one as a Roman one', async () => {
+        /** Whether the API object would take `locale` as its locale now. */
+        const acceptsLocale = locale => {
+            const target = { locale: '' };
+            sanitizeProxiedAPI.set(target, 'locale', locale);
+            return target.locale === locale;
+        };
         await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+        expect(acceptsLocale('la_VA')).toBe(true);
         await click('deleteDiocesanCalendarConfirm');
         const before = requests.length;
         const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -525,14 +535,9 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
             expect(nation.disabled).toBe(false);
             expect(diocese.disabled).toBe(false);
             expect(document.getElementById('diocesanCalendarRiteBadge').hidden).toBe(true);
-
             // Lugano's own locales are gone: la_VA is no longer a locale the form may ask for.
-            const localeSelect = document.getElementById('currentLocalizationDiocesan');
-            localeSelect.append(new Option('Latin', 'la_VA'));
-            localeSelect.value = 'la_VA';
-            localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
-            await settle();
-            expect(errors.mock.calls.some(([message]) => String(message).includes('locale=la_VA'))).toBe(true);
+            expect(acceptsLocale('la_VA')).toBe(false);
+            expect(acceptsLocale('it_IT')).toBe(true);
         } finally {
             errors.mockRestore();
         }
@@ -684,6 +689,15 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
             expect(modal().dataset.patronTarget).toBe('diocesan');
             expect(candidates()).toContain('StCharlesBorromeo');
             expect(eventsGetsEver).not.toContain('/events/nation/CH');
+            closePrompt();
+        });
+
+        it('labels the pop-up\'s input with the Ambrosian rite', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            await openFromAddButton();
+
+            const label = modal().querySelector('label[for="existingLiturgicalEventName_0"]');
+            expect(label.textContent).toBe(Messages['Choose an Ambrosian patron celebration']);
             closePrompt();
         });
 

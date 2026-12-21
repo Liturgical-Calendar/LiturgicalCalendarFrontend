@@ -321,6 +321,8 @@ $messages = [
     'Patron candidates ambrosian unavailable'         => _('The celebrations of the Ambrosian rite could not be loaded: no patron can be designated now. Try again later.'),
     /** translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to a diocesan calendar */
     'Choose a patron celebration'                     => _('Choose a celebration of the General Roman Calendar or of the nation'),
+    /** translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to an Ambrosian-rite diocesan calendar */
+    'Choose an Ambrosian patron celebration'          => _('Choose a celebration of the Ambrosian rite'),
     /** translators: error under the input of the "Designate patron" pop-up of a diocesan calendar, when the value is not one of those offered */
     'Patron celebration not in list'                  => _('Choose a celebration from the list.'),
     /** translators: placeholder of the input of the "Designate patron" pop-up of a diocesan calendar, while the celebrations it offers load */

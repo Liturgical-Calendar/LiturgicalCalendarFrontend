@@ -5496,6 +5496,22 @@ const openPatronPromptForDiocese = (modal) => {
 };
 
 /**
+ * Labels the "Designate patron" pop-up's input for the diocesan patron editor, by the rite whose
+ * celebrations it offers; the national form's label is kept to give back.
+ *
+ * @param {HTMLElement} modal - #makePatronActionPrompt.
+ * @param {HTMLInputElement} input - Its `.existingLiturgicalEventName`.
+ */
+const showPatronPromptLabel = (modal, input) => {
+    const label = input.id ? modal.querySelector(`label[for="${input.id}"]`) : null;
+    if (!label) return;
+    if (label.dataset.nationalText === undefined) {
+        label.dataset.nationalText = label.textContent;
+    }
+    label.textContent = Messages[isAmbrosianDiocese() ? 'Choose an Ambrosian patron celebration' : 'Choose a patron celebration'];
+};
+
+/**
  * Words the "Designate patron" pop-up for the diocesan patron editor. The national form's input
  * is not required there, so its label offers to create a celebration and its only feedback is
  * the "will be created" warning; here a celebration must be chosen from the list. The label's
@@ -5506,13 +5522,7 @@ const openPatronPromptForDiocese = (modal) => {
  * @param {HTMLInputElement} input - Its `.existingLiturgicalEventName`.
  */
 const showPatronPromptWording = (modal, input) => {
-    const label = input.id ? modal.querySelector(`label[for="${input.id}"]`) : null;
-    if (label && label.dataset.nationalText === undefined) {
-        label.dataset.nationalText = label.textContent;
-    }
-    if (label) {
-        label.textContent = Messages['Choose a patron celebration'];
-    }
+    showPatronPromptLabel(modal, input);
     let feedback = modal.querySelector('.invalid-feedback');
     if (!feedback) {
         feedback = document.createElement('div');
