@@ -69,6 +69,18 @@ const FIXTURE_HTML = `
     <button type="button" id="removeExistingDiocesanDataBtn" disabled>Remove</button>
     <datalist id="existingLiturgicalEventsList"></datalist>
     <datalist id="diocesanPatronCandidatesList"></datalist>
+
+    <div class="modal fade actionPromptModal" id="makePatronActionPrompt" tabindex="-1" role="dialog">
+        <div class="modal-body"><form class="row needs-validation" novalidate>
+            <div class="form-group col col-md-10">
+                <label for="existingLiturgicalEventName_0" class="fw-bold">Designate a patron</label>
+                <input list="existingLiturgicalEventsList" class="form-control existingLiturgicalEventName" id="existingLiturgicalEventName_0">
+            </div>
+        </form></div>
+        <div class="modal-footer">
+            <button type="button" id="designatePatronButton" class="btn btn-primary actionPromptButton" disabled>Designate patron</button>
+        </div>
+    </div>
 `;
 
 const TZDATA = [
@@ -119,11 +131,30 @@ const romanRows = () => [{
     metadata:         { since_year: 1970, form_rownum: 0 }
 }];
 
+/**
+ * Every events catalog path the page has asked for since the module loaded: the page keeps a
+ * catalog it has once for good, so a test after the first open of a calendar sees no request.
+ */
+const eventsGetsEver = [];
 /** Every request the page sent, and the bodies of its writes. */
 let requests;
 let writes;
 /** Whether the API answers 404 to the next calendar GET. */
 let goneNextCalendarGet;
+/** Rows added to Lugano's calendar as served. */
+let extraLuganoRows;
+
+/** Lugano's events catalog, `/events/ambrosian/diocese/lugano_ch`: its own celebrations. */
+const LUGANO_EVENTS = [
+    { event_key: 'BeatoManfredoSettala', name: 'B. Manfredo Settala, presbitero', grade: 3 },
+    { event_key: 'SanLuigiGuanella', name: 'S. Luigi Guanella, presbitero', grade: 6 }
+];
+
+/** The Ambrosian sanctorale, `/events/ambrosian`. */
+const AMBROSIAN_EVENTS = [
+    { event_key: 'StCharlesBorromeo', name: 'S. Carlo Borromeo, vescovo', grade: 6 },
+    { event_key: 'StAmbrose', name: 'S. Ambrogio, vescovo e dottore della Chiesa', grade: 6 }
+];
 
 const okJson = body => ({ ok: true, status: 200, statusText: 'OK', json: async () => body });
 
@@ -138,7 +169,9 @@ const serveCalendar = body => request => {
 /** The GET routes, by the end of the path; the first match answers. */
 const GET_ROUTES = [
     ['/ambrosian/diocese/lugano_ch/la_VA', () => okJson({})],
-    ['/ambrosian/diocese/lugano_ch', serveCalendar(() => ({ litcal: luganoRows(), metadata: ambrosianMetadata('CH', 'lugano_ch', 'Lugano', 'Europe/Zurich') }))],
+    ['/events/ambrosian/diocese/lugano_ch', () => okJson({ litcal_events: LUGANO_EVENTS })],
+    ['/events/ambrosian', () => okJson({ litcal_events: AMBROSIAN_EVENTS })],
+    ['/ambrosian/diocese/lugano_ch', serveCalendar(() => ({ litcal: [...luganoRows(), ...extraLuganoRows], metadata: ambrosianMetadata('CH', 'lugano_ch', 'Lugano', 'Europe/Zurich') }))],
     ['/ambrosian/diocese/milano_it/la_VA', () => okJson(MILANO_LA_VA)],
     ['/ambrosian/diocese/milano_it', serveCalendar(() => ({ litcal: milanoRows(), metadata: ambrosianMetadata('IT', 'milano_it', MILANO_NAME, 'Europe/Rome') }))],
     [`/data/diocese/${ROMAN_ID}`, serveCalendar(() => ({ litcal: romanRows(), metadata: { diocese_id: ROMAN_ID, locales: ['it_IT'] } }))]
@@ -147,6 +180,9 @@ const GET_ROUTES = [
 const serveRequest = async (input, init) => {
     const request = input instanceof Request ? input : new Request(input, init);
     requests.push({ method: request.method, url: request.url });
+    if (request.method === 'GET' && new URL(request.url).pathname.startsWith('/events')) {
+        eventsGetsEver.push(new URL(request.url).pathname);
+    }
     if (request.method !== 'GET') {
         const text = await request.text();
         writes.push({ method: request.method, url: request.url, body: text ? JSON.parse(text) : null });
@@ -203,6 +239,8 @@ function installGlobals() {
         'Title in %1$s':               'Title in %1$s',
         'Add at least one liturgical event before saving': 'Add at least one liturgical event before saving.',
         'Calendar not loaded in this language': 'The calendar could not be loaded in this language.',
+        'Loading celebrations':        'Loading the celebrations…',
+        'Choose a patron celebration': 'Choose a patron celebration',
         GradeNames:                    { 3: 'Memorial', 4: 'Feast', 6: 'SOLEMNITY' },
         writeSubmitted:                'Submitted for review as batch %s.',
         writeApproved:                 'Approved as batch %s, queued for publication.',
@@ -241,6 +279,7 @@ function installGlobals() {
     requests = [];
     writes = [];
     goneNextCalendarGet = false;
+    extraLuganoRows = [];
     globalThis.fetch = vi.fn(serveRequest);
 }
 
@@ -393,5 +432,54 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
         expect(document.getElementById('diocesanCalendarNationalDependency').disabled).toBe(false);
         expect(document.getElementById('diocesanCalendarDioceseName').disabled).toBe(false);
         expect(document.getElementById('diocesanCalendarRiteBadge').hidden).toBe(true);
+    });
+
+    describe('events catalogs', () => {
+        const modal = () => document.getElementById('makePatronActionPrompt');
+        /** Opens the pop-up as Bootstrap does: the add button is the event's relatedTarget. */
+        const openFromAddButton = async () => {
+            const ev = new Event('show.bs.modal', { bubbles: true });
+            Object.defineProperty(ev, 'relatedTarget', { value: document.getElementById('addDiocesanPatron') });
+            modal().dispatchEvent(ev);
+            await settle();
+        };
+        const closePrompt = () => {
+            const ev = new Event('hidden.bs.modal', { bubbles: true });
+            Object.defineProperty(ev, 'relatedTarget', { value: null });
+            modal().dispatchEvent(ev);
+        };
+        const candidates = () => Array.from(document.querySelectorAll('#diocesanPatronCandidatesList option'), option => option.value);
+        const notRead = ['/events/nation/CH', '/events/diocese/lugano_ch', '/events'];
+
+        it('reads the diocese\'s Ambrosian catalog', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+
+            expect(eventsGetsEver).toContain('/events/ambrosian/diocese/lugano_ch');
+            for (const path of notRead) {
+                expect(eventsGetsEver).not.toContain(path);
+            }
+        });
+
+        it('offers patron candidates from the Ambrosian catalog', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            await openFromAddButton();
+
+            expect(modal().dataset.patronTarget).toBe('diocesan');
+            expect(candidates()).toContain('StCharlesBorromeo');
+            expect(eventsGetsEver).not.toContain('/events/nation/CH');
+            closePrompt();
+        });
+
+        it('names a dated row from the Ambrosian catalog', async () => {
+            // A patron row of a celebration the diocese's catalog lacks and the Ambrosian one has.
+            extraLuganoRows = [{
+                liturgical_event: { event_key: 'StAmbrose', grade: 6 },
+                metadata:         { action: 'makePatron', since_year: 2024, form_rownum: 7 }
+            }];
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+
+            const row = document.querySelector('#diocesanPatronCelebrations tr[data-event-key="StAmbrose"]');
+            expect(row?.cells[0].textContent).toBe('S. Ambrogio, vescovo e dottore della Chiesa');
+        });
     });
 });

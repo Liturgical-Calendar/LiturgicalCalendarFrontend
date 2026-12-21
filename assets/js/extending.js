@@ -2837,7 +2837,10 @@ const getEventsUrlForCategory = () => {
     const isWiderRegion = API.category === 'widerregion';
     const isNewNationalCalendar = API.category === 'nation' && !LitCalMetadata.national_calendars_keys.includes(API.key);
 
-    return (isWiderRegion || isNewNationalCalendar) ? EventsUrl : `${EventsUrl}/${API.category}/${API.key}`;
+    if (isWiderRegion || isNewNationalCalendar) {
+        return EventsUrl;
+    }
+    return API.category === 'diocese' ? diocesanEventsUrl() : `${EventsUrl}/${API.category}/${API.key}`;
 };
 
 /**
@@ -4828,9 +4831,48 @@ const diocesanNation = () => document.getElementById('diocesanCalendarNationalDe
 const nationalEventsUrl = nation => `${EventsUrl}/nation/${nation}`;
 
 /**
+ * The URL of the Ambrosian rite's events catalog, its sanctorale.
+ * @type {string}
+ */
+const AmbrosianEventsUrl = `${EventsUrl}/${AMBROSIAN_RITE}`;
+
+/**
+ * The URL of the open diocese's own events catalog: on the Ambrosian rite's path for an Ambrosian
+ * diocese.
+ *
+ * @returns {string}
+ */
+const diocesanEventsUrl = () => (isAmbrosianDiocese()
+    ? `${AmbrosianEventsUrl}/diocese/${API.key}`
+    : `${EventsUrl}/${API.category}/${API.key}`);
+
+/**
+ * The URL of the catalog the diocesan patron editor offers its celebrations from: the nation's,
+ * or for an Ambrosian diocese the Ambrosian rite's (its nation is not a liturgical tier).
+ *
+ * @param {string} nation - An ISO 3166-1 alpha-2 code.
+ * @returns {string}
+ */
+const patronCatalogUrl = nation => (isAmbrosianDiocese() ? AmbrosianEventsUrl : nationalEventsUrl(nation));
+
+/**
+ * The URLs of the catalogs catalogsInLookupOrder reads, in its order.
+ *
+ * @param {string} nation - The diocese's nation, or ''.
+ * @returns {string[]}
+ */
+const catalogUrlsInLookupOrder = (nation) => {
+    if (isAmbrosianDiocese()) {
+        return [diocesanEventsUrl(), AmbrosianEventsUrl];
+    }
+    return [`${EventsUrl}/${API.category}/${API.key}`, ...(nation === '' ? [] : [nationalEventsUrl(nation)]), EventsUrl];
+};
+
+/**
  * The events catalogs the diocesan editor reads, in the order it reads them: the diocese's own
  * if loaded, then its nation's (the General Roman Calendar's celebrations and the nation's), then
  * the General Roman Calendar's, each in the current locale if loaded, else in the interface's.
+ * An Ambrosian diocese reads its own, then the Ambrosian rite's.
  *
  * @returns {LiturgicalEvent[][]}
  */
@@ -4838,7 +4880,7 @@ const catalogsInLookupOrder = () => {
     const isDiocese = API.category === 'diocese';
     const nation = isDiocese ? diocesanNation() : '';
     const locale = isDiocese ? diocesanCurrentLocale() : API.locale;
-    return [`${EventsUrl}/${API.category}/${API.key}`, ...(nation === '' ? [] : [nationalEventsUrl(nation)]), EventsUrl]
+    return catalogUrlsInLookupOrder(nation)
         .map(url => {
             const byLocale = EventsCollection.get(url);
             return byLocale?.get(locale) ?? byLocale?.get(LOCALE);
@@ -4847,16 +4889,25 @@ const catalogsInLookupOrder = () => {
 };
 
 /**
- * The national events catalog of `nation` in `locale`, from EventsCollection or fetched into it.
- * Stored apart from what the national form loads: EventsLoader and #existingLiturgicalEventsList
- * are left as they are. A failed fetch is not stored, so the next open asks again.
+ * The patron editor's catalog of `nation` in `locale` (patronCatalogUrl), from EventsCollection
+ * or fetched into it.
  *
  * @param {string} nation
  * @param {string} locale
  * @returns {Promise<LiturgicalEvent[]>} Rejects if the catalog could not be loaded.
  */
-const loadNationalEvents = (nation, locale) => {
-    const url = nationalEventsUrl(nation);
+const loadNationalEvents = (nation, locale) => loadEventsCatalog(patronCatalogUrl(nation), locale);
+
+/**
+ * The events catalog at `url` in `locale`, from EventsCollection or fetched into it.
+ * Stored apart from what the national form loads: EventsLoader and #existingLiturgicalEventsList
+ * are left as they are. A failed fetch is not stored, so the next open asks again.
+ *
+ * @param {string} url
+ * @param {string} locale
+ * @returns {Promise<LiturgicalEvent[]>} Rejects if the catalog could not be loaded.
+ */
+const loadEventsCatalog = (url, locale) => {
     const cached = EventsCollection.get(url)?.get(locale);
     if (Array.isArray(cached)) {
         return Promise.resolve(cached);
@@ -4876,9 +4927,9 @@ const loadNationalEvents = (nation, locale) => {
 const NationalEventsRequests = new Map();
 
 /**
- * Fetches a national events catalog in `locale` and stores it in EventsCollection.
+ * Fetches an events catalog in `locale` and stores it in EventsCollection.
  *
- * @param {string} url - nationalEventsUrl(nation)
+ * @param {string} url - patronCatalogUrl(nation) or diocesanEventsUrl()
  * @param {string} locale
  * @returns {Promise<LiturgicalEvent[]>}
  */
@@ -5129,16 +5180,36 @@ const markPatronRowYears = (tr) => {
  * locale, unless it is there already: the "Designate patron" pop-up then opens with its list
  * ready, and the editor names the nation's own celebrations as soon as it has them, by drawing
  * itself again. A failure is only logged here: the pop-up asks again, and says so if it fails.
+ * For an Ambrosian diocese it loads the Ambrosian rite's catalog instead (patronCatalogUrl),
+ * whatever its nation, and the diocese's own catalog too.
  */
 const prefetchNationalEvents = () => {
     const nation = diocesanNation();
     const locale = diocesanCurrentLocale();
-    const key = `${nation}|${locale}`;
-    if (nation === '' || !locale || PrefetchFailed.has(key) || Array.isArray(EventsCollection.get(nationalEventsUrl(nation))?.get(locale))) {
+    if (isAmbrosianDiocese()) {
+        prefetchEventsCatalog(diocesanEventsUrl(), nation, locale, `${diocesanEventsUrl()}|${locale}`);
+    } else if (nation === '') {
+        return;
+    }
+    prefetchEventsCatalog(patronCatalogUrl(nation), nation, locale, `${nation}|${locale}`);
+};
+
+/**
+ * Starts loading the catalog at `url` in `locale` for the diocesan editor, unless it is there
+ * already or its prefetch has failed (PrefetchFailed, by `key`); draws the editor again once it
+ * is there, if a row's name changed.
+ *
+ * @param {string} url
+ * @param {string} nation - diocesanNation()
+ * @param {string} locale - diocesanCurrentLocale()
+ * @param {string} key - The PrefetchFailed key.
+ */
+const prefetchEventsCatalog = (url, nation, locale, key) => {
+    if (!locale || PrefetchFailed.has(key) || Array.isArray(EventsCollection.get(url)?.get(locale))) {
         return;
     }
     const redraw = redrawWhenRowNamesChange(nation, locale);
-    loadNationalEvents(nation, locale).then(redraw, error => {
+    loadEventsCatalog(url, locale).then(redraw, error => {
         // Not tried again on every redraw: the pop-up asks again itself, and warns if it fails.
         PrefetchFailed.add(key);
         console.warn(error);
@@ -5327,7 +5398,7 @@ const openPatronPromptForDiocese = (modal) => {
         const byLocale = EventsCollection.get(EventsUrl);
         return byLocale?.get(locale) ?? byLocale?.get(LOCALE) ?? [];
     };
-    if (nation === '') {
+    if (nation === '' && !isAmbrosianDiocese()) {
         fill(generalRomanEvents());
         return;
     }
