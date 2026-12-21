@@ -192,6 +192,8 @@ let extraLuganoRows;
 let ambrosianEventsFail;
 /** Rows added to Milan's calendar as served. */
 let extraMilanoRows;
+/** The answer to the next DELETE, when not the default applied one. */
+let nextDeleteAnswer;
 
 /** Lugano's events catalog, `/events/ambrosian/diocese/lugano_ch`: its own celebrations. */
 const LUGANO_EVENTS = [
@@ -244,6 +246,11 @@ const serveRequest = async (input, init) => {
     if (request.method !== 'GET') {
         const text = await request.text();
         writes.push({ method: request.method, url: request.url, body: text ? JSON.parse(text) : null });
+        if (request.method === 'DELETE' && nextDeleteAnswer) {
+            const answer = nextDeleteAnswer;
+            nextDeleteAnswer = null;
+            return answer;
+        }
         return okJson({ success: 'done', disposition: 'applied', data: {} });
     }
     if (request.url.includes('raw-time-zones')) {
@@ -355,6 +362,7 @@ function installGlobals() {
     extraLuganoRows = [];
     ambrosianEventsFail = false;
     extraMilanoRows = [];
+    nextDeleteAnswer = null;
     globalThis.fetch = vi.fn(serveRequest);
 }
 
@@ -508,6 +516,31 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
         const deletes = writes.filter(({ method }) => method === 'DELETE');
         expect(deletes).toHaveLength(1);
         expect(deletes[0].url.split('?')[0]).toBe(`${DATA}/ambrosian/diocese/lugano_ch`);
+    });
+
+    describe('a delete that is not applied', () => {
+        const SUBMITTED = okJson({
+            success:        'Calendar data "ambrosian/diocese/lugano_ch" deletion successful.',
+            disposition:    'submitted',
+            change_request: { batch_id: 'batch-722', review_status: 'submitted', superseded_batch_ids: [] }
+        });
+        const FAILED = { ok: false, status: 500, statusText: 'Internal Server Error', json: async () => ({}) };
+
+        it.each([['left for review', SUBMITTED], ['that fails', FAILED]])('leaves the next save a PATCH after a delete %s', async (_, answer) => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            nextDeleteAnswer = answer;
+            const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+            try {
+                await click('deleteDiocesanCalendarConfirm');
+                await click('saveDiocesanCalendar_btn');
+            } finally {
+                errors.mockRestore();
+            }
+
+            const methods = writes.map(({ method }) => method);
+            expect(methods).toEqual(['DELETE', 'PATCH']);
+            expect(writes[1].url.split('?')[0]).toBe(`${DATA}/ambrosian/diocese/lugano_ch`);
+        });
     });
 
     it('withdraws Switzerland from the nations once a deleted Lugano releases the form', async () => {

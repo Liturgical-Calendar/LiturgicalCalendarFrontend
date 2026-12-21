@@ -6137,7 +6137,9 @@ const deleteDiocesanCalendarConfirmClicked = () => {
     modal.toggle();
     document.querySelector('#diocesanCalendarNationalDependency').focus();
 
-    API.method = 'DELETE';
+    // The request names its method itself, and the path does not depend on it. API.method stays
+    // the loaded calendar's (PATCH): a delete left for review, or one that fails, keeps the
+    // calendar, and the next save must not send DELETE.
     API.category = 'diocese';
     const diocese = document.querySelector('#diocesanCalendarDioceseName').value;
     API.key = findDioceseOption(diocese).dataset.value;
