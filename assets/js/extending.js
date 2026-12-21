@@ -454,7 +454,12 @@ function showLoginModal(callback) {
     // for an unrelated sign-in. login-modal.php marks a hide in progress; show once it has ended.
     const show = () => (bootstrap.Modal.getInstance(modalEl) ?? new bootstrap.Modal(modalEl)).show();
     if (modalEl.dataset.hiding === 'true') {
-        modalEl.addEventListener('hidden.bs.modal', show, { once: true });
+        // Not reopened if a sign-in still in flight succeeds meanwhile (login-modal.php marks it).
+        modalEl.addEventListener('hidden.bs.modal', () => {
+            if (modalEl.dataset.signedIn !== 'true') {
+                show();
+            }
+        }, { once: true });
     } else {
         show();
     }

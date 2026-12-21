@@ -24,6 +24,7 @@ class ModalStub {
         ModalStub.instances.set(element, this);
     }
     show() {
+        this.element.dispatchEvent(new Event('show.bs.modal'));
         this.element.dispatchEvent(new Event('shown.bs.modal'));
     }
     hide() {
@@ -78,6 +79,26 @@ describe('login modal callbacks', () => {
         expect(show).toHaveBeenCalledTimes(1);
         await signIn();
         expect(callback).toHaveBeenCalledTimes(1);
+        show.mockRestore();
+    });
+
+    it('does not reopen after the fade when a sign-in in flight succeeds meanwhile', async () => {
+        const element = document.getElementById('loginModal');
+        new ModalStub(element);
+        let resolveLogin;
+        Auth.login.mockImplementationOnce(() => new Promise(resolve => { resolveLogin = resolve; }));
+        document.getElementById('loginUsername').value = 'editor';
+        document.getElementById('loginPassword').value = 'secret';
+        document.getElementById('loginSubmit').dispatchEvent(new Event('click'));
+        // The user cancels; the fade begins, and a reopening is asked for during it.
+        element.dispatchEvent(new Event('hide.bs.modal'));
+        const show = vi.spyOn(ModalStub.prototype, 'show');
+        window.eval('showLoginModal')();
+        // The sign-in in flight succeeds before the fade ends.
+        resolveLogin({});
+        await new Promise(resolve => setTimeout(resolve, 0));
+        element.dispatchEvent(new Event('hidden.bs.modal'));
+        expect(show).not.toHaveBeenCalled();
         show.mockRestore();
     });
 

@@ -174,6 +174,10 @@ document.addEventListener('DOMContentLoaded', () => {
             // Read by the pages that reopen the modal: Bootstrap ignores show() until the fade ends.
             loginModalElement.dataset.hiding = 'true';
         });
+        // A new opening starts with no sign-in that would cancel it (see handleLogin).
+        loginModalElement.addEventListener('show.bs.modal', () => {
+            delete loginModalElement.dataset.signedIn;
+        });
         loginModalElement.addEventListener('hidden.bs.modal', () => {
             delete loginModalElement.dataset.hiding;
         });
@@ -298,7 +302,12 @@ function showLoginModal(onSuccess = null) {
 
     // Bootstrap ignores show() while the modal is still fading out: show once the fade has ended.
     if (loginModalElement.dataset.hiding === 'true') {
-        loginModalElement.addEventListener('hidden.bs.modal', () => loginModal.show(), { once: true });
+        // Not reopened if a sign-in still in flight succeeds meanwhile: the user is signed in.
+        loginModalElement.addEventListener('hidden.bs.modal', () => {
+            if (loginModalElement.dataset.signedIn !== 'true') {
+                loginModal.show();
+            }
+        }, { once: true });
     } else {
         loginModal.show();
     }
@@ -349,6 +358,11 @@ async function handleLogin() {
             ?? (typeof window.postLoginCallback === 'function' ? window.postLoginCallback : null);
         loginSuccessCallback = null;
         window.postLoginCallback = null;
+        // Cancels a reopening asked for while the modal was fading out: the user is now signed in.
+        const signedInModalElement = document.getElementById('loginModal');
+        if (signedInModalElement) {
+            signedInModalElement.dataset.signedIn = 'true';
+        }
 
         // Hide modal with proper cleanup after transition
         const loginModalElement = document.getElementById('loginModal');
