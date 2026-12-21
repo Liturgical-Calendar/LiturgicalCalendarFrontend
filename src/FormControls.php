@@ -120,7 +120,7 @@ class FormControls
     public function __construct(I18n $i18n)
     {
         $this->i18n      = $i18n;
-        $this->LitCommon = new LitCommon($i18n->LOCALE);
+        $this->LitCommon = new LitCommon();
         $this->LitGrade  = new LitGrade($i18n->LOCALE);
     }
 

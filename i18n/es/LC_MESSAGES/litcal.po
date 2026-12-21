@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 23:07+0000\n"
+"POT-Creation-Date: 2026-12-21 01:24+0100\n"
 "PO-Revision-Date: 2026-12-20 23:21+0000\n"
 "Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Spanish <https://translate.johnromanodorazio.com/projects/"
@@ -1035,217 +1035,226 @@ msgstr "morado oscuro"
 msgid "black"
 msgstr "negro"
 
-#: src/LitCommon.php:86
+#: src/LitCommon.php:87
 msgid "Proper"
 msgstr "Propio"
 
-#. translators: context = from the Common of nn
-#: src/LitCommon.php:88
-msgid "Dedication of a Church"
-msgstr "Dedicación de una Iglesia"
-
-#. translators: context = from the Common of nn
-#: src/LitCommon.php:90
-msgid "Blessed Virgin Mary"
-msgstr "Santísima Virgen María"
-
-#. translators: context = from the Common of nn
-#: src/LitCommon.php:92
-msgid "Martyrs"
-msgstr "Mártires"
-
-#. translators: context = from the Common of nn
-#: src/LitCommon.php:94
-msgid "Pastors"
-msgstr "Pastores"
-
-#. translators: context = from the Common of nn
-#: src/LitCommon.php:96
-msgid "Doctors"
-msgstr "Doctores"
-
-#. translators: context = from the Common of nn
-#: src/LitCommon.php:98
-msgid "Virgins"
-msgstr "Vírgenes"
-
-#. translators: context = from the Common of nn
-#: src/LitCommon.php:100
-msgid "Holy Men and Women"
-msgstr "Santos y Santas"
-
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:103
+#: src/LitCommon.php:98
 msgid "For One Martyr"
 msgstr "Por un mártir"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:105
+#: src/LitCommon.php:100
 msgid "For Several Martyrs"
 msgstr "Para Varios Mártires"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:107
+#: src/LitCommon.php:102
 msgid "For Missionary Martyrs"
 msgstr "Por Misioneros Mártires"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:109
+#: src/LitCommon.php:104
 msgid "For One Missionary Martyr"
 msgstr "Por un Misionero Mártir"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:111
+#: src/LitCommon.php:106
 msgid "For Several Missionary Martyrs"
 msgstr "Por Varios Misioneros Mártires"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:113
+#: src/LitCommon.php:108
 msgid "For a Virgin Martyr"
 msgstr "Por una Virgen Mártir"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:115
+#: src/LitCommon.php:110
 msgid "For a Holy Woman Martyr"
 msgstr "Por una Santa Mártir"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:117
+#: src/LitCommon.php:112
 msgid "For a Pope"
 msgstr "Para un Papa"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:119
+#: src/LitCommon.php:114
 msgid "For a Bishop"
 msgstr "Por un Obispo"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:121
+#: src/LitCommon.php:116
 msgid "For One Pastor"
 msgstr "Para Un Pastor"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:123
+#: src/LitCommon.php:118
 msgid "For Several Pastors"
 msgstr "Para Varios Pastores"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:125
+#: src/LitCommon.php:120
 msgid "For Founders of a Church"
 msgstr "Para Fundadores de una Iglesia"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:127
+#: src/LitCommon.php:122
 msgid "For One Founder"
 msgstr "Por un Fundador"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:129
+#: src/LitCommon.php:124
 msgid "For Several Founders"
 msgstr "Por Varios Fundadores"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:131
+#: src/LitCommon.php:126
 msgid "For Missionaries"
 msgstr "Para Misioneros"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:133
+#: src/LitCommon.php:128
 msgid "For One Virgin"
 msgstr "Por una Virgen"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:135
+#: src/LitCommon.php:130
 msgid "For Several Virgins"
 msgstr "Por Varias Vírgenes"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:137
+#: src/LitCommon.php:132
 msgid "For Several Saints"
 msgstr "Por Varios Santos"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:139
+#: src/LitCommon.php:134
 msgid "For One Saint"
 msgstr "Por un Santo"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:141
+#: src/LitCommon.php:136
 msgid "For an Abbot"
 msgstr "Por un Abad"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:143
+#: src/LitCommon.php:138
 msgid "For a Monk"
 msgstr "Para un monje"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:145
+#: src/LitCommon.php:140
 msgid "For a Nun"
 msgstr "Para una monja"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:147
+#: src/LitCommon.php:142
+msgctxt "Common of Holy Men and Women"
 msgid "For Religious"
-msgstr "Para religiosos"
+msgstr "Para Religiosos"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:149
+#: src/LitCommon.php:144
 msgid "For Those Who Practiced Works of Mercy"
 msgstr "Para quienes practicaron obras de misericordia"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:151
+#: src/LitCommon.php:146
 msgid "For Educators"
 msgstr "Por Educadores"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:153
+#: src/LitCommon.php:148
 msgid "For Holy Women"
 msgstr "Por Mujeres Santas"
 
 #. translators: context = Masses and Prayers for Various Needs and Occasions
-#: src/LitCommon.php:156
+#: src/LitCommon.php:151
 msgid "For Giving Thanks to God for the Gift of Human Life [USA]"
 msgstr "Para dar gracias a Dios por el don de la vida humana [EE. UU.]"
 
 #. translators: context = Masses and Prayers for Various Needs and Occasions
-#: src/LitCommon.php:158
+#: src/LitCommon.php:153
 msgid "For the Preservation of Peace and Justice"
 msgstr "Para la preservación de la paz y la justicia"
 
-#. translators: (singular feminine) glue between "From the Common" and the actual common. Latin: leave empty!
-#: src/LitCommon.php:210 src/LitCommon.php:222
-msgctxt "(SING_FEMM)"
-msgid "of the"
-msgstr "de la"
+#. translators: the heading of a Common in the Roman Missal; Latin: "De Communi dedicationis ecclesiæ"
+#: src/LitCommon.php:228
+msgid "From the Common of the Dedication of a Church"
+msgstr "Del Común de la Dedicación de una Iglesia"
 
-#. translators: (plural feminine) glue between "From the Common" and the actual common. Latin: leave empty!
-#: src/LitCommon.php:213
-msgctxt "(PLUR_FEMM)"
-msgid "of"
-msgstr "de"
+#. translators: the heading of a Common in the Roman Missal; Latin: "De Communi beatæ Mariæ Virginis"
+#: src/LitCommon.php:230
+msgid "From the Common of the Blessed Virgin Mary"
+msgstr "Del Común de la Santísima Virgen María"
 
-#. translators: (plural masculine) glue between "From the Common" and the actual common. Latin: leave empty!
-#: src/LitCommon.php:219
-msgctxt "(PLUR_MASC)"
-msgid "of"
-msgstr "de"
+#. translators: the heading of a Common in the Roman Missal; Latin: "De Communi martyrum"
+#: src/LitCommon.php:232
+msgid "From the Common of Martyrs"
+msgstr "Del Común de Mártires"
 
-#. translators: (singular masculine) glue between "From the Common" and the actual common. Latin: leave empty!
-#: src/LitCommon.php:225
-msgctxt "(SING_MASC)"
-msgid "of the"
-msgstr "del"
+#. translators: the heading of a Common in the Roman Missal; Latin: "De Communi pastorum"
+#: src/LitCommon.php:234
+msgid "From the Common of Pastors"
+msgstr "Del Común de Pastores"
 
-#: src/LitCommon.php:322 sanctorale.php:200
-msgid "From the Common"
-msgstr "Del Común"
+#. translators: the heading of a Common in the Roman Missal; Latin: "De Communi doctorum Ecclesiæ"
+#: src/LitCommon.php:236
+msgid "From the Common of Doctors of the Church"
+msgstr "Del Común de Doctores"
 
-#. translators: when there are multiple possible commons, this will be the glue "or from the common of..."
-#: src/LitCommon.php:326
-msgid "or"
-msgstr "o"
+#. translators: the heading of a Common in the Roman Missal; Latin: "De Communi virginum"
+#: src/LitCommon.php:238
+msgid "From the Common of Virgins"
+msgstr "Del Común de Vírgenes"
+
+#. translators: the heading of a Common in the Roman Missal; Latin: "De Communi sanctorum"
+#: src/LitCommon.php:240
+msgid "From the Common of Holy Men and Women"
+msgstr "Del Común de Santos y Santas"
+
+#. translators: an alternative Common, after a first one; Latin: "vel de Communi dedicationis ecclesiæ"
+#: src/LitCommon.php:254
+msgid "or from the Common of the Dedication of a Church"
+msgstr "o Del Común de la Dedicación de una Iglesia"
+
+#. translators: an alternative Common, after a first one; Latin: "vel de Communi beatæ Mariæ Virginis"
+#: src/LitCommon.php:256
+msgid "or from the Common of the Blessed Virgin Mary"
+msgstr "o Del Común de la Santísima Virgen María"
+
+#. translators: an alternative Common, after a first one; Latin: "vel de Communi martyrum"
+#: src/LitCommon.php:258
+msgid "or from the Common of Martyrs"
+msgstr "o Del Común de Mártires"
+
+#. translators: an alternative Common, after a first one; Latin: "vel de Communi pastorum"
+#: src/LitCommon.php:260
+msgid "or from the Common of Pastors"
+msgstr "o Del Común de Pastores"
+
+#. translators: an alternative Common, after a first one; Latin: "vel de Communi doctorum Ecclesiæ"
+#: src/LitCommon.php:262
+msgid "or from the Common of Doctors of the Church"
+msgstr "o Del Común de Doctores"
+
+#. translators: an alternative Common, after a first one; Latin: "vel de Communi virginum"
+#: src/LitCommon.php:264
+msgid "or from the Common of Virgins"
+msgstr "o Del Común de Vírgenes"
+
+#. translators: an alternative Common, after a first one; Latin: "vel de Communi sanctorum"
+#: src/LitCommon.php:266
+msgid "or from the Common of Holy Men and Women"
+msgstr "o Del Común de Santos y Santas"
+
+#. translators: between two alternative Commons, before "or from the Common of …"; a comma in the Roman Missal
+#: src/LitCommon.php:300
+msgctxt "separator before an alternative Common"
+msgid ", "
+msgstr "; "
 
 #. translators: liturgical rank. Keep lowercase
 #: src/LitGrade.php:102 src/LitGrade.php:126
@@ -2246,8 +2255,8 @@ msgstr "Calendario no encontrado"
 #. translators: error message when a wider region id typed by the user does not match the required shape
 #: includes/messages.php:254
 msgid ""
-"A wider region id is one or more lowercase words (a–z) joined by hyphens, "
-"e.g. german-language-area."
+"A wider region id is one or more lowercase words (a–z) joined by hyphens, e."
+"g. german-language-area."
 msgstr ""
 "Un identificador de región más amplia es una o más palabras en minúsculas (a–"
 "z) unidas por guiones, p. ej. german-language-area."
@@ -5506,6 +5515,10 @@ msgstr "Nombres por idioma"
 msgid "Readings structure"
 msgstr "Estructura de lecturas"
 
+#: sanctorale.php:200
+msgid "From the Common"
+msgstr "Del Común"
+
 #: sanctorale.php:201
 msgid ""
 "No readings are curated for this celebration yet. Fill in what you know; "
@@ -6034,6 +6047,49 @@ msgstr "La sesión expira en 30 segundos"
 #: user-profile.php:407
 msgid "Session expired"
 msgstr "La sesión ha expirado"
+
+#~ msgid "Dedication of a Church"
+#~ msgstr "Dedicación de una Iglesia"
+
+#~ msgid "Blessed Virgin Mary"
+#~ msgstr "Santísima Virgen María"
+
+#~ msgid "Martyrs"
+#~ msgstr "Mártires"
+
+#~ msgid "Pastors"
+#~ msgstr "Pastores"
+
+#~ msgid "Doctors"
+#~ msgstr "Doctores"
+
+#~ msgid "Virgins"
+#~ msgstr "Vírgenes"
+
+#~ msgid "Holy Men and Women"
+#~ msgstr "Santos y Santas"
+
+#~ msgid "For Religious"
+#~ msgstr "Para religiosos"
+
+#~ msgctxt "(SING_FEMM)"
+#~ msgid "of the"
+#~ msgstr "de la"
+
+#~ msgctxt "(PLUR_FEMM)"
+#~ msgid "of"
+#~ msgstr "de"
+
+#~ msgctxt "(PLUR_MASC)"
+#~ msgid "of"
+#~ msgstr "de"
+
+#~ msgctxt "(SING_MASC)"
+#~ msgid "of the"
+#~ msgstr "del"
+
+#~ msgid "or"
+#~ msgstr "o"
 
 #~ msgid ""
 #~ "if data for a Wider Region that regards this National Calendar has "

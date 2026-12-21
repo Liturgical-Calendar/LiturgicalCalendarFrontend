@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 23:07+0000\n"
+"POT-Creation-Date: 2026-12-21 01:24+0100\n"
 "PO-Revision-Date: 2026-12-20 23:21+0000\n"
 "Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Hungarian <https://translate.johnromanodorazio.com/projects/"
@@ -1014,217 +1014,226 @@ msgstr "sötétviola"
 msgid "black"
 msgstr "fekete"
 
-#: src/LitCommon.php:86
+#: src/LitCommon.php:87
 msgid "Proper"
 msgstr "Proprium"
 
-#. translators: context = from the Common of nn
-#: src/LitCommon.php:88
-msgid "Dedication of a Church"
-msgstr "Templom felszentelése"
-
-#. translators: context = from the Common of nn
-#: src/LitCommon.php:90
-msgid "Blessed Virgin Mary"
-msgstr "Boldogságos Szűz Mária"
-
-#. translators: context = from the Common of nn
-#: src/LitCommon.php:92
-msgid "Martyrs"
-msgstr "Vértanúk"
-
-#. translators: context = from the Common of nn
-#: src/LitCommon.php:94
-msgid "Pastors"
-msgstr "Lelkivezetők"
-
-#. translators: context = from the Common of nn
-#: src/LitCommon.php:96
-msgid "Doctors"
-msgstr "Egyháztanítók"
-
-#. translators: context = from the Common of nn
-#: src/LitCommon.php:98
-msgid "Virgins"
-msgstr "Szűzek"
-
-#. translators: context = from the Common of nn
-#: src/LitCommon.php:100
-msgid "Holy Men and Women"
-msgstr "Szent férfiak és nők"
-
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:103
+#: src/LitCommon.php:98
 msgid "For One Martyr"
 msgstr "Egy vértanúért"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:105
+#: src/LitCommon.php:100
 msgid "For Several Martyrs"
 msgstr "Több vértanúért"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:107
+#: src/LitCommon.php:102
 msgid "For Missionary Martyrs"
 msgstr "Misszionárius vértanúkért"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:109
+#: src/LitCommon.php:104
 msgid "For One Missionary Martyr"
 msgstr "Egy misszionárius vértanúért"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:111
+#: src/LitCommon.php:106
 msgid "For Several Missionary Martyrs"
 msgstr "Több misszionárius vértanúért"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:113
+#: src/LitCommon.php:108
 msgid "For a Virgin Martyr"
 msgstr "Egy szűz vértanúért"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:115
+#: src/LitCommon.php:110
 msgid "For a Holy Woman Martyr"
 msgstr "Egy szent női vértanúért"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:117
+#: src/LitCommon.php:112
 msgid "For a Pope"
 msgstr "Egy pápáért"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:119
+#: src/LitCommon.php:114
 msgid "For a Bishop"
 msgstr "Egy püspökért"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:121
+#: src/LitCommon.php:116
 msgid "For One Pastor"
 msgstr "Egy lelkipásztorért"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:123
+#: src/LitCommon.php:118
 msgid "For Several Pastors"
 msgstr "Több lelkipásztorért"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:125
+#: src/LitCommon.php:120
 msgid "For Founders of a Church"
 msgstr "Egyházalapítókért"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:127
+#: src/LitCommon.php:122
 msgid "For One Founder"
 msgstr "Egy alapítóért"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:129
+#: src/LitCommon.php:124
 msgid "For Several Founders"
 msgstr "Több alapítóért"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:131
+#: src/LitCommon.php:126
 msgid "For Missionaries"
 msgstr "Misszionáriusokért"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:133
+#: src/LitCommon.php:128
 msgid "For One Virgin"
 msgstr "Egy szűzért"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:135
+#: src/LitCommon.php:130
 msgid "For Several Virgins"
 msgstr "Több szűzért"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:137
+#: src/LitCommon.php:132
 msgid "For Several Saints"
 msgstr "Több szentért"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:139
+#: src/LitCommon.php:134
 msgid "For One Saint"
 msgstr "Egy szentért"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:141
+#: src/LitCommon.php:136
 msgid "For an Abbot"
 msgstr "Egy apátért"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:143
+#: src/LitCommon.php:138
 msgid "For a Monk"
 msgstr "Egy szerzetesért"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:145
+#: src/LitCommon.php:140
 msgid "For a Nun"
 msgstr "Egy apácáért"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:147
+#: src/LitCommon.php:142
+msgctxt "Common of Holy Men and Women"
 msgid "For Religious"
-msgstr "Vallásosoknak"
+msgstr "Szerzetesi"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:149
+#: src/LitCommon.php:144
 msgid "For Those Who Practiced Works of Mercy"
 msgstr "Azoknak, akik irgalmasságot gyakoroltak"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:151
+#: src/LitCommon.php:146
 msgid "For Educators"
 msgstr "Oktatóknak"
 
 #. translators: context = from the Common of nn: nn
-#: src/LitCommon.php:153
+#: src/LitCommon.php:148
 msgid "For Holy Women"
 msgstr "Szent nőknek"
 
 #. translators: context = Masses and Prayers for Various Needs and Occasions
-#: src/LitCommon.php:156
+#: src/LitCommon.php:151
 msgid "For Giving Thanks to God for the Gift of Human Life [USA]"
 msgstr "Istennek hála az Emberi élet ajándékáért [USA]"
 
 #. translators: context = Masses and Prayers for Various Needs and Occasions
-#: src/LitCommon.php:158
+#: src/LitCommon.php:153
 msgid "For the Preservation of Peace and Justice"
 msgstr "A béke és az igazság megőrzéséért"
 
-#. translators: (singular feminine) glue between "From the Common" and the actual common. Latin: leave empty!
-#: src/LitCommon.php:210 src/LitCommon.php:222
-msgctxt "(SING_FEMM)"
-msgid "of the"
-msgstr "a"
+#. translators: the heading of a Common in the Roman Missal; Latin: "De Communi dedicationis ecclesiæ"
+#: src/LitCommon.php:228
+msgid "From the Common of the Dedication of a Church"
+msgstr "A templomszentelés közös miséjéből"
 
-#. translators: (plural feminine) glue between "From the Common" and the actual common. Latin: leave empty!
-#: src/LitCommon.php:213
-msgctxt "(PLUR_FEMM)"
-msgid "of"
-msgstr "nak"
+#. translators: the heading of a Common in the Roman Missal; Latin: "De Communi beatæ Mariæ Virginis"
+#: src/LitCommon.php:230
+msgid "From the Common of the Blessed Virgin Mary"
+msgstr "A Boldogságos Szűz Mária közös miséiből"
 
-#. translators: (plural masculine) glue between "From the Common" and the actual common. Latin: leave empty!
-#: src/LitCommon.php:219
-msgctxt "(PLUR_MASC)"
-msgid "of"
-msgstr "nak"
+#. translators: the heading of a Common in the Roman Missal; Latin: "De Communi martyrum"
+#: src/LitCommon.php:232
+msgid "From the Common of Martyrs"
+msgstr "A vértanúk közös miséiből"
 
-#. translators: (singular masculine) glue between "From the Common" and the actual common. Latin: leave empty!
-#: src/LitCommon.php:225
-msgctxt "(SING_MASC)"
-msgid "of the"
-msgstr "a"
+#. translators: the heading of a Common in the Roman Missal; Latin: "De Communi pastorum"
+#: src/LitCommon.php:234
+msgid "From the Common of Pastors"
+msgstr "A pásztorok közös miséiből"
 
-#: src/LitCommon.php:322 sanctorale.php:200
-msgid "From the Common"
-msgstr "Közösből"
+#. translators: the heading of a Common in the Roman Missal; Latin: "De Communi doctorum Ecclesiæ"
+#: src/LitCommon.php:236
+msgid "From the Common of Doctors of the Church"
+msgstr "Az egyháztanítók közös miséiből"
 
-#. translators: when there are multiple possible commons, this will be the glue "or from the common of..."
-#: src/LitCommon.php:326
-msgid "or"
-msgstr "vagy"
+#. translators: the heading of a Common in the Roman Missal; Latin: "De Communi virginum"
+#: src/LitCommon.php:238
+msgid "From the Common of Virgins"
+msgstr "A szüzek közös miséiből"
+
+#. translators: the heading of a Common in the Roman Missal; Latin: "De Communi sanctorum"
+#: src/LitCommon.php:240
+msgid "From the Common of Holy Men and Women"
+msgstr "A szentek közös miséiből"
+
+#. translators: an alternative Common, after a first one; Latin: "vel de Communi dedicationis ecclesiæ"
+#: src/LitCommon.php:254
+msgid "or from the Common of the Dedication of a Church"
+msgstr "vagy a templomszentelés közös miséjéből"
+
+#. translators: an alternative Common, after a first one; Latin: "vel de Communi beatæ Mariæ Virginis"
+#: src/LitCommon.php:256
+msgid "or from the Common of the Blessed Virgin Mary"
+msgstr "vagy a Boldogságos Szűz Mária közös miséiből"
+
+#. translators: an alternative Common, after a first one; Latin: "vel de Communi martyrum"
+#: src/LitCommon.php:258
+msgid "or from the Common of Martyrs"
+msgstr "vagy a vértanúk közös miséiből"
+
+#. translators: an alternative Common, after a first one; Latin: "vel de Communi pastorum"
+#: src/LitCommon.php:260
+msgid "or from the Common of Pastors"
+msgstr "vagy a pásztorok közös miséiből"
+
+#. translators: an alternative Common, after a first one; Latin: "vel de Communi doctorum Ecclesiæ"
+#: src/LitCommon.php:262
+msgid "or from the Common of Doctors of the Church"
+msgstr "vagy az egyháztanítók közös miséiből"
+
+#. translators: an alternative Common, after a first one; Latin: "vel de Communi virginum"
+#: src/LitCommon.php:264
+msgid "or from the Common of Virgins"
+msgstr "vagy a szüzek közös miséiből"
+
+#. translators: an alternative Common, after a first one; Latin: "vel de Communi sanctorum"
+#: src/LitCommon.php:266
+msgid "or from the Common of Holy Men and Women"
+msgstr "vagy a szentek közös miséiből"
+
+#. translators: between two alternative Commons, before "or from the Common of …"; a comma in the Roman Missal
+#: src/LitCommon.php:300
+msgctxt "separator before an alternative Common"
+msgid ", "
+msgstr ", "
 
 #. translators: liturgical rank. Keep lowercase
 #: src/LitGrade.php:102 src/LitGrade.php:126
@@ -2221,8 +2230,8 @@ msgstr "A naptár nem található"
 #. translators: error message when a wider region id typed by the user does not match the required shape
 #: includes/messages.php:254
 msgid ""
-"A wider region id is one or more lowercase words (a–z) joined by hyphens, "
-"e.g. german-language-area."
+"A wider region id is one or more lowercase words (a–z) joined by hyphens, e."
+"g. german-language-area."
 msgstr ""
 "Egy szélesebb régió azonosítója egy vagy több kisbetűs szó (a–z), amelyeket "
 "kötőjellel kapcsolnak össze, például german-language-area."
@@ -5486,6 +5495,10 @@ msgstr "Név helyi nyelv szerint"
 msgid "Readings structure"
 msgstr "Olvasmányok felépítése"
 
+#: sanctorale.php:200
+msgid "From the Common"
+msgstr "Közösből"
+
 #: sanctorale.php:201
 msgid ""
 "No readings are curated for this celebration yet. Fill in what you know; "
@@ -6008,6 +6021,49 @@ msgstr "A munkamenet 30 másodperc múlva lejár"
 #: user-profile.php:407
 msgid "Session expired"
 msgstr "A munkamenet lejárt"
+
+#~ msgid "Dedication of a Church"
+#~ msgstr "Templom felszentelése"
+
+#~ msgid "Blessed Virgin Mary"
+#~ msgstr "Boldogságos Szűz Mária"
+
+#~ msgid "Martyrs"
+#~ msgstr "Vértanúk"
+
+#~ msgid "Pastors"
+#~ msgstr "Lelkivezetők"
+
+#~ msgid "Doctors"
+#~ msgstr "Egyháztanítók"
+
+#~ msgid "Virgins"
+#~ msgstr "Szűzek"
+
+#~ msgid "Holy Men and Women"
+#~ msgstr "Szent férfiak és nők"
+
+#~ msgid "For Religious"
+#~ msgstr "Vallásosoknak"
+
+#~ msgctxt "(SING_FEMM)"
+#~ msgid "of the"
+#~ msgstr "a"
+
+#~ msgctxt "(PLUR_FEMM)"
+#~ msgid "of"
+#~ msgstr "nak"
+
+#~ msgctxt "(PLUR_MASC)"
+#~ msgid "of"
+#~ msgstr "nak"
+
+#~ msgctxt "(SING_MASC)"
+#~ msgid "of the"
+#~ msgstr "a"
+
+#~ msgid "or"
+#~ msgstr "vagy"
 
 #~ msgid ""
 #~ "if data for a Wider Region that regards this National Calendar has "

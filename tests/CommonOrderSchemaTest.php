@@ -166,7 +166,7 @@ final class CommonOrderSchemaTest extends TestCase
      */
     public function testVariousNeedsLabelsCarryNoFromTheCommonGlue(): void
     {
-        $litCommon = new LitCommon('en');
+        $litCommon = new LitCommon();
 
         foreach (LitCommon::VARIOUS_NEEDS as $value) {
             $this->assertSame($value, $litCommon->fullTranslate($value));
