@@ -4,7 +4,10 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { isPropertyRow, propertyStateFromLoad, propertyPayloadRows, propertyNames, propertyRowsHtml } from '../diocesanPropertyRows.js';
+import {
+    isPropertyRow, PROPERTY_GRADES, propertyLinesFromLoad, addPropertyLine, updatePropertyLine, removePropertyLine,
+    propertyLineErrors, propertyPayloadRows, propertySaveNames, propertyKeys, propertyRowsHtml
+} from '../diocesanPropertyRows.js';
 
 /** Lugano's calendar as the API serves it in it_IT: two dated rows and five `setProperty` rows, named. */
 const luganoRows = () => [
@@ -16,7 +19,7 @@ const luganoRows = () => [
     { liturgical_event: { event_key: 'StsProtaseGervase', name: 'Ss. Protaso e Gervaso, martiri', common: ['Proper'] }, metadata: { action: 'setProperty', property: 'common', since_year: 2024, form_rownum: 2 } },
     { liturgical_event: { event_key: 'StFrancisOfAssisi', name: 'S. Francesco d\'Assisi', grade: 3 }, metadata: { action: 'setProperty', property: 'grade', since_year: 2024, form_rownum: 3 } },
     { liturgical_event: { event_key: 'StFrancisOfAssisi', name: 'S. Francesco d\'Assisi', common: ['Proper'] }, metadata: { action: 'setProperty', property: 'common', since_year: 2024, form_rownum: 4 } },
-    { liturgical_event: { event_key: 'StFrancisOfAssisi', name: 'S. Francesco d\'Assisi' }, metadata: { action: 'setProperty', property: 'name', since_year: 2024, form_rownum: 5 } },
+    { liturgical_event: { event_key: 'StFrancisOfAssisi', name: 'S. Francesco d\'Assisi' }, metadata: { action: 'setProperty', property: 'name', since_year: 2024, url: 'https://example.org/d', form_rownum: 5 } },
     {
         liturgical_event: { event_key: 'SanLuigiGuanella', name: 'S. Luigi Guanella, presbitero', color: ['white'], grade: 6, common: ['Proper'], day: 24, month: 10 },
         metadata:         { since_year: 2024, form_rownum: 6 }
@@ -70,25 +73,245 @@ describe('isPropertyRow', () => {
     });
 });
 
-describe('propertyStateFromLoad', () => {
-    it('keeps exactly the setProperty rows, in order, without their names', () => {
-        expect(propertyStateFromLoad(luganoRows())).toEqual(PROPERTY_ROWS.map(withoutName));
+const loadedLines = () => propertyLinesFromLoad(luganoRows());
+const rowsOf = lines => lines.map(line => line.row);
+const namesFor = (locale, key) => NAMES[locale]?.[key];
+
+describe('property lines', () => {
+    describe('propertyLinesFromLoad', () => {
+        it('keeps exactly the setProperty rows, in order, with every field but their names', () => {
+            const lines = loadedLines();
+
+            expect(rowsOf(lines)).toEqual(PROPERTY_ROWS.map(withoutName));
+            expect(lines[4].row.metadata.url).toBe('https://example.org/d');
+            expect(lines.map(({ id, touched, added, titles }) => ({ id, touched, added, titles }))).toEqual(
+                ['p0', 'p1', 'p2', 'p3', 'p4'].map(id => ({ id, touched: false, added: false, titles: null }))
+            );
+        });
+
+        it('does not change the rows it is given', () => {
+            const litcal = luganoRows();
+            const lines = propertyLinesFromLoad(litcal);
+            lines[0].row.liturgical_event.grade = 6;
+            lines[1].row.liturgical_event.common.push('Martyrs');
+            lines[2].row.metadata.since_year = 1970;
+
+            expect(litcal).toEqual(luganoRows());
+        });
     });
 
-    it('does not change the rows it is given', () => {
-        const litcal = luganoRows();
-        const state = propertyStateFromLoad(litcal);
-        state[0].liturgical_event.grade = 6;
-        state[1].liturgical_event.common.push('Martyrs');
-        state[2].metadata.since_year = 1970;
+    it('offers optional memorial, memorial, feast and solemnity as grades', () => {
+        expect(PROPERTY_GRADES).toEqual([2, 3, 4, 6]);
+    });
 
-        expect(litcal).toEqual(luganoRows());
+    describe('addPropertyLine', () => {
+        it('adds a grade line with no since_year', () => {
+            const lines = addPropertyLine(loadedLines(), { event_key: 'StAmbrose', property: 'grade', value: 4 });
+            const added = lines.at(-1);
+
+            expect(lines).toHaveLength(6);
+            expect(added.added).toBe(true);
+            expect(added.touched).toBe(false);
+            expect(added.row).toEqual({
+                liturgical_event: { event_key: 'StAmbrose', grade: 4 },
+                metadata:         { action: 'setProperty', property: 'grade', since_year: null }
+            });
+        });
+
+        it('adds a common line with a copy of the commons, and a name line with its titles', () => {
+            const commons = ['Pastors'];
+            let lines = addPropertyLine([], { event_key: 'StAmbrose', property: 'common', value: commons });
+            lines = addPropertyLine(lines, { event_key: 'StAmbrose', property: 'name', titles: { it_IT: 'S. Ambrogio' } });
+            commons.push('Doctors');
+
+            expect(lines[0].row.liturgical_event).toEqual({ event_key: 'StAmbrose', common: ['Pastors'] });
+            expect(lines[0].titles).toBeNull();
+            expect(lines[1].row.liturgical_event).toEqual({ event_key: 'StAmbrose' });
+            expect(lines[1].row.metadata.property).toBe('name');
+            expect(lines[1].titles).toEqual({ it_IT: 'S. Ambrogio' });
+        });
+
+        it('gives each added line a fresh id', () => {
+            let lines = addPropertyLine(loadedLines(), { event_key: 'StAmbrose', property: 'grade', value: 4 });
+            lines = addPropertyLine(lines, { event_key: 'StAmbrose', property: 'common', value: ['Pastors'] });
+            const ids = lines.map(({ id }) => id);
+
+            expect(ids.slice(5)).toEqual(['n0', 'n1']);
+            expect(new Set(ids).size).toBe(ids.length);
+        });
+    });
+
+    describe('updatePropertyLine', () => {
+        it('changes a common line\'s commons and marks it touched, leaving the other lines as they were', () => {
+            const before = loadedLines();
+            const after = updatePropertyLine(before, 'p1', { value: ['Martyrs'] });
+
+            expect(after[1].row.liturgical_event.common).toEqual(['Martyrs']);
+            expect(after[1].touched).toBe(true);
+            expect(after.filter((_, i) => i !== 1)).toEqual(loadedLines().filter((_, i) => i !== 1));
+            expect(before).toEqual(loadedLines());
+        });
+
+        it('sets and removes until_year, and sets since_year', () => {
+            let lines = updatePropertyLine(loadedLines(), 'p0', { since_year: 1970, until_year: 2000 });
+            expect(lines[0].row.metadata).toMatchObject({ since_year: 1970, until_year: 2000 });
+
+            lines = updatePropertyLine(lines, 'p0', { until_year: null });
+            expect(Object.hasOwn(lines[0].row.metadata, 'until_year')).toBe(false);
+        });
+
+        it('merges titles into a name line', () => {
+            let lines = updatePropertyLine(loadedLines(), 'p4', { titles: { it_IT: 'S. Francesco' } });
+            lines = updatePropertyLine(lines, 'p4', { titles: { la_VA: 'S. Franciscus' } });
+
+            expect(lines[4].titles).toEqual({ it_IT: 'S. Francesco', la_VA: 'S. Franciscus' });
+            expect(lines[4].row.liturgical_event).toEqual({ event_key: 'StFrancisOfAssisi' });
+        });
+    });
+
+    it('removePropertyLine removes the line by id', () => {
+        const lines = removePropertyLine(loadedLines(), 'p2');
+
+        expect(lines.map(({ id }) => id)).toEqual(['p0', 'p1', 'p3', 'p4']);
+    });
+
+    it('propertyKeys gives the lines\' event keys', () => {
+        expect(propertyKeys(loadedLines())).toEqual(new Set(['StsProtaseGervase', 'StFrancisOfAssisi']));
+    });
+
+    describe('propertyLineErrors', () => {
+        const LOCALES = ['it_IT', 'la_VA'];
+        const errorsOf = (lines, id, locales = LOCALES) => propertyLineErrors(lines.find(line => line.id === id), lines, locales, namesFor);
+
+        it('finds nothing in a loaded line that was not touched', () => {
+            const lines = loadedLines();
+            lines.forEach(line => expect(propertyLineErrors(line, lines, LOCALES, namesFor)).toEqual({}));
+        });
+
+        it('requires since_year of an added line', () => {
+            const lines = addPropertyLine(loadedLines(), { event_key: 'StAmbrose', property: 'grade', value: 4 });
+
+            expect(errorsOf(lines, 'n0')).toEqual({ since_year: 'Property since year invalid' });
+        });
+
+        it('refuses a since_year out of range', () => {
+            expect(errorsOf(updatePropertyLine(loadedLines(), 'p0', { since_year: 1969 }), 'p0'))
+                .toEqual({ since_year: 'Property since year invalid' });
+            expect(errorsOf(updatePropertyLine(loadedLines(), 'p0', { since_year: 10000 }), 'p0'))
+                .toEqual({ since_year: 'Property since year invalid' });
+        });
+
+        it('refuses an until_year not after since_year', () => {
+            const lines = updatePropertyLine(loadedLines(), 'p0', { since_year: 2005, until_year: 2000 });
+
+            expect(errorsOf(lines, 'p0')).toEqual({ until_year: 'Property until year invalid' });
+            expect(errorsOf(updatePropertyLine(lines, 'p0', { until_year: 2005 }), 'p0')).toEqual({ until_year: 'Property until year invalid' });
+            expect(errorsOf(updatePropertyLine(lines, 'p0', { until_year: 2006 }), 'p0')).toEqual({});
+        });
+
+        it('requires at least one common', () => {
+            const lines = updatePropertyLine(loadedLines(), 'p1', { value: [] });
+
+            expect(errorsOf(lines, 'p1')).toEqual({ value: 'Property common required' });
+        });
+
+        it('refuses a change of the same property whose years overlap another\'s', () => {
+            const PG = 'StsProtaseGervase';
+            const base = updatePropertyLine(loadedLines(), 'p0', { since_year: 1970 });
+            const overlapping = updatePropertyLine(
+                addPropertyLine(base, { event_key: PG, property: 'grade', value: 4 }), 'n0', { since_year: 2000 }
+            );
+
+            expect(errorsOf(overlapping, 'n0')).toEqual({ overlap: 'Property change overlaps' });
+
+            const sequential = updatePropertyLine(overlapping, 'p0', { until_year: 2000 });
+            expect(errorsOf(sequential, 'n0')).toEqual({});
+            expect(errorsOf(sequential, 'p0')).toEqual({});
+        });
+
+        it('does not compare different properties or celebrations', () => {
+            const lines = updatePropertyLine(
+                addPropertyLine(loadedLines(), { event_key: 'StsProtaseGervase', property: 'common', value: ['Martyrs'] }), 'n0', { since_year: 2025 }
+            );
+            const p1 = updatePropertyLine(lines, 'p1', { until_year: 2026 });
+
+            expect(errorsOf(lines.filter(({ id }) => id !== 'p1'), 'n0')).toEqual({});
+            expect(errorsOf(p1, 'n0')).toEqual({ overlap: 'Property change overlaps' });
+        });
+
+        it('requires a name line\'s title in every selected locale', () => {
+            const lines = addPropertyLine(loadedLines(), { event_key: 'StAmbrose', property: 'name', titles: { it_IT: 'X' } });
+            const named = updatePropertyLine(lines, 'n0', { since_year: 2025 });
+
+            expect(errorsOf(named, 'n0')).toEqual({ 'title:la_VA': 'Property title required' });
+            expect(errorsOf(updatePropertyLine(named, 'n0', { titles: { la_VA: '' } }), 'n0')).toEqual({ 'title:la_VA': 'Property title required' });
+            expect(errorsOf(updatePropertyLine(named, 'n0', { titles: { la_VA: 'Y' } }), 'n0')).toEqual({});
+        });
+
+        it('requires the title of an untouched name line in a locale selected after the load', () => {
+            const lines = loadedLines();
+
+            expect(errorsOf(lines, 'p4')).toEqual({});
+            expect(errorsOf(lines, 'p4', ['it_IT', 'la_VA', 'de_DE'])).toEqual({ 'title:de_DE': 'Property title required' });
+        });
+    });
+
+    describe('propertySaveNames', () => {
+        const LOCALES = ['it_IT', 'la_VA'];
+        const noCatalog = () => undefined;
+
+        it('sends, for untouched lines, the loaded names of their celebrations only', () => {
+            expect(propertySaveNames(loadedLines(), NAMES, LOCALES, noCatalog)).toEqual({
+                it_IT: { StsProtaseGervase: NAMES.it_IT.StsProtaseGervase, StFrancisOfAssisi: NAMES.it_IT.StFrancisOfAssisi },
+                la_VA: { StsProtaseGervase: NAMES.la_VA.StsProtaseGervase, StFrancisOfAssisi: NAMES.la_VA.StFrancisOfAssisi }
+            });
+        });
+
+        it('leaves out a loaded name that is missing or empty', () => {
+            const names = { it_IT: { StsProtaseGervase: '' }, la_VA: { StFrancisOfAssisi: 'Sancti Francisci Assisiensis' } };
+
+            expect(propertySaveNames(loadedLines(), names, LOCALES, noCatalog)).toEqual({
+                it_IT: {},
+                la_VA: { StFrancisOfAssisi: 'Sancti Francisci Assisiensis' }
+            });
+        });
+
+        it('sends a touched name line\'s titles for its celebration', () => {
+            const lines = updatePropertyLine(loadedLines(), 'p4', { titles: { it_IT: 'S. Francesco, patrono' } });
+            const names = propertySaveNames(lines, NAMES, LOCALES, noCatalog);
+
+            expect(names.it_IT.StFrancisOfAssisi).toBe('S. Francesco, patrono');
+            expect(names.la_VA.StFrancisOfAssisi).toBe(NAMES.la_VA.StFrancisOfAssisi);
+        });
+
+        it('sends the catalog\'s name for a celebration added this session without a name line', () => {
+            const catalog = { it_IT: { StAmbrose: 'S. Ambrogio' }, la_VA: {} };
+            const lines = addPropertyLine(loadedLines(), { event_key: 'StAmbrose', property: 'grade', value: 4 });
+            const names = propertySaveNames(lines, NAMES, LOCALES, (locale, key) => catalog[locale]?.[key]);
+
+            expect(names.it_IT.StAmbrose).toBe('S. Ambrogio');
+            expect(Object.hasOwn(names.la_VA, 'StAmbrose')).toBe(false);
+        });
+
+        it('does not send the catalog\'s name for a loaded celebration', () => {
+            const names = propertySaveNames(loadedLines(), { it_IT: {}, la_VA: {} }, LOCALES, () => 'Catalog');
+
+            expect(names).toEqual({ it_IT: {}, la_VA: {} });
+        });
+
+        it('sends no name for a celebration whose lines were all removed', () => {
+            const lines = removePropertyLine(removePropertyLine(loadedLines(), 'p0'), 'p1');
+            const names = propertySaveNames(lines, NAMES, LOCALES, noCatalog);
+
+            expect(Object.hasOwn(names.it_IT, 'StsProtaseGervase')).toBe(false);
+            expect(Object.hasOwn(names.la_VA, 'StsProtaseGervase')).toBe(false);
+        });
     });
 });
 
 describe('propertyPayloadRows', () => {
     it('numbers the rows from the given form_rownum, and changes nothing else', () => {
-        const rows = propertyPayloadRows(propertyStateFromLoad(luganoRows()), 3);
+        const rows = propertyPayloadRows(loadedLines(), 3);
 
         expect(rows.map(({ metadata }) => metadata.form_rownum)).toEqual([3, 4, 5, 6, 7]);
         rows.forEach((row, i) => {
@@ -97,30 +320,13 @@ describe('propertyPayloadRows', () => {
         });
     });
 
-    it('does not change the state', () => {
-        const state = propertyStateFromLoad(luganoRows());
-        const rows = propertyPayloadRows(state, 3);
+    it('does not change the lines', () => {
+        const lines = loadedLines();
+        const rows = propertyPayloadRows(lines, 3);
         rows[1].liturgical_event.common.push('Martyrs');
+        rows[4].metadata.url = 'changed';
 
-        expect(state).toEqual(PROPERTY_ROWS.map(withoutName));
-    });
-});
-
-describe('propertyNames', () => {
-    it('keeps, in each locale, the names of the rows\' celebrations only', () => {
-        expect(propertyNames(propertyStateFromLoad(luganoRows()), NAMES)).toEqual({
-            it_IT: { StsProtaseGervase: NAMES.it_IT.StsProtaseGervase, StFrancisOfAssisi: NAMES.it_IT.StFrancisOfAssisi },
-            la_VA: { StsProtaseGervase: NAMES.la_VA.StsProtaseGervase, StFrancisOfAssisi: NAMES.la_VA.StFrancisOfAssisi }
-        });
-    });
-
-    it('leaves out a name a locale lacks, or that is empty', () => {
-        const names = { it_IT: { StsProtaseGervase: '' }, la_VA: { StFrancisOfAssisi: 'Sancti Francisci Assisiensis' } };
-
-        expect(propertyNames(propertyStateFromLoad(luganoRows()), names)).toEqual({
-            it_IT: {},
-            la_VA: { StFrancisOfAssisi: 'Sancti Francisci Assisiensis' }
-        });
+        expect(lines).toEqual(loadedLines());
     });
 });
 
@@ -134,7 +340,7 @@ describe('propertyRowsHtml', () => {
 
     it('labels each common with the label it is given', () => {
         const labels = { Proper: 'Proprio', Martyrs: 'Comune dei martiri' };
-        const state = propertyStateFromLoad(luganoRows());
+        const state = rowsOf(loadedLines());
         state[1].liturgical_event.common = ['Proper', 'Martyrs'];
         const container = document.createElement('div');
         container.innerHTML = propertyRowsHtml(state, {
@@ -146,7 +352,7 @@ describe('propertyRowsHtml', () => {
 
     it('shows a common without a label as it is', () => {
         const container = document.createElement('div');
-        container.innerHTML = propertyRowsHtml(propertyStateFromLoad(luganoRows()), {
+        container.innerHTML = propertyRowsHtml(rowsOf(loadedLines()), {
             eventName: key => key, messages: MESSAGES, commonLabel: () => undefined
         });
         expect(container.querySelectorAll('tbody tr')[1].children[2].textContent).toBe('Proper');
@@ -157,7 +363,7 @@ describe('propertyRowsHtml', () => {
     });
 
     it('lists each row read-only: celebration, property, value, since, until', () => {
-        const container = table(propertyStateFromLoad(luganoRows()));
+        const container = table(rowsOf(loadedLines()));
         const rows = [...container.querySelectorAll('tbody tr')].map(tr => [...tr.cells].map(td => td.textContent));
 
         expect(rows).toEqual([

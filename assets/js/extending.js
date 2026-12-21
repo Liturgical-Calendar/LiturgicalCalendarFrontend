@@ -41,7 +41,7 @@ import { emptyTranslations } from './calendarTranslations.js';
 import {
     isPatronRow, addPatron, addPatronTitles, patronCandidates, patronEditorHtml, patronStateFromLoad, updatePatron, removePatron,
     patronRowErrors, patronPayloadRows, patronErrorId } from './diocesanPatronRows.js';
-import { isPropertyRow, propertyStateFromLoad, propertyPayloadRows, propertyNames, propertyRowsHtml } from './diocesanPropertyRows.js';
+import { isPropertyRow, propertyLinesFromLoad, propertyPayloadRows, propertySaveNames, propertyRowsHtml } from './diocesanPropertyRows.js';
 import { fetchWithRetry, mapWithConcurrency } from './boundedFetch.js';
 import { withClientKey } from './apiKey.js';
 import { editsWholeWiderRegion, editsWiderRegionLocale, localeWrites, withoutLocales } from './widerRegionEditRights.js';
@@ -4912,7 +4912,7 @@ const fillDiocesanFormWithData = (data, locale) => {
     renderDiocesanPatronRows();
     // Nor can they hold the `setProperty` rows, which the form cannot edit yet: it lists them
     // read-only, and a save sends them back as loaded, named in every locale.
-    DiocesanPropertyState = propertyStateFromLoad(data.litcal);
+    DiocesanPropertyState = propertyLinesFromLoad(data.litcal);
     replacePropertyNames(locale, Object.fromEntries(data.litcal
         .filter(entry => isPropertyRow(entry) && typeof entry.liturgical_event.name === 'string')
         .map(({ liturgical_event }) => [liturgical_event.event_key, liturgical_event.name])));
@@ -4944,9 +4944,9 @@ const fillDiocesanFormWithData = (data, locale) => {
 let DiocesanPatronState = [];
 
 /**
- * The diocese's `setProperty` rows, as loaded: listed read-only, and saved unchanged. Copies of the
- * loaded rows, so that a save, which takes the names out of the rows it sends, leaves them whole.
- * @type {Object[]}
+ * The diocese's `setProperty` rows, as loaded: listed read-only, and saved unchanged. Lines holding
+ * copies of the loaded rows, so that a save, which takes the names out of the rows it sends, leaves them whole.
+ * @type {import('./diocesanPropertyRows.js').PropertyLine[]}
  */
 let DiocesanPropertyState = [];
 
@@ -5009,7 +5009,7 @@ const renderDiocesanPropertyRows = () => {
         return;
     }
     const locale = DiocesanLoadedLocale ?? document.querySelector('.currentLocalizationChoices')?.value ?? '';
-    container.innerHTML = propertyRowsHtml(DiocesanPropertyState, {
+    container.innerHTML = propertyRowsHtml(DiocesanPropertyState.map(({ row }) => row), {
         eventName: eventKey => DiocesanPropertyNames[locale]?.[eventKey] ?? catalogEventName(eventKey) ?? eventKey,
         messages:  Messages,
         commonLabel
@@ -6578,7 +6578,7 @@ const addDatedRowTranslations = (i18n, eventKeys) => {
  * @param {string[]} locales - The locales the calendar announces
  */
 const addPropertyNames = (i18n, locales) => {
-    const names = propertyNames(DiocesanPropertyState, DiocesanPropertyNames);
+    const names = propertySaveNames(DiocesanPropertyState, DiocesanPropertyNames, locales, () => undefined);
     for (const locale of locales) {
         i18n[locale] ??= {};
         for (const [eventKey, name] of Object.entries(names[locale] ?? {})) {
