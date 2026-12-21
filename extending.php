@@ -563,6 +563,7 @@ if (!$isNavigatorHub) {
                             <div class="form-group col col-md-3">
                                 <label for="diocesanCalendarDioceseName" class="fw-bold"><?php echo $messages['Diocese']; ?>:</label>
                                 <input list="DiocesesList" class="form-control" id="diocesanCalendarDioceseName" required disabled>
+                                <span id="diocesanCalendarRiteBadge" class="badge text-bg-info mt-1" hidden><?php echo $messages['Ambrosian rite']; ?></span>
                                 <small id="diocesanCalendarDioceseNameHelp" class="form-text text-muted">
                                     <i class="fas fa-circle-info me-1"></i><?php echo $messages['Select a national calendar first']; ?>
                                 </small>

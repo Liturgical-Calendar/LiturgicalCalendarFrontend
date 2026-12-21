@@ -732,14 +732,91 @@ function openNationalDeepLink({ calendar }) {
 }
 
 /**
- * Selects the diocese's nation, then the diocese, as a user would. The form reads and writes
- * `/data/diocese/{id}`, the Roman rite's path, so it opens Roman-rite dioceses only.
+ * The display name of a nation, by its ISO 3166-1 code, in the UI language.
+ * @param {string} nation - e.g. `CH`
+ * @returns {string} the name, or the code when `Intl` has none
+ */
+function nationLabel(nation) {
+    try {
+        return new Intl.DisplayNames([jsLocale], { type: 'region' }).of(nation) ?? nation;
+    } catch {
+        return nation;
+    }
+}
+
+/**
+ * Adds the nation to #diocesanCalendarNationalDependency unless it is there already: it lists the
+ * nations with a national calendar, and an Ambrosian diocese's nation may have none.
+ * @param {string} nation - ISO 3166-1 code
+ */
+function offerDiocesanNation(nation) {
+    if (offersOption('diocesanCalendarNationalDependency', (value) => value === nation)) return;
+    document.querySelector('#diocesanCalendarNationalDependency').append(new Option(nationLabel(nation), nation));
+}
+
+/**
+ * The #DiocesesList option of a diocese, added under `name` if the list has none for its id.
+ * @param {string} calendar - the diocese id, the options' data-value
+ * @param {string} name
+ * @returns {HTMLOptionElement}
+ */
+function dioceseOptionFor(calendar, name) {
+    const list = document.querySelector('#DiocesesList');
+    const found = Array.from(list.querySelectorAll(':scope > option')).find((option) => option.dataset.value === calendar);
+    if (found) return found;
+    const option = new Option('', name);
+    option.dataset.value = calendar;
+    list.append(option);
+    return option;
+}
+
+/**
+ * Locks the nation and the diocese of an Ambrosian diocese, which the form opens only from its
+ * deep link, and shows its rite beside them; unlocked, the nation is free again and the rite hidden.
+ * @param {boolean} locked
+ */
+function lockAmbrosianDiocese(locked) {
+    document.querySelector('#diocesanCalendarNationalDependency').disabled = locked;
+    if (locked) {
+        document.querySelector('#diocesanCalendarDioceseName').disabled = true;
+    }
+    const badge = document.querySelector('#diocesanCalendarRiteBadge');
+    if (badge) badge.hidden = !locked;
+}
+
+/**
+ * Opens an Ambrosian diocese, which the metadata must list as one. The rite has no national tier,
+ * so its nation (Switzerland for Lugano) may have no national calendar, and the diocese may be in
+ * no nation's list of dioceses: both are added for the occasion. The nation and the diocese are
+ * then selected as a user would, and locked.
+ * @param {string} calendar - the diocese id
+ * @returns {boolean} False when the metadata lists no Ambrosian calendar of that id
+ */
+function openAmbrosianDiocesanDeepLink(calendar) {
+    const existing = LitCalMetadata.diocesan_calendars
+        .find((entry) => entry.calendar_id === calendar && entry.rite === AMBROSIAN_RITE);
+    if (!existing?.nation) return false;
+    const nation = String(existing.nation).toUpperCase();
+    offerDiocesanNation(nation);
+    // The nation's `change` resets the form (API.clear() included) and rebuilds #DiocesesList.
+    setValueAsUser(document.querySelector('#diocesanCalendarNationalDependency'), nation);
+    API.rite = AMBROSIAN_RITE;
+    (existing.locales ?? []).forEach((locale) => CalendarOwnLocales.add(locale));
+    const option = dioceseOptionFor(calendar, existing.diocese ?? existing.diocese_name ?? calendar);
+    setValueAsUser(document.querySelector('#diocesanCalendarDioceseName'), option.value);
+    lockAmbrosianDiocese(true);
+    return true;
+}
+
+/**
+ * Selects a Roman-rite diocese's nation, then the diocese, as a user would. The form reads and
+ * writes `/data/diocese/{id}`, the Roman rite's path.
  * @param {{calendar: string, rite: string}} link
  * @returns {boolean} False for a diocese the form cannot open: not of the Roman rite (by the link
  *   or by its existing calendar), unknown to both the metadata and the world's dioceses, or of a
  *   nation with no national calendar
  */
-function openDiocesanDeepLink({ calendar, rite }) {
+function openRomanDiocesanDeepLink({ calendar, rite }) {
     const existing = LitCalMetadata.diocesan_calendars.find((entry) => entry.calendar_id === calendar);
     if (rite !== ROMAN_RITE || (existing && (existing.rite ?? ROMAN_RITE) !== ROMAN_RITE)) return false;
     const worldDioceses = diocesesByNation({ catholic_dioceses_latin_rite: DiocesesList });
@@ -756,6 +833,15 @@ function openDiocesanDeepLink({ calendar, rite }) {
     if (!option) return false;
     setValueAsUser(document.querySelector('#diocesanCalendarDioceseName'), option.value);
     return true;
+}
+
+/**
+ * Opens the diocese a deep link names, by its rite.
+ * @param {{calendar: string, rite: string}} link
+ * @returns {boolean} False for a diocese the form cannot open
+ */
+function openDiocesanDeepLink(link) {
+    return link.rite === AMBROSIAN_RITE ? openAmbrosianDiocesanDeepLink(link.calendar) : openRomanDiocesanDeepLink(link);
 }
 
 /**
@@ -990,12 +1076,16 @@ const sanitizeApiCategory = (target, value) => {
 };
 
 /**
- * Sanitizes the locale of the proxied API object, which must be an available locale.
+ * Sanitizes the locale of the proxied API object, which must be an available locale or one of
+ * the open Ambrosian calendar's own (CalendarOwnLocales).
  * @param {Object} target - the proxied API object
  * @param {string} value - the escaped locale
  * @returns {string|symbol} the locale to store, or REJECTED
  */
 const sanitizeApiLocale = (target, value) => {
+    if (CalendarOwnLocales.has(value)) {
+        return value;
+    }
     if (false === Object.keys(AvailableLocales).includes(value) && false === Object.keys(AvailableLocalesWithRegion).includes(value)) {
         console.error(`property 'locale=${value}' of this object is not a valid value, possible values are: ${Object.keys(AvailableLocales).join(', ')}, ${Object.keys(AvailableLocalesWithRegion).join(', ')}`);
         return REJECTED;
@@ -1116,6 +1206,37 @@ const API = new Proxy({
     rite: ROMAN_RITE
 }, sanitizeProxiedAPI);
 
+/**
+ * The open Ambrosian calendar's own locales (its `metadata.locales`); empty otherwise. They are
+ * not filtered by `AvailableLocalesWithRegion`, which lacks `la_VA` (ICU has no such locale).
+ * @type {Set<string>}
+ */
+const CalendarOwnLocales = new Set();
+
+/**
+ * @returns {boolean} Whether the form has an Ambrosian diocese open
+ */
+const isAmbrosianDiocese = () => API.category === 'diocese' && API.rite === AMBROSIAN_RITE;
+
+/**
+ * A locale's display name: the one the page lists, else the language and the region as `Intl`
+ * names them in the UI language (`la_VA`: "Latin (Vatican City)"), else the locale itself.
+ * @param {string} locale - e.g. `it_IT`
+ * @returns {string}
+ */
+const localeLabel = (locale) => {
+    if (Object.prototype.hasOwnProperty.call(AvailableLocalesWithRegion, locale)) {
+        return AvailableLocalesWithRegion[locale];
+    }
+    try {
+        const [language, region] = locale.split('_');
+        const languageName = new Intl.DisplayNames([jsLocale], { type: 'language' }).of(language);
+        return region ? `${languageName} (${new Intl.DisplayNames([jsLocale], { type: 'region' }).of(region)})` : languageName;
+    } catch {
+        return locale;
+    }
+};
+
 class DataLoader {
     static lastRequestPath = '';
     static lastRequestLocale = '';
@@ -1150,7 +1271,7 @@ const translationTemplate = (path, locale, el) => {
     const parts = localeStr.split('-');
     const region = parts.length > 1 ? parts[1] : localeObj.region;
     const lang = localeObj.language.toUpperCase();
-    const langWithRegion = AvailableLocalesWithRegion[locale];
+    const langWithRegion = localeLabel(locale);
     const row = el.closest('.row');
     const eventKeyEl = row.querySelector('.litEventEventKey');
     const eventKey = eventKeyEl ? rowNameKey(row, eventKeyEl.value) : (el.dataset.hasOwnProperty('valuewas') ? el.dataset.valuewas : '');
@@ -4260,6 +4381,19 @@ const forgetDeletedDiocese = (requestPath) => {
 };
 
 /**
+ * An Ambrosian diocese the API no longer has (404). No Ambrosian calendar is ever created, so,
+ * unlike a Roman one, the form does not switch to creating it: it says the calendar is not found,
+ * forgets what was loaded, and keeps Save disabled (the method stays PATCH, which a save refuses
+ * while nothing is loaded: see diocesanSaveReady).
+ * @param {string} requestPath - the calendar's API path
+ */
+const refuseMissingAmbrosianDiocese = (requestPath) => {
+    toastr["error"](Messages['Calendar not found'], Messages['Error']);
+    forgetDeletedDiocese(requestPath);
+    document.querySelector('#saveDiocesanCalendar_btn').disabled = true;
+};
+
+/**
  * Handles retrieving the Diocesan Calendar data and related i18n data from the API.
  * @function
  */
@@ -4307,6 +4441,9 @@ const loadDiocesanCalendarData = () => {
         }
         if (response.ok) {
             return response.json();
+        } else if (response.status === 404 && isAmbrosianDiocese()) {
+            refuseMissingAmbrosianDiocese(requestPath);
+            return Promise.resolve({});
         } else if (response.status === 404) {
             toastr["warning"](response.status + ' ' + response.statusText + ': ' + response.url + '<br />The Diocesan Calendar for ' + diocese + ' does not exist yet.', Messages['Warning']).attr('data-toast-type', 'calendar-not-found');
             console.log(response.status + ' ' + response.statusText + ': ' + response.url + 'The Diocesan Calendar for ' + diocese + ' does not exist yet.');
@@ -5606,6 +5743,9 @@ const diocesanCalendarNationalDependencyChanged = (ev) => {
     document.querySelector('#diocesanOverridesForm').reset();
     resetOtherLocalizationInputs();
     API.clear();
+    // An Ambrosian diocese opened before leaves neither its locales nor its lock.
+    CalendarOwnLocales.clear();
+    lockAmbrosianDiocese(false);
 
     // Reset the list of dioceses for the current selected nation
     const diocesesForNation = Object.freeze(DiocesesList.find(item => item.country_iso.toUpperCase() === currentSelectedNation)?.dioceses ?? null);
@@ -5654,6 +5794,27 @@ const diocesanCalendarNationalDependencyChanged = (ev) => {
     const timezonesOptions = timezonesForCountry.map(tz => `<option value="${tz.name}" title="${tz.alternativeName} (${tz.mainCities.join(' - ')})">${tz.name} (${tz.abbreviation})</option>`);
     document.querySelector('#diocesanCalendarTimezone').innerHTML = timezonesOptions.length ? timezonesOptions.join('') : '<option value=""></option>';
 }
+
+/**
+ * Offers an existing diocesan calendar's locales, and selects them. A Roman diocese's are those of
+ * `AvailableLocalesWithRegion` it has; an Ambrosian one's are its own, all of them, Latin included
+ * (ICU has no `la_VA`), so the list of locales is rebuilt with them.
+ * @param {string[]} locales - the calendar's `locales`
+ */
+const setDiocesanLocaleChoices = (locales) => {
+    const diocesanCalendarLocales = document.querySelector('#diocesanCalendarLocales');
+    let localesForDiocese;
+    if (isAmbrosianDiocese()) {
+        localesForDiocese = locales.map(locale => [escapeHtml(locale), escapeHtml(localeLabel(locale))]);
+        diocesanCalendarLocales.innerHTML = localesForDiocese.map(([locale, label]) => `<option value="${locale}">${label}</option>`).join('');
+        $(diocesanCalendarLocales).multiselect('rebuild');
+    } else {
+        diocesanCalendarLocales.value = locales;
+        localesForDiocese = Object.entries(AvailableLocalesWithRegion).filter(([localeIso, ]) => locales.includes(localeIso));
+    }
+    document.querySelector('.currentLocalizationChoices').innerHTML = localesForDiocese.map(item => `<option value="${item[0]}">${item[1]}</option>`).join('');
+    $('#diocesanCalendarLocales').multiselect('deselectAll', false).multiselect('select', locales);
+};
 
 /**
  * Handles the change event for the diocese name input in the diocesan calendar form.
@@ -5716,7 +5877,7 @@ const diocesanCalendarDioceseNameChanged = (ev) => {
         refreshMissingEventsRule();
         API.category = 'diocese';
         API.key = selectedOption.getAttribute('data-value');
-        updateBreadcrumb(API.key);
+        updateBreadcrumb(API.key, API.rite);
         console.log('selected diocese with key = ' + API.key);
         if (LitCalMetadata.diocesan_calendars_keys.includes(API.key)) {
             API.method = 'PATCH';
@@ -5734,10 +5895,7 @@ const diocesanCalendarDioceseNameChanged = (ev) => {
             }
 
             // Set the list of locales for the current selected diocese
-            document.querySelector('#diocesanCalendarLocales').value = diocesan_calendar.locales;
-            const LocalesForDiocese = Object.entries(AvailableLocalesWithRegion).filter(([localeIso, ]) => diocesan_calendar.locales.includes(localeIso));
-            document.querySelector('.currentLocalizationChoices').innerHTML = LocalesForDiocese.map(item => `<option value="${item[0]}">${item[1]}</option>`).join('');
-            $('#diocesanCalendarLocales').multiselect('deselectAll', false).multiselect('select', diocesan_calendar.locales);
+            setDiocesanLocaleChoices(diocesan_calendar.locales);
 
             // Set the timezone for the current selected diocese
             document.querySelector('#diocesanCalendarTimezone').value = diocesan_calendar.timezone;
@@ -6663,5 +6821,5 @@ document.addEventListener('auth:login', () => {
     refreshMissingEventsRule();
 }
 
-// For the unit tests: the page itself only uses the proxied API object.
-export { sanitizeProxiedAPI };
+// For the unit tests: the page itself uses neither the proxied API object nor openDeepLink() from here.
+export { sanitizeProxiedAPI, openDeepLink };

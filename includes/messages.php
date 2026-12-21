@@ -502,6 +502,8 @@ $messages = [
     'Navigator - no-region'                           => _('Nations in no wider region'),
     /** translators: navigator group of the Ambrosian rite's diocesan calendars */
     'Navigator - ambrosian'                           => _('Ambrosian rite'),
+    /** translators: label beside a diocese whose calendar follows the Ambrosian rite */
+    'Ambrosian rite'                                  => _('Ambrosian rite'),
     /** translators: error shown under a nation when its list of dioceses could not be fetched */
     'Navigator - Could not load the dioceses'         => _('Could not load the dioceses'),
     /** translators: button to fetch the list of dioceses again */
