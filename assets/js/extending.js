@@ -6303,6 +6303,10 @@ const diocesanSaveMetadata = (diocese_id) => {
     if (diocesanGroup !== '') {
         metadata.group = diocesanGroup;
     }
+    // The API checks the colours against the rite's own palette; a Roman calendar's file names none.
+    if (API.rite !== ROMAN_RITE) {
+        metadata.rite = API.rite;
+    }
     return metadata;
 };
 

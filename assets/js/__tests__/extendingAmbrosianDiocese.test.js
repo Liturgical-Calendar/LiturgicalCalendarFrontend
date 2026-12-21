@@ -447,7 +447,7 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
         expect(method).toBe('PATCH');
         expect(url.split('?')[0]).toBe(`${DATA}/ambrosian/diocese/milano_it`);
         expect(body.metadata.locales).toEqual(['it_IT', 'la_VA']);
-        expect([undefined, 'ambrosian']).toContain(body.metadata.rite);
+        expect(body.metadata.rite).toBe('ambrosian');
         expect(Object.keys(body.i18n).sort()).toEqual(['it_IT', 'la_VA']);
         expect(body.i18n.la_VA).toEqual(MILANO_LA_VA);
     });
