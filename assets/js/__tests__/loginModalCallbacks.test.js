@@ -66,6 +66,21 @@ beforeEach(() => {
 });
 
 describe('login modal callbacks', () => {
+    it('reopens once the fade ends when asked to while the modal is closing, and keeps the callback', async () => {
+        const element = document.getElementById('loginModal');
+        const show = vi.spyOn(ModalStub.prototype, 'show');
+        element.dispatchEvent(new Event('hide.bs.modal'));
+        const callback = vi.fn();
+        window.eval('showLoginModal')(callback);
+        expect(show).not.toHaveBeenCalled();
+
+        element.dispatchEvent(new Event('hidden.bs.modal'));
+        expect(show).toHaveBeenCalledTimes(1);
+        await signIn();
+        expect(callback).toHaveBeenCalledTimes(1);
+        show.mockRestore();
+    });
+
     it('runs the fallback callback once the sign-in succeeds', async () => {
         const callback = vi.fn();
         window.postLoginCallback = callback;

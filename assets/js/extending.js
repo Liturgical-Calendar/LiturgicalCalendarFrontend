@@ -449,13 +449,14 @@ function showLoginModal(callback) {
         window.postLoginCallback = callback;
     }
 
-    // Try to use existing modal instance if available
-    const existingModal = bootstrap.Modal.getInstance(modalEl);
-    if (existingModal) {
-        existingModal.show();
+    // Bootstrap ignores show() while the modal is still fading out (after a sign-in, say, whose
+    // resumed write was refused again): the prompt would never appear, and the callback would wait
+    // for an unrelated sign-in. login-modal.php marks a hide in progress; show once it has ended.
+    const show = () => (bootstrap.Modal.getInstance(modalEl) ?? new bootstrap.Modal(modalEl)).show();
+    if (modalEl.dataset.hiding === 'true') {
+        modalEl.addEventListener('hidden.bs.modal', show, { once: true });
     } else {
-        const loginModal = new bootstrap.Modal(modalEl);
-        loginModal.show();
+        show();
     }
 }
 

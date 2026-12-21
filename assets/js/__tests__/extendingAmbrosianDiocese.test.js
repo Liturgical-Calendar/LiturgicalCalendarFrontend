@@ -9,7 +9,7 @@
  * link through `openDeepLink()`, which the page runs on load.
  */
 
-import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach, onTestFinished } from 'vitest';
 
 vi.hoisted(() => {
     globalThis.EventsUrl       = 'http://localhost:8000/events';
@@ -571,6 +571,17 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
         it('asks for a sign-in again when the retried save is refused as unauthorized', async () => {
             await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
             nextSaveAnswers = [UNAUTHORIZED, UNAUTHORIZED];
+            // The login modal as login-modal.php renders its parts, so the prompt really opens.
+            document.body.insertAdjacentHTML('beforeend',
+                '<div id="loginModal"><form id="loginForm"><button type="button" id="loginSubmit"></button></form></div>');
+            const loginShow = vi.fn();
+            const getInstance = vi.spyOn(bootstrap.Modal, 'getInstance')
+                .mockImplementation(el => (el?.id === 'loginModal' ? { show: loginShow, hide() {} } : { show() {}, hide() {}, toggle() {} }));
+            onTestFinished(() => {
+                getInstance.mockRestore();
+                document.getElementById('loginModal')?.remove();
+                window.postLoginCallback = null;
+            });
             const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
             try {
                 await click('saveDiocesanCalendar_btn');
@@ -580,7 +591,9 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
 
             expect(writes.filter(({ method }) => method === 'PATCH')).toHaveLength(2);
             expect(toastedErrors().some(message => message.startsWith('401'))).toBe(false);
-            expect(toastedErrors().some(message => /Login|Authentication/.test(message))).toBe(true);
+            expect(toastedErrors().some(message => /not available|not properly configured/.test(message))).toBe(false);
+            expect(loginShow).toHaveBeenCalledTimes(1);
+            expect(typeof window.postLoginCallback).toBe('function');
         });
 
         it('reads the retried answer as a first answer is read: refused', async () => {

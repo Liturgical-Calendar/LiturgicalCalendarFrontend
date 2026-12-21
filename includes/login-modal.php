@@ -171,6 +171,11 @@ document.addEventListener('DOMContentLoaded', () => {
         loginModalElement.addEventListener('hide.bs.modal', () => {
             loginSuccessCallback = null;
             window.postLoginCallback = null;
+            // Read by the pages that reopen the modal: Bootstrap ignores show() until the fade ends.
+            loginModalElement.dataset.hiding = 'true';
+        });
+        loginModalElement.addEventListener('hidden.bs.modal', () => {
+            delete loginModalElement.dataset.hiding;
         });
         loginModalElement.addEventListener('shown.bs.modal', () => {
             const usernameInput = document.getElementById('loginUsername');
@@ -291,7 +296,12 @@ function showLoginModal(onSuccess = null) {
         loginForm.reset();
     }
 
-    loginModal.show();
+    // Bootstrap ignores show() while the modal is still fading out: show once the fade has ended.
+    if (loginModalElement.dataset.hiding === 'true') {
+        loginModalElement.addEventListener('hidden.bs.modal', () => loginModal.show(), { once: true });
+    } else {
+        loginModal.show();
+    }
 }
 
 /**
