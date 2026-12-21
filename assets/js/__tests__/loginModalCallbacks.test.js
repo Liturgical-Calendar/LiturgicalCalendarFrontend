@@ -82,7 +82,7 @@ describe('login modal callbacks', () => {
         show.mockRestore();
     });
 
-    it('does not reopen after the fade when a sign-in in flight succeeds meanwhile', async () => {
+    it('gives a prompt reopened during the fade its own sign-in, not one already in flight', async () => {
         const element = document.getElementById('loginModal');
         new ModalStub(element);
         let resolveLogin;
@@ -90,16 +90,34 @@ describe('login modal callbacks', () => {
         document.getElementById('loginUsername').value = 'editor';
         document.getElementById('loginPassword').value = 'secret';
         document.getElementById('loginSubmit').dispatchEvent(new Event('click'));
-        // The user cancels; the fade begins, and a reopening is asked for during it.
+        // The user cancels; the fade begins, and another action asks for a sign-in during it.
         element.dispatchEvent(new Event('hide.bs.modal'));
         const show = vi.spyOn(ModalStub.prototype, 'show');
-        window.eval('showLoginModal')();
-        // The sign-in in flight succeeds before the fade ends.
+        const replacement = vi.fn();
+        window.eval('showLoginModal')(replacement);
+        // The sign-in typed into the dismissed prompt succeeds before the fade ends.
         resolveLogin({});
         await new Promise(resolve => setTimeout(resolve, 0));
+        expect(replacement).not.toHaveBeenCalled();
         element.dispatchEvent(new Event('hidden.bs.modal'));
-        expect(show).not.toHaveBeenCalled();
+        expect(show).toHaveBeenCalledTimes(1);
         show.mockRestore();
+        await signIn();
+        expect(replacement).toHaveBeenCalledTimes(1);
+    });
+
+    it('reopens after the fade of a successful sign-in when a new sign-in is asked for meanwhile', async () => {
+        await signIn();
+        const element = document.getElementById('loginModal');
+        // The resumed write is refused again while the modal fades out after the sign-in.
+        element.dispatchEvent(new Event('hide.bs.modal'));
+        const show = vi.spyOn(ModalStub.prototype, 'show');
+        window.eval('showLoginModal')(vi.fn());
+        element.dispatchEvent(new Event('hidden.bs.modal'));
+        expect(show).toHaveBeenCalledTimes(1);
+        show.mockRestore();
+        // Dismissed, so its callback does not wait for the next test's sign-in.
+        dismiss();
     });
 
     it('runs the fallback callback once the sign-in succeeds', async () => {

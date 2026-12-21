@@ -44,7 +44,7 @@ import {
 import { isPropertyRow, propertyStateFromLoad, propertyPayloadRows, propertyNames, propertyRowsHtml } from './diocesanPropertyRows.js';
 import { fetchWithRetry, mapWithConcurrency } from './boundedFetch.js';
 import { withClientKey } from './apiKey.js';
-import { editsWholeWiderRegion, editsWiderRegionLocale, localeWrites } from './widerRegionEditRights.js';
+import { editsWholeWiderRegion, editsWiderRegionLocale, localeWrites, withoutLocales } from './widerRegionEditRights.js';
 import { widerRegionsForNation } from './widerRegionForNation.js';
 import { eligibleWiderRegions, nationWiderRegions, widerRegionKey, widerRegionLabelById, widerRegionRoster, widerRegionsByNation } from './widerRegions.js';
 import { buildWiderRegionLabelFields, country2flag, labelFieldsFor, labelsToSave, m49Suggestions, readLabelInputs, rebuiltLabelState } from './widerRegionLabels.js';
@@ -454,12 +454,7 @@ function showLoginModal(callback) {
     // for an unrelated sign-in. login-modal.php marks a hide in progress; show once it has ended.
     const show = () => (bootstrap.Modal.getInstance(modalEl) ?? new bootstrap.Modal(modalEl)).show();
     if (modalEl.dataset.hiding === 'true') {
-        // Not reopened if a sign-in still in flight succeeds meanwhile (login-modal.php marks it).
-        modalEl.addEventListener('hidden.bs.modal', () => {
-            if (modalEl.dataset.signedIn !== 'true') {
-                show();
-            }
-        }, { once: true });
+        modalEl.addEventListener('hidden.bs.modal', show, { once: true });
     } else {
         show();
     }
@@ -4196,21 +4191,24 @@ const saveOwnWiderRegionLocales = async (i18n, headers) => {
             return;
         }
         const outcomes = [];
+        const saved = [];
         for (const { locale, names } of writes) {
             const makeRequest = () => makeAuthenticatedRequest('PUT', `${API.path}/${locale}`, { body: names, headers });
             let response = await makeRequest();
             // As the whole-region save does: a 401 refreshes the session and retries this
-            // PUT; if a login is needed, it resumes the whole save, whose PUTs are idempotent.
+            // PUT. If a sign-in is needed, the save resumes with the locales not yet saved:
+            // sending a saved one again could overwrite an edit made since.
             if (response.status === 401 || response.status === 403) {
                 response = await handleAuthError(response, makeRequest, () => {
                     document.querySelector('#overlay').classList.remove('hidden');
-                    saveOwnWiderRegionLocales(i18n, headers);
+                    saveOwnWiderRegionLocales(withoutLocales(i18n, saved), headers);
                 });
             }
             const data = await response.json().catch(() => ({}));
             if (!response.ok) {
                 throw Object.assign(data, { status: response.status });
             }
+            saved.push(locale);
             outcomes.push(describeWriteOutcome(
                 data,
                 Messages,

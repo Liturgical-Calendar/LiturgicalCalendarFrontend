@@ -106,3 +106,16 @@ export function localeWrites(i18n, rights, region, membership = null) {
         .filter(([locale]) => editsWiderRegionLocale(rights, region, locale, membership))
         .map(([locale, names]) => ({ locale, names }));
 }
+
+/**
+ * The translations of the locales not listed: what a per-locale save still has to send when it
+ * resumes after a sign-in. A locale already saved is not sent again, as that could overwrite an
+ * edit made to it since.
+ *
+ * @param {Object<string, Object<string, string>>} i18n the save's collected translations, by locale
+ * @param {string[]} locales the locales already saved
+ * @returns {Object<string, Object<string, string>>}
+ */
+export function withoutLocales(i18n, locales) {
+    return Object.fromEntries(Object.entries(i18n ?? {}).filter(([locale]) => !locales.includes(locale)));
+}
