@@ -3576,10 +3576,16 @@ const deleteCalendarConfirmClicked = () => {
         baseHeaders.append('Accept-Language', API.locale.replaceAll('_', '-'));
     }
 
-    const makeDeleteRequest = () => makeAuthenticatedRequest('DELETE', API.path, { headers: baseHeaders });
+    // The calendar the user confirmed: a delete resumed after a sign-in goes nowhere else.
+    const confirmedPath = API.path;
+    const confirmedId = `${API.category}/${API.key}`;
+    const makeDeleteRequest = () => makeAuthenticatedRequest('DELETE', confirmedPath, { headers: baseHeaders });
 
     // Wrap the entire delete flow so retry after login goes through all handlers
     const runDeleteFlow = () => {
+        if (deleteTargetChanged(confirmedPath, confirmedId)) {
+            return Promise.resolve();
+        }
         return makeDeleteRequest().then(async response => {
             // Handle auth errors - pass low-level request and full flow separately
             if (response.status === 401 || response.status === 403) {
@@ -6212,10 +6218,16 @@ const deleteDiocesanCalendarConfirmClicked = () => {
         'Accept': 'application/json'
     });
 
-    const makeDeleteRequest = () => makeAuthenticatedRequest('DELETE', API.path, { headers: baseHeaders });
+    // The calendar the user confirmed: a delete resumed after a sign-in goes nowhere else.
+    const confirmedPath = API.path;
+    const confirmedId = `${API.category}/${API.key}`;
+    const makeDeleteRequest = () => makeAuthenticatedRequest('DELETE', confirmedPath, { headers: baseHeaders });
 
     // Wrap the entire delete flow so retry after login goes through all handlers
     const runDeleteFlow = () => {
+        if (deleteTargetChanged(confirmedPath, confirmedId)) {
+            return Promise.resolve();
+        }
         return makeDeleteRequest().then(async response => {
             // Handle auth errors - pass low-level request and full flow separately
             if (response.status === 401 || response.status === 403) {
@@ -6251,6 +6263,23 @@ const deleteDiocesanCalendarConfirmClicked = () => {
     // Start the delete flow
     runDeleteFlow();
 }
+
+/**
+ * Whether another calendar has been chosen since a delete was confirmed, as when the delete is
+ * resumed after a sign-in. If so the delete is not sent, and the user is told.
+ *
+ * @param {string} confirmedPath - the API path of the calendar confirmed for deletion
+ * @param {string} confirmedId - its category and key, for the message
+ * @returns {boolean}
+ */
+const deleteTargetChanged = (confirmedPath, confirmedId) => {
+    if (API.path === confirmedPath) {
+        return false;
+    }
+    toastr['warning'](Messages['Delete not resumed'].replace('%1$s', confirmedId), Messages['Warning']);
+    document.querySelector('#overlay').classList.add('hidden');
+    return true;
+};
 
 /**
  * Whether a diocesan save is refused before it starts, with the reason shown: no events, names

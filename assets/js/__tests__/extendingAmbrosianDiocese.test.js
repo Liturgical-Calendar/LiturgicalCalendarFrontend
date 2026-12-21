@@ -250,7 +250,10 @@ const serveRequest = async (input, init) => {
     if (request.method !== 'GET') {
         const text = await request.text();
         writes.push({ method: request.method, url: request.url, body: text ? JSON.parse(text) : null });
-        if (request.method === 'DELETE' && nextDeleteAnswer) {
+        if (request.method === 'DELETE' && Array.isArray(nextDeleteAnswer) && nextDeleteAnswer.length > 0) {
+            return nextDeleteAnswer.shift();
+        }
+        if (request.method === 'DELETE' && nextDeleteAnswer && !Array.isArray(nextDeleteAnswer)) {
             const answer = nextDeleteAnswer;
             nextDeleteAnswer = null;
             return answer;
@@ -307,6 +310,7 @@ function installGlobals() {
         Warning:                       'Warning',
         'Pending Review':              'Pending review',
         'Calendar not found':          'Calendar not found',
+        'Delete not resumed':          'Calendar \'%1$s\' was not deleted: another calendar has been chosen since the deletion was confirmed.',
         'Ambrosian rite':              'Ambrosian rite',
         'Navigator - ambrosian':       'Ambrosian rite',
         'Breadcrumb - Particular Calendars': 'Particular Calendars',
@@ -534,6 +538,40 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
         const deletes = writes.filter(({ method }) => method === 'DELETE');
         expect(deletes).toHaveLength(1);
         expect(deletes[0].url.split('?')[0]).toBe(`${DATA}/ambrosian/diocese/lugano_ch`);
+    });
+
+    it('does not resume a delete after a sign-in once another diocese is chosen', async () => {
+        const UNAUTHORIZED = { ok: false, status: 401, statusText: 'Unauthorized', json: async () => ({}) };
+        await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+        nextDeleteAnswer = [UNAUTHORIZED, UNAUTHORIZED];
+        // The login modal as login-modal.php renders its parts, so the prompt really opens.
+        document.body.insertAdjacentHTML('beforeend',
+            '<div id="loginModal"><form id="loginForm"><button type="button" id="loginSubmit"></button></form></div>');
+        const getInstance = vi.spyOn(bootstrap.Modal, 'getInstance')
+            .mockImplementation(el => (el?.id === 'loginModal' ? { show() {}, hide() {} } : { show() {}, hide() {}, toggle() {} }));
+        onTestFinished(() => {
+            getInstance.mockRestore();
+            document.getElementById('loginModal')?.remove();
+            nextDeleteAnswer = null;
+            window.postLoginCallback = null;
+        });
+        const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+        try {
+            await click('deleteDiocesanCalendarConfirm');
+        } finally {
+            errors.mockRestore();
+        }
+        expect(writes.filter(({ method }) => method === 'DELETE')).toHaveLength(2);
+        expect(typeof window.postLoginCallback).toBe('function');
+
+        // Another diocese is chosen before the sign-in completes.
+        await follow('?choice=diocesan&calendar=milano_it&rite=ambrosian');
+        await window.postLoginCallback();
+        await settle();
+
+        expect(writes.filter(({ method }) => method === 'DELETE')).toHaveLength(2);
+        const warnings = toastr.warning.mock.calls.map(([message]) => message);
+        expect(warnings.some(message => message.includes('diocese/lugano_ch'))).toBe(true);
     });
 
     describe('a save retried after a session refresh', () => {

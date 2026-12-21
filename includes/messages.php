@@ -94,6 +94,8 @@ $messages = [
     'Calendar deleted'                                => _('Calendar \'%s\' was deleted successfully'),
     /** translators: %s is a diocese identifier such as "rome_it" */
     'Diocesan calendar deleted'                       => _('Diocesan Calendar \'%s\' was deleted successfully'),
+    /** translators: shown when a delete interrupted by a sign-in is not resumed, because another calendar was chosen meanwhile; %1$s is the calendar confirmed for deletion */
+    'Delete not resumed'                              => _('Calendar \'%1$s\' was not deleted: another calendar has been chosen since the deletion was confirmed.'),
     /** translators: confirmation shown after saving a national calendar */
     'National calendar saved'                         => _('National Calendar was created or updated successfully'),
     /** translators: confirmation shown after saving a wider region calendar */
