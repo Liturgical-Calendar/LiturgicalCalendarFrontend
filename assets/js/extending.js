@@ -4275,6 +4275,8 @@ const saveOwnWiderRegionLocales = async (i18n, headers, earlier) => {
             }
             const data = await response.json().catch(() => ({}));
             if (!response.ok) {
+                // The locales accepted before this one stay saved: say so before the error.
+                reportLocaleOutcomes(results, saved);
                 throw Object.assign(data, { status: response.status });
             }
             saved.push(locale);
