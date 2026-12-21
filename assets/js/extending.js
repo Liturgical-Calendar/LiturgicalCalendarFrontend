@@ -6543,9 +6543,11 @@ const saveDiocesanCalendar_btnClicked = () => {
                     diocese: diocese_name,
                     ...rest
                 };
-                LitCalMetadata.diocesan_calendars_keys.push(diocese_id);
+                // The id may already be listed, as the calendar of the diocese in another rite.
+                const pushOnce = (list, id) => list.includes(id) || list.push(id);
+                pushOnce(LitCalMetadata.diocesan_calendars_keys, diocese_id);
                 LitCalMetadata.diocesan_calendars.push(metadata);
-                LitCalMetadata.national_calendars.filter(el => el.calendar_id === responseData.data.metadata.nation)[0].dioceses.push(diocese_id);
+                pushOnce(LitCalMetadata.national_calendars.filter(el => el.calendar_id === responseData.data.metadata.nation)[0].dioceses, diocese_id);
                 console.log('updated LitCalMetadata:', LitCalMetadata);
                 API.method = 'PATCH';
                 API.key = diocese_id;
