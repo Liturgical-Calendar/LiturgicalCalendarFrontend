@@ -41,6 +41,7 @@ import { emptyTranslations } from './calendarTranslations.js';
 import {
     isPatronRow, addPatron, addPatronTitles, patronCandidates, patronEditorHtml, patronStateFromLoad, updatePatron, removePatron,
     patronRowErrors, patronPayloadRows, patronErrorId } from './diocesanPatronRows.js';
+import { isPropertyRow, propertyStateFromLoad, propertyPayloadRows, propertyNames, propertyRowsHtml } from './diocesanPropertyRows.js';
 import { fetchWithRetry, mapWithConcurrency } from './boundedFetch.js';
 import { withClientKey } from './apiKey.js';
 import { editsWholeWiderRegion, editsWiderRegionLocale, localeWrites } from './widerRegionEditRights.js';
@@ -4520,6 +4521,7 @@ const loadDiocesanCalendarData = () => {
                         failures.push(error);
                     } else {
                         TranslationData.get(requestPath).set(otherLocalizations[i], localizationData);
+                        keepPropertyNames(otherLocalizations[i], localizationData);
                     }
                 });
                 console.log('TranslationData:', TranslationData);
@@ -4680,9 +4682,16 @@ const fillDiocesanFormWithData = (data, locale) => {
     LoadedPatronGrades = new Map(DiocesanPatronState.map(row => [row.event_key, row.grade]));
     forgetUnreadableYears();
     renderDiocesanPatronRows();
+    // Nor can they hold the `setProperty` rows, which the form cannot edit yet: it lists them
+    // read-only, and a save sends them back as loaded, named in every locale.
+    DiocesanPropertyState = propertyStateFromLoad(data.litcal);
+    keepPropertyNames(locale, Object.fromEntries(data.litcal
+        .filter(entry => isPropertyRow(entry) && typeof entry.liturgical_event.name === 'string')
+        .map(({ liturgical_event }) => [liturgical_event.event_key, liturgical_event.name])));
+    renderDiocesanPropertyRows();
 
     for (const entry of data.litcal) {
-        if (isPatronRow(entry)) {
+        if (isPatronRow(entry) || isPropertyRow(entry)) {
             continue;
         }
         const { liturgical_event, metadata } = entry;
@@ -4705,6 +4714,56 @@ const fillDiocesanFormWithData = (data, locale) => {
  * @type {import('./diocesanPatronRows.js').PatronRow[]}
  */
 let DiocesanPatronState = [];
+
+/**
+ * The diocese's `setProperty` rows, as loaded: listed read-only, and saved unchanged. Copies of the
+ * loaded rows, so that a save, which takes the names out of the rows it sends, leaves them whole.
+ * @type {Object[]}
+ */
+let DiocesanPropertyState = [];
+
+/**
+ * The names of the diocese's celebrations, by locale and event key, from every load of its
+ * calendar since it was chosen: the primary load's rows, and each other locale's names. A save
+ * sends them with the `setProperty` rows; a reload updates the names of the locales it loads
+ * and leaves the others' in place, so a name a reload does not bring back is not lost.
+ * @type {Object<string, Object<string, string>>}
+ */
+let DiocesanPropertyNames = {};
+
+/**
+ * Adds names loaded in a locale to DiocesanPropertyNames.
+ * @param {string} locale
+ * @param {Object<string, string>} names - by event key
+ */
+const keepPropertyNames = (locale, names) => {
+    DiocesanPropertyNames[locale] = { ...DiocesanPropertyNames[locale], ...names };
+};
+
+/** Forgets the `setProperty` rows and their names, when the diocese changes or its form is reset. */
+const forgetDiocesanPropertyRows = () => {
+    DiocesanPropertyState = [];
+    DiocesanPropertyNames = {};
+    renderDiocesanPropertyRows();
+};
+
+/**
+ * Draws the read-only list of the `setProperty` rows from DiocesanPropertyState into
+ * #diocesanPropertyRows, hidden and emptied when there are none. A celebration is named as the
+ * load named it, else by the events catalog, else by its key.
+ */
+const renderDiocesanPropertyRows = () => {
+    const container = document.getElementById('diocesanPropertyRows');
+    if (!container) {
+        return;
+    }
+    const locale = DiocesanLoadedLocale ?? document.querySelector('.currentLocalizationChoices')?.value ?? '';
+    container.innerHTML = propertyRowsHtml(DiocesanPropertyState, {
+        eventName: eventKey => DiocesanPropertyNames[locale]?.[eventKey] ?? catalogEventName(eventKey) ?? eventKey,
+        messages:  Messages
+    });
+    container.hidden = DiocesanPropertyState.length === 0;
+};
 
 /**
  * The grade each patron row started with, loaded or added, by event key: one outside the patron
@@ -5780,6 +5839,7 @@ const resetDiocesanCarouselForms = () => {
     forgetUnreadableYears();
     DiocesanLoadedLocale = null;
     renderDiocesanPatronRows();
+    forgetDiocesanPropertyRows();
 };
 
 /**
@@ -5925,6 +5985,7 @@ const diocesanCalendarDioceseNameChanged = (ev) => {
     forgetUnreadableYears();
     DiocesanLoadedLocale = null;
     renderDiocesanPatronRows();
+    forgetDiocesanPropertyRows();
     document.querySelectorAll('.carousel-item form').forEach(form => {
         form.reset();
         form.querySelectorAll('.row').forEach((row, idx) => {
@@ -6189,6 +6250,24 @@ const addDatedRowTranslations = (i18n, eventKeys) => {
 };
 
 /**
+ * Adds to i18n the names of the `setProperty` rows' celebrations, in every locale that has them:
+ * the API replaces each locale's file of names, so a name left out would be deleted. A name the
+ * dated or patron rows already set is kept.
+ *
+ * @param {Object<string, Object<string, string>>} i18n - The payload's names, by locale, changed in place
+ * @param {string[]} locales - The locales the calendar announces
+ */
+const addPropertyNames = (i18n, locales) => {
+    const names = propertyNames(DiocesanPropertyState, DiocesanPropertyNames);
+    for (const locale of locales) {
+        i18n[locale] ??= {};
+        for (const [eventKey, name] of Object.entries(names[locale] ?? {})) {
+            i18n[locale][eventKey] ??= name;
+        }
+    }
+};
+
+/**
  * The headers of a diocesan save, in the given locale if there is one.
  *
  * @param {string} locale
@@ -6262,9 +6341,15 @@ const saveDiocesanCalendar_btnClicked = () => {
     }
     API.locale = document.querySelector('.currentLocalizationChoices').value;
 
-    // The dated rows; the patron rows are built from the editor's state, after them (issue #702).
-    const datedRows = saveObj.payload.litcal.filter(item => !isPatronRow(item));
-    saveObj.payload.litcal = [...datedRows, ...patronPayloadRows(DiocesanPatronState)];
+    // The dated rows; the patron rows are built from the editor's state, after them (issue #702),
+    // and the `setProperty` rows, as loaded, after those.
+    const datedRows = saveObj.payload.litcal.filter(item => !isPatronRow(item) && !isPropertyRow(item));
+    const patronRows = patronPayloadRows(DiocesanPatronState);
+    saveObj.payload.litcal = [
+        ...datedRows,
+        ...patronRows,
+        ...propertyPayloadRows(DiocesanPropertyState, datedRows.length + patronRows.length)
+    ];
 
     // The patron rows' titles are added below, for every locale, from the state; none is read from the forms.
     saveObj.payload.i18n[API.locale] = datedRows.reduce((obj, item) => {
@@ -6308,6 +6393,7 @@ const saveDiocesanCalendar_btnClicked = () => {
             saveObj.payload.metadata.locales,
             locale => TranslationData.get(API.path)?.get(locale)
         );
+        addPropertyNames(saveObj.payload.i18n, saveObj.payload.metadata.locales);
 
         // For a patch request, we only need to provide the payload with `litcal` and `i18n` properties
         const finalPayload = saveObj.payload;

@@ -16,13 +16,24 @@ vi.hoisted(() => {
     globalThis.MissalsUrl      = 'http://localhost:8000/missals';
     globalThis.RegionalDataUrl = 'http://localhost:8000/data';
     // The General Roman Calendar's catalog, which an Ambrosian diocese must never offer.
-    globalThis.LiturgicalEventCollection = [{ event_key: 'StAgnes', name: 'Saint Agnes, Virgin and Martyr', grade: 3, color: ['red'], common: [] }];
+    globalThis.LiturgicalEventCollection = [{ event_key: 'StAgnes', name: 'Saint Agnes, Virgin and Martyr', grade: 3, color: ['red'], common: [] }];    // From common.js, which the page loads first: FormControls builds the rows a load lacks with it
+    // (Lugano's SanLuigiGuanella is row 6 of the solemnities, which the fixture has three of).
+    String.prototype.formatUnicorn ??= function (args) {
+        let str = this.toString();
+        for (const key in args) {
+            str = str.replace(new RegExp('\\{' + key + '\\}', 'gi'), args[key]);
+        }
+        return str;
+    };
 });
 
 const DATA = 'http://localhost:8000/data';
 const ROMAN_ID = 'bresci_it';
 const ROMAN_NAME = 'Diocesi di Brescia';
 const MILANO_NAME = 'Arcidiocesi di Milano';
+const BERGAMO_NAME = 'Diocesi di Bergamo';
+const PROTASE_IT = 'Ss. Protaso e Gervaso, martiri';
+const FRANCIS_IT = 'S. Francesco d\'Assisi';
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
 
@@ -55,6 +66,7 @@ const FIXTURE_HTML = `
         ${CAROUSEL_ITEM('carouselItemMemorials')}${CAROUSEL_ITEM('carouselItemOptionalMemorials')}
     </div>
     <div id="diocesanPatronCelebrations" class="container my-4" hidden></div>
+    <div id="diocesanPropertyRows" class="container my-4" hidden></div>
     <div id="diocesanOverridesContainer" class="diocesan-disabled"></div>
 
     <input type="text" id="diocesanCalendarGroup" value="" disabled>
@@ -89,17 +101,17 @@ const TZDATA = [
     { name: 'Europe/Rome', alternativeName: 'Central European Time', mainCities: ['Rome'], abbreviation: 'CET', countryCode: 'IT' }
 ];
 
-/** Lugano's calendar as the API serves it in it_IT: two dated rows and five `setProperty` rows. */
+/** Lugano's calendar as the API serves it in it_IT: two dated rows and five `setProperty` rows, each named. */
 const luganoRows = () => [
     {
         liturgical_event: { event_key: 'BeatoManfredoSettala', name: 'B. Manfredo Settala, presbitero', color: ['white'], grade: 3, common: ['Proper'], day: 27, month: 1 },
         metadata:         { since_year: 2024, form_rownum: 0 }
     },
-    { liturgical_event: { event_key: 'StsProtaseGervase', grade: 3 }, metadata: { action: 'setProperty', property: 'grade', since_year: 2024, form_rownum: 1 } },
-    { liturgical_event: { event_key: 'StsProtaseGervase', common: ['Proper'] }, metadata: { action: 'setProperty', property: 'common', since_year: 2024, form_rownum: 2 } },
-    { liturgical_event: { event_key: 'StFrancisOfAssisi', grade: 3 }, metadata: { action: 'setProperty', property: 'grade', since_year: 2024, form_rownum: 3 } },
-    { liturgical_event: { event_key: 'StFrancisOfAssisi', common: ['Proper'] }, metadata: { action: 'setProperty', property: 'common', since_year: 2024, form_rownum: 4 } },
-    { liturgical_event: { event_key: 'StFrancisOfAssisi' }, metadata: { action: 'setProperty', property: 'name', since_year: 2024, form_rownum: 5 } },
+    { liturgical_event: { event_key: 'StsProtaseGervase', name: PROTASE_IT, grade: 3 }, metadata: { action: 'setProperty', property: 'grade', since_year: 2024, form_rownum: 1 } },
+    { liturgical_event: { event_key: 'StsProtaseGervase', name: PROTASE_IT, common: ['Proper'] }, metadata: { action: 'setProperty', property: 'common', since_year: 2024, form_rownum: 2 } },
+    { liturgical_event: { event_key: 'StFrancisOfAssisi', name: FRANCIS_IT, grade: 3 }, metadata: { action: 'setProperty', property: 'grade', since_year: 2024, form_rownum: 3 } },
+    { liturgical_event: { event_key: 'StFrancisOfAssisi', name: FRANCIS_IT, common: ['Proper'] }, metadata: { action: 'setProperty', property: 'common', since_year: 2024, form_rownum: 4 } },
+    { liturgical_event: { event_key: 'StFrancisOfAssisi', name: FRANCIS_IT }, metadata: { action: 'setProperty', property: 'name', since_year: 2024, form_rownum: 5 } },
     {
         liturgical_event: { event_key: 'SanLuigiGuanella', name: 'S. Luigi Guanella, presbitero', color: ['white'], grade: 6, common: ['Proper'], day: 24, month: 10 },
         metadata:         { since_year: 2024, form_rownum: 6 }
@@ -117,6 +129,37 @@ const milanoRows = () => [
         metadata:         { since_year: 2024, form_rownum: 1 }
     }
 ];
+
+/**
+ * Bergamo's names, by locale: a celebration of the General Roman Calendar whose grade and common
+ * the diocese changes (two `setProperty` rows), and two dated rows of its own.
+ */
+const BERGAMO_NAMES = {
+    it_IT: {
+        StsProtaseGervase:     PROTASE_IT,
+        SanGiovanniXXIII:      'S. Giovanni XXIII, papa',
+        SanGaudenzioDiBrescia: 'S. Gaudenzio di Brescia, vescovo'
+    },
+    la_VA: {
+        StsProtaseGervase:     'Sanctorum Protasii et Gervasii, martyrum',
+        SanGiovanniXXIII:      'Sancti Ioannis XXIII, papae',
+        SanGaudenzioDiBrescia: 'Sancti Gaudentii Brixiensis, episcopi'
+    }
+};
+
+/** Bergamo's calendar as the API serves it in `locale`: every row named in it. */
+const bergamoRows = locale => [
+    { liturgical_event: { event_key: 'StsProtaseGervase', grade: 3 }, metadata: { action: 'setProperty', property: 'grade', since_year: 2024, form_rownum: 0 } },
+    { liturgical_event: { event_key: 'StsProtaseGervase', common: ['Proper'] }, metadata: { action: 'setProperty', property: 'common', since_year: 2024, form_rownum: 1 } },
+    {
+        liturgical_event: { event_key: 'SanGiovanniXXIII', color: ['white'], grade: 3, common: ['Proper'], day: 11, month: 10 },
+        metadata:         { since_year: 2024, form_rownum: 2 }
+    },
+    {
+        liturgical_event: { event_key: 'SanGaudenzioDiBrescia', color: ['white'], grade: 3, common: ['Proper'], day: 25, month: 10 },
+        metadata:         { since_year: 2024, form_rownum: 3 }
+    }
+].map(row => ({ ...row, liturgical_event: { ...row.liturgical_event, name: BERGAMO_NAMES[locale][row.liturgical_event.event_key] } }));
 
 const MILANO_LA_VA = {
     BeatoManfredoSettala: 'Beati Manfredi Settala, presbyteri',
@@ -166,7 +209,7 @@ const serveCalendar = body => request => {
         goneNextCalendarGet = false;
         return { ok: false, status: 404, statusText: 'Not Found', url: request.url, json: async () => ({}) };
     }
-    return okJson(body());
+    return okJson(body(request));
 };
 
 /** The GET routes, by the end of the path; the first match answers. */
@@ -178,6 +221,13 @@ const GET_ROUTES = [
         : okJson({ litcal_events: AMBROSIAN_EVENTS }))],
     ['/ambrosian/diocese/lugano_ch', serveCalendar(() => ({ litcal: [...luganoRows(), ...extraLuganoRows], metadata: ambrosianMetadata('CH', 'lugano_ch', 'Lugano', 'Europe/Zurich') }))],
     ['/ambrosian/diocese/milano_it/la_VA', () => okJson(MILANO_LA_VA)],
+    ['/events/ambrosian/diocese/bergam_it', () => okJson({ litcal_events: [] })],
+    ['/ambrosian/diocese/bergam_it/la_VA', () => okJson(BERGAMO_NAMES.la_VA)],
+    ['/ambrosian/diocese/bergam_it/it_IT', () => okJson(BERGAMO_NAMES.it_IT)],
+    ['/ambrosian/diocese/bergam_it', serveCalendar(request => ({
+        litcal:   bergamoRows(request.headers.get('Accept-Language') === 'la-VA' ? 'la_VA' : 'it_IT'),
+        metadata: ambrosianMetadata('IT', 'bergam_it', BERGAMO_NAME, 'Europe/Rome')
+    }))],
     ['/ambrosian/diocese/milano_it', serveCalendar(() => ({ litcal: milanoRows(), metadata: ambrosianMetadata('IT', 'milano_it', MILANO_NAME, 'Europe/Rome') }))],
     [`/data/diocese/${ROMAN_ID}`, serveCalendar(() => ({ litcal: romanRows(), metadata: { diocese_id: ROMAN_ID, locales: ['it_IT'] } }))]
 ];
@@ -211,9 +261,10 @@ function installGlobals() {
         diocesan_calendars:      [
             { calendar_id: 'lugano_ch', nation: 'CH', diocese_name: 'Lugano', locales: ['it_IT', 'la_VA'], timezone: 'Europe/Zurich', rite: 'ambrosian' },
             { calendar_id: 'milano_it', nation: 'IT', diocese: MILANO_NAME, locales: ['it_IT', 'la_VA'], timezone: 'Europe/Rome', rite: 'ambrosian' },
+            { calendar_id: 'bergam_it', nation: 'IT', diocese: BERGAMO_NAME, locales: ['it_IT', 'la_VA'], timezone: 'Europe/Rome', rite: 'ambrosian' },
             { calendar_id: ROMAN_ID, nation: 'IT', diocese: ROMAN_NAME, locales: ['it_IT'], timezone: 'Europe/Rome' }
         ],
-        diocesan_calendars_keys: ['lugano_ch', 'milano_it', ROMAN_ID],
+        diocesan_calendars_keys: ['lugano_ch', 'milano_it', 'bergam_it', ROMAN_ID],
         national_calendars:      [{ calendar_id: 'IT', dioceses: [ROMAN_ID], locales: ['it_IT'] }],
         national_calendars_keys: ['IT'],
         wider_regions:           [],
@@ -248,7 +299,18 @@ function installGlobals() {
         'Patron candidates national unavailable':  'The celebrations of the nation could not be loaded.',
         'Patron candidates ambrosian unavailable': 'The celebrations of the Ambrosian rite could not be loaded.',
         'Choose a patron celebration': 'Choose a patron celebration',
+        Celebration:                   'Celebration',
+        Name:                          'Name',
+        Grade:                         'Grade',
+        Since:                         'Since',
+        Until:                         'Until',
+        'Common (or Proper)':          'Common (or Proper)',
+        'Diocesan property':           'Property',
+        'Diocesan property value':     'Value',
+        'Diocesan property changes':   'Changes to existing celebrations',
+        'Diocesan property changes read-only': 'These changes cannot be edited here yet: they are saved as they are.',
         GradeNames:                    { 3: 'Memorial', 4: 'Feast', 6: 'SOLEMNITY' },
+        commonsTemplate:               '<div class="form-group col-sm-{colWidth}"><select class="litEvent litEventCommon" id="onTheFly{uniqid}Common" multiple></select></div>',
         writeSubmitted:                'Submitted for review as batch %s.',
         writeApproved:                 'Approved as batch %s, queued for publication.',
         writeSuperseded:               'Folded in: %s',
@@ -440,6 +502,110 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
         expect(document.getElementById('diocesanCalendarNationalDependency').disabled).toBe(false);
         expect(document.getElementById('diocesanCalendarDioceseName').disabled).toBe(false);
         expect(document.getElementById('diocesanCalendarRiteBadge').hidden).toBe(true);
+    });
+
+    describe('setProperty rows', () => {
+        /** The keys of the carousel's dated rows. */
+        const datedKeys = () => Array.from(document.querySelectorAll('.carousel-item form .litEventName'), input => input.dataset.valuewas)
+            .filter(Boolean);
+        const withoutName = row => {
+            const copy = structuredClone(row);
+            delete copy.liturgical_event.name;
+            return copy;
+        };
+        const patches = () => writes.filter(({ method }) => method === 'PATCH');
+
+        it('lists setProperty rows read-only', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+
+            const container = document.getElementById('diocesanPropertyRows');
+            expect(container.hidden).toBe(false);
+            const rows = [...container.querySelectorAll('tbody tr')];
+            expect(rows.map(tr => tr.dataset.eventKey)).toEqual(['StsProtaseGervase', 'StsProtaseGervase', 'StFrancisOfAssisi', 'StFrancisOfAssisi', 'StFrancisOfAssisi']);
+            expect(rows[0].cells[0].textContent).toBe(PROTASE_IT);
+            expect(container.querySelectorAll('input, select, textarea, button')).toHaveLength(0);
+            expect(datedKeys().sort()).toEqual(['BeatoManfredoSettala', 'SanLuigiGuanella']);
+        });
+
+        it('hides the list for a calendar without setProperty rows', async () => {
+            await follow('?choice=diocesan&calendar=milano_it&rite=ambrosian');
+
+            const container = document.getElementById('diocesanPropertyRows');
+            expect(container.hidden).toBe(true);
+            expect(container.innerHTML).toBe('');
+        });
+
+        it('saves setProperty rows unchanged', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            await click('saveDiocesanCalendar_btn');
+
+            expect(patches()).toHaveLength(1);
+            const { litcal, i18n } = patches()[0].body;
+            expect(litcal.slice(0, 2).map(({ liturgical_event }) => liturgical_event.event_key)).toEqual(['BeatoManfredoSettala', 'SanLuigiGuanella']);
+            const loaded = luganoRows().slice(1, 6).map(withoutName);
+            expect(litcal.slice(2)).toEqual(loaded.map((row, i) => ({ ...row, metadata: { ...row.metadata, form_rownum: 2 + i } })));
+            expect(i18n.it_IT.StsProtaseGervase).toBe(PROTASE_IT);
+            expect(i18n.it_IT.StFrancisOfAssisi).toBe(FRANCIS_IT);
+        });
+
+        it('numbers the setProperty rows after the patron rows', async () => {
+            extraLuganoRows = [{
+                liturgical_event: { event_key: 'StAmbrose', grade: 6 },
+                metadata:         { action: 'makePatron', since_year: 2024, form_rownum: 7 }
+            }];
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            await click('saveDiocesanCalendar_btn');
+
+            const { litcal } = patches()[0].body;
+            expect(litcal.map(({ metadata }) => metadata.action ?? 'dated')).toEqual(['dated', 'dated', 'makePatron', ...Array(5).fill('setProperty')]);
+            expect(litcal.slice(3).map(({ metadata }) => metadata.form_rownum)).toEqual([3, 4, 5, 6, 7]);
+        });
+
+        it('keeps a grade-only row\'s name in every locale', async () => {
+            await follow('?choice=diocesan&calendar=bergam_it&rite=ambrosian');
+            await click('saveDiocesanCalendar_btn');
+
+            expect(patches()).toHaveLength(1);
+            const { litcal, i18n } = patches()[0].body;
+            expect(litcal.filter(({ metadata }) => metadata.action === 'setProperty')).toEqual(
+                bergamoRows('it_IT').slice(0, 2).map(withoutName).map((row, i) => ({ ...row, metadata: { ...row.metadata, form_rownum: 2 + i } }))
+            );
+            expect(i18n.it_IT.StsProtaseGervase).toBe(BERGAMO_NAMES.it_IT.StsProtaseGervase);
+            expect(i18n.la_VA.StsProtaseGervase).toBe(BERGAMO_NAMES.la_VA.StsProtaseGervase);
+        });
+
+        it('keeps them after switching the current locale', async () => {
+            await follow('?choice=diocesan&calendar=bergam_it&rite=ambrosian');
+            const localeSelect = document.getElementById('currentLocalizationDiocesan');
+            localeSelect.value = 'la_VA';
+            localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            await settle();
+            await click('saveDiocesanCalendar_btn');
+
+            expect(patches()).toHaveLength(1);
+            const { i18n } = patches()[0].body;
+            expect(i18n.it_IT.StsProtaseGervase).toBe(BERGAMO_NAMES.it_IT.StsProtaseGervase);
+            expect(i18n.la_VA.StsProtaseGervase).toBe(BERGAMO_NAMES.la_VA.StsProtaseGervase);
+        });
+
+        it('keeps the names of a locale whose reload fails to bring them', async () => {
+            await follow('?choice=diocesan&calendar=bergam_it&rite=ambrosian');
+            // The reload in la_VA serves the it_IT names without the setProperty row's celebration.
+            const itNames = BERGAMO_NAMES.it_IT;
+            BERGAMO_NAMES.it_IT = { SanGiovanniXXIII: itNames.SanGiovanniXXIII, SanGaudenzioDiBrescia: itNames.SanGaudenzioDiBrescia };
+            try {
+                const localeSelect = document.getElementById('currentLocalizationDiocesan');
+                localeSelect.value = 'la_VA';
+                localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+                await settle();
+                await click('saveDiocesanCalendar_btn');
+            } finally {
+                BERGAMO_NAMES.it_IT = itNames;
+            }
+
+            const { i18n } = patches()[0].body;
+            expect(i18n.it_IT.StsProtaseGervase).toBe(itNames.StsProtaseGervase);
+        });
     });
 
     describe('events catalogs', () => {

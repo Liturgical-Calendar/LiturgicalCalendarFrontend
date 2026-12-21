@@ -331,6 +331,16 @@ $messages = [
     'Calendar not loaded in this language'            => _('The calendar could not be loaded in all its languages, so it cannot be saved. Choose the language again, or reload the page.'),
     /** translators: column heading, the grade of a celebration */
     'Grade'                                           => _('Grade'),
+    /** translators: column heading, or the name of a property of a celebration, its common or proper texts */
+    'Common (or Proper)'                              => _('Common (or Proper)'),
+    /** translators: heading of the list of the changes a diocesan calendar makes to celebrations it already has (their grade, common or name) */
+    'Diocesan property changes'                       => _('Changes to existing celebrations'),
+    /** translators: note under the list of the changes a diocesan calendar makes to celebrations it already has */
+    'Diocesan property changes read-only'             => _('These changes cannot be edited here yet: they are saved as they are.'),
+    /** translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: which property (grade, common or name) is changed */
+    'Diocesan property'                               => _('Property'),
+    /** translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: what the property is changed to */
+    'Diocesan property value'                         => _('Value'),
     /** translators: heading for diocesan overrides section */
     'Diocesan overrides'                              => _('Diocesan overrides to the national calendar for …'),
 
