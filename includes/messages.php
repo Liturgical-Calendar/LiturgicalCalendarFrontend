@@ -350,8 +350,24 @@ $messages = [
     'Common (or Proper)'                              => _('Common (or Proper)'),
     /** translators: heading of the list of the changes a diocesan calendar makes to celebrations it already has (their grade, common or name) */
     'Diocesan property changes'                       => _('Changes to existing celebrations'),
-    /** translators: note under the list of the changes a diocesan calendar makes to celebrations it already has */
-    'Diocesan property changes read-only'             => _('These changes cannot be edited here yet: they are saved as they are.'),
+    /** translators: help under the heading of the editable list of the changes a diocesan calendar makes to celebrations it already has */
+    'Diocesan property changes help'                  => _('The diocese may change the grade, the common or the name of a celebration it already keeps, from a year on, or for some years only.'),
+    /** translators: button that adds a change to a celebration a diocesan calendar already has (its grade, common or name) */
+    'Add a property change'                           => _('Add a change'),
+    /** translators: accessible label of the button that removes a change to a celebration a diocesan calendar already has; %1$s is the name of the celebration */
+    'Remove property change'                          => _('Remove this change to %1$s'),
+    /** translators: error under the start year of a change to a celebration a diocesan calendar already has */
+    'Property since year invalid'                     => _('Enter a year from 1970 to 9999.'),
+    /** translators: error under the end year of a change to a celebration a diocesan calendar already has */
+    'Property until year invalid'                     => _('Leave empty, or enter a year after the start year, up to 9999.'),
+    /** translators: error under the commons of a change to the common of a celebration a diocesan calendar already has */
+    'Property common required'                        => _('Choose at least one common.'),
+    /** translators: error under a title of a change to the name of a celebration a diocesan calendar already has, when it is empty in a language of the calendar */
+    'Property title required'                         => _('Enter the name in this language.'),
+    /** translators: error under the start year of a change to a celebration a diocesan calendar already has, when another change to the same property of the same celebration covers some of the same years */
+    'Property change overlaps'                        => _('Another change to this property of the celebration covers some of these years.'),
+    /** translators: error when saving a diocesan calendar whose changes to existing celebrations are invalid */
+    'Property changes invalid'                        => _('Correct the changes to existing celebrations marked in red before saving.'),
     /** translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: which property (grade, common or name) is changed */
     'Diocesan property'                               => _('Property'),
     /** translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: what the property is changed to */

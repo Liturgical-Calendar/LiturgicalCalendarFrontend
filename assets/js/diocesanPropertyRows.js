@@ -294,65 +294,6 @@ export const propertySaveNames = (lines, namesByLocale, locales, catalogName) =>
 /** The message keys of the properties a row can change. */
 const PROPERTY_LABELS = { name: 'Name', grade: 'Grade', common: 'Common (or Proper)' };
 
-/**
- * What a row changes its property to, as text.
- *
- * @param {Object} row
- * @param {(eventKey: string) => string} eventName
- * @param {Object} messages
- * @param {(common: string) => (string|undefined)} commonLabel
- * @returns {string}
- */
-const propertyValue = (row, eventName, messages, commonLabel) => {
-    const { liturgical_event: event, metadata } = row;
-    const values = {
-        grade:  () => messages.GradeNames?.[event.grade] ?? String(event.grade ?? ''),
-        common: () => [event.common ?? ''].flat().map(common => commonLabel(common) ?? common).join(', '),
-        name:   () => eventName(event.event_key) || '—'
-    };
-    return Object.hasOwn(values, metadata.property) ? values[metadata.property]() : String(event[metadata.property] ?? '');
-};
-
-/**
- * The read-only table of a diocese's `setProperty` rows: for each, the celebration, the property
- * it changes, the value it gives it, and its years.
- *
- * @param {Array<Object>} state
- * @param {Object} options
- * @param {(eventKey: string) => string} options.eventName - A celebration's name in the current locale.
- * @param {Object} options.messages - The page's Messages.
- * @param {(common: string) => (string|undefined)} [options.commonLabel] - A common's label in the
- *   interface's language; a common without one is shown as it is.
- * @returns {string} The table's HTML, with its heading and note; empty without rows.
- */
-export const propertyRowsHtml = (state, { eventName, messages, commonLabel = common => common }) => {
-    if (state.length === 0) {
-        return '';
-    }
-    const e = escapeHtml;
-    const rows = state.map(row => {
-        const { liturgical_event: event, metadata } = row;
-        const property = messages[PROPERTY_LABELS[metadata.property]] ?? metadata.property;
-        return `<tr data-event-key="${e(event.event_key)}">`
-            + `<td>${e(eventName(event.event_key))}</td>`
-            + `<td>${e(property)}</td>`
-            + `<td>${e(propertyValue(row, eventName, messages, commonLabel))}</td>`
-            + `<td>${e(metadata.since_year ?? '')}</td>`
-            + `<td>${e(metadata.until_year ?? '')}</td>`
-            + '</tr>';
-    }).join('');
-    return `<h5 class="fw-bold text-primary">${e(messages['Diocesan property changes'])}</h5>`
-        + `<p class="small text-muted">${e(messages['Diocesan property changes read-only'])}</p>`
-        + '<div class="table-responsive"><table class="table table-sm align-middle">'
-        + '<thead><tr>'
-        + `<th scope="col">${e(messages.Celebration)}</th>`
-        + `<th scope="col">${e(messages['Diocesan property'])}</th>`
-        + `<th scope="col">${e(messages['Diocesan property value'])}</th>`
-        + `<th scope="col">${e(messages.Since)}</th>`
-        + `<th scope="col">${e(messages.Until)}</th>`
-        + `</tr></thead><tbody>${rows}</tbody></table></div>`;
-};
-
 /** The order of a celebration's lines in the editor; a property not listed comes after these. */
 const PROPERTY_ORDER = ['grade', 'common', 'name'];
 
@@ -400,12 +341,13 @@ export const propertyErrorId = (lineId, field) => `diocesanProperty-${lineId}-${
  * @param {(selected: string[]) => string} options.commonOptionsHtml - The options of the commons, with these selected.
  * @param {(lineId: string) => (number|undefined)} [options.loadedValue] - A grade line's loaded grade, kept on offer.
  * @param {(locale: string, key: string) => (string|undefined)} options.namesFor - The names loaded for a celebration.
+ * @param {(locale: string) => string} [options.localeName] - A locale's name, for its title's label; its code by default.
  * @param {(line: PropertyLine) => Object<string, string>} [options.rowErrors] - A line's errors, by field
  *     ({@link propertyLineErrors} by default).
  * @returns {string} The editor's HTML: heading, help, the table if there are lines, and the add button.
  */
 export const propertyEditorHtml = (lines, {
-    locales, eventName, messages, commonOptionsHtml, loadedValue = () => undefined, namesFor,
+    locales, eventName, messages, commonOptionsHtml, loadedValue = () => undefined, namesFor, localeName = locale => locale,
     rowErrors = line => propertyLineErrors(line, lines, locales, namesFor)
 }) => {
     const e = escapeHtml;
@@ -417,19 +359,24 @@ export const propertyEditorHtml = (lines, {
     const invalid = (line, errors, field) => errors[field] === undefined
         ? { cls: '', aria: '' }
         : { cls: ' is-invalid', aria: ` aria-invalid="true" aria-describedby="${propertyErrorId(line.id, field)}"` };
+    // The property a line changes, as its value and years are labelled: the celebration is named on its group's first line only.
+    const propertyLabel = ({ row }) => (Object.hasOwn(PROPERTY_LABELS, row.metadata.property)
+        ? m(PROPERTY_LABELS[row.metadata.property])
+        : row.metadata.property);
 
     const gradeControl = (line, errors) => {
         const { grade } = line.row.liturgical_event;
         const grades = [...new Set([...PROPERTY_GRADES, grade, loadedValue(line.id)])].filter(Number.isInteger).sort((a, b) => a - b);
         const options = grades.map(g => `<option value="${e(g)}"${g === grade ? ' selected' : ''}>${e(messages.GradeNames?.[g] ?? String(g))}</option>`);
         const { cls, aria } = invalid(line, errors, 'value');
-        return `<select class="form-select form-select-sm propertyField${cls}" data-field="value"${aria}>${options.join('')}</select>`
+        return `<select class="form-select form-select-sm propertyField${cls}" data-field="value" aria-label="${e(propertyLabel(line))}"${aria}>`
+            + `${options.join('')}</select>`
             + feedback(line, errors, 'value');
     };
     const commonControl = (line, errors) => {
         const selected = [line.row.liturgical_event.common ?? []].flat();
         const { cls, aria } = invalid(line, errors, 'value');
-        return `<select multiple class="form-select form-select-sm propertyField${cls}" data-field="value"${aria}>`
+        return `<select multiple class="form-select form-select-sm propertyField${cls}" data-field="value" aria-label="${e(propertyLabel(line))}"${aria}>`
             + `${commonOptionsHtml(selected)}</select>`
             + feedback(line, errors, 'value');
     };
@@ -438,7 +385,7 @@ export const propertyEditorHtml = (lines, {
         const { cls, aria } = invalid(line, errors, field);
         return '<div class="mb-1">'
             + `<input type="text" class="form-control form-control-sm propertyField${cls}" data-field="title" data-locale="${e(locale)}"`
-            + ` aria-label="${e(m('Title in %1$s').replace('%1$s', locale))}" value="${e(lineTitle(line, locale, namesFor) ?? '')}"${aria}>`
+            + ` aria-label="${e(m('Title in %1$s').replace('%1$s', () => localeName(locale)))}" value="${e(lineTitle(line, locale, namesFor) ?? '')}"${aria}>`
             + `${feedback(line, errors, field)}</div>`;
     }).join('');
     const valueControl = (line, errors) => {
@@ -453,13 +400,13 @@ export const propertyEditorHtml = (lines, {
         const field = errors.since_year === undefined && errors.overlap !== undefined ? 'overlap' : 'since_year';
         const { cls, aria } = invalid(line, errors, field);
         return `<input type="number" class="form-control form-control-sm propertyField${cls}" data-field="since_year"`
-            + ` required min="1970" max="9999" step="1" value="${e(line.row.metadata.since_year ?? '')}"${aria}>`
+            + ` aria-label="${e(`${propertyLabel(line)}, ${m('Since')}`)}" required min="1970" max="9999" step="1" value="${e(line.row.metadata.since_year ?? '')}"${aria}>`
             + feedback(line, errors, field);
     };
     const untilControl = (line, errors) => {
         const { cls, aria } = invalid(line, errors, 'until_year');
         return `<input type="number" class="form-control form-control-sm propertyField${cls}" data-field="until_year"`
-            + ` min="1970" max="9999" step="1" value="${e(line.row.metadata.until_year ?? '')}"${aria}>`
+            + ` aria-label="${e(`${propertyLabel(line)}, ${m('Until')}`)}" min="1970" max="9999" step="1" value="${e(line.row.metadata.until_year ?? '')}"${aria}>`
             + feedback(line, errors, 'until_year');
     };
 
@@ -467,17 +414,16 @@ export const propertyEditorHtml = (lines, {
     const rows = editorOrder(lines).map(line => {
         const errors = rowErrors(line);
         const key = line.row.liturgical_event.event_key;
-        const { property } = line.row.metadata;
         const celebration = key === previousKey ? '' : eventName(key);
         previousKey = key;
         return `<tr data-line-id="${e(line.id)}" data-event-key="${e(key)}">`
             + `<td>${e(celebration)}</td>`
-            + `<td>${e(Object.hasOwn(PROPERTY_LABELS, property) ? m(PROPERTY_LABELS[property]) : property)}</td>`
+            + `<td>${e(propertyLabel(line))}</td>`
             + `<td>${valueControl(line, errors)}</td>`
             + `<td>${sinceControl(line, errors)}</td>`
             + `<td>${untilControl(line, errors)}</td>`
             + '<td><button type="button" class="btn btn-sm btn-outline-danger" data-property-action="remove"'
-            + ` aria-label="${e(m('Remove property change'))}">&times;</button></td>`
+            + ` aria-label="${e(m('Remove property change').replace('%1$s', () => eventName(key)))}">&times;</button></td>`
             + '</tr>';
     }).join('');
     const table = lines.length === 0

@@ -768,7 +768,7 @@ if (!$isNavigatorHub) {
                 <?php // The patron rows of the loaded diocese, read-only: assets/js/diocesanPatronRows.js (issue #702). ?>
                 <div id="diocesanPatronCelebrations" class="container my-4" hidden></div>
 
-                <?php // The setProperty rows of the loaded diocese, read-only and saved as loaded: assets/js/diocesanPropertyRows.js. ?>
+                <?php // The editor of the diocese's setProperty rows (changes to celebrations it already has): assets/js/diocesanPropertyRows.js. ?>
                 <div id="diocesanPropertyRows" class="container my-4" hidden></div>
 
                 <div id="diocesanOverridesContainer" class="container diocesan-disabled">

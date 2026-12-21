@@ -35,6 +35,13 @@ const MILANO_NAME = 'Arcidiocesi di Milano';
 const BERGAMO_NAME = 'Diocesi di Bergamo';
 const PROTASE_IT = 'Ss. Protaso e Gervaso, martiri';
 const FRANCIS_IT = 'S. Francesco d\'Assisi';
+/** Lugano's names in la_VA: every celebration of its calendar has one in each of its locales. */
+const LUGANO_LA_VA = {
+    BeatoManfredoSettala: 'Beati Manfredi Settala, presbyteri',
+    StsProtaseGervase:    'Sanctorum Protasii et Gervasii, martyrum',
+    StFrancisOfAssisi:    'Sancti Francisci Assisiensis',
+    SanLuigiGuanella:     'Sancti Aloisii Guanella, presbyteri'
+};
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
 
@@ -198,6 +205,8 @@ let nextDeleteAnswer;
 let nextSaveAnswers = [];
 /** Lugano's la_VA names, as `/ambrosian/diocese/lugano_ch/la_VA` serves them. */
 let luganoLaVa;
+/** Rows added to Brescia's (Roman) calendar as served. */
+let extraRomanRows;
 
 /** Lugano's events catalog, `/events/ambrosian/diocese/lugano_ch`: its own celebrations. */
 const LUGANO_EVENTS = [
@@ -238,7 +247,7 @@ const GET_ROUTES = [
         metadata: ambrosianMetadata('IT', 'bergam_it', BERGAMO_NAME, 'Europe/Rome')
     }))],
     ['/ambrosian/diocese/milano_it', serveCalendar(() => ({ litcal: [...milanoRows(), ...extraMilanoRows], metadata: ambrosianMetadata('IT', 'milano_it', MILANO_NAME, 'Europe/Rome') }))],
-    [`/data/diocese/${ROMAN_ID}`, serveCalendar(() => ({ litcal: romanRows(), metadata: { diocese_id: ROMAN_ID, locales: ['it_IT'] } }))]
+    [`/data/diocese/${ROMAN_ID}`, serveCalendar(() => ({ litcal: [...romanRows(), ...extraRomanRows], metadata: { diocese_id: ROMAN_ID, locales: ['it_IT'] } }))]
 ];
 
 const serveRequest = async (input, init) => {
@@ -339,8 +348,16 @@ function installGlobals() {
         'Diocesan property':           'Property',
         'Diocesan property value':     'Value',
         'Diocesan property changes':   'Changes to existing celebrations',
-        'Diocesan property changes read-only': 'These changes cannot be edited here yet: they are saved as they are.',
-        GradeNames:                    { 3: 'Memorial', 4: 'Feast', 6: 'SOLEMNITY' },
+        'Diocesan property changes help': 'Change the grade, common or name of a celebration the calendar already has.',
+        'Add a property change':       'Add a change',
+        'Remove property change':      'Remove this change to %1$s',
+        'Property since year invalid': 'Enter a year from 1970 to 9999.',
+        'Property until year invalid': 'Leave empty, or enter a year after the start year, up to 9999.',
+        'Property common required':    'Choose at least one common.',
+        'Property title required':     'Enter a name in this language.',
+        'Property change overlaps':    'Another change to this property covers some of these years.',
+        'Property changes invalid':    'Correct the changes to existing celebrations marked in red before saving.',
+        GradeNames:                    { 2: 'Optional memorial', 3: 'Memorial', 4: 'Feast', 6: 'SOLEMNITY' },
         commonsTemplate:               '<div class="form-group col-sm-{colWidth}"><select class="litEvent litEventCommon" id="onTheFly{uniqid}Common" multiple><option value="Proper">Proprio</option><option value="Martyrs">Comune dei martiri</option></select></div>',
         writeSubmitted:                'Submitted for review as batch %s.',
         writeApproved:                 'Approved as batch %s, queued for publication.',
@@ -383,7 +400,8 @@ function installGlobals() {
     ambrosianEventsFail = false;
     extraMilanoRows = [];
     nextDeleteAnswer = null;
-    luganoLaVa = {};
+    luganoLaVa = { ...LUGANO_LA_VA };
+    extraRomanRows = [];
     globalThis.fetch = vi.fn(serveRequest);
 }
 
@@ -981,7 +999,26 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
         };
         const patches = () => writes.filter(({ method }) => method === 'PATCH');
 
-        it('lists setProperty rows read-only', async () => {
+        /** The editor's line of a celebration's property. */
+        const line = (eventKey, property) => [...document.querySelectorAll('#diocesanPropertyRows tr[data-line-id]')]
+            .find(tr => tr.dataset.eventKey === eventKey && tr.cells[1].textContent === property);
+        const field = (eventKey, property, name, locale) => [...line(eventKey, property).querySelectorAll(`[data-field="${name}"]`)]
+            .find(control => locale === undefined || control.dataset.locale === locale);
+        /** Sets a control's value as a person would: typed or chosen, then left. */
+        const enter = async (control, value) => {
+            if (control instanceof HTMLSelectElement && control.multiple) {
+                [...control.options].forEach(option => { option.selected = value.includes(option.value); });
+            } else {
+                control.value = value;
+            }
+            control.dispatchEvent(new Event('input', { bubbles: true }));
+            control.dispatchEvent(new Event('change', { bubbles: true }));
+            control.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+            await settle();
+        };
+        const propertyRowsSent = litcal => litcal.filter(({ metadata }) => metadata.action === 'setProperty');
+
+        it('lists setProperty rows in the editor, apart from the dated rows', async () => {
             await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
 
             const container = document.getElementById('diocesanPropertyRows');
@@ -989,15 +1026,17 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
             const rows = [...container.querySelectorAll('tbody tr')];
             expect(rows.map(tr => tr.dataset.eventKey)).toEqual(['StsProtaseGervase', 'StsProtaseGervase', 'StFrancisOfAssisi', 'StFrancisOfAssisi', 'StFrancisOfAssisi']);
             expect(rows[0].cells[0].textContent).toBe(PROTASE_IT);
-            expect(container.querySelectorAll('input, select, textarea, button')).toHaveLength(0);
+            expect(field('StFrancisOfAssisi', 'Grade', 'value').value).toBe('3');
+            expect(field('StFrancisOfAssisi', 'Name', 'title', 'la_VA').value).toBe(LUGANO_LA_VA.StFrancisOfAssisi);
+            expect(container.querySelector('.is-invalid')).toBeNull();
             expect(datedKeys().sort()).toEqual(['BeatoManfredoSettala', 'SanLuigiGuanella']);
         });
 
         it('labels the commons as the dated forms do', async () => {
             await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
 
-            const rows = [...document.querySelectorAll('#diocesanPropertyRows tbody tr')];
-            expect(rows[1].cells[2].textContent).toBe('Proprio');
+            const common = field('StsProtaseGervase', 'Common (or Proper)', 'value');
+            expect([...common.selectedOptions].map(option => option.textContent)).toEqual(['Proprio']);
         });
 
         it('words the patron help for the Ambrosian rite', async () => {
@@ -1007,12 +1046,152 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
             expect(help.textContent).toBe('Kept from the Ambrosian rite.');
         });
 
-        it('hides the list for a calendar without setProperty rows', async () => {
-            await follow('?choice=diocesan&calendar=milano_it&rite=ambrosian');
+        it.each([
+            ['an Ambrosian', '?choice=diocesan&calendar=milano_it&rite=ambrosian'],
+            ['a Roman', `?choice=diocesan&calendar=${ROMAN_ID}&rite=roman`]
+        ])('shows the heading, help and add button, but no table, for %s calendar without setProperty rows', async (_, link) => {
+            await follow(link);
 
             const container = document.getElementById('diocesanPropertyRows');
-            expect(container.hidden).toBe(true);
-            expect(container.innerHTML).toBe('');
+            expect(container.hidden).toBe(false);
+            expect(container.querySelector('h5').textContent).toBe(Messages['Diocesan property changes']);
+            expect(container.textContent).toContain(Messages['Diocesan property changes help']);
+            expect(container.querySelector('#addDiocesanPropertyChange')).not.toBeNull();
+            expect(container.querySelector('table')).toBeNull();
+        });
+
+        it('saves every line as loaded, with its names, when nothing was edited', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            await click('saveDiocesanCalendar_btn');
+
+            expect(patches()).toHaveLength(1);
+            const { litcal, i18n } = patches()[0].body;
+            expect(propertyRowsSent(litcal).map(({ metadata, ...row }) => ({ ...row, metadata: { ...metadata, form_rownum: undefined } })))
+                .toEqual(luganoRows().slice(1, 6).map(withoutName).map(row => ({ ...row, metadata: { ...row.metadata, form_rownum: undefined } })));
+            for (const key of ['StsProtaseGervase', 'StFrancisOfAssisi']) {
+                expect(i18n.it_IT[key]).toBe(luganoRows().find(({ liturgical_event }) => liturgical_event.event_key === key).liturgical_event.name);
+                expect(i18n.la_VA[key]).toBe(LUGANO_LA_VA[key]);
+            }
+        });
+
+        it('keeps a field the editor does not show, such as url', async () => {
+            extraLuganoRows = [{
+                liturgical_event: { event_key: 'StAmbrose', name: 'S. Ambrogio', grade: 6 },
+                metadata:         { action: 'setProperty', property: 'grade', since_year: 2024, url: 'https://example.org/decree', form_rownum: 7 }
+            }];
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            await enter(field('StAmbrose', 'Grade', 'value'), '4');
+            await click('saveDiocesanCalendar_btn');
+
+            const sent = propertyRowsSent(patches()[0].body.litcal).find(({ liturgical_event }) => liturgical_event.event_key === 'StAmbrose');
+            expect(sent.metadata.url).toBe('https://example.org/decree');
+            expect(sent.liturgical_event.grade).toBe(4);
+        });
+
+        it('sends a grade changed on one line, and the others as loaded', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            await enter(field('StFrancisOfAssisi', 'Grade', 'value'), '4');
+            await click('saveDiocesanCalendar_btn');
+
+            const sent = propertyRowsSent(patches()[0].body.litcal);
+            const grades = sent.filter(({ metadata }) => metadata.property === 'grade')
+                .map(({ liturgical_event }) => [liturgical_event.event_key, liturgical_event.grade]);
+            expect(grades).toEqual([['StsProtaseGervase', 3], ['StFrancisOfAssisi', 4]]);
+        });
+
+        it('sends a common changed', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            await enter(field('StFrancisOfAssisi', 'Common (or Proper)', 'value'), ['Martyrs']);
+            await click('saveDiocesanCalendar_btn');
+
+            const sent = propertyRowsSent(patches()[0].body.litcal)
+                .find(({ liturgical_event, metadata }) => liturgical_event.event_key === 'StFrancisOfAssisi' && metadata.property === 'common');
+            expect(sent.liturgical_event.common).toEqual(['Martyrs']);
+        });
+
+        it('sends a title edited in one locale, and the other locale\'s as loaded', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            await enter(field('StFrancisOfAssisi', 'Name', 'title', 'la_VA'), 'Sancti Francisci, diaconi');
+            await click('saveDiocesanCalendar_btn');
+
+            const { i18n } = patches()[0].body;
+            expect(i18n.la_VA.StFrancisOfAssisi).toBe('Sancti Francisci, diaconi');
+            expect(i18n.it_IT.StFrancisOfAssisi).toBe(FRANCIS_IT);
+        });
+
+        it('removes a celebration\'s lines and its names', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            for (let i = 0; i < 2; i++) {
+                line('StsProtaseGervase', i === 0 ? 'Grade' : 'Common (or Proper)')
+                    .querySelector('[data-property-action="remove"]').dispatchEvent(new Event('click', { bubbles: true }));
+                await settle();
+            }
+            expect(document.querySelectorAll('#diocesanPropertyRows tr[data-event-key="StsProtaseGervase"]')).toHaveLength(0);
+            await click('saveDiocesanCalendar_btn');
+
+            const { litcal, i18n } = patches()[0].body;
+            expect(propertyRowsSent(litcal).some(({ liturgical_event }) => liturgical_event.event_key === 'StsProtaseGervase')).toBe(false);
+            for (const names of Object.values(i18n)) {
+                expect(names).not.toHaveProperty('StsProtaseGervase');
+            }
+        });
+
+        it('moves the focus to the next line after a remove, else to the add button', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            const remove = tr => tr.querySelector('[data-property-action="remove"]').dispatchEvent(new Event('click', { bubbles: true }));
+
+            remove(line('StFrancisOfAssisi', 'Common (or Proper)'));
+            await settle();
+            expect(document.activeElement).toBe(field('StFrancisOfAssisi', 'Name', 'title', 'it_IT'));
+
+            remove(line('StFrancisOfAssisi', 'Name'));
+            await settle();
+            expect(document.activeElement).toBe(document.getElementById('addDiocesanPropertyChange'));
+        });
+
+        it('marks a since year before 1970 once left, refuses the save, and sends the line once corrected', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            const since = field('StFrancisOfAssisi', 'Grade', 'since_year');
+            await enter(since, '1960');
+
+            expect(since.classList.contains('is-invalid')).toBe(true);
+            expect(since.getAttribute('aria-invalid')).toBe('true');
+            await click('saveDiocesanCalendar_btn');
+            expect(patches()).toHaveLength(0);
+            expect(toastedErrors()).toContain(Messages['Property changes invalid']);
+            expect(document.activeElement).toBe(field('StFrancisOfAssisi', 'Grade', 'since_year'));
+
+            await enter(field('StFrancisOfAssisi', 'Grade', 'since_year'), '1980');
+            expect(field('StFrancisOfAssisi', 'Grade', 'since_year').classList.contains('is-invalid')).toBe(false);
+            await click('saveDiocesanCalendar_btn');
+            expect(patches()).toHaveLength(1);
+            const sent = propertyRowsSent(patches()[0].body.litcal)
+                .find(({ liturgical_event, metadata }) => liturgical_event.event_key === 'StFrancisOfAssisi' && metadata.property === 'grade');
+            expect(sent.metadata.since_year).toBe(1980);
+        });
+
+        it('asks for a title in a locale selected after the load, and refuses the save without one', async () => {
+            // A Roman diocese, of a nation with a second locale: an Ambrosian one is offered its own locales only.
+            LitCalMetadata.national_calendars[0].locales = ['it_IT', 'en_US'];
+            extraRomanRows = [{
+                liturgical_event: { event_key: 'StAgnes', name: 'S. Agnese' },
+                metadata:         { action: 'setProperty', property: 'name', since_year: 2024, form_rownum: 1 }
+            }];
+            await follow(`?choice=diocesan&calendar=${ROMAN_ID}&rite=roman`);
+            const locales = document.getElementById('diocesanCalendarLocales');
+            const added = [...locales.options].find(({ value }) => value !== 'it_IT');
+            added.selected = true;
+            locales.dispatchEvent(new Event('change', { bubbles: true }));
+            await settle();
+
+            const title = field('StAgnes', 'Name', 'title', added.value);
+            expect(title.value).toBe('');
+            expect(title.classList.contains('is-invalid')).toBe(true);
+            expect(field('StAgnes', 'Name', 'title', 'it_IT').value).toBe('S. Agnese');
+            await click('saveDiocesanCalendar_btn');
+            expect(writes.filter(({ method }) => method !== 'GET')).toHaveLength(0);
+            expect(toastedErrors()).toContain(Messages['Property changes invalid']);
+            expect(document.activeElement).toBe(field('StAgnes', 'Name', 'title', added.value));
         });
 
         it('saves setProperty rows unchanged', async () => {
@@ -1096,17 +1275,17 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
         });
 
         it('drops a name that a reloaded translation map no longer has', async () => {
-            luganoLaVa = { StsProtaseGervase: 'Sanctorum Protasii et Gervasii, martyrum', StFrancisOfAssisi: 'Sancti Francisci Assisiensis' };
             await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
-            // Removed upstream since the calendar was loaded.
-            luganoLaVa = { StsProtaseGervase: 'Sanctorum Protasii et Gervasii, martyrum' };
+            // Removed upstream since the calendar was loaded. Not a celebration with a name line:
+            // that line would need its name in every locale, and the save would be refused.
+            luganoLaVa = Object.fromEntries(Object.entries(LUGANO_LA_VA).filter(([key]) => key !== 'StsProtaseGervase'));
             await switchCurrentLocale('la_VA');
             await switchCurrentLocale('it_IT');
             await click('saveDiocesanCalendar_btn');
 
             const { i18n } = patches()[0].body;
-            expect(i18n.la_VA.StsProtaseGervase).toBe('Sanctorum Protasii et Gervasii, martyrum');
-            expect(i18n.la_VA).not.toHaveProperty('StFrancisOfAssisi');
+            expect(i18n.la_VA.StFrancisOfAssisi).toBe(LUGANO_LA_VA.StFrancisOfAssisi);
+            expect(i18n.la_VA).not.toHaveProperty('StsProtaseGervase');
         });
     });
 

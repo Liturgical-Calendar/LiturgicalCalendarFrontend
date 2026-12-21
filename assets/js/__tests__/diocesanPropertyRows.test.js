@@ -1,12 +1,12 @@
 /**
  * The `setProperty` rows of a diocesan calendar: which rows they are, the state kept of them from a
- * load, the rows a save sends back unchanged, their names in each locale, their read-only table and their editor.
+ * load, the rows a save sends back unchanged, their names in each locale, and their editor.
  */
 
 import { describe, it, expect } from 'vitest';
 import {
     isPropertyRow, PROPERTY_GRADES, propertyLinesFromLoad, addPropertyLine, updatePropertyLine, removePropertyLine,
-    propertyLineErrors, propertyPayloadRows, propertySaveNames, propertyKeys, propertyRowsHtml, propertyEditorHtml, propertyErrorId
+    propertyLineErrors, propertyPayloadRows, propertySaveNames, propertyKeys, propertyEditorHtml, propertyErrorId
 } from '../diocesanPropertyRows.js';
 
 /** Lugano's calendar as the API serves it in it_IT: two dated rows and five `setProperty` rows, named. */
@@ -60,7 +60,6 @@ const MESSAGES = {
     'Diocesan property':      'Property',
     'Diocesan property value': 'Value',
     'Diocesan property changes': 'Changes to existing celebrations',
-    'Diocesan property changes read-only': 'These changes cannot be edited here yet: they are saved as they are.',
     GradeNames:               { 3: 'Memorial', 6: 'Solemnity' }
 };
 
@@ -341,69 +340,13 @@ describe('propertyPayloadRows', () => {
     });
 });
 
-describe('propertyRowsHtml', () => {
-    const html = state => propertyRowsHtml(state, { eventName: key => NAMES.it_IT[key] ?? key, messages: MESSAGES });
-    const table = state => {
-        const container = document.createElement('div');
-        container.innerHTML = html(state);
-        return container;
-    };
-
-    it('labels each common with the label it is given', () => {
-        const labels = { Proper: 'Proprio', Martyrs: 'Comune dei martiri' };
-        const state = rowsOf(loadedLines());
-        state[1].liturgical_event.common = ['Proper', 'Martyrs'];
-        const container = document.createElement('div');
-        container.innerHTML = propertyRowsHtml(state, {
-            eventName: key => NAMES.it_IT[key] ?? key, messages: MESSAGES, commonLabel: common => labels[common] ?? common
-        });
-        const commonRow = container.querySelectorAll('tbody tr')[1];
-        expect(commonRow.children[2].textContent).toBe('Proprio, Comune dei martiri');
-    });
-
-    it('shows a common without a label as it is', () => {
-        const container = document.createElement('div');
-        container.innerHTML = propertyRowsHtml(rowsOf(loadedLines()), {
-            eventName: key => key, messages: MESSAGES, commonLabel: () => undefined
-        });
-        expect(container.querySelectorAll('tbody tr')[1].children[2].textContent).toBe('Proper');
-    });
-
-    it('is empty without rows', () => {
-        expect(propertyRowsHtml([], { eventName: key => key, messages: MESSAGES })).toBe('');
-    });
-
-    it('lists each row read-only: celebration, property, value, since, until', () => {
-        const container = table(rowsOf(loadedLines()));
-        const rows = [...container.querySelectorAll('tbody tr')].map(tr => [...tr.cells].map(td => td.textContent));
-
-        expect(rows).toEqual([
-            ['Ss. Protaso e Gervaso, martiri', 'Grade', 'Memorial', '2024', ''],
-            ['Ss. Protaso e Gervaso, martiri', 'Common (or Proper)', 'Proper', '2024', ''],
-            ['S. Francesco d\'Assisi', 'Grade', 'Memorial', '2024', ''],
-            ['S. Francesco d\'Assisi', 'Common (or Proper)', 'Proper', '2024', ''],
-            ['S. Francesco d\'Assisi', 'Name', 'S. Francesco d\'Assisi', '2024', '']
-        ]);
-        expect(container.querySelectorAll('input, select, textarea, button')).toHaveLength(0);
-        expect(container.textContent).toContain(MESSAGES['Diocesan property changes read-only']);
-    });
-
-    it('escapes the data', () => {
-        const state = [{ liturgical_event: { event_key: 'X', grade: 3 }, metadata: { action: 'setProperty', property: 'grade', since_year: 2024, until_year: 2030 } }];
-        const out = propertyRowsHtml(state, { eventName: () => '<b>"Evil"</b>', messages: MESSAGES });
-
-        expect(out).not.toContain('<b>');
-        expect(out).toContain('&lt;b&gt;&quot;Evil&quot;&lt;/b&gt;');
-    });
-});
-
 describe('propertyEditorHtml', () => {
     const LOCALES = ['it_IT', 'la_VA'];
     const EDITOR_MESSAGES = {
         ...MESSAGES,
         'Diocesan property changes help': 'Change the grade, common or name of a celebration.',
         'Add a property change':          'Add a change',
-        'Remove property change':         'Remove this change',
+        'Remove property change':         'Remove this change to %1$s',
         'Property since year invalid':    'A year from 1970 to 9999 is required.',
         GradeNames:                       { 2: 'Optional memorial', 3: 'Memorial', 4: 'Feast', 6: 'Solemnity', 7: 'Feast of the Lord' }
     };
@@ -474,8 +417,27 @@ describe('propertyEditorHtml', () => {
 
         expect(row.querySelector('input[data-field="since_year"]').value).toBe('2024');
         expect(row.querySelector('input[data-field="until_year"]').value).toBe('2030');
-        expect(row.querySelector('[data-property-action="remove"]').getAttribute('aria-label')).toBe('Remove this change');
+        expect(row.querySelector('[data-property-action="remove"]').getAttribute('aria-label')).toBe(`Remove this change to ${NAMES.it_IT.StsProtaseGervase}`);
         expect(parse(loadedLines()).querySelector('tr[data-line-id="p1"] input[data-field="until_year"]').value).toBe('');
+    });
+
+    it('labels each line\'s value and years by the property they change', () => {
+        const content = parse(loadedLines());
+        const label = (id, field) => content.querySelector(`tr[data-line-id="${id}"] [data-field="${field}"]`).getAttribute('aria-label');
+
+        expect(label('p0', 'value')).toBe('Grade');
+        expect(label('p1', 'value')).toBe('Common (or Proper)');
+        expect(['since_year', 'until_year'].map(field => label('p0', field))).toEqual(['Grade, Since', 'Grade, Until']);
+        expect(['since_year', 'until_year'].map(field => label('p4', field))).toEqual(['Name, Since', 'Name, Until']);
+    });
+
+    it('labels each title by its locale\'s name, or by its code without one', () => {
+        const titles = content => [...content.querySelectorAll('tr[data-line-id="p4"] input[data-field="title"]')]
+            .map(input => input.getAttribute('aria-label'));
+        const languages = { it_IT: 'Italian', la_VA: 'Latin' };
+
+        expect(titles(parse(loadedLines(), { localeName: locale => languages[locale] }))).toEqual(['Title in Italian', 'Title in Latin']);
+        expect(titles(parse(loadedLines()))).toEqual(['Title in it_IT', 'Title in la_VA']);
     });
 
     it('marks an added line\'s missing since_year invalid, with its error', () => {
