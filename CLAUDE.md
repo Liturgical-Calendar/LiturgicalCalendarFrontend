@@ -300,7 +300,7 @@ requests have loaded.
   and does not appear in the navigator.
 - **Groups:** Nations belonging to no wider region are grouped under `no-region`. The Ambrosian rite has
   diocesan calendars but no national tier or regions, so they are grouped under `ambrosian`; these dioceses
-  show no actions (the diocesan form cannot load them yet).
+  offer Edit (opening the diocesan form with `rite=ambrosian`) but never Create.
 
 ### Redundant access requests
 

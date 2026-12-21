@@ -145,7 +145,7 @@ describe('buildNavigatorTree — global admin', () => {
     const tree = buildTree({ rights: rights({ isGlobalAdmin: true }) });
 
     it('offers edit on every existing node and create on every missing one', () => {
-        const nodes = findAll(tree, (n) => n.kind !== 'group' && n.note !== 'ambrosian-unsupported');
+        const nodes = findAll(tree, (n) => n.kind !== 'group');
         expect(nodes.length).toBeGreaterThan(0);
         for (const node of nodes) {
             if (node.exists) {
@@ -173,12 +173,33 @@ describe('buildNavigatorTree — global admin', () => {
 describe('buildNavigatorTree — Ambrosian dioceses', () => {
     const lugano = (theRights) => findNode(buildTree({ rights: theRights }), (n) => n.kind === 'diocese' && n.id === 'lugano_ch');
 
-    it('offers no action, with the ambrosian-unsupported note, even to a global admin', () => {
+    it('offers edit on an existing Ambrosian diocese to a global admin', () => {
         const node = lugano(rights({ isGlobalAdmin: true }));
-        expect(node.actions).toEqual([]);
-        expect(node.note).toBe('ambrosian-unsupported');
+        expect(node.actions).toEqual(['edit']);
+        expect(node.note).toBeUndefined();
         expect(node.exists).toBe(true);
         expect(node.mine).toBe(true);
+    });
+
+    it('offers edit to an editor of ambrosian/lugano_ch, and nothing but request to an editor of roman/lugano_ch', () => {
+        expect(lugano(rights({ editor: { diocesan_calendar: ['ambrosian/lugano_ch'] } })).actions).toEqual(['edit']);
+        const roman = lugano(rights({ editor: { diocesan_calendar: ['roman/lugano_ch'] } }));
+        expect(roman.actions).toEqual(['request']);
+        expect(roman.mine).toBe(false);
+    });
+
+    it('never offers create on an Ambrosian diocese, even to a global admin', () => {
+        const tree = buildTree({ rights: rights({ isGlobalAdmin: true }) });
+        const ambrosian = findAll(tree, (n) => n.kind === 'diocese' && n.rite === 'ambrosian');
+        expect(ambrosian.length).toBeGreaterThan(0);
+        for (const node of ambrosian) expect(node.actions).not.toContain('create');
+        // an id absent from the metadata gets no node at all
+        expect(findNode(tree, (n) => n.id === 'unknown_ch')).toBeFalsy();
+    });
+
+    it('links edit to the diocesan form with rite=ambrosian', () => {
+        const node = lugano(rights({ isGlobalAdmin: true }));
+        expect(actionUrl(node, 'edit')).toBe('extending.php?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
     });
 
     it('is mine for a user with rights on it, and kept by filterMine', () => {
@@ -188,18 +209,11 @@ describe('buildNavigatorTree — Ambrosian dioceses', () => {
         expect(findNode(mine, (n) => n.id === 'lugano_ch')).toBeTruthy();
     });
 
-    it('is not mine, and offers Request access with the note, for a user without rights on it', () => {
+    it('keeps request for a user without rights', () => {
         const node = lugano(rights());
         expect(node.actions).toEqual(['request']);
-        expect(node.note).toBe('ambrosian-unsupported');
+        expect(node.note).toBeUndefined();
         expect(node.mine).toBe(false);
-    });
-
-    it('offers no action to an editor of it (no form can load it)', () => {
-        const node = lugano(rights({ editor: { diocesan_calendar: ['ambrosian/lugano_ch'] } }));
-        expect(node.actions).toEqual([]);
-        expect(node.note).toBe('ambrosian-unsupported');
-        expect(node.mine).toBe(true);
     });
 });
 
