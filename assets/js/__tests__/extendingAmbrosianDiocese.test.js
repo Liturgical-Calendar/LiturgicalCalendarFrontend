@@ -15,7 +15,8 @@ vi.hoisted(() => {
     globalThis.EventsUrl       = 'http://localhost:8000/events';
     globalThis.MissalsUrl      = 'http://localhost:8000/missals';
     globalThis.RegionalDataUrl = 'http://localhost:8000/data';
-    globalThis.LiturgicalEventCollection = [];
+    // The General Roman Calendar's catalog, which an Ambrosian diocese must never offer.
+    globalThis.LiturgicalEventCollection = [{ event_key: 'StAgnes', name: 'Saint Agnes, Virgin and Martyr', grade: 3, color: ['red'], common: [] }];
 });
 
 const DATA = 'http://localhost:8000/data';
@@ -143,6 +144,8 @@ let writes;
 let goneNextCalendarGet;
 /** Rows added to Lugano's calendar as served. */
 let extraLuganoRows;
+/** Whether `/events/ambrosian` answers 500. */
+let ambrosianEventsFail;
 
 /** Lugano's events catalog, `/events/ambrosian/diocese/lugano_ch`: its own celebrations. */
 const LUGANO_EVENTS = [
@@ -170,7 +173,9 @@ const serveCalendar = body => request => {
 const GET_ROUTES = [
     ['/ambrosian/diocese/lugano_ch/la_VA', () => okJson({})],
     ['/events/ambrosian/diocese/lugano_ch', () => okJson({ litcal_events: LUGANO_EVENTS })],
-    ['/events/ambrosian', () => okJson({ litcal_events: AMBROSIAN_EVENTS })],
+    ['/events/ambrosian', request => (ambrosianEventsFail
+        ? { ok: false, status: 500, statusText: 'Internal Server Error', url: request.url, json: async () => ({}) }
+        : okJson({ litcal_events: AMBROSIAN_EVENTS }))],
     ['/ambrosian/diocese/lugano_ch', serveCalendar(() => ({ litcal: [...luganoRows(), ...extraLuganoRows], metadata: ambrosianMetadata('CH', 'lugano_ch', 'Lugano', 'Europe/Zurich') }))],
     ['/ambrosian/diocese/milano_it/la_VA', () => okJson(MILANO_LA_VA)],
     ['/ambrosian/diocese/milano_it', serveCalendar(() => ({ litcal: milanoRows(), metadata: ambrosianMetadata('IT', 'milano_it', MILANO_NAME, 'Europe/Rome') }))],
@@ -240,6 +245,8 @@ function installGlobals() {
         'Add at least one liturgical event before saving': 'Add at least one liturgical event before saving.',
         'Calendar not loaded in this language': 'The calendar could not be loaded in this language.',
         'Loading celebrations':        'Loading the celebrations…',
+        'Patron candidates national unavailable':  'The celebrations of the nation could not be loaded.',
+        'Patron candidates ambrosian unavailable': 'The celebrations of the Ambrosian rite could not be loaded.',
         'Choose a patron celebration': 'Choose a patron celebration',
         GradeNames:                    { 3: 'Memorial', 4: 'Feast', 6: 'SOLEMNITY' },
         writeSubmitted:                'Submitted for review as batch %s.',
@@ -280,6 +287,7 @@ function installGlobals() {
     writes = [];
     goneNextCalendarGet = false;
     extraLuganoRows = [];
+    ambrosianEventsFail = false;
     globalThis.fetch = vi.fn(serveRequest);
 }
 
@@ -467,6 +475,26 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
             expect(modal().dataset.patronTarget).toBe('diocesan');
             expect(candidates()).toContain('StCharlesBorromeo');
             expect(eventsGetsEver).not.toContain('/events/nation/CH');
+            closePrompt();
+        });
+
+        it('offers no General Roman candidates when the Ambrosian catalog fails', async () => {
+            ambrosianEventsFail = true;
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            // de_CH, which no other test loads the Ambrosian catalog in, so the pop-up asks for it.
+            const localeSelect = document.getElementById('currentLocalizationDiocesan');
+            localeSelect.append(new Option('German (Switzerland)', 'de_CH'));
+            localeSelect.value = 'de_CH';
+            await openFromAddButton();
+
+            expect(candidates()).not.toContain('StAgnes');
+            expect(candidates()).toEqual([]);
+            const input = modal().querySelector('.existingLiturgicalEventName');
+            expect(input.checkValidity()).toBe(false);
+            expect(document.getElementById('designatePatronButton').disabled).toBe(true);
+            const warnings = toastr.warning.mock.calls.map(([message]) => message);
+            expect(warnings).toContain(Messages['Patron candidates ambrosian unavailable']);
+            expect(warnings).not.toContain(Messages['Patron candidates national unavailable']);
             closePrompt();
         });
 

@@ -5410,10 +5410,13 @@ const openPatronPromptForDiocese = (modal) => {
         redraw();
     }, error => {
         console.error(error);
+        // An Ambrosian diocese is offered nothing rather than the General Roman Calendar's celebrations.
+        const ambrosian = isAmbrosianDiocese();
         if (modal.dataset.patronTarget === 'diocesan' && modal.dataset.patronCandidatesFor === request) {
-            toastr['warning'](Messages['Patron candidates national unavailable'], Messages['Warning']);
+            const warning = ambrosian ? 'Patron candidates ambrosian unavailable' : 'Patron candidates national unavailable';
+            toastr['warning'](Messages[warning], Messages['Warning']);
         }
-        fill(generalRomanEvents());
+        fill(ambrosian ? [] : generalRomanEvents());
     });
 };
 

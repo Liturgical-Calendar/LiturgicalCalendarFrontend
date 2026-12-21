@@ -317,6 +317,8 @@ $messages = [
     'Patron rows invalid'                             => _('Correct the patronal celebrations marked in red before saving.'),
     /** translators: warning when the "Designate patron" pop-up of a diocesan calendar cannot load the celebrations of the diocese's nation */
     'Patron candidates national unavailable'          => _('The celebrations of the nation could not be loaded: only those of the General Roman Calendar are offered.'),
+    /** translators: warning when the "Designate patron" pop-up of an Ambrosian-rite diocesan calendar cannot load the celebrations of the Ambrosian rite */
+    'Patron candidates ambrosian unavailable'         => _('The celebrations of the Ambrosian rite could not be loaded: no patron can be designated now. Try again later.'),
     /** translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to a diocesan calendar */
     'Choose a patron celebration'                     => _('Choose a celebration of the General Roman Calendar or of the nation'),
     /** translators: error under the input of the "Designate patron" pop-up of a diocesan calendar, when the value is not one of those offered */
