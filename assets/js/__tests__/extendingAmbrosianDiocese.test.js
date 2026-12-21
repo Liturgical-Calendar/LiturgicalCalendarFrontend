@@ -309,6 +309,7 @@ function installGlobals() {
         Error:                         'Error',
         Warning:                       'Warning',
         'Pending Review':              'Pending review',
+        'Wider region translations saved': 'Translations saved for %s',
         'Calendar not found':          'Calendar not found',
         'Save not resumed':            'The save of calendar \'%1$s\' was not resumed: another calendar has been chosen since it was asked for.',
         'Delete not resumed':          'Calendar \'%1$s\' was not deleted: another calendar has been chosen since the deletion was confirmed.',
@@ -411,6 +412,7 @@ const click = async id => {
 const toastedErrors = () => toastr.error.mock.calls.map(([message]) => message);
 
 let openDeepLink;
+let reportLocaleOutcomes;
 let sanitizeProxiedAPI;
 
 const follow = async search => {
@@ -421,7 +423,7 @@ const follow = async search => {
 beforeAll(async () => {
     window.history.replaceState({}, '', '/extending.php?choice=diocesan');
     installGlobals();
-    ({ openDeepLink, sanitizeProxiedAPI } = await import('../extending.js'));
+    ({ openDeepLink, sanitizeProxiedAPI, reportLocaleOutcomes } = await import('../extending.js'));
     await settle();
 });
 
@@ -573,6 +575,19 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
         expect(writes.filter(({ method }) => method === 'DELETE')).toHaveLength(2);
         const warnings = toastr.warning.mock.calls.map(([message]) => message);
         expect(warnings.some(message => message.includes('diocese/lugano_ch'))).toBe(true);
+    });
+
+    it('reports applied and submitted locales of a wider-region save separately', () => {
+        reportLocaleOutcomes([
+            { locale: 'en_CA', data: { disposition: 'applied' } },
+            { locale: 'fr_CA', data: { disposition: 'submitted', change_request: { batch_id: 'b-7' } } }
+        ]);
+        expect(toastr.success).toHaveBeenCalledTimes(1);
+        expect(toastr.success.mock.calls[0][0]).toContain('en_CA');
+        expect(toastr.success.mock.calls[0][0]).not.toContain('fr_CA');
+        const pending = toastr.info.mock.calls.map(([message]) => message);
+        expect(pending).toEqual([expect.stringContaining('fr_CA')]);
+        expect(pending[0]).toContain('b-7');
     });
 
     describe('a save retried after a session refresh', () => {
