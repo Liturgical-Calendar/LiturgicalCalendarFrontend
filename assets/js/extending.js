@@ -770,6 +770,38 @@ function withdrawAmbrosianNations() {
 }
 
 /**
+ * Whether a `/calendars` diocesan entry is the calendar of `id` in `rite`. A diocese can have a
+ * calendar in each rite under the same id (Bergamo, Novara and Lugano are mostly Roman); an entry
+ * without `rite` is of the Roman rite.
+ * @param {{calendar_id: string, rite?: string}} entry
+ * @param {string} id
+ * @param {string} rite
+ * @returns {boolean}
+ */
+const sameDiocesanCalendar = (entry, id, rite) => entry.calendar_id === id && (entry.rite ?? ROMAN_RITE) === rite;
+
+/**
+ * The metadata's entry for the calendar of diocese `id` in `rite`.
+ * @param {string} id
+ * @param {string} rite
+ * @returns {Object|undefined}
+ */
+const findDiocesanCalendar = (id, rite) => LitCalMetadata.diocesan_calendars.find((entry) => sameDiocesanCalendar(entry, id, rite));
+
+/**
+ * Removes the calendar of diocese `id` in `rite` from the metadata. The id leaves
+ * diocesan_calendars_keys only when no calendar of another rite still has it.
+ * @param {string} id
+ * @param {string} rite
+ */
+const forgetDiocesanCalendarMetadata = (id, rite) => {
+    LitCalMetadata.diocesan_calendars = LitCalMetadata.diocesan_calendars.filter((entry) => !sameDiocesanCalendar(entry, id, rite));
+    if (!LitCalMetadata.diocesan_calendars.some((entry) => entry.calendar_id === id)) {
+        LitCalMetadata.diocesan_calendars_keys = LitCalMetadata.diocesan_calendars_keys.filter((key) => key !== id);
+    }
+};
+
+/**
  * The #DiocesesList option of a diocese, added under `name` if the list has none for its id.
  * @param {string} calendar - the diocese id, the options' data-value
  * @param {string} name
@@ -830,8 +862,7 @@ function lockAmbrosianDiocese(locked) {
  * @returns {boolean} False when the metadata lists no Ambrosian calendar of that id
  */
 function openAmbrosianDiocesanDeepLink(calendar) {
-    const existing = LitCalMetadata.diocesan_calendars
-        .find((entry) => entry.calendar_id === calendar && entry.rite === AMBROSIAN_RITE);
+    const existing = findDiocesanCalendar(calendar, AMBROSIAN_RITE);
     if (!existing?.nation) return false;
     const nation = String(existing.nation).toUpperCase();
     offerDiocesanNation(nation);
@@ -854,8 +885,10 @@ function openAmbrosianDiocesanDeepLink(calendar) {
  *   nation with no national calendar
  */
 function openRomanDiocesanDeepLink({ calendar, rite }) {
-    const existing = LitCalMetadata.diocesan_calendars.find((entry) => entry.calendar_id === calendar);
-    if (rite !== ROMAN_RITE || (existing && (existing.rite ?? ROMAN_RITE) !== ROMAN_RITE)) return false;
+    if (rite !== ROMAN_RITE) return false;
+    // An id the metadata lists only as another rite's calendar is not a Roman diocese to open.
+    if (!findDiocesanCalendar(calendar, ROMAN_RITE)
+        && LitCalMetadata.diocesan_calendars.some((entry) => entry.calendar_id === calendar)) return false;
     const worldDioceses = diocesesByNation({ catholic_dioceses_latin_rite: DiocesesList });
     const nation = dioceseNation(calendar, LitCalMetadata, worldDioceses);
     if (nation === null
@@ -1474,7 +1507,7 @@ const checkCalendarExists = () => {
             const currentDioceseName = document.querySelector('#diocesanCalendarDioceseName').value;
             const currentDioceseOption = findDioceseOption(currentDioceseName);
             const currentDiocese = currentDioceseOption ? currentDioceseOption.dataset.value : null;
-            const exists = LitCalMetadata.diocesan_calendars_keys.includes(currentDiocese);
+            const exists = findDiocesanCalendar(currentDiocese, API.rite) !== undefined;
             console.log(`Diocesan calendar for ${currentDiocese} already exists: ${exists}`);
             return exists;
         }
@@ -4423,8 +4456,7 @@ const forgetDeletedDiocese = (requestPath) => {
     resetDiocesanCarouselForms();
     resetOtherLocalizationInputs();
     TranslationData.delete(requestPath);
-    LitCalMetadata.diocesan_calendars = LitCalMetadata.diocesan_calendars.filter(el => el.calendar_id !== API.key);
-    LitCalMetadata.diocesan_calendars_keys = LitCalMetadata.diocesan_calendars_keys.filter(el => el !== API.key);
+    forgetDiocesanCalendarMetadata(API.key, API.rite);
     document.querySelector('#removeExistingDiocesanDataBtn').disabled = true;
     document.getElementById('removeDiocesanCalendarPrompt')?.remove();
 };
@@ -6080,9 +6112,9 @@ const diocesanCalendarDioceseNameChanged = (ev) => {
         API.key = selectedOption.getAttribute('data-value');
         updateBreadcrumb(API.key, API.rite);
         console.log('selected diocese with key = ' + API.key);
-        if (LitCalMetadata.diocesan_calendars_keys.includes(API.key)) {
+        const diocesan_calendar = findDiocesanCalendar(API.key, API.rite);
+        if (diocesan_calendar) {
             API.method = 'PATCH';
-            const diocesan_calendar = LitCalMetadata.diocesan_calendars.find(el => el.calendar_id === API.key);
 
             // Enable "Remove diocesan data" button
             document.querySelector('#removeExistingDiocesanDataBtn').disabled = false;
@@ -6172,8 +6204,7 @@ const deleteDiocesanCalendarConfirmClicked = () => {
             }
             return response;
         }).then(response => handleDeleteResponse(response, () => {
-            LitCalMetadata.diocesan_calendars = LitCalMetadata.diocesan_calendars.filter(el => el.calendar_id !== API.key);
-            LitCalMetadata.diocesan_calendars_keys = LitCalMetadata.diocesan_calendars_keys.filter(el => el !== API.key);
+            forgetDiocesanCalendarMetadata(API.key, API.rite);
 
             document.getElementById('diocesanCalendarNationalDependency').value = '';
             document.getElementById('diocesanCalendarNationalDependency').dispatchEvent(new CustomEvent('change', {

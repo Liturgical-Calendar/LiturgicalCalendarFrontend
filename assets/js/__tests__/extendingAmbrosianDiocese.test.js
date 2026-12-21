@@ -291,7 +291,11 @@ function installGlobals() {
         CountriesWithCatholicDioceses: { IT: 'Italy', CH: 'Switzerland' },
         DiocesesList:                  [
             { country_iso: 'CH', dioceses: [{ diocese_id: 'lugano_ch', diocese_name: 'Lugano', province: 'Lugano' }] },
-            { country_iso: 'IT', dioceses: [{ diocese_id: ROMAN_ID, diocese_name: ROMAN_NAME, province: 'Milano' }] }
+            // Bergamo is mostly of the Roman rite: its Roman calendar can be created or opened too.
+            { country_iso: 'IT', dioceses: [
+                { diocese_id: ROMAN_ID, diocese_name: ROMAN_NAME, province: 'Milano' },
+                { diocese_id: 'bergam_it', diocese_name: BERGAMO_NAME, province: 'Milano' }
+            ] }
         ],
         Success:                       'Success',
         Error:                         'Error',
@@ -628,6 +632,55 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
         expect(document.getElementById('diocesanCalendarNationalDependency').disabled).toBe(false);
         expect(document.getElementById('diocesanCalendarDioceseName').disabled).toBe(false);
         expect(document.getElementById('diocesanCalendarRiteBadge').hidden).toBe(true);
+    });
+
+    describe('a diocese with a calendar in both rites', () => {
+        /** Bergamo's Roman calendar, listed `where` its Ambrosian one is. */
+        const addRomanBergamo = where => {
+            const roman = { calendar_id: 'bergam_it', nation: 'IT', diocese: BERGAMO_NAME, locales: ['it_IT'], timezone: 'Europe/Rome', group: 'Lombardia' };
+            const calendars = LitCalMetadata.diocesan_calendars;
+            const ambrosian = calendars.findIndex(({ calendar_id }) => calendar_id === 'bergam_it');
+            calendars.splice(where === 'before' ? ambrosian : ambrosian + 1, 0, roman);
+        };
+        const selectedLocales = () => Array.from(document.getElementById('diocesanCalendarLocales').selectedOptions, ({ value }) => value);
+
+        it('takes the Ambrosian calendar\'s locales on an Ambrosian link', async () => {
+            addRomanBergamo('before');
+            await follow('?choice=diocesan&calendar=bergam_it&rite=ambrosian');
+
+            expect(dataGets()[0]).toBe(`${DATA}/ambrosian/diocese/bergam_it`);
+            expect(selectedLocales()).toEqual(['it_IT', 'la_VA']);
+            expect(document.getElementById('diocesanCalendarGroup').value).toBe('');
+        });
+
+        it('keeps the Roman calendar when the Ambrosian one is deleted', async () => {
+            addRomanBergamo('before');
+            await follow('?choice=diocesan&calendar=bergam_it&rite=ambrosian');
+            await click('deleteDiocesanCalendarConfirm');
+
+            expect(writes.map(({ method }) => method)).toEqual(['DELETE']);
+            const left = LitCalMetadata.diocesan_calendars.filter(({ calendar_id }) => calendar_id === 'bergam_it');
+            expect(left).toHaveLength(1);
+            expect(left[0].rite ?? 'roman').toBe('roman');
+            expect(LitCalMetadata.diocesan_calendars_keys).toContain('bergam_it');
+        });
+
+        it('opens the Roman calendar on a Roman link', async () => {
+            addRomanBergamo('after');
+            await follow('?choice=diocesan&calendar=bergam_it&rite=roman');
+
+            expect(toastedErrors()).not.toContain('Calendar not found');
+            expect(dataGets()[0]).toBe(`${DATA}/diocese/bergam_it`);
+            expect(selectedLocales()).toEqual(['it_IT']);
+            expect(document.getElementById('diocesanCalendarRiteBadge').hidden).toBe(true);
+        });
+
+        it('still refuses a Roman link to a diocese with only an Ambrosian calendar', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=roman');
+
+            expect(toastedErrors()).toContain('Calendar not found');
+            expect(dataGets()).toEqual([]);
+        });
     });
 
     describe('setProperty rows', () => {
