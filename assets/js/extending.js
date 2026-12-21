@@ -4006,7 +4006,7 @@ const serializeRegionalNationalDataClicked = (ev) => {
         }
 
         if (API.category === 'widerregion' && !editsWholeWiderRegion(CalendarEditRights, API.key)) {
-            saveOwnWiderRegionLocales(JSON.parse(JSON.stringify(finalPayload.i18n)), baseHeaders);
+            saveOwnWiderRegionLocales(JSON.parse(JSON.stringify(finalPayload.i18n)), baseHeaders, { locales: [], outcomes: [] });
             return;
         }
 
@@ -4182,16 +4182,19 @@ const lockWiderRegionLabels = () => {
  *
  * @param {Object<string, Object<string, string>>} i18n
  * @param {Headers} headers
+ * @param {{ locales: string[], outcomes: Object[] }} earlier what a save interrupted for a
+ *     sign-in already did: its locales are not sent again, and its outcomes are reported with these
  */
-const saveOwnWiderRegionLocales = async (i18n, headers) => {
-    const writes = localeWrites(i18n, CalendarEditRights, API.key, widerRegionMembership());
+const saveOwnWiderRegionLocales = async (i18n, headers, earlier) => {
+    const writes = localeWrites(withoutLocales(i18n, earlier.locales), CalendarEditRights, API.key, widerRegionMembership());
     try {
         if (writes.length === 0) {
             toastr['warning'](Messages['Wider region nothing to save'], Messages['Warning']);
             return;
         }
-        const outcomes = [];
-        const saved = [];
+        const outcomes = [...earlier.outcomes];
+        const saved = [...earlier.locales];
+        const allLocales = [...earlier.locales, ...writes.map(({ locale }) => locale)];
         for (const { locale, names } of writes) {
             const makeRequest = () => makeAuthenticatedRequest('PUT', `${API.path}/${locale}`, { body: names, headers });
             let response = await makeRequest();
@@ -4201,7 +4204,7 @@ const saveOwnWiderRegionLocales = async (i18n, headers) => {
             if (response.status === 401 || response.status === 403) {
                 response = await handleAuthError(response, makeRequest, () => {
                     document.querySelector('#overlay').classList.remove('hidden');
-                    saveOwnWiderRegionLocales(withoutLocales(i18n, saved), headers);
+                    saveOwnWiderRegionLocales(i18n, headers, { locales: [...saved], outcomes: [...outcomes] });
                 });
             }
             const data = await response.json().catch(() => ({}));
@@ -4212,7 +4215,7 @@ const saveOwnWiderRegionLocales = async (i18n, headers) => {
             outcomes.push(describeWriteOutcome(
                 data,
                 Messages,
-                Messages['Wider region translations saved'].replace('%s', writes.map(({ locale: l }) => l).join(', '))
+                Messages['Wider region translations saved'].replace('%s', allLocales.join(', '))
             ));
         }
         // One toast for the whole save; a pending review outranks an applied write.
