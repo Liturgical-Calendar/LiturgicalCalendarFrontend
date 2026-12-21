@@ -310,6 +310,7 @@ function installGlobals() {
         Warning:                       'Warning',
         'Pending Review':              'Pending review',
         'Calendar not found':          'Calendar not found',
+        'Save not resumed':            'Calendar \'%1$s\' was not saved: another calendar has been chosen since the save was asked for.',
         'Delete not resumed':          'Calendar \'%1$s\' was not deleted: another calendar has been chosen since the deletion was confirmed.',
         'Ambrosian rite':              'Ambrosian rite',
         'Navigator - ambrosian':       'Ambrosian rite',
@@ -638,6 +639,37 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
             expect(toastedErrors().some(message => /not available|not properly configured/.test(message))).toBe(false);
             expect(loginShow).toHaveBeenCalledTimes(1);
             expect(typeof window.postLoginCallback).toBe('function');
+        });
+
+        it('does not resume a save after a sign-in once another diocese is chosen', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            nextSaveAnswers = [UNAUTHORIZED, UNAUTHORIZED];
+            document.body.insertAdjacentHTML('beforeend',
+                '<div id="loginModal"><form id="loginForm"><button type="button" id="loginSubmit"></button></form></div>');
+            const getInstance = vi.spyOn(bootstrap.Modal, 'getInstance')
+                .mockImplementation(el => (el?.id === 'loginModal' ? { show() {}, hide() {} } : { show() {}, hide() {}, toggle() {} }));
+            onTestFinished(() => {
+                getInstance.mockRestore();
+                document.getElementById('loginModal')?.remove();
+                window.postLoginCallback = null;
+            });
+            const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+            try {
+                await click('saveDiocesanCalendar_btn');
+            } finally {
+                errors.mockRestore();
+            }
+            expect(writes.filter(({ method }) => method === 'PATCH')).toHaveLength(2);
+            expect(typeof window.postLoginCallback).toBe('function');
+
+            // Another diocese is opened before the sign-in completes.
+            await follow('?choice=diocesan&calendar=milano_it&rite=ambrosian');
+            await window.postLoginCallback();
+            await settle();
+
+            expect(writes.filter(({ method }) => method === 'PATCH')).toHaveLength(2);
+            const warnings = toastr.warning.mock.calls.map(([message]) => message);
+            expect(warnings.some(message => message.includes('diocese/lugano_ch'))).toBe(true);
         });
 
         it('reads the retried answer as a first answer is read: refused', async () => {

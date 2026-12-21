@@ -3556,6 +3556,22 @@ const actionPromptButtonClicked = (ev) => {
  * the API.category based on the current selected calendar, and the API.key based
  * on the current selected calendar.
  */
+/**
+ * Drop a deleted wider region or national calendar from the page's metadata.
+ *
+ * @param {string} category - 'widerregion' or 'nation'
+ * @param {string} key - the calendar's id
+ */
+const forgetRegionalCalendarMetadata = (category, key) => {
+    if (category === 'widerregion') {
+        LitCalMetadata.wider_regions = LitCalMetadata.wider_regions.filter(el => widerRegionKey(el) !== key);
+        LitCalMetadata.wider_regions_keys = LitCalMetadata.wider_regions_keys.filter(el => el !== key);
+    } else if (category === 'nation') {
+        LitCalMetadata.national_calendars = LitCalMetadata.national_calendars.filter(el => el.calendar_id !== key);
+        LitCalMetadata.national_calendars_keys = LitCalMetadata.national_calendars_keys.filter(el => el !== key);
+    }
+};
+
 const deleteCalendarConfirmClicked = () => {
     // Check authentication before allowing delete
     if (!requireAuth(deleteCalendarConfirmClicked)) {
@@ -3579,11 +3595,13 @@ const deleteCalendarConfirmClicked = () => {
     // The calendar the user confirmed: a delete resumed after a sign-in goes nowhere else.
     const confirmedPath = API.path;
     const confirmedId = `${API.category}/${API.key}`;
+    const confirmedCategory = API.category;
+    const confirmedKey = API.key;
     const makeDeleteRequest = () => makeAuthenticatedRequest('DELETE', confirmedPath, { headers: baseHeaders });
 
     // Wrap the entire delete flow so retry after login goes through all handlers
     const runDeleteFlow = () => {
-        if (deleteTargetChanged(confirmedPath, confirmedId)) {
+        if (writeTargetChanged(confirmedPath, confirmedId, 'Delete not resumed')) {
             return Promise.resolve();
         }
         return makeDeleteRequest().then(async response => {
@@ -3593,15 +3611,16 @@ const deleteCalendarConfirmClicked = () => {
             }
             return response;
         }).then(response => handleDeleteResponse(response, () => {
-            switch ( API.category ) {
+            forgetRegionalCalendarMetadata(confirmedCategory, confirmedKey);
+            // Another calendar chosen meanwhile keeps its form: only the deleted one is cleared.
+            if (API.path !== confirmedPath) {
+                return;
+            }
+            switch ( confirmedCategory ) {
                 case 'widerregion':
-                    LitCalMetadata.wider_regions = LitCalMetadata.wider_regions.filter(el => widerRegionKey(el) !== API.key);
-                    LitCalMetadata.wider_regions_keys = LitCalMetadata.wider_regions_keys.filter(el => el !== API.key);
                     clearWiderRegionLabels();
                     break;
                 case 'nation': {
-                    LitCalMetadata.national_calendars = LitCalMetadata.national_calendars.filter(el => el.calendar_id !== API.key);
-                    LitCalMetadata.national_calendars_keys = LitCalMetadata.national_calendars_keys.filter(el => el !== API.key);
                     document.querySelector('#nationalCalendarSettingsForm').reset();
                     document.querySelector('#publishedRomanMissalList').innerHTML = '';
                     const localeOptions = Object.entries(AvailableLocalesWithRegion).map(([localeIso, localeDisplayName]) => {
@@ -3628,7 +3647,7 @@ const deleteCalendarConfirmClicked = () => {
             document.querySelector('.regionalNationalDataForm').innerHTML = '';
             // Clear API state so auth:login handler doesn't act on deleted calendar
             API.clear();
-        }, Messages['Calendar deleted'].replace('%s', `${API.category}/${API.key}`)
+        }, Messages['Calendar deleted'].replace('%s', confirmedId)
         )).catch(error => {
             console.error(error);
             // Show user-facing feedback for unexpected errors (404, 500, network failures, etc.)
@@ -4022,11 +4041,15 @@ const serializeRegionalNationalDataClicked = (ev) => {
         }
 
         if (API.category === 'widerregion' && !editsWholeWiderRegion(CalendarEditRights, API.key)) {
-            saveOwnWiderRegionLocales(JSON.parse(JSON.stringify(finalPayload.i18n)), baseHeaders, { locales: [], outcomes: [] });
+            saveOwnWiderRegionLocales(JSON.parse(JSON.stringify(finalPayload.i18n)), baseHeaders, { path: API.path, locales: [], outcomes: [] });
             return;
         }
 
-        const makeRequest = () => makeAuthenticatedRequest(API.method, API.path, {
+        // The calendar this save was made for: a save resumed after a sign-in goes nowhere else.
+        const confirmedPath = API.path;
+        const confirmedMethod = API.method;
+        const confirmedId = `${API.category}/${API.key}`;
+        const makeRequest = () => makeAuthenticatedRequest(confirmedMethod, confirmedPath, {
             body: finalPayload,
             headers: baseHeaders
         });
@@ -4037,6 +4060,9 @@ const serializeRegionalNationalDataClicked = (ev) => {
 
         // Wrap the entire save flow so retry after login goes through all handlers
         const runSaveFlow = () => {
+            if (writeTargetChanged(confirmedPath, confirmedId, 'Save not resumed')) {
+                return Promise.resolve();
+            }
             return makeRequest()
             .then(async firstResponse => {
                 // Handle auth errors - pass low-level request and full flow separately. A request
@@ -4053,7 +4079,7 @@ const serializeRegionalNationalDataClicked = (ev) => {
                 console.log('Data returned from save action:', data);
                 // This handler serves wider regions too (see the category switch above),
                 // so the confirmation has to name the category actually being saved.
-                const appliedMessage = API.category === 'widerregion'
+                const appliedMessage = confirmedId.startsWith('widerregion/')
                     ? Messages['Wider region saved']
                     : Messages['National calendar saved'];
                 const outcome = describeWriteOutcome(data, Messages, appliedMessage);
@@ -4198,11 +4224,13 @@ const lockWiderRegionLabels = () => {
  *
  * @param {Object<string, Object<string, string>>} i18n
  * @param {Headers} headers
- * @param {{ locales: string[], outcomes: Object[] }} earlier what a save interrupted for a
- *     sign-in already did: its locales are not sent again, and its outcomes are reported with these
+ * @param {{ path: string, locales: string[], outcomes: Object[] }} earlier the region's API path
+ *     when the save was asked for, and what a save interrupted for a sign-in already did: its
+ *     locales are not sent again, and its outcomes are reported with these
  */
 const saveOwnWiderRegionLocales = async (i18n, headers, earlier) => {
-    const writes = localeWrites(withoutLocales(i18n, earlier.locales), CalendarEditRights, API.key, widerRegionMembership());
+    const regionKey = API.key;
+    const writes = localeWrites(withoutLocales(i18n, earlier.locales), CalendarEditRights, regionKey, widerRegionMembership());
     try {
         if (writes.length === 0) {
             toastr['warning'](Messages['Wider region nothing to save'], Messages['Warning']);
@@ -4212,15 +4240,19 @@ const saveOwnWiderRegionLocales = async (i18n, headers, earlier) => {
         const saved = [...earlier.locales];
         const allLocales = [...earlier.locales, ...writes.map(({ locale }) => locale)];
         for (const { locale, names } of writes) {
-            const makeRequest = () => makeAuthenticatedRequest('PUT', `${API.path}/${locale}`, { body: names, headers });
+            const makeRequest = () => makeAuthenticatedRequest('PUT', `${earlier.path}/${locale}`, { body: names, headers });
             let response = await makeRequest();
             // As the whole-region save does: a 401 refreshes the session and retries this
             // PUT. If a sign-in is needed, the save resumes with the locales not yet saved:
             // sending a saved one again could overwrite an edit made since.
             if (response.status === 401 || response.status === 403) {
                 response = await handleAuthError(response, makeRequest, () => {
+                    // Resumed only for the region it was asked for, not one chosen meanwhile.
+                    if (writeTargetChanged(earlier.path, `widerregion/${regionKey}`, 'Save not resumed')) {
+                        return;
+                    }
                     document.querySelector('#overlay').classList.remove('hidden');
-                    saveOwnWiderRegionLocales(i18n, headers, { locales: [...saved], outcomes: [...outcomes] });
+                    saveOwnWiderRegionLocales(i18n, headers, { path: earlier.path, locales: [...saved], outcomes: [...outcomes] });
                 });
             }
             const data = await response.json().catch(() => ({}));
@@ -6221,11 +6253,13 @@ const deleteDiocesanCalendarConfirmClicked = () => {
     // The calendar the user confirmed: a delete resumed after a sign-in goes nowhere else.
     const confirmedPath = API.path;
     const confirmedId = `${API.category}/${API.key}`;
+    const confirmedKey = API.key;
+    const confirmedRite = API.rite;
     const makeDeleteRequest = () => makeAuthenticatedRequest('DELETE', confirmedPath, { headers: baseHeaders });
 
     // Wrap the entire delete flow so retry after login goes through all handlers
     const runDeleteFlow = () => {
-        if (deleteTargetChanged(confirmedPath, confirmedId)) {
+        if (writeTargetChanged(confirmedPath, confirmedId, 'Delete not resumed')) {
             return Promise.resolve();
         }
         return makeDeleteRequest().then(async response => {
@@ -6235,7 +6269,11 @@ const deleteDiocesanCalendarConfirmClicked = () => {
             }
             return response;
         }).then(response => handleDeleteResponse(response, () => {
-            forgetDiocesanCalendarMetadata(API.key, API.rite);
+            forgetDiocesanCalendarMetadata(confirmedKey, confirmedRite);
+            // Another diocese chosen meanwhile keeps its form: only the deleted one is cleared.
+            if (API.path !== confirmedPath) {
+                return;
+            }
 
             document.getElementById('diocesanCalendarNationalDependency').value = '';
             document.getElementById('diocesanCalendarNationalDependency').dispatchEvent(new CustomEvent('change', {
@@ -6249,7 +6287,7 @@ const deleteDiocesanCalendarConfirmClicked = () => {
             resetOtherLocalizationInputs();
             // Clear API state so auth:login handler doesn't act on deleted calendar
             API.clear();
-        }, Messages['Diocesan calendar deleted'].replace('%s', API.key)
+        }, Messages['Diocesan calendar deleted'].replace('%s', confirmedKey)
         )).catch(error => {
             console.error(error);
             // Show user-facing feedback for unexpected errors (404, 500, network failures, etc.)
@@ -6265,18 +6303,34 @@ const deleteDiocesanCalendarConfirmClicked = () => {
 }
 
 /**
- * Whether another calendar has been chosen since a delete was confirmed, as when the delete is
- * resumed after a sign-in. If so the delete is not sent, and the user is told.
+ * Register a diocesan calendar the API has just created in the page's metadata.
  *
- * @param {string} confirmedPath - the API path of the calendar confirmed for deletion
+ * @param {Object} created - the created calendar's metadata, as the API answers it
+ */
+const registerCreatedDiocese = (created) => {
+    const { diocese_id, diocese_name, ...rest } = created;
+    // The id may already be listed, as the calendar of the diocese in another rite.
+    const pushOnce = (list, id) => list.includes(id) || list.push(id);
+    pushOnce(LitCalMetadata.diocesan_calendars_keys, diocese_id);
+    LitCalMetadata.diocesan_calendars.push({ calendar_id: diocese_id, diocese: diocese_name, ...rest });
+    pushOnce(LitCalMetadata.national_calendars.filter(el => el.calendar_id === created.nation)[0].dioceses, diocese_id);
+    console.log('updated LitCalMetadata:', LitCalMetadata);
+};
+
+/**
+ * Whether another calendar has been chosen since a save or delete was confirmed, as when it is
+ * resumed after a sign-in. If so it is not sent, and the user is told.
+ *
+ * @param {string} confirmedPath - the API path of the calendar the write was confirmed for
  * @param {string} confirmedId - its category and key, for the message
+ * @param {string} messageKey - 'Save not resumed' or 'Delete not resumed'
  * @returns {boolean}
  */
-const deleteTargetChanged = (confirmedPath, confirmedId) => {
+const writeTargetChanged = (confirmedPath, confirmedId, messageKey) => {
     if (API.path === confirmedPath) {
         return false;
     }
-    toastr['warning'](Messages['Delete not resumed'].replace('%1$s', confirmedId), Messages['Warning']);
+    toastr['warning'](Messages[messageKey].replace('%1$s', confirmedId), Messages['Warning']);
     document.querySelector('#overlay').classList.add('hidden');
     return true;
 };
@@ -6542,13 +6596,20 @@ const saveDiocesanCalendar_btnClicked = () => {
         // For a patch request, we only need to provide the payload with `litcal` and `i18n` properties
         const finalPayload = saveObj.payload;
 
-        const makeRequest = () => makeAuthenticatedRequest(API.method, API.path, {
+        // The diocese this save was made for: a save resumed after a sign-in goes nowhere else.
+        const confirmedPath = API.path;
+        const confirmedMethod = API.method;
+        const confirmedId = `diocese/${API.key}`;
+        const makeRequest = () => makeAuthenticatedRequest(confirmedMethod, confirmedPath, {
             body: finalPayload,
             headers
         });
 
         // Wrap the entire save flow so retry after login goes through all handlers
         const runSaveFlow = () => {
+            if (writeTargetChanged(confirmedPath, confirmedId, 'Save not resumed')) {
+                return Promise.resolve();
+            }
             return makeRequest()
             .then(async firstResponse => {
                 // Handle auth errors - pass low-level request and full flow separately. A request
@@ -6574,6 +6635,13 @@ const saveDiocesanCalendar_btnClicked = () => {
             if (false === outcome.applied) {
                 return;
             }
+            if (confirmedMethod === 'PUT') {
+                registerCreatedDiocese(responseData.data.metadata);
+            }
+            // Another diocese chosen meanwhile is not the one saved: its form is left as it is.
+            if (API.path !== confirmedPath) {
+                return;
+            }
 
             document.querySelector('#removeExistingDiocesanDataBtn').disabled = false;
 
@@ -6585,21 +6653,9 @@ const saveDiocesanCalendar_btnClicked = () => {
 
             // If we just created a calendar, we should now set the method to PATCH to allow updating the calendar
             // and update our global metadata to reflect the new calendar
-            if (API.method === 'PUT') {
-                const { diocese_id, diocese_name, ...rest } = responseData.data.metadata;
-                const metadata = {
-                    calendar_id: diocese_id,
-                    diocese: diocese_name,
-                    ...rest
-                };
-                // The id may already be listed, as the calendar of the diocese in another rite.
-                const pushOnce = (list, id) => list.includes(id) || list.push(id);
-                pushOnce(LitCalMetadata.diocesan_calendars_keys, diocese_id);
-                LitCalMetadata.diocesan_calendars.push(metadata);
-                pushOnce(LitCalMetadata.national_calendars.filter(el => el.calendar_id === responseData.data.metadata.nation)[0].dioceses, diocese_id);
-                console.log('updated LitCalMetadata:', LitCalMetadata);
+            if (confirmedMethod === 'PUT') {
                 API.method = 'PATCH';
-                API.key = diocese_id;
+                API.key = responseData.data.metadata.diocese_id;
                 API.locale = document.querySelector('.currentLocalizationChoices').value;
                 // The calendar now exists as saved in this locale, so the next save may be a PATCH in it.
                 DiocesanLoadedLocale = API.locale;
