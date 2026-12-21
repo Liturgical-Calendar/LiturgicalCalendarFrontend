@@ -372,6 +372,10 @@ $messages = [
     'Diocesan property'                               => _('Property'),
     /** translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: what the property is changed to */
     'Diocesan property value'                         => _('Value'),
+    /** translators: label of the input of the pop-up that adds a change to a celebration of a diocesan calendar (its grade, common or name): the celebration to change */
+    'Choose a celebration to change'                  => _('Choose a celebration to change'),
+    /** translators: warning when the pop-up that adds a change to a celebration of an Ambrosian-rite diocesan calendar cannot load the celebrations of the Ambrosian rite */
+    'Property candidates ambrosian unavailable'       => _('The celebrations of the Ambrosian rite could not be loaded: no change can be added now. Try again later.'),
     /** translators: heading for diocesan overrides section */
     'Diocesan overrides'                              => _('Diocesan overrides to the national calendar for …'),
 

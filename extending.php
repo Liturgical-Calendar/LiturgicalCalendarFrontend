@@ -885,6 +885,41 @@ window.ParticularCalendarsConfig = <?php echo json_encode($navigatorConfig, JSON
     $messages['CancelButton']
 ); ?>
 
+<!-- The diocesan property editor's pop-up: adds a change to the grade, common or name of a celebration of the rite (assets/js/extending.js) -->
+<div class="modal fade" id="diocesanPropertyPrompt" tabindex="-1" role="dialog" aria-labelledby="diocesanPropertyPromptLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="diocesanPropertyPromptLabel"><?php echo htmlspecialchars($messages['Add a property change']); ?></h5>
+            </div>
+            <div class="modal-body">
+                <form class="row needs-validation" novalidate>
+                    <div class="form-group col-12 mb-3">
+                        <label for="diocesanPropertyCelebration" class="fw-bold"><?php echo htmlspecialchars($messages['Choose a celebration to change']); ?></label>
+                        <input list="diocesanPropertyCandidatesList" class="form-control" id="diocesanPropertyCelebration" required
+                            aria-describedby="diocesanPropertyCelebrationFeedback">
+                        <div class="invalid-feedback" id="diocesanPropertyCelebrationFeedback"><?php echo htmlspecialchars($messages['Patron celebration not in list']); ?></div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="diocesanPropertyToChange" class="fw-bold"><?php echo htmlspecialchars($messages['Diocesan property']); ?></label>
+                        <select class="form-select" id="diocesanPropertyToChange">
+                            <option value="grade"><?php echo htmlspecialchars($messages['Grade']); ?></option>
+                            <option value="common"><?php echo htmlspecialchars($messages['Common (or Proper)']); ?></option>
+                            <option value="name"><?php echo htmlspecialchars($messages['Name']); ?></option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="diocesanPropertyPromptAdd" class="btn btn-primary" disabled>
+                    <i class="fas fa-edit me-2"></i><?php echo htmlspecialchars($messages['Add a property change']); ?>
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="fas fa-window-close me-2"></i><?php echo htmlspecialchars($messages['CancelButton']); ?></button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- DEFINE MOVE FESTIVITY MODAL  -->
 <?php Utilities::generateActionPromptModal(
     'moveLiturgicalEventActionPrompt',
@@ -953,6 +988,9 @@ foreach ($LiturgicalEventCollection as $liturgical_event) {
 
 <!-- Filled by extending.js when the diocesan patron editor opens the "Designate patron" pop-up -->
 <datalist id="diocesanPatronCandidatesList"></datalist>
+
+<!-- Filled by extending.js when the diocesan property editor opens its pop-up -->
+<datalist id="diocesanPropertyCandidatesList"></datalist>
 
 <datalist id="languageEditionRomanMissalList"></datalist>
 

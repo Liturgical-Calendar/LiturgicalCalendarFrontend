@@ -42,8 +42,8 @@ import {
     isPatronRow, addPatron, addPatronTitles, patronCandidates, patronEditorHtml, patronStateFromLoad, updatePatron, removePatron,
     patronRowErrors, patronPayloadRows, patronErrorId } from './diocesanPatronRows.js';
 import {
-    isPropertyRow, propertyLinesFromLoad, updatePropertyLine, removePropertyLine, propertyLineErrors, propertyPayloadRows,
-    propertySaveNames, propertyEditorHtml, propertyErrorId
+    isPropertyRow, propertyLinesFromLoad, addPropertyLine, updatePropertyLine, removePropertyLine, propertyLineErrors,
+    propertyPayloadRows, propertySaveNames, propertyEditorHtml, propertyErrorId, PROPERTY_GRADES
 } from './diocesanPropertyRows.js';
 import { fetchWithRetry, mapWithConcurrency } from './boundedFetch.js';
 import { withClientKey } from './apiKey.js';
@@ -5375,6 +5375,230 @@ const diocesanPropertySaveRefused = () => {
 };
 
 /**
+ * The celebrations the property pop-up offers, by event key, as its catalog gives them: filled
+ * each time it opens, emptied when it closes.
+ * @type {Map<string, LiturgicalEvent>}
+ */
+let PropertyCandidates = new Map();
+
+/**
+ * Where the focus goes when the property pop-up has closed: the since year of the line it added,
+ * or nothing (the pop-up was cancelled, and the focus goes back to the add button).
+ * @type {PropertyFocusTarget|null}
+ */
+let PendingPropertyFocus = null;
+
+/**
+ * The diocese's dated celebrations: the keys of the carousel's named rows, unsaved ones included,
+ * and of the loaded calendar's rows that are neither patron nor `setProperty` rows. The property
+ * pop-up does not offer them: a diocese gives its own celebrations their grade, common and name
+ * in their dated row.
+ *
+ * @returns {Set<string>}
+ */
+const diocesanDatedEventKeys = () => new Set([
+    ...Array.from(document.querySelectorAll('.carousel-item .litEventName'))
+        .filter(input => input.value !== '' && input.dataset.valuewas)
+        .map(input => input.dataset.valuewas),
+    ...(Array.isArray(CalendarData.litcal) ? CalendarData.litcal : [])
+        .filter(row => !isPatronRow(row) && !isPropertyRow(row) && typeof row?.liturgical_event?.event_key === 'string')
+        .map(row => row.liturgical_event.event_key)
+]);
+
+/**
+ * The name the events catalogs the diocesan editor reads give a celebration in a locale, if one
+ * of them is loaded in that locale (catalogUrlsInLookupOrder): no other locale's name stands in.
+ *
+ * @param {string} locale
+ * @param {string} eventKey
+ * @returns {string|undefined}
+ */
+const catalogEventNameIn = (locale, eventKey) => {
+    for (const url of catalogUrlsInLookupOrder(diocesanNation())) {
+        const name = EventsCollection.get(url)?.get(locale)?.find(event => event.event_key === eventKey)?.name;
+        if (name) {
+            return name;
+        }
+    }
+    return undefined;
+};
+
+/**
+ * Validates the property pop-up's celebration: the add button is enabled for a celebration it
+ * offers only, and a value typed that it does not offer is marked invalid.
+ *
+ * @param {HTMLElement} modal - #diocesanPropertyPrompt.
+ */
+const validatePropertyPromptInput = (modal) => {
+    const input = modal.querySelector('#diocesanPropertyCelebration');
+    const button = modal.querySelector('#diocesanPropertyPromptAdd');
+    if (!input || !button) {
+        return;
+    }
+    const offered = PropertyCandidates.has(input.value);
+    const invalid = input.value !== '' && !offered;
+    input.classList.toggle('is-invalid', invalid);
+    if (invalid) {
+        input.setAttribute('aria-invalid', 'true');
+    } else {
+        input.removeAttribute('aria-invalid');
+    }
+    button.disabled = !offered;
+};
+
+/**
+ * Offers, in the property pop-up, the catalog's celebrations that are neither the diocese's dated
+ * ones nor its patrons, unless the pop-up has closed or opened again for another catalog since.
+ *
+ * @param {HTMLElement} modal - #diocesanPropertyPrompt.
+ * @param {string} request - What the pop-up asked for (its `data-property-candidates-for`).
+ * @param {LiturgicalEvent[]} events - The catalog's celebrations.
+ */
+const fillPropertyCandidates = (modal, request, events) => {
+    const input = modal.querySelector('#diocesanPropertyCelebration');
+    const list = document.getElementById('diocesanPropertyCandidatesList');
+    if (modal.dataset.propertyCandidatesFor !== request || !input || !list) {
+        return;
+    }
+    input.removeAttribute('aria-busy');
+    input.removeAttribute('placeholder');
+    const excluded = new Set([...diocesanDatedEventKeys(), ...DiocesanPatronState.map(row => row.event_key)]);
+    const offered = patronCandidates(events, excluded);
+    PropertyCandidates = new Map(offered.map(event => [event.event_key, event]));
+    list.innerHTML = offered
+        .map(event => `<option value="${escapeHtml(event.event_key)}">${escapeHtml(event.name ?? '')}</option>`)
+        .join('');
+    validatePropertyPromptInput(modal);
+};
+
+/**
+ * Loads the celebrations the property pop-up offers, from the catalog the patron pop-up offers
+ * its own from (patronCatalogUrl): the nation's, or the Ambrosian rite's for an Ambrosian diocese.
+ * Where that catalog fails, a Roman diocese is offered the General Roman Calendar's celebrations,
+ * as the patron pop-up does, and an Ambrosian one nothing.
+ *
+ * @param {string} nation - diocesanNation()
+ * @param {string} locale - diocesanCurrentLocale()
+ * @returns {Promise<{ events: LiturgicalEvent[], warning?: string }>}
+ */
+const loadPropertyCandidates = (nation, locale) => {
+    const generalRomanEvents = () => {
+        const byLocale = EventsCollection.get(EventsUrl);
+        return byLocale?.get(locale) ?? byLocale?.get(LOCALE) ?? [];
+    };
+    if (nation === '' && !isAmbrosianDiocese()) {
+        return Promise.resolve({ events: generalRomanEvents() });
+    }
+    return loadNationalEvents(nation, locale).then(events => ({ events }), error => {
+        console.error(error);
+        return isAmbrosianDiocese()
+            ? { events: [], warning: 'Property candidates ambrosian unavailable' }
+            : { events: generalRomanEvents(), warning: 'Patron candidates national unavailable' };
+    });
+};
+
+/**
+ * Opens the property pop-up for the diocese: its input offers, from a datalist of its own, the
+ * celebrations of the rite's catalog that are neither the diocese's dated ones nor its patrons,
+ * and must be one of them. Nothing is offered while they load.
+ *
+ * @param {HTMLElement} modal - #diocesanPropertyPrompt.
+ */
+const openPropertyPromptForDiocese = (modal) => {
+    const input = modal.querySelector('#diocesanPropertyCelebration');
+    const list = document.getElementById('diocesanPropertyCandidatesList');
+    if (!input || !list) {
+        return;
+    }
+    PendingPropertyFocus = null;
+    PropertyCandidates = new Map();
+    list.innerHTML = '';
+    input.setAttribute('aria-busy', 'true');
+    input.placeholder = Messages['Loading celebrations'];
+    validatePropertyPromptInput(modal);
+
+    const nation = diocesanNation();
+    const locale = diocesanCurrentLocale();
+    // The catalog, not the nation alone: an Ambrosian and a Roman diocese of a nation read different ones.
+    const request = `${patronCatalogUrl(nation)}|${locale}`;
+    modal.dataset.propertyCandidatesFor = request;
+    loadPropertyCandidates(nation, locale).then(({ events, warning }) => {
+        if (warning !== undefined && modal.dataset.propertyCandidatesFor === request) {
+            toastr['warning'](Messages[warning], Messages['Warning']);
+        }
+        fillPropertyCandidates(modal, request, events);
+    });
+};
+
+/**
+ * The value a line added for a celebration starts with, from the catalog: its grade, its commons,
+ * or its name in each selected locale whose names have loaded, empty where the catalog has none.
+ *
+ * @param {LiturgicalEvent} event - The celebration, as the pop-up's catalog gives it.
+ * @param {'grade'|'common'|'name'} property
+ * @returns {{ value?: number|string[], titles?: Object<string, string> }}
+ */
+const propertyStartingValue = (event, property) => {
+    if (property === 'grade') {
+        return { value: Number.isInteger(event.grade) ? event.grade : PROPERTY_GRADES[0] };
+    }
+    if (property === 'common') {
+        return { value: [event.common ?? []].flat() };
+    }
+    const { locales, unloadedLocales } = diocesanPatronLocales();
+    return {
+        titles: Object.fromEntries(locales
+            .filter(locale => !unloadedLocales.has(locale))
+            .map(locale => [locale, catalogEventNameIn(locale, event.event_key) ?? '']))
+    };
+};
+
+/**
+ * Adds the change chosen in the property pop-up to the diocese's property lines, starting from
+ * the catalog's value (propertyStartingValue) and without a since year, which the editor must set;
+ * then closes the pop-up, which moves the focus to that year once it has closed.
+ *
+ * @param {HTMLElement} modal - #diocesanPropertyPrompt.
+ * @returns {boolean} Whether a line was added: not unless the celebration is one the pop-up offers.
+ */
+const addPropertyChangeFromPrompt = (modal) => {
+    const event = PropertyCandidates.get(modal.querySelector('#diocesanPropertyCelebration')?.value ?? '');
+    const property = modal.querySelector('#diocesanPropertyToChange')?.value;
+    if (event === undefined || !['grade', 'common', 'name'].includes(property)) {
+        return false;
+    }
+    DiocesanPropertyLines = addPropertyLine(DiocesanPropertyLines, {
+        event_key: event.event_key, property, ...propertyStartingValue(event, property)
+    });
+    PendingPropertyFocus = { lineId: DiocesanPropertyLines.at(-1).id, field: 'since_year' };
+    renderDiocesanPropertyRows();
+    bootstrap.Modal.getInstance(modal)?.hide();
+    return true;
+};
+
+/**
+ * Empties the property pop-up once it has closed, and moves the focus to the line it added, else
+ * back to the editor's add button.
+ *
+ * @param {HTMLElement} modal - #diocesanPropertyPrompt.
+ */
+const closePropertyPrompt = (modal) => {
+    delete modal.dataset.propertyCandidatesFor;
+    modal.querySelector('form')?.reset();
+    const input = modal.querySelector('#diocesanPropertyCelebration');
+    input?.removeAttribute('aria-busy');
+    input?.removeAttribute('placeholder');
+    PropertyCandidates = new Map();
+    const list = document.getElementById('diocesanPropertyCandidatesList');
+    if (list) {
+        list.innerHTML = '';
+    }
+    validatePropertyPromptInput(modal);
+    renderDiocesanPropertyRows({ focus: PendingPropertyFocus ?? { add: true } });
+    PendingPropertyFocus = null;
+};
+
+/**
  * The grade each patron row started with, loaded or added, by event key: one outside the patron
  * grades stays on offer after it is changed, so the change can be undone without reloading. A
  * row removed is forgotten, so designating it again does not offer the grade it had.
@@ -7480,6 +7704,43 @@ document.addEventListener('show.bs.modal', (ev) => {
         openPatronPromptForDiocese(ev.target);
     } else if (ev.target.dataset.patronTarget) {
         restorePatronPrompt(ev.target);
+    }
+});
+
+// The property editor's add button opens a pop-up of its own, which is not an action prompt.
+document.addEventListener('show.bs.modal', (ev) => {
+    if (ev.target.id === 'diocesanPropertyPrompt') {
+        openPropertyPromptForDiocese(ev.target);
+    }
+});
+
+document.addEventListener('hidden.bs.modal', (ev) => {
+    if (ev.target.id === 'diocesanPropertyPrompt') {
+        closePropertyPrompt(ev.target);
+    }
+});
+
+for (const type of ['input', 'change']) {
+    document.addEventListener(type, (ev) => {
+        if (ev.target.id === 'diocesanPropertyCelebration') {
+            validatePropertyPromptInput(ev.target.closest('#diocesanPropertyPrompt'));
+        }
+    });
+}
+
+document.addEventListener('click', (ev) => {
+    const modal = ev.target.closest?.('#diocesanPropertyPromptAdd')?.closest('#diocesanPropertyPrompt');
+    if (modal) {
+        addPropertyChangeFromPrompt(modal);
+    }
+});
+
+// Enter in the pop-up's input submits its form: it adds the change, if there is one to add, and never reloads the page.
+document.addEventListener('submit', (ev) => {
+    const modal = ev.target.closest?.('#diocesanPropertyPrompt');
+    if (modal) {
+        ev.preventDefault();
+        addPropertyChangeFromPrompt(modal);
     }
 });
 
