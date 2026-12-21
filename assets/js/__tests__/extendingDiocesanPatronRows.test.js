@@ -876,6 +876,23 @@ describe('extending.js — editing a diocese\'s patron rows (issue #702)', () =>
     const leave = el => el.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
     const savedPatron = (body, key) => body.litcal.find(row => row.metadata.action === 'makePatron' && row.liturgical_event.event_key === key);
 
+    it('saves a celebration entered in a blank dated row of an existing calendar', async () => {
+        await loadRome();
+        const blank = Array.from(document.querySelectorAll('#carouselItemMemorials form .litEventName'))
+            .find(input => input.dataset.valuewas === '' && input.value === '');
+        const row = blank.closest('.row');
+        row.querySelector('.litEventDay').value = '22';
+        row.querySelector('.litEventMonth').value = '10';
+        blank.value = 'St John Paul II, pope';
+        blank.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+
+        const { method, body } = await save();
+        expect(method).toBe('PATCH');
+        const added = body.litcal.find(({ liturgical_event }) => liturgical_event.event_key === 'StJohnPaulIi');
+        expect(added?.liturgical_event).toMatchObject({ day: 22, month: 10, grade: 3 });
+    });
+
     it('changes a patron row\'s grade, years and titles, and saves them', async () => {
         await loadRome();
         typeInto(field('StsPeterPaulAp', 'grade'), '4');

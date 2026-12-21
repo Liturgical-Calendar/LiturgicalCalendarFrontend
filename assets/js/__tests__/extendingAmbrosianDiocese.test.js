@@ -536,6 +536,29 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
         expect(document.getElementById('diocesanCalendarDioceseName').disabled).toBe(true);
     });
 
+    it('saves a celebration entered in a blank row of an existing calendar', async () => {
+        await follow('?choice=diocesan&calendar=milano_it&rite=ambrosian');
+
+        const blank = Array.from(document.querySelectorAll('#carouselItemMemorials form .litEventName'))
+            .find(input => input.dataset.valuewas === '' && input.value === '');
+        const row = blank.closest('.row');
+        row.querySelector('.litEventDay').value = '2';
+        row.querySelector('.litEventMonth').value = '9';
+        row.querySelector('.litEventSinceYear').value = '2025';
+        blank.value = 'S. Abbondio, vescovo';
+        blank.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        await click('saveDiocesanCalendar_btn');
+
+        const patch = writes.find(({ method }) => method === 'PATCH');
+        expect(patch).toBeDefined();
+        const added = patch.body.litcal.find(({ liturgical_event }) => liturgical_event.event_key === 'SAbbondio');
+        expect(added).toBeDefined();
+        expect(added.liturgical_event).toMatchObject({ day: 2, month: 9, grade: 3 });
+        expect(added.metadata.since_year).toBe(2025);
+        expect(patch.body.i18n.it_IT.SAbbondio).toBe('S. Abbondio, vescovo');
+    });
+
     it('deletes on the Ambrosian path', async () => {
         await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
         await click('deleteDiocesanCalendarConfirm');

@@ -1762,6 +1762,36 @@ const updateExistingCalendarEvent = (eventKey, eventName) => {
 };
 
 /**
+ * The event key a dated row holds: its event-key field's, or else its name input's `data-valuewas`;
+ * empty for a row no celebration has been entered in yet.
+ *
+ * @param {HTMLElement} row
+ * @param {HTMLInputElement} input - The row's name input
+ * @returns {string}
+ */
+const rowEventKey = (row, input) => {
+    const eventKeyEl = row.querySelector('.litEventEventKey');
+    return eventKeyEl ? eventKeyEl.value : (input.dataset.valuewas ?? '');
+};
+
+/**
+ * Gives a diocesan dated row's celebration the grade of its carousel section, and red for a
+ * martyr; does nothing in the other forms.
+ *
+ * @param {HTMLInputElement} input - The row's name input
+ * @param {HTMLElement} row
+ * @param {string} eventKey
+ * @param {string} eventName
+ */
+const setDiocesanRowGradeAndColor = (input, row, eventKey, eventName) => {
+    if (choice !== 'diocesan') {
+        return;
+    }
+    updateEventGradeByCarousel(eventKey, input.closest('.carousel-item'));
+    updateEventColorForMartyrs(eventName, eventKey, row);
+};
+
+/**
  * Handles changes to the liturgical event name input field. This function is responsible
  * for managing the creation, updating, or deletion of liturgical events in the CalendarData.
  * It checks if the input value is empty, indicating a potential deletion, or if it's a new
@@ -1787,36 +1817,23 @@ const litEventNameChangeHandler = (ev) => {
     const newEventKey = createEventKey(eventName);
     console.log(`New liturgical event name: ${eventName}, event key: ${newEventKey}`);
 
+    const oldEventKey = rowEventKey(row, ev.target);
     const calendarExists = checkCalendarExists();
 
-    if (!calendarExists) {
-        console.log('Calendar does not exist in API, generating or updating event key');
-
-        const oldEventKeyEl = row.querySelector('.litEventEventKey');
-        const oldEventKey = oldEventKeyEl
-            ? oldEventKeyEl.value
-            : (ev.target.dataset.hasOwnProperty('valuewas') ? ev.target.dataset.valuewas : '');
-
-        // Create new event or handle existing event
-        if (oldEventKey === '') {
-            createNewLiturgicalEvent(row, card, newEventKey, eventName, ev.target);
-        } else if (choice === 'diocesan') {
-            // Update existing event key (diocesan calendars only)
+    if (oldEventKey === '' && (!calendarExists || choice === 'diocesan')) {
+        // A new celebration: in a diocese whose calendar exists, a blank row is added too, or the
+        // save would leave it out.
+        createNewLiturgicalEvent(row, card, newEventKey, eventName, ev.target);
+        setDiocesanRowGradeAndColor(ev.target, row, newEventKey, eventName);
+    } else if (!calendarExists) {
+        console.log('Calendar does not exist in API, updating event key');
+        if (choice === 'diocesan') {
             updateExistingEventKey(oldEventKey, newEventKey, eventName, row, ev.target);
         }
-
-        // Set grade and color for diocesan calendars
-        if (choice === 'diocesan') {
-            const carouselItem = ev.target.closest('.carousel-item');
-            updateEventGradeByCarousel(newEventKey, carouselItem);
-            updateEventColorForMartyrs(eventName, newEventKey, row);
-        }
-    } else {
+        setDiocesanRowGradeAndColor(ev.target, row, newEventKey, eventName);
+    } else if (choice === 'diocesan') {
         // Calendar exists in API - update event name keeping same event_key
-        if (choice === 'diocesan') {
-            const eventKey = ev.target.dataset.valuewas;
-            updateExistingCalendarEvent(eventKey, eventName);
-        }
+        updateExistingCalendarEvent(ev.target.dataset.valuewas, eventName);
     }
 }
 
