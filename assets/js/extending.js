@@ -786,12 +786,32 @@ function dioceseOptionFor(calendar, name) {
 }
 
 /**
+ * Makes the diocesan form offer the colour palette of `rite`: the rows built from now on, and,
+ * when the palette changes, the options of every colour select already in the carousel, which
+ * keeps those of its selected colours the palette holds. Run before a load fills the rows, which
+ * select colours by value.
+ * @param {string} rite - the rite's path segment
+ */
+function applyDiocesanPalette(rite) {
+    const before = FormControls.palette;
+    FormControls.setRite(rite);
+    if (FormControls.palette === before) return;
+    document.querySelectorAll('#carouselExampleIndicators .litEventColor').forEach((select) => {
+        const selected = Array.from(select.selectedOptions, ({ value }) => value);
+        select.innerHTML = FormControls.generateColorOptionsHtml(selected);
+        $(select).multiselect('rebuild');
+    });
+}
+
+/**
  * Locks the nation and the diocese of an Ambrosian diocese, which the form opens only from its
- * deep link, and shows its rite beside them; unlocked, the nation is free again, the rite hidden,
- * and a nation added for the diocese withdrawn unless it is still selected.
+ * deep link, and shows its rite beside them and offers its colour palette; unlocked, the nation
+ * is free again, the rite hidden, the Roman palette back, and a nation added for the diocese
+ * withdrawn unless it is still selected.
  * @param {boolean} locked
  */
 function lockAmbrosianDiocese(locked) {
+    applyDiocesanPalette(locked ? AMBROSIAN_RITE : ROMAN_RITE);
     document.querySelector('#diocesanCalendarNationalDependency').disabled = locked;
     if (locked) {
         document.querySelector('#diocesanCalendarDioceseName').disabled = true;

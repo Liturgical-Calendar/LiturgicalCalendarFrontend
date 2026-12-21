@@ -190,6 +190,8 @@ let goneNextCalendarGet;
 let extraLuganoRows;
 /** Whether `/events/ambrosian` answers 500. */
 let ambrosianEventsFail;
+/** Rows added to Milan's calendar as served. */
+let extraMilanoRows;
 
 /** Lugano's events catalog, `/events/ambrosian/diocese/lugano_ch`: its own celebrations. */
 const LUGANO_EVENTS = [
@@ -229,7 +231,7 @@ const GET_ROUTES = [
         litcal:   bergamoRows(request.headers.get('Accept-Language') === 'la-VA' ? 'la_VA' : 'it_IT'),
         metadata: ambrosianMetadata('IT', 'bergam_it', BERGAMO_NAME, 'Europe/Rome')
     }))],
-    ['/ambrosian/diocese/milano_it', serveCalendar(() => ({ litcal: milanoRows(), metadata: ambrosianMetadata('IT', 'milano_it', MILANO_NAME, 'Europe/Rome') }))],
+    ['/ambrosian/diocese/milano_it', serveCalendar(() => ({ litcal: [...milanoRows(), ...extraMilanoRows], metadata: ambrosianMetadata('IT', 'milano_it', MILANO_NAME, 'Europe/Rome') }))],
     [`/data/diocese/${ROMAN_ID}`, serveCalendar(() => ({ litcal: romanRows(), metadata: { diocese_id: ROMAN_ID, locales: ['it_IT'] } }))]
 ];
 
@@ -352,6 +354,7 @@ function installGlobals() {
     goneNextCalendarGet = false;
     extraLuganoRows = [];
     ambrosianEventsFail = false;
+    extraMilanoRows = [];
     globalThis.fetch = vi.fn(serveRequest);
 }
 
@@ -360,6 +363,15 @@ const settle = async (turns = 8) => {
         await new Promise(resolve => setTimeout(resolve, 0));
     }
 };
+
+const ROMAN_PALETTE = ['white', 'red', 'purple', 'green', 'rose'];
+const AMBROSIAN_PALETTE = ['white', 'red', 'green', 'morello', 'black'];
+
+/** The option values of every colour select in the carousel. */
+const carouselColorOptions = () => Array.from(
+    document.querySelectorAll('#carouselExampleIndicators .litEventColor'),
+    select => Array.from(select.options, ({ value }) => value)
+);
 
 /** The URLs of the /data GETs, without the query string. */
 const dataGets = () => requests
@@ -538,9 +550,39 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
             // Lugano's own locales are gone: la_VA is no longer a locale the form may ask for.
             expect(acceptsLocale('la_VA')).toBe(false);
             expect(acceptsLocale('it_IT')).toBe(true);
+            // Lugano's palette is gone too: the Roman one is back on every colour select.
+            const options = carouselColorOptions();
+            expect(options.length).toBeGreaterThan(0);
+            options.forEach(values => expect(values).toEqual(ROMAN_PALETTE));
         } finally {
             errors.mockRestore();
         }
+    });
+
+    it('offers the Ambrosian palette on an Ambrosian diocese', async () => {
+        await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+
+        const options = carouselColorOptions();
+        expect(options.length).toBeGreaterThan(0);
+        options.forEach(values => expect(values).toEqual(AMBROSIAN_PALETTE));
+    });
+
+    it('selects morello loaded on an Ambrosian row', async () => {
+        extraMilanoRows = [{
+            liturgical_event: { event_key: 'SanMorello', name: 'S. Morello, vescovo', color: ['morello'], grade: 3, common: ['Proper'], day: 9, month: 5 },
+            metadata:         { since_year: 2024, form_rownum: 2 }
+        }];
+        await follow('?choice=diocesan&calendar=milano_it&rite=ambrosian');
+
+        const name = Array.from(document.querySelectorAll('.carousel-item form .litEventName'))
+            .find(input => input.dataset.valuewas === 'SanMorello');
+        const select = name.closest('.row').querySelector('.litEventColor');
+        expect(Array.from(select.selectedOptions, ({ value }) => value)).toEqual(['morello']);
+
+        await click('saveDiocesanCalendar_btn');
+        const patch = writes.find(({ method }) => method === 'PATCH');
+        const row = patch.body.litcal.find(({ liturgical_event }) => liturgical_event.event_key === 'SanMorello');
+        expect(row.liturgical_event.color).toEqual(['morello']);
     });
 
     it('a Roman deep link still opens as before', async () => {

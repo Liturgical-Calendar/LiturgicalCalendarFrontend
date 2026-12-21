@@ -120,6 +120,10 @@ $messages = [
     'purple'                                          => _('purple'),
     /** translators: liturgical color - rose/pink */
     'rose'                                            => _('rose'),
+    /** translators: liturgical color - morello (dark red), Ambrosian rite */
+    'morello'                                         => _('morello'),
+    /** translators: liturgical color - black, Ambrosian rite */
+    'black'                                           => _('black'),
 
     // =========================================================================
     // Form row action titles (displayed as section headers)

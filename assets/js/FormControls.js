@@ -59,13 +59,32 @@ const DaysOfTheWeek = Object.freeze(['Sunday', 'Monday', 'Tuesday', 'Wednesday',
  * carried it, the next time anyone saves that event (the issue #526 failure
  * mode; `rose` used to be missing).
  *
- * The Ambrosian palette (`morello`, `black`) is deliberately NOT here: those are
- * illicit in the Roman rite, so offering them unconditionally would be wrong.
- * Editing Ambrosian calendars needs a rite-aware palette instead.
+ * The Ambrosian colors (`morello`, `black`) are deliberately NOT here: those are
+ * illicit in the Roman rite. They are in AMBROSIAN_LITURGICAL_COLORS, which
+ * `FormControls.setRite('ambrosian')` makes the palette the builders offer.
  * @readonly
  * @type {readonly ['white', 'red', 'purple', 'green', 'rose']}
  */
 const LITURGICAL_COLORS = Object.freeze(['white', 'red', 'purple', 'green', 'rose']);
+
+/**
+ * The liturgical colors licit in the Ambrosian Rite, in display order (as the PHP
+ * `FormControls::AMBROSIAN_COLOR_ORDER`).
+ *
+ * Must hold every value of `AmbrosianLitColor` in the API's CommonDef.json, for the
+ * same reason LITURGICAL_COLORS must hold every Roman one: a color missing from the
+ * palette is dropped from an event that carried it the next time it is saved.
+ * @readonly
+ * @type {readonly ['white', 'red', 'green', 'morello', 'black']}
+ */
+const AMBROSIAN_LITURGICAL_COLORS = Object.freeze(['white', 'red', 'green', 'morello', 'black']);
+
+/**
+ * The palette of each rite FormControls knows, by the rite's path segment.
+ * @readonly
+ * @type {Readonly<Record<string, readonly string[]>>}
+ */
+const RITE_PALETTES = Object.freeze({ roman: LITURGICAL_COLORS, ambrosian: AMBROSIAN_LITURGICAL_COLORS });
 
 /**
  * A mapping of liturgical event ranks to numerical values for sorting purposes.
@@ -288,6 +307,26 @@ class FormControls {
     static index = null;
 
     /**
+     * The liturgical colors the color selects offer, in display order: the palette of the rite
+     * set by `setRite()`, the Roman one until then.
+     * @type {readonly string[]}
+     * @static
+     */
+    static palette = LITURGICAL_COLORS;
+
+    /**
+     * Makes the color selects built from now on offer the palette of `rite`. A rite with no
+     * known palette is ignored, and the palette stays as it was.
+     * @param {string} rite - the rite's path segment, `roman` or `ambrosian`
+     * @static
+     */
+    static setRite(rite) {
+        if (Object.hasOwn(RITE_PALETTES, rite)) {
+            FormControls.palette = RITE_PALETTES[rite];
+        }
+    }
+
+    /**
      * Appends a color option to the given select element.
      * @param {HTMLSelectElement} selectElement - The select element to append the option to.
      * @param {string} colorValue - The color value (e.g., 'white', 'red', 'purple', 'green').
@@ -328,7 +367,7 @@ class FormControls {
      * @static
      */
     static generateColorOptionsHtml(selectedColors = []) {
-        return LITURGICAL_COLORS.map(color =>
+        return FormControls.palette.map(color =>
             `<option value="${color}"${selectedColors.includes(color) ? ' selected' : ''}>${(Messages[color] ?? color).toUpperCase()}</option>`
         ).join('');
     }
@@ -774,7 +813,7 @@ const createRegionalColorGroup = liturgical_event => {
     colorSelect.multiple = 'multiple';
     colorSelect.disabled = FormControls.settings.colorField === false;
 
-    LITURGICAL_COLORS.forEach(color => FormControls.appendColorOption(colorSelect, color, selectedColors));
+    FormControls.palette.forEach(color => FormControls.appendColorOption(colorSelect, color, selectedColors));
 
     colorFormGroup.appendChild(colorSelect);
     return colorFormGroup;
