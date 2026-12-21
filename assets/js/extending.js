@@ -854,17 +854,26 @@ function updateBreadcrumb(calendarKey, rite = ROMAN_RITE) {
  * (PUT creation also targets a per-item URL: /{category}/{key}).
  * @param {string} category - the calendar category, or '' when not yet set
  * @param {string} key - the calendar key, or '' when not yet set
- * @returns {string} `${RegionalDataUrl}/{category}/{key}`, `${RegionalDataUrl}/{category}`, or `${RegionalDataUrl}`
+ * @param {string} rite - the rite; the segment is added only when it is not Roman, so Roman paths are unchanged
+ * @returns {string} `${RegionalDataUrl}[/{rite}]/{category}/{key}`, `${RegionalDataUrl}[/{rite}]/{category}`, or `${RegionalDataUrl}`
  */
-const buildRegionalDataPath = (category = '', key = '') => {
+const buildRegionalDataPath = (category = '', key = '', rite = ROMAN_RITE) => {
+    const base = rite === ROMAN_RITE ? `${RegionalDataUrl}` : `${RegionalDataUrl}/${rite}`;
     if (category !== '' && key !== '') {
-        return `${RegionalDataUrl}/${category}/${key}`;
+        return `${base}/${category}/${key}`;
     }
     if (category !== '') {
-        return `${RegionalDataUrl}/${category}`;
+        return `${base}/${category}`;
     }
     return `${RegionalDataUrl}`;
 };
+
+/**
+ * Derives the RegionalData path from a proxied API object's current fields.
+ * @param {Object} target - the proxied API object
+ * @returns {string} the path
+ */
+const derivePath = target => buildRegionalDataPath(target['category'] ?? '', target['key'] ?? '', target['rite'] ?? ROMAN_RITE);
 
 /**
  * Returned by a property sanitizer of the proxied API object to reject the assignment.
@@ -960,7 +969,7 @@ const sanitizeApiKey = (target, value) => {
 
     // only derive the path once a category has been set (a bare key has no URL shape)
     if (( target['category'] ?? '' ) !== '') {
-        target['path'] = buildRegionalDataPath(target['category'], value);
+        target['path'] = buildRegionalDataPath(target['category'], value, target['rite'] ?? ROMAN_RITE);
     }
     return value;
 };
@@ -976,7 +985,7 @@ const sanitizeApiCategory = (target, value) => {
         console.error(`property 'category' of this object must be one of the values 'widerregion', 'nation', or 'diocese'`);
         return REJECTED;
     }
-    target['path'] = buildRegionalDataPath(value, target['key'] ?? '');
+    target['path'] = buildRegionalDataPath(value, target['key'] ?? '', target['rite'] ?? ROMAN_RITE);
     return value;
 };
 
@@ -1005,7 +1014,22 @@ const sanitizeApiMethod = (target, value) => {
         console.error(`property 'method=${value}' of this object is not a valid value, possible values are: 'GET', 'POST', 'PUT', 'PATCH', 'DELETE'`);
         return REJECTED;
     }
-    target['path'] = buildRegionalDataPath(target['category'] ?? '', target['key'] ?? '');
+    target['path'] = derivePath(target);
+    return value;
+};
+
+/**
+ * Sanitizes the rite of the proxied API object, and derives the path again.
+ * @param {Object} target - the proxied API object
+ * @param {string} value - the escaped rite
+ * @returns {string|symbol} the rite to store, or REJECTED
+ */
+const sanitizeApiRite = (target, value) => {
+    if (false === [ROMAN_RITE, AMBROSIAN_RITE].includes(value)) {
+        console.error(`property 'rite=${value}' of this object is not a valid value, possible values are: '${ROMAN_RITE}', '${AMBROSIAN_RITE}'`);
+        return REJECTED;
+    }
+    target['path'] = buildRegionalDataPath(target['category'] ?? '', target['key'] ?? '', value);
     return value;
 };
 
@@ -1015,8 +1039,9 @@ const sanitizeApiMethod = (target, value) => {
  * @type {Map<string, function(Object, string): (string|symbol)>}
  */
 const apiPropertySanitizers = new Map([
-    ['path', target => buildRegionalDataPath(target['category'] ?? '', target['key'] ?? '')],
+    ['path', derivePath],
     ['category', sanitizeApiCategory],
+    ['rite', sanitizeApiRite],
     ['key', sanitizeApiKey],
     ['locale', sanitizeApiLocale],
     ['method', sanitizeApiMethod]
@@ -1041,6 +1066,7 @@ const sanitizeProxiedAPI = {
                 target.path = '';
                 target.locale = '';
                 target.method = '';
+                target.rite = ROMAN_RITE;
             };
         }
         return Reflect.get(target, prop);
@@ -1075,6 +1101,7 @@ const sanitizeProxiedAPI = {
  * @property {string} path - URL path for API query. Will be set by the proxy once category and key are set.
  * @property {string} locale - locale in which the API query result will be returned, or the payload will be PUT. Must be a valid locale.
  * @property {string} method - HTTP method for API query. Must be one of the values 'GET', 'POST', 'PUT', 'PATCH', 'DELETE'.
+ * @property {string} rite - rite of the calendar: 'roman' (default) or 'ambrosian'. A non-Roman rite adds a path segment.
  */
 
 /**
@@ -1085,7 +1112,8 @@ const API = new Proxy({
     key: '',
     path: '',
     locale: '',
-    method: ''
+    method: '',
+    rite: ROMAN_RITE
 }, sanitizeProxiedAPI);
 
 class DataLoader {

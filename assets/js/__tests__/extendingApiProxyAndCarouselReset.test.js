@@ -213,7 +213,56 @@ describe('sanitizeProxiedAPI', () => {
     it('clear() resets every field', () => {
         const target = { category: 'nation', key: 'US', path: 'p', locale: 'en', method: 'PUT' };
         new Proxy(target, sanitizeProxiedAPI).clear();
-        expect(target).toEqual({ category: '', key: '', path: '', locale: '', method: '' });
+        expect(target).toEqual({ category: '', key: '', path: '', locale: '', method: '', rite: 'roman' });
+    });
+
+    describe('rite', () => {
+        const base = 'http://localhost:8000/data';
+        const proxied = () => {
+            const target = { category: '', key: '', path: '', locale: '', method: '', rite: 'roman' };
+            return { target, api: new Proxy(target, sanitizeProxiedAPI) };
+        };
+
+        it('derives the Ambrosian diocesan path from the rite', () => {
+            const { target, api } = proxied();
+            api.category = 'diocese';
+            api.key = 'lugano_ch';
+            api.rite = 'ambrosian';
+            expect(target.path).toBe(`${base}/ambrosian/diocese/lugano_ch`);
+            api.rite = 'roman';
+            expect(target.path).toBe(`${base}/diocese/lugano_ch`);
+        });
+
+        it('rejects an unknown rite', () => {
+            const { target, api } = proxied();
+            api.category = 'diocese';
+            api.key = 'lugano_ch';
+            const before = { ...target };
+            expect(() => { api.rite = 'byzantine'; }).toThrow();
+            expect(target).toEqual(before);
+            expect(consoleCalls.some(c => c.startsWith('error:'))).toBe(true);
+        });
+
+        it('clear() resets the rite to roman', () => {
+            const { target, api } = proxied();
+            api.rite = 'ambrosian';
+            api.clear();
+            expect(target.rite).toBe('roman');
+        });
+
+        it('gives the same path whichever order category, key and rite are set in', () => {
+            const orders = [['category', 'key', 'rite'], ['rite', 'category', 'key'], ['key', 'rite', 'category'], ['rite', 'key', 'category']];
+            const values = { category: 'diocese', key: 'lugano_ch', rite: 'ambrosian' };
+            for (const order of orders) {
+                const { target, api } = proxied();
+                for (const prop of order) {
+                    // a key needs its category first (sanitizeApiKey rejects it otherwise)
+                    if (prop === 'key' && target.category === '') api.category = 'diocese';
+                    api[prop] = values[prop];
+                }
+                expect(target.path, order.join()).toBe(`${base}/ambrosian/diocese/lugano_ch`);
+            }
+        });
     });
 });
 
