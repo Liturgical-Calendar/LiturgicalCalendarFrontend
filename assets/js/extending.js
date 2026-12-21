@@ -5037,14 +5037,19 @@ const propertyCommonOptionsHtml = (selected) => {
 const loadedPropertyName = (locale, eventKey) => DiocesanPropertyNames[locale]?.[eventKey];
 
 /**
- * A line's errors, by field, against the locales the editor shows.
+ * A line's errors, by field, against the locales the editor shows whose names have loaded: a title
+ * in a locale still loading, or that failed, is unknown, so it is neither typed nor checked (the
+ * save waits for that locale anyway: diocesanSaveReady).
  *
  * @param {import('./diocesanPropertyRows.js').PropertyLine} line
  * @returns {Object<string, string>}
  */
-const diocesanPropertyLineErrors = (line) => propertyLineErrors(
-    line, DiocesanPropertyLines, diocesanPatronLocales().locales, loadedPropertyName
-);
+const diocesanPropertyLineErrors = (line) => {
+    const { locales, unloadedLocales } = diocesanPatronLocales();
+    return propertyLineErrors(
+        line, DiocesanPropertyLines, locales.filter(locale => !unloadedLocales.has(locale)), loadedPropertyName
+    );
+};
 
 /**
  * The options the property editor is drawn with. A celebration is named as the load named it,
@@ -5054,8 +5059,10 @@ const diocesanPropertyLineErrors = (line) => propertyLineErrors(
  */
 const diocesanPropertyEditorOptions = () => {
     const current = DiocesanLoadedLocale ?? diocesanCurrentLocale() ?? '';
+    const { locales, unloadedLocales } = diocesanPatronLocales();
     return {
-        locales:           diocesanPatronLocales().locales,
+        locales,
+        unloadedLocales,
         eventName:         eventKey => loadedPropertyName(current, eventKey) ?? catalogEventName(eventKey) ?? eventKey,
         messages:          Messages,
         commonOptionsHtml: propertyCommonOptionsHtml,
@@ -5294,15 +5301,25 @@ const markPropertyControl = (control, errorId, messageKey) => {
 const markDiocesanPropertyErrors = ({ shownOnly = false } = {}) => {
     const container = document.getElementById('diocesanPropertyRows');
     for (const tr of container?.querySelectorAll('tr[data-line-id]') ?? []) {
-        const line = DiocesanPropertyLines.find(({ id }) => id === tr.dataset.lineId);
-        const errors = line ? diocesanPropertyLineErrors(line) : {};
-        for (const control of tr.querySelectorAll('[data-field]')) {
-            if (shownOnly && !control.classList.contains('is-invalid')) {
-                continue;
-            }
-            const field = propertyErrorField(control, errors);
-            markPropertyControl(control, propertyErrorId(tr.dataset.lineId, field), errors[field]);
-        }
+        markPropertyLineErrors(tr, shownOnly);
+    }
+};
+
+/**
+ * Shows the errors of one line of the property editor on its controls (see markDiocesanPropertyErrors).
+ *
+ * @param {HTMLTableRowElement} tr - The line's row.
+ * @param {boolean} shownOnly - Only update the controls that already show an error.
+ */
+const markPropertyLineErrors = (tr, shownOnly) => {
+    const { lineId } = tr.dataset;
+    const line = DiocesanPropertyLines.find(({ id }) => id === lineId);
+    const errors = line ? diocesanPropertyLineErrors(line) : {};
+    const controls = Array.from(tr.querySelectorAll('[data-field]'))
+        .filter(control => !shownOnly || control.classList.contains('is-invalid'));
+    for (const control of controls) {
+        const field = propertyErrorField(control, errors);
+        markPropertyControl(control, propertyErrorId(lineId, field), errors[field]);
     }
 };
 

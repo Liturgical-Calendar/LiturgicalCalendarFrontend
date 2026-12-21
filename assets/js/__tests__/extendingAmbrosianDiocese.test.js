@@ -207,6 +207,9 @@ let nextSaveAnswers = [];
 let luganoLaVa;
 /** Rows added to Brescia's (Roman) calendar as served. */
 let extraRomanRows;
+/** Whether Lugano's la_VA names wait for releaseLuganoLatin() before they are served. */
+let holdLuganoLatin;
+let releaseLuganoLatin;
 
 /** Lugano's events catalog, `/events/ambrosian/diocese/lugano_ch`: its own celebrations. */
 const LUGANO_EVENTS = [
@@ -232,7 +235,9 @@ const serveCalendar = body => request => {
 
 /** The GET routes, by the end of the path; the first match answers. */
 const GET_ROUTES = [
-    ['/ambrosian/diocese/lugano_ch/la_VA', () => okJson(luganoLaVa)],
+    ['/ambrosian/diocese/lugano_ch/la_VA', () => (holdLuganoLatin
+        ? new Promise(resolve => { releaseLuganoLatin = () => resolve(okJson(luganoLaVa)); })
+        : okJson(luganoLaVa))],
     ['/events/ambrosian/diocese/lugano_ch', () => okJson({ litcal_events: LUGANO_EVENTS })],
     ['/events/ambrosian', request => (ambrosianEventsFail
         ? { ok: false, status: 500, statusText: 'Internal Server Error', url: request.url, json: async () => ({}) }
@@ -402,6 +407,8 @@ function installGlobals() {
     nextDeleteAnswer = null;
     luganoLaVa = { ...LUGANO_LA_VA };
     extraRomanRows = [];
+    holdLuganoLatin = false;
+    releaseLuganoLatin = null;
     globalThis.fetch = vi.fn(serveRequest);
 }
 
@@ -1168,6 +1175,28 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
             const sent = propertyRowsSent(patches()[0].body.litcal)
                 .find(({ liturgical_event, metadata }) => liturgical_event.event_key === 'StFrancisOfAssisi' && metadata.property === 'grade');
             expect(sent.metadata.since_year).toBe(1980);
+        });
+
+        it('disables a title in a locale whose names are still loading, without marking it, and fills it once they load', async () => {
+            holdLuganoLatin = true;
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+
+            const pending = field('StFrancisOfAssisi', 'Name', 'title', 'la_VA');
+            expect(pending.disabled).toBe(true);
+            expect(pending.value).toBe('');
+            expect(pending.title).toBe(Messages['Calendar not loaded in this language']);
+            expect(pending.classList.contains('is-invalid')).toBe(false);
+            await click('saveDiocesanCalendar_btn');
+            expect(patches()).toHaveLength(0);
+            expect(toastedErrors()).toContain(Messages['Calendar not loaded in this language']);
+            expect(toastedErrors()).not.toContain(Messages['Property changes invalid']);
+
+            releaseLuganoLatin();
+            await settle();
+            const loaded = field('StFrancisOfAssisi', 'Name', 'title', 'la_VA');
+            expect(loaded.disabled).toBe(false);
+            expect(loaded.value).toBe(LUGANO_LA_VA.StFrancisOfAssisi);
+            expect(loaded.classList.contains('is-invalid')).toBe(false);
         });
 
         it('asks for a title in a locale selected after the load, and refuses the save without one', async () => {

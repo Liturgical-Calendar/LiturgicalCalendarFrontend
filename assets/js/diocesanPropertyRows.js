@@ -342,13 +342,16 @@ export const propertyErrorId = (lineId, field) => `diocesanProperty-${lineId}-${
  * @param {(lineId: string) => (number|undefined)} [options.loadedValue] - A grade line's loaded grade, kept on offer.
  * @param {(locale: string, key: string) => (string|undefined)} options.namesFor - The names loaded for a celebration.
  * @param {(locale: string) => string} [options.localeName] - A locale's name, for its title's label; its code by default.
+ * @param {Set<string>} [options.unloadedLocales] - Selected locales whose names have not loaded (still loading, or
+ *     failed): their titles are drawn disabled and empty, and are not checked.
  * @param {(line: PropertyLine) => Object<string, string>} [options.rowErrors] - A line's errors, by field
- *     ({@link propertyLineErrors} by default).
+ *     ({@link propertyLineErrors} by default, over the loaded locales).
  * @returns {string} The editor's HTML: heading, help, the table if there are lines, and the add button.
  */
 export const propertyEditorHtml = (lines, {
     locales, eventName, messages, commonOptionsHtml, loadedValue = () => undefined, namesFor, localeName = locale => locale,
-    rowErrors = line => propertyLineErrors(line, lines, locales, namesFor)
+    unloadedLocales = new Set(),
+    rowErrors = line => propertyLineErrors(line, lines, locales.filter(locale => !unloadedLocales.has(locale)), namesFor)
 }) => {
     const e = escapeHtml;
     const m = key => messages[key] ?? key;
@@ -380,12 +383,16 @@ export const propertyEditorHtml = (lines, {
             + `${commonOptionsHtml(selected)}</select>`
             + feedback(line, errors, 'value');
     };
+    // A title in a locale whose names have not loaded is unknown: none may be typed over it.
     const nameControl = (line, errors) => locales.map(locale => {
         const field = `title:${locale}`;
         const { cls, aria } = invalid(line, errors, field);
+        const unloaded = unloadedLocales.has(locale);
+        const value = unloaded ? '' : lineTitle(line, locale, namesFor) ?? '';
+        const attrs = unloaded ? ` disabled title="${e(m('Calendar not loaded in this language'))}"` : '';
         return '<div class="mb-1">'
             + `<input type="text" class="form-control form-control-sm propertyField${cls}" data-field="title" data-locale="${e(locale)}"`
-            + ` aria-label="${e(m('Title in %1$s').replace('%1$s', () => localeName(locale)))}" value="${e(lineTitle(line, locale, namesFor) ?? '')}"${aria}>`
+            + ` aria-label="${e(m('Title in %1$s').replace('%1$s', () => localeName(locale)))}" value="${e(value)}"${attrs}${aria}>`
             + `${feedback(line, errors, field)}</div>`;
     }).join('');
     const valueControl = (line, errors) => {

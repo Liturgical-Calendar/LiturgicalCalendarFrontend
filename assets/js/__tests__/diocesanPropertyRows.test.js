@@ -440,6 +440,20 @@ describe('propertyEditorHtml', () => {
         expect(titles(parse(loadedLines()))).toEqual(['Title in it_IT', 'Title in la_VA']);
     });
 
+    it('disables, empties and does not check a title in a locale whose names have not loaded', () => {
+        const messages = { ...EDITOR_MESSAGES, 'Calendar not loaded in this language': 'Not loaded in this language.' };
+        const content = parse(loadedLines(), { messages, namesFor: (locale, key) => (locale === 'la_VA' ? undefined : namesFor(locale, key)), unloadedLocales: new Set(['la_VA']) });
+        const latin = content.querySelector('tr[data-line-id="p4"] input[data-locale="la_VA"]');
+        const italian = content.querySelector('tr[data-line-id="p4"] input[data-locale="it_IT"]');
+
+        expect(latin.disabled).toBe(true);
+        expect(latin.value).toBe('');
+        expect(latin.title).toBe('Not loaded in this language.');
+        expect(latin.classList.contains('is-invalid')).toBe(false);
+        expect(italian.disabled).toBe(false);
+        expect(italian.hasAttribute('title')).toBe(false);
+    });
+
     it('marks an added line\'s missing since_year invalid, with its error', () => {
         const lines = addPropertyLine(loadedLines(), { event_key: 'StAmbrose', property: 'grade', value: 4 });
         const content = parse(lines);
