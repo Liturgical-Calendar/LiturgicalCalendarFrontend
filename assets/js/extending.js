@@ -502,7 +502,7 @@ async function handleAuthError(response, retryRequest, fullFlowCallback) {
             toastr.error('Authentication failed after multiple attempts. Please try logging in again.', 'Authentication Error');
             // Show login modal with full flow callback for re-authentication
             showLoginModal(fullFlowCallback);
-            throw Object.assign(new Error('Authentication failed after maximum retries'), { signInPaused: true });
+            throw new Error('Authentication failed after maximum retries');
         }
 
         // Token expired, try to refresh
@@ -514,7 +514,7 @@ async function handleAuthError(response, retryRequest, fullFlowCallback) {
             authRetryCounters.delete(retryRequest);
             console.error('Token refresh failed:', error.message);
             showLoginModal(fullFlowCallback);
-            throw Object.assign(new Error('Authentication required', { cause: error }), { signInPaused: true });
+            throw new Error('Authentication required', { cause: error });
         }
         // Retry just the HTTP request (not the full flow) to get a fresh Response. A retry that
         // fails is reported as itself, not as a sign-in to redo: it may have reached the API, and
@@ -528,7 +528,7 @@ async function handleAuthError(response, retryRequest, fullFlowCallback) {
         // Refused again after a refresh: nothing was applied, so signing in and resending is safe.
         if (retriedResponse.status === 401) {
             showLoginModal(fullFlowCallback);
-            throw Object.assign(new Error('Authentication required'), { signInPaused: true });
+            throw new Error('Authentication required');
         }
         return retriedResponse;
     } else if (response.status === 403) {
@@ -4041,7 +4041,7 @@ const serializeRegionalNationalDataClicked = (ev) => {
         }
 
         if (API.category === 'widerregion' && !editsWholeWiderRegion(CalendarEditRights, API.key)) {
-            saveOwnWiderRegionLocales(JSON.parse(JSON.stringify(finalPayload.i18n)), baseHeaders, { path: API.path, locales: [], results: [] });
+            saveOwnWiderRegionLocales(JSON.parse(JSON.stringify(finalPayload.i18n)), baseHeaders, { path: API.path, locales: [] });
             return;
         }
 
@@ -4237,19 +4237,6 @@ const reportLocaleOutcomes = (results) => {
 };
 
 /**
- * Report the locales sent before a save failed, unless it failed only to await a sign-in: the
- * resumed save reports them itself.
- *
- * @param {Array<{locale: string, data: Object}>} results
- * @param {unknown} error - what stopped the save
- */
-const reportLocaleOutcomesUnlessPaused = (results, error) => {
-    if (!error?.signInPaused) {
-        reportLocaleOutcomes(results);
-    }
-};
-
-/**
  * A national calendar editor's save of a wider region: one
  * `PUT /data/widerregion/{region}/{locale}` per locale they may write, with the
  * translations the whole-region save collected. The whole-region PATCH is not
@@ -4257,14 +4244,14 @@ const reportLocaleOutcomesUnlessPaused = (results, error) => {
  *
  * @param {Object<string, Object<string, string>>} i18n
  * @param {Headers} headers
- * @param {{ path: string, locales: string[], results: Array<{locale: string, data: Object}> }} earlier the region's API path
- *     when the save was asked for, and what a save interrupted for a sign-in already did: its
- *     locales are not sent again, and the API's answers to them are reported with these
+ * @param {{ path: string, locales: string[] }} earlier the region's API path when the save was
+ *     asked for, and the locales a save interrupted for a sign-in already sent (and reported),
+ *     which are not sent again
  */
 const saveOwnWiderRegionLocales = async (i18n, headers, earlier) => {
     const regionKey = API.key;
     const writes = localeWrites(withoutLocales(i18n, earlier.locales), CalendarEditRights, regionKey, widerRegionMembership());
-    const results = [...earlier.results];
+    const results = [];
     const saved = [...earlier.locales];
     try {
         if (writes.length === 0) {
@@ -4280,13 +4267,12 @@ const saveOwnWiderRegionLocales = async (i18n, headers, earlier) => {
             if (response.status === 401 || response.status === 403) {
                 response = await handleAuthError(response, makeRequest, () => {
                     // Resumed only for the region it was asked for, not one chosen meanwhile.
-                    // What was saved before the interruption is still reported.
+                    // What was saved before the interruption was reported when it paused.
                     if (writeTargetChanged(earlier.path, `widerregion/${regionKey}`, 'Save not resumed')) {
-                        reportLocaleOutcomes(results);
                         return;
                     }
                     document.querySelector('#overlay').classList.remove('hidden');
-                    saveOwnWiderRegionLocales(i18n, headers, { path: earlier.path, locales: [...saved], results: [...results] });
+                    saveOwnWiderRegionLocales(i18n, headers, { path: earlier.path, locales: [...saved] });
                 });
             }
             const data = await response.json().catch(() => ({}));
@@ -4298,9 +4284,10 @@ const saveOwnWiderRegionLocales = async (i18n, headers, earlier) => {
         }
         reportLocaleOutcomes(results);
     } catch (error) {
-        // The locales accepted before the failure stay saved: say so with the error. Not while a
-        // sign-in is awaited: the resumed save reports them itself.
-        reportLocaleOutcomesUnlessPaused(results, error);
+        // The locales accepted before the failure stay saved: say so with the error, also when
+        // the save pauses for a sign-in that may never come (a dismissed prompt). A resumed save
+        // reports only the locales it sends itself.
+        reportLocaleOutcomes(results);
         const status = error && error.status ? `${error.status}: ` : '';
         toastr['error'](status + extractErrorMessage(error), Messages['Error']);
     } finally {
