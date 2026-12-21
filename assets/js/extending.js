@@ -4753,7 +4753,7 @@ const fillDiocesanFormWithData = (data, locale) => {
     // Nor can they hold the `setProperty` rows, which the form cannot edit yet: it lists them
     // read-only, and a save sends them back as loaded, named in every locale.
     DiocesanPropertyState = propertyStateFromLoad(data.litcal);
-    keepPropertyNames(locale, Object.fromEntries(data.litcal
+    replacePropertyNames(locale, Object.fromEntries(data.litcal
         .filter(entry => isPropertyRow(entry) && typeof entry.liturgical_event.name === 'string')
         .map(({ liturgical_event }) => [liturgical_event.event_key, liturgical_event.name])));
     renderDiocesanPropertyRows();
@@ -4792,28 +4792,17 @@ let DiocesanPropertyState = [];
 
 /**
  * The names of the diocese's celebrations, by locale and event key, from the loads of its
- * calendar since it was chosen. A save sends them with the `setProperty` rows. The two kinds of
- * load update a locale's names differently:
- * - another locale's translation map is the complete set of its names, so it replaces what was
- *   kept for that locale: a name removed upstream must not come back with the next save;
- * - the primary load's rows may not name every `setProperty` row, so their names are added to
- *   the locale's, keeping a name learned while that locale was another one.
- * Locales a reload does not load keep their names.
+ * calendar since it was chosen. A save sends them with the `setProperty` rows. Each load of a
+ * locale replaces what was kept for it, so a name removed upstream does not come back with the
+ * next save: another locale's translation map is the complete set of its names, and the primary
+ * load's rows are named by the API from that same map (a row without a name is a key the map no
+ * longer has). Locales a reload does not load keep their names.
  * @type {Object<string, Object<string, string>>}
  */
 let DiocesanPropertyNames = {};
 
 /**
- * Adds names from the primary load's rows to a locale's in DiocesanPropertyNames.
- * @param {string} locale
- * @param {Object<string, string>} names - by event key
- */
-const keepPropertyNames = (locale, names) => {
-    DiocesanPropertyNames[locale] = { ...DiocesanPropertyNames[locale], ...names };
-};
-
-/**
- * Replaces a locale's names in DiocesanPropertyNames with its complete translation map.
+ * Replaces a locale's names in DiocesanPropertyNames with the names a load of it brought.
  * @param {string} locale
  * @param {Object<string, string>} names - by event key
  */

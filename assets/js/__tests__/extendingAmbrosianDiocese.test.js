@@ -775,9 +775,11 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
             await settle();
         };
 
-        it('keeps a name learned in another locale that the primary load\'s rows lack', async () => {
+        it('drops a name that the primary load\'s rows no longer have', async () => {
             await follow('?choice=diocesan&calendar=bergam_it&rite=ambrosian');
-            // la_VA's names came from its translation map; its rows, loaded next, lack one.
+            // la_VA's names came from its translation map; one is removed upstream before its rows
+            // are loaded. The API names every row whose key the locale's map has, so a row without
+            // a name is a name the map no longer has.
             const laNames = BERGAMO_NAMES.la_VA;
             BERGAMO_NAMES.la_VA = { SanGiovanniXXIII: laNames.SanGiovanniXXIII, SanGaudenzioDiBrescia: laNames.SanGaudenzioDiBrescia };
             try {
@@ -788,7 +790,7 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
             }
 
             const { i18n } = patches()[0].body;
-            expect(i18n.la_VA.StsProtaseGervase).toBe(laNames.StsProtaseGervase);
+            expect(i18n.la_VA).not.toHaveProperty('StsProtaseGervase');
             expect(i18n.it_IT.StsProtaseGervase).toBe(BERGAMO_NAMES.it_IT.StsProtaseGervase);
         });
 
