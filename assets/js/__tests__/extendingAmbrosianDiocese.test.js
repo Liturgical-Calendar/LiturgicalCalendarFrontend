@@ -9,7 +9,7 @@
  * link through `openDeepLink()`, which the page runs on load.
  */
 
-import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 
 vi.hoisted(() => {
     globalThis.EventsUrl       = 'http://localhost:8000/events';
@@ -194,6 +194,8 @@ let ambrosianEventsFail;
 let extraMilanoRows;
 /** The answer to the next DELETE, when not the default applied one. */
 let nextDeleteAnswer;
+/** Answers for the next PATCH/PUT writes, in order; the default answer once they run out. */
+let nextSaveAnswers = [];
 /** Lugano's la_VA names, as `/ambrosian/diocese/lugano_ch/la_VA` serves them. */
 let luganoLaVa;
 
@@ -252,6 +254,9 @@ const serveRequest = async (input, init) => {
             const answer = nextDeleteAnswer;
             nextDeleteAnswer = null;
             return answer;
+        }
+        if (request.method !== 'DELETE' && nextSaveAnswers.length > 0) {
+            return nextSaveAnswers.shift();
         }
         return okJson({ success: 'done', disposition: 'applied', data: {} });
     }
@@ -523,6 +528,44 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
         const deletes = writes.filter(({ method }) => method === 'DELETE');
         expect(deletes).toHaveLength(1);
         expect(deletes[0].url.split('?')[0]).toBe(`${DATA}/ambrosian/diocese/lugano_ch`);
+    });
+
+    describe('a save retried after a session refresh', () => {
+        const UNAUTHORIZED = { ok: false, status: 401, statusText: 'Unauthorized', json: async () => ({}) };
+        afterEach(() => {
+            nextSaveAnswers = [];
+        });
+
+        it('reads the retried answer as a first answer is read: left for review', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            nextSaveAnswers = [UNAUTHORIZED, okJson({
+                success:        'Calendar data "ambrosian/diocese/lugano_ch" update submitted.',
+                disposition:    'submitted',
+                change_request: { batch_id: 'batch-722', review_status: 'submitted', superseded_batch_ids: [] }
+            })];
+            toastr.success.mockClear();
+            await click('saveDiocesanCalendar_btn');
+
+            expect(writes.filter(({ method }) => method === 'PATCH')).toHaveLength(2);
+            const titles = ['success', 'info', 'warning'].flatMap(level => toastr[level].mock.calls.map(([, title]) => title));
+            expect(titles).toContain(Messages['Pending Review']);
+            expect(toastr.success).not.toHaveBeenCalledWith(expect.anything(), Messages['Success']);
+        });
+
+        it('reads the retried answer as a first answer is read: refused', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            nextSaveAnswers = [UNAUTHORIZED, { ok: false, status: 422, statusText: 'Unprocessable Content', json: async () => ({ status: 422, detail: 'Refused' }) }];
+            toastr.success.mockClear();
+            const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+            try {
+                await click('saveDiocesanCalendar_btn');
+            } finally {
+                errors.mockRestore();
+            }
+
+            expect(toastedErrors().some(message => message.includes('Refused'))).toBe(true);
+            expect(toastr.success).not.toHaveBeenCalledWith(expect.anything(), Messages['Success']);
+        });
     });
 
     describe('a delete that is not applied', () => {

@@ -4011,11 +4011,12 @@ const serializeRegionalNationalDataClicked = (ev) => {
         // Wrap the entire save flow so retry after login goes through all handlers
         const runSaveFlow = () => {
             return makeRequest()
-            .then(async response => {
-                // Handle auth errors - pass low-level request and full flow separately
-                if (response.status === 401 || response.status === 403) {
-                    return await handleAuthError(response, makeRequest, runSaveFlow);
-                }
+            .then(async firstResponse => {
+                // Handle auth errors - pass low-level request and full flow separately. A request
+                // retried after a session refresh is answered like a first one: checked, then parsed.
+                const response = (firstResponse.status === 401 || firstResponse.status === 403)
+                    ? await handleAuthError(firstResponse, makeRequest, runSaveFlow)
+                    : firstResponse;
                 if (!response.ok) {
                     return response.json().then(err => { throw err; });
                 }
@@ -6491,11 +6492,12 @@ const saveDiocesanCalendar_btnClicked = () => {
         // Wrap the entire save flow so retry after login goes through all handlers
         const runSaveFlow = () => {
             return makeRequest()
-            .then(async response => {
-                // Handle auth errors - pass low-level request and full flow separately
-                if (response.status === 401 || response.status === 403) {
-                    return await handleAuthError(response, makeRequest, runSaveFlow);
-                }
+            .then(async firstResponse => {
+                // Handle auth errors - pass low-level request and full flow separately. A request
+                // retried after a session refresh is answered like a first one: checked, then parsed.
+                const response = (firstResponse.status === 401 || firstResponse.status === 403)
+                    ? await handleAuthError(firstResponse, makeRequest, runSaveFlow)
+                    : firstResponse;
                 if (!response.ok) {
                     return response.json().then(err => { throw err; });
                 }
