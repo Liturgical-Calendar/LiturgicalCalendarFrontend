@@ -356,8 +356,8 @@ $messages = [
     'Diocesan property changes help'                  => _('The diocese may change the grade, the common or the name of a celebration it already keeps, from a year on, or for some years only.'),
     /** translators: button that adds a change to a celebration a diocesan calendar already has (its grade, common or name) */
     'Add a property change'                           => _('Add a change'),
-    /** translators: accessible label of the button that removes a change to a celebration a diocesan calendar already has; %1$s is the name of the celebration */
-    'Remove property change'                          => _('Remove this change to %1$s'),
+    /** translators: accessible label of the button that removes a change to a celebration a diocesan calendar already has; %1$s is the name of the celebration, %2$s the property changed (grade, common or name) */
+    'Remove property change (property)'               => _('Remove this change to %1$s (%2$s)'),
     /** translators: error under the start year of a change to a celebration a diocesan calendar already has */
     'Property since year invalid'                     => _('Enter a year from 1970 to 9999.'),
     /** translators: error under the end year of a change to a celebration a diocesan calendar already has */
@@ -368,6 +368,8 @@ $messages = [
     'Property title required'                         => _('Enter the name in this language.'),
     /** translators: error under the start year of a change to a celebration a diocesan calendar already has, when another change to the same property of the same celebration covers some of the same years */
     'Property change overlaps'                        => _('Another change to this property of the celebration covers some of these years.'),
+    /** translators: note under the disabled names of a change to the name of a celebration of a diocesan calendar, when the diocese also keeps the celebration as a patronal celebration or as a celebration of its own with a date, whose name is the one saved */
+    'Property name kept elsewhere'                    => _('The diocese also keeps this celebration as a patronal celebration or with a date of its own: the name given there is the one saved.'),
     /** translators: error when saving a diocesan calendar whose changes to existing celebrations are invalid */
     'Property changes invalid'                        => _('Correct the changes to existing celebrations marked in red before saving.'),
     /** translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: which property (grade, common or name) is changed */

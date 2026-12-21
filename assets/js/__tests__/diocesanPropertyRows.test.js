@@ -228,6 +228,16 @@ describe('property lines', () => {
             expect(errorsOf(sequential, 'p0')).toEqual({});
         });
 
+        it('refuses a second name change for a celebration, whatever its years', () => {
+            // p4 renames Francis since 2024; n0 would rename him again from 1990 to 2000, years p4 does not cover.
+            const lines = updatePropertyLine(
+                addPropertyLine(loadedLines(), { event_key: 'StFrancisOfAssisi', property: 'name', titles: { it_IT: 'X', la_VA: 'Y' } }),
+                'n0', { since_year: 1990, until_year: 2000 }
+            );
+
+            expect(errorsOf(lines, 'n0')).toEqual({ overlap: 'Property change overlaps' });
+        });
+
         it('does not compare different properties of a celebration', () => {
             // n0 changes the common of Protase and Gervase from 2025; p0 their grade since 2024, p1 their common since 2024.
             const lines = updatePropertyLine(
@@ -346,7 +356,7 @@ describe('propertyEditorHtml', () => {
         ...MESSAGES,
         'Diocesan property changes help': 'Change the grade, common or name of a celebration.',
         'Add a property change':          'Add a change',
-        'Remove property change':         'Remove this change to %1$s',
+        'Remove property change (property)': 'Remove this change to %1$s (%2$s)',
         'Property since year invalid':    'A year from 1970 to 9999 is required.',
         GradeNames:                       { 2: 'Optional memorial', 3: 'Memorial', 4: 'Feast', 6: 'Solemnity', 7: 'Feast of the Lord' }
     };
@@ -417,7 +427,7 @@ describe('propertyEditorHtml', () => {
 
         expect(row.querySelector('input[data-field="since_year"]').value).toBe('2024');
         expect(row.querySelector('input[data-field="until_year"]').value).toBe('2030');
-        expect(row.querySelector('[data-property-action="remove"]').getAttribute('aria-label')).toBe(`Remove this change to ${NAMES.it_IT.StsProtaseGervase}`);
+        expect(row.querySelector('[data-property-action="remove"]').getAttribute('aria-label')).toBe(`Remove this change to ${NAMES.it_IT.StsProtaseGervase} (Grade)`);
         expect(parse(loadedLines()).querySelector('tr[data-line-id="p1"] input[data-field="until_year"]').value).toBe('');
     });
 
@@ -452,6 +462,28 @@ describe('propertyEditorHtml', () => {
         expect(latin.classList.contains('is-invalid')).toBe(false);
         expect(italian.disabled).toBe(false);
         expect(italian.hasAttribute('title')).toBe(false);
+    });
+
+    it('names the property in each remove button of a celebration\'s lines', () => {
+        const labels = [...parse(loadedLines()).querySelectorAll('tr[data-event-key="StFrancisOfAssisi"] [data-property-action="remove"]')]
+            .map(button => button.getAttribute('aria-label'));
+
+        expect(labels).toEqual(['Grade', 'Common (or Proper)', 'Name']
+            .map(property => `Remove this change to ${NAMES.it_IT.StFrancisOfAssisi} (${property})`));
+    });
+
+    it('disables, without checking them, the titles of a celebration whose name is saved from elsewhere, and says why', () => {
+        const messages = { ...EDITOR_MESSAGES, 'Property name kept elsewhere': 'Its patronal or dated celebration names it.' };
+        // A Latin title left empty would be an error, but for this line.
+        const lines = updatePropertyLine(loadedLines(), 'p4', { titles: { la_VA: '' } });
+        const content = parse(lines, { messages, namedElsewhere: new Set(['StFrancisOfAssisi']) });
+        const titles = [...content.querySelectorAll('tr[data-line-id="p4"] input[data-field="title"]')];
+
+        expect(titles.map(input => input.disabled)).toEqual([true, true]);
+        expect(titles.map(input => input.title)).toEqual(Array(2).fill('Its patronal or dated celebration names it.'));
+        expect(titles.some(input => input.classList.contains('is-invalid'))).toBe(false);
+        expect(content.querySelector('tr[data-line-id="p4"]').textContent).toContain('Its patronal or dated celebration names it.');
+        expect(parse(lines).querySelector('tr[data-line-id="p4"] input[data-locale="la_VA"]').classList.contains('is-invalid')).toBe(true);
     });
 
     it('marks an added line\'s missing since_year invalid, with its error', () => {

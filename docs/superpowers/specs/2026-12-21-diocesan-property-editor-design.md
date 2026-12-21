@@ -92,7 +92,8 @@ S. Francesco d'Assisi           Grade      [Memorial ▾]             [2005]  [ 
 A second change of the same property for the same celebration is refused when the years overlap (same rule and message
 style as the patron editor's overlaps). _Our calls:_ non-overlapping years are allowed, because the files allow a
 property to change over time; an empty `until_year` is open-ended; the check runs on lines the editor adds or changes,
-so loaded rows never block a save.
+so loaded rows never block a save. A celebration has one name change at most, whatever its years, because i18n holds
+one name per key: the pop-up does not offer "Name" for a celebration that has a name line.
 
 The catalog is the one the patron pop-up uses for the diocese, whatever it contains. A celebration that already has
 changes is still offered, for its other properties.

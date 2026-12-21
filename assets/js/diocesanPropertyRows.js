@@ -167,6 +167,7 @@ const yearsOf = ({ metadata }) => [metadata.since_year, metadata.until_year ?? I
 
 /**
  * Whether another line changes the same property of the same celebration in years that overlap the line's.
+ * A celebration has one name change at most, whatever its years: the names are kept one per celebration.
  *
  * @param {PropertyLine} line
  * @param {PropertyLine[]} lines
@@ -179,8 +180,8 @@ const overlapsAnother = (line, lines) => {
     return lines.some(other => other.id !== line.id
         && other.row.liturgical_event.event_key === event_key
         && other.row.metadata.property === property
-        && validYear(other.row.metadata.since_year)
-        && since < yearsOf(other.row)[1] && other.row.metadata.since_year < until);
+        && (property === 'name' || (validYear(other.row.metadata.since_year)
+            && since < yearsOf(other.row)[1] && other.row.metadata.since_year < until)));
 };
 
 /**
@@ -339,18 +340,20 @@ export const propertyErrorId = (lineId, field) => `diocesanProperty-${lineId}-${
  * @param {(eventKey: string) => string} options.eventName - A celebration's name in the current locale.
  * @param {Object} options.messages - The page's Messages; a missing message shows as its key.
  * @param {(selected: string[]) => string} options.commonOptionsHtml - The options of the commons, with these selected.
- * @param {(lineId: string) => (number|undefined)} [options.loadedValue] - A grade line's loaded grade, kept on offer.
+ * @param {(lineId: string) => (number|undefined)} [options.loadedValue] - The grade a grade line started with (loaded or added), kept on offer.
  * @param {(locale: string, key: string) => (string|undefined)} options.namesFor - The names loaded for a celebration.
  * @param {(locale: string) => string} [options.localeName] - A locale's name, for its title's label; its code by default.
  * @param {Set<string>} [options.unloadedLocales] - Selected locales whose names have not loaded (still loading, or
  *     failed): their titles are drawn disabled and empty, and are not checked.
+ * @param {Set<string>} [options.namedElsewhere] - Celebrations whose name a save takes from another row of the
+ *     diocese (a patron or a dated row): their name lines' titles are drawn disabled, with a note why, and not marked.
  * @param {(line: PropertyLine) => Object<string, string>} [options.rowErrors] - A line's errors, by field
  *     ({@link propertyLineErrors} by default, over the loaded locales).
  * @returns {string} The editor's HTML: heading, help, the table if there are lines, and the add button.
  */
 export const propertyEditorHtml = (lines, {
     locales, eventName, messages, commonOptionsHtml, loadedValue = () => undefined, namesFor, localeName = locale => locale,
-    unloadedLocales = new Set(),
+    unloadedLocales = new Set(), namedElsewhere = new Set(),
     rowErrors = line => propertyLineErrors(line, lines, locales.filter(locale => !unloadedLocales.has(locale)), namesFor)
 }) => {
     const e = escapeHtml;
@@ -384,7 +387,7 @@ export const propertyEditorHtml = (lines, {
             + feedback(line, errors, 'value');
     };
     // A title in a locale whose names have not loaded is unknown: none may be typed over it.
-    const nameControl = (line, errors) => locales.map(locale => {
+    const titleControl = (line, errors, locale) => {
         const field = `title:${locale}`;
         const { cls, aria } = invalid(line, errors, field);
         const unloaded = unloadedLocales.has(locale);
@@ -394,7 +397,15 @@ export const propertyEditorHtml = (lines, {
             + `<input type="text" class="form-control form-control-sm propertyField${cls}" data-field="title" data-locale="${e(locale)}"`
             + ` aria-label="${e(m('Title in %1$s').replace('%1$s', () => localeName(locale)))}" value="${e(value)}"${attrs}${aria}>`
             + `${feedback(line, errors, field)}</div>`;
-    }).join('');
+    };
+    // A celebration named by another row of the diocese is saved with that row's name: its titles here cannot change it.
+    const fixedTitleControl = (line, locale) => '<div class="mb-1">'
+        + `<input type="text" class="form-control form-control-sm propertyField" data-field="title" data-locale="${e(locale)}"`
+        + ` aria-label="${e(m('Title in %1$s').replace('%1$s', () => localeName(locale)))}"`
+        + ` value="${e(lineTitle(line, locale, namesFor) ?? '')}" disabled title="${e(m('Property name kept elsewhere'))}"></div>`;
+    const nameControl = (line, errors) => (namedElsewhere.has(line.row.liturgical_event.event_key)
+        ? `${locales.map(locale => fixedTitleControl(line, locale)).join('')}<div class="form-text">${e(m('Property name kept elsewhere'))}</div>`
+        : locales.map(locale => titleControl(line, errors, locale)).join(''));
     const valueControl = (line, errors) => {
         const controls = { grade: gradeControl, common: commonControl, name: nameControl };
         const { property } = line.row.metadata;
@@ -430,7 +441,8 @@ export const propertyEditorHtml = (lines, {
             + `<td>${sinceControl(line, errors)}</td>`
             + `<td>${untilControl(line, errors)}</td>`
             + '<td><button type="button" class="btn btn-sm btn-outline-danger" data-property-action="remove"'
-            + ` aria-label="${e(m('Remove property change').replace('%1$s', () => eventName(key)))}">&times;</button></td>`
+            + ` aria-label="${e(m('Remove property change (property)').replace(/%([12])\$s/g, (_, n) => (n === '1' ? eventName(key) : propertyLabel(line))))}">`
+            + '&times;</button></td>'
             + '</tr>';
     }).join('');
     const table = lines.length === 0

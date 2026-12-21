@@ -343,8 +343,8 @@ hence `CalendarOwnLocales` and `localeLabel`), and never creates a calendar.
 The diocesan form (any diocese) edits `setProperty` rows (grade, common, name) through `assets/js/diocesanPropertyRows.js`;
 a loaded line left untouched is saved exactly as loaded. Patron rows, dated rows and property changes exclude each other:
 neither pop-up offers the diocese's dated keys, the property pop-up offers no patron key, the patron pop-up no key with
-property lines, and a dated row may not be named or renamed to a patron key or one with property lines. A loaded patron key
-with property lines keeps both.
+property lines, and a dated row may not be named or renamed to a patron key or one with property lines. A loaded patron or
+dated key with property lines keeps both, and the patron's or dated row's name wins: its name line's titles are disabled.
 
 ### PHP vs JS components
 
