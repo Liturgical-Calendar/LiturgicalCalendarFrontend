@@ -568,6 +568,21 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
             expect(toastedErrors().some(message => /Login|Authentication/.test(message))).toBe(false);
         });
 
+        it('asks for a sign-in again when the retried save is refused as unauthorized', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            nextSaveAnswers = [UNAUTHORIZED, UNAUTHORIZED];
+            const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+            try {
+                await click('saveDiocesanCalendar_btn');
+            } finally {
+                errors.mockRestore();
+            }
+
+            expect(writes.filter(({ method }) => method === 'PATCH')).toHaveLength(2);
+            expect(toastedErrors().some(message => message.startsWith('401'))).toBe(false);
+            expect(toastedErrors().some(message => /Login|Authentication/.test(message))).toBe(true);
+        });
+
         it('reads the retried answer as a first answer is read: refused', async () => {
             await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
             nextSaveAnswers = [UNAUTHORIZED, { ok: false, status: 422, statusText: 'Unprocessable Content', json: async () => ({ status: 422, detail: 'Refused' }) }];

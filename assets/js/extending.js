@@ -508,11 +508,18 @@ async function handleAuthError(response, retryRequest, fullFlowCallback) {
         // Retry just the HTTP request (not the full flow) to get a fresh Response. A retry that
         // fails is reported as itself, not as a sign-in to redo: it may have reached the API, and
         // signing in again would send the write a third time without anyone checking its outcome.
+        let retriedResponse;
         try {
-            return await retryRequest();
+            retriedResponse = await retryRequest();
         } finally {
             authRetryCounters.delete(retryRequest);
         }
+        // Refused again after a refresh: nothing was applied, so signing in and resending is safe.
+        if (retriedResponse.status === 401) {
+            showLoginModal(fullFlowCallback);
+            throw new Error('Authentication required');
+        }
+        return retriedResponse;
     } else if (response.status === 403) {
         toastr.error('You do not have permission to perform this action', 'Permission Denied');
         throw new Error('You do not have permission to perform this action');

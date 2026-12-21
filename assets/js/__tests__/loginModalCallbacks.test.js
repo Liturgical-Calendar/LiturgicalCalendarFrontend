@@ -4,7 +4,7 @@
  * later sign-in from elsewhere cannot run a save or delete the user walked away from.
  *
  * The modal's script is rendered by PHP and run here as the page runs it. Bootstrap is stubbed with
- * a modal that fires `hidden.bs.modal` synchronously, as Bootstrap does for a modal without a
+ * a modal that fires `hide.bs.modal` and `hidden.bs.modal` synchronously, as Bootstrap does for a modal without a
  * transition: the harshest timing for the success path.
  */
 import { execFileSync } from 'node:child_process';
@@ -27,6 +27,7 @@ class ModalStub {
         this.element.dispatchEvent(new Event('shown.bs.modal'));
     }
     hide() {
+        this.element.dispatchEvent(new Event('hide.bs.modal'));
         this.element.dispatchEvent(new Event('hidden.bs.modal'));
     }
 }
@@ -38,7 +39,7 @@ const signIn = async () => {
     await new Promise(resolve => setTimeout(resolve, 0));
 };
 
-const dismiss = () => document.getElementById('loginModal').dispatchEvent(new Event('hidden.bs.modal'));
+const dismiss = () => document.getElementById('loginModal').dispatchEvent(new Event('hide.bs.modal'));
 
 beforeAll(() => {
     const html = execFileSync('php', ['-r', 'include "includes/login-modal.php";'], { cwd: ROOT, encoding: 'utf8' });
@@ -87,6 +88,20 @@ describe('login modal callbacks', () => {
         dismiss();
         window.eval('showLoginModal')();
         await signIn();
+        expect(callback).not.toHaveBeenCalled();
+    });
+
+    it('drops the callback of a sign-in still in flight when the modal starts to close', async () => {
+        const callback = vi.fn();
+        let resolveLogin;
+        Auth.login.mockImplementationOnce(() => new Promise(resolve => { resolveLogin = resolve; }));
+        window.eval('showLoginModal')(callback);
+        document.getElementById('loginUsername').value = 'editor';
+        document.getElementById('loginPassword').value = 'secret';
+        document.getElementById('loginSubmit').dispatchEvent(new Event('click'));
+        dismiss();
+        resolveLogin({});
+        await new Promise(resolve => setTimeout(resolve, 0));
         expect(callback).not.toHaveBeenCalled();
     });
 

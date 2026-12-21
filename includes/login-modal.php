@@ -164,9 +164,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const loginModalElement = document.getElementById('loginModal');
     if (loginModalElement) {
         // A dismissed modal drops the action that asked for the sign-in: a later sign-in from
-        // elsewhere (the navbar) must not run a save or delete the user walked away from.
-        // A successful sign-in takes its callback before hiding the modal, so this cannot drop it.
-        loginModalElement.addEventListener('hidden.bs.modal', () => {
+        // elsewhere (the navbar), or one still in flight when the modal was closed, must not run
+        // a save or delete the user walked away from. Cleared as hiding starts, not once the fade
+        // ends, so a sign-in that resolves during the fade finds nothing to run. A successful
+        // sign-in takes its callback before hiding the modal, so this cannot drop it.
+        loginModalElement.addEventListener('hide.bs.modal', () => {
             loginSuccessCallback = null;
             window.postLoginCallback = null;
         });
