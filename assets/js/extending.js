@@ -4916,6 +4916,27 @@ const forgetDiocesanPropertyRows = () => {
  * #diocesanPropertyRows, hidden and emptied when there are none. A celebration is named as the
  * load named it, else by the events catalog, else by its key.
  */
+/**
+ * The label of each common in the interface's language, by its value, as the dated forms offer them
+ * (read from the options of `Messages.commonsTemplate`). Built once.
+ * @type {Map<string, string>|null}
+ */
+let CommonLabels = null;
+
+/**
+ * A common's label in the interface's language, or undefined for a common the forms do not offer.
+ * @param {string} common
+ * @returns {string|undefined}
+ */
+const commonLabel = common => {
+    if (CommonLabels === null) {
+        const template = document.createElement('template');
+        template.innerHTML = Messages.commonsTemplate ?? '';
+        CommonLabels = new Map(Array.from(template.content.querySelectorAll('option'), option => [option.value, option.textContent]));
+    }
+    return CommonLabels.get(common);
+};
+
 const renderDiocesanPropertyRows = () => {
     const container = document.getElementById('diocesanPropertyRows');
     if (!container) {
@@ -4924,7 +4945,8 @@ const renderDiocesanPropertyRows = () => {
     const locale = DiocesanLoadedLocale ?? document.querySelector('.currentLocalizationChoices')?.value ?? '';
     container.innerHTML = propertyRowsHtml(DiocesanPropertyState, {
         eventName: eventKey => DiocesanPropertyNames[locale]?.[eventKey] ?? catalogEventName(eventKey) ?? eventKey,
-        messages:  Messages
+        messages:  Messages,
+        commonLabel
     });
     container.hidden = DiocesanPropertyState.length === 0;
 };
@@ -5501,6 +5523,15 @@ const withoutTypedYearError = (row, typing) => {
 };
 
 /**
+ * The Messages the patron editor is drawn with: for an Ambrosian diocese, its help names the
+ * celebrations of the Ambrosian rite rather than those of the General Roman Calendar or the nation.
+ * @returns {Object}
+ */
+const patronEditorMessages = () => (isAmbrosianDiocese()
+    ? { ...Messages, 'Patronal celebrations help': Messages['Patronal celebrations help ambrosian'] }
+    : Messages);
+
+/**
  * Draws the patron editor from DiocesanPatronState into #diocesanPatronCelebrations, shown
  * whenever a diocese is chosen (even one without a calendar, so it can be given patrons) and
  * hidden and emptied otherwise. Values typed survive it: the input handler keeps them in the state.
@@ -5546,7 +5577,7 @@ const renderDiocesanPatronRows = ({ focus } = {}) => {
         unloadedLocales,
         cachedFor:       locale => TranslationData.get(API.path)?.get(locale),
         catalogName:     catalogEventName,
-        messages:        Messages,
+        messages:        patronEditorMessages(),
         localeName,
         rowErrors:       row => withoutTypedYearError(row, typing),
         loadedGrade:     eventKey => LoadedPatronGrades.get(eventKey)

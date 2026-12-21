@@ -74,13 +74,14 @@ const PROPERTY_LABELS = { name: 'Name', grade: 'Grade', common: 'Common (or Prop
  * @param {Object} row
  * @param {(eventKey: string) => string} eventName
  * @param {Object} messages
+ * @param {(common: string) => (string|undefined)} commonLabel
  * @returns {string}
  */
-const propertyValue = (row, eventName, messages) => {
+const propertyValue = (row, eventName, messages, commonLabel) => {
     const { liturgical_event: event, metadata } = row;
     const values = {
         grade:  () => messages.GradeNames?.[event.grade] ?? String(event.grade ?? ''),
-        common: () => [event.common ?? ''].flat().join(', '),
+        common: () => [event.common ?? ''].flat().map(common => commonLabel(common) ?? common).join(', '),
         name:   () => eventName(event.event_key) || '—'
     };
     return Object.hasOwn(values, metadata.property) ? values[metadata.property]() : String(event[metadata.property] ?? '');
@@ -94,9 +95,11 @@ const propertyValue = (row, eventName, messages) => {
  * @param {Object} options
  * @param {(eventKey: string) => string} options.eventName - A celebration's name in the current locale.
  * @param {Object} options.messages - The page's Messages.
+ * @param {(common: string) => (string|undefined)} [options.commonLabel] - A common's label in the
+ *   interface's language; a common without one is shown as it is.
  * @returns {string} The table's HTML, with its heading and note; empty without rows.
  */
-export const propertyRowsHtml = (state, { eventName, messages }) => {
+export const propertyRowsHtml = (state, { eventName, messages, commonLabel = common => common }) => {
     if (state.length === 0) {
         return '';
     }
@@ -107,7 +110,7 @@ export const propertyRowsHtml = (state, { eventName, messages }) => {
         return `<tr data-event-key="${e(event.event_key)}">`
             + `<td>${e(eventName(event.event_key))}</td>`
             + `<td>${e(property)}</td>`
-            + `<td>${e(propertyValue(row, eventName, messages))}</td>`
+            + `<td>${e(propertyValue(row, eventName, messages, commonLabel))}</td>`
             + `<td>${e(metadata.since_year ?? '')}</td>`
             + `<td>${e(metadata.until_year ?? '')}</td>`
             + '</tr>';

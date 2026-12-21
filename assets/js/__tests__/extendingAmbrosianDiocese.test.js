@@ -318,6 +318,8 @@ function installGlobals() {
         'Breadcrumb - Particular Calendars': 'Particular Calendars',
         'Diocesan calendar deleted':   'Diocesan Calendar \'%s\' was deleted successfully',
         'Patronal celebrations':       'Patronal celebrations',
+        'Patronal celebrations help':  'Kept from the General Roman Calendar or the nation.',
+        'Patronal celebrations help ambrosian': 'Kept from the Ambrosian rite.',
         'Add patronal celebration':    'Add patronal celebration',
         'Title in %1$s':               'Title in %1$s',
         'Add at least one liturgical event before saving': 'Add at least one liturgical event before saving.',
@@ -338,7 +340,7 @@ function installGlobals() {
         'Diocesan property changes':   'Changes to existing celebrations',
         'Diocesan property changes read-only': 'These changes cannot be edited here yet: they are saved as they are.',
         GradeNames:                    { 3: 'Memorial', 4: 'Feast', 6: 'SOLEMNITY' },
-        commonsTemplate:               '<div class="form-group col-sm-{colWidth}"><select class="litEvent litEventCommon" id="onTheFly{uniqid}Common" multiple></select></div>',
+        commonsTemplate:               '<div class="form-group col-sm-{colWidth}"><select class="litEvent litEventCommon" id="onTheFly{uniqid}Common" multiple><option value="Proper">Proprio</option><option value="Martyrs">Comune dei martiri</option></select></div>',
         writeSubmitted:                'Submitted for review as batch %s.',
         writeApproved:                 'Approved as batch %s, queued for publication.',
         writeSuperseded:               'Folded in: %s',
@@ -882,6 +884,20 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
             expect(rows[0].cells[0].textContent).toBe(PROTASE_IT);
             expect(container.querySelectorAll('input, select, textarea, button')).toHaveLength(0);
             expect(datedKeys().sort()).toEqual(['BeatoManfredoSettala', 'SanLuigiGuanella']);
+        });
+
+        it('labels the commons as the dated forms do', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+
+            const rows = [...document.querySelectorAll('#diocesanPropertyRows tbody tr')];
+            expect(rows[1].cells[2].textContent).toBe('Proprio');
+        });
+
+        it('words the patron help for the Ambrosian rite', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+
+            const help = document.querySelector('#diocesanPatronCelebrations p.small.text-muted');
+            expect(help.textContent).toBe('Kept from the Ambrosian rite.');
         });
 
         it('hides the list for a calendar without setProperty rows', async () => {
