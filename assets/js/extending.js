@@ -4557,7 +4557,7 @@ const loadDiocesanCalendarData = () => {
                         failures.push(error);
                     } else {
                         TranslationData.get(requestPath).set(otherLocalizations[i], localizationData);
-                        keepPropertyNames(otherLocalizations[i], localizationData);
+                        replacePropertyNames(otherLocalizations[i], localizationData);
                     }
                 });
                 console.log('TranslationData:', TranslationData);
@@ -4759,21 +4759,34 @@ let DiocesanPatronState = [];
 let DiocesanPropertyState = [];
 
 /**
- * The names of the diocese's celebrations, by locale and event key, from every load of its
- * calendar since it was chosen: the primary load's rows, and each other locale's names. A save
- * sends them with the `setProperty` rows; a reload updates the names of the locales it loads
- * and leaves the others' in place, so a name a reload does not bring back is not lost.
+ * The names of the diocese's celebrations, by locale and event key, from the loads of its
+ * calendar since it was chosen. A save sends them with the `setProperty` rows. The two kinds of
+ * load update a locale's names differently:
+ * - another locale's translation map is the complete set of its names, so it replaces what was
+ *   kept for that locale: a name removed upstream must not come back with the next save;
+ * - the primary load's rows may not name every `setProperty` row, so their names are added to
+ *   the locale's, keeping a name learned while that locale was another one.
+ * Locales a reload does not load keep their names.
  * @type {Object<string, Object<string, string>>}
  */
 let DiocesanPropertyNames = {};
 
 /**
- * Adds names loaded in a locale to DiocesanPropertyNames.
+ * Adds names from the primary load's rows to a locale's in DiocesanPropertyNames.
  * @param {string} locale
  * @param {Object<string, string>} names - by event key
  */
 const keepPropertyNames = (locale, names) => {
     DiocesanPropertyNames[locale] = { ...DiocesanPropertyNames[locale], ...names };
+};
+
+/**
+ * Replaces a locale's names in DiocesanPropertyNames with its complete translation map.
+ * @param {string} locale
+ * @param {Object<string, string>} names - by event key
+ */
+const replacePropertyNames = (locale, names) => {
+    DiocesanPropertyNames[locale] = { ...names };
 };
 
 /** Forgets the `setProperty` rows and their names, when the diocese changes or its form is reset. */

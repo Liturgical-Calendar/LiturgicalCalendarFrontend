@@ -194,6 +194,8 @@ let ambrosianEventsFail;
 let extraMilanoRows;
 /** The answer to the next DELETE, when not the default applied one. */
 let nextDeleteAnswer;
+/** Lugano's la_VA names, as `/ambrosian/diocese/lugano_ch/la_VA` serves them. */
+let luganoLaVa;
 
 /** Lugano's events catalog, `/events/ambrosian/diocese/lugano_ch`: its own celebrations. */
 const LUGANO_EVENTS = [
@@ -219,7 +221,7 @@ const serveCalendar = body => request => {
 
 /** The GET routes, by the end of the path; the first match answers. */
 const GET_ROUTES = [
-    ['/ambrosian/diocese/lugano_ch/la_VA', () => okJson({})],
+    ['/ambrosian/diocese/lugano_ch/la_VA', () => okJson(luganoLaVa)],
     ['/events/ambrosian/diocese/lugano_ch', () => okJson({ litcal_events: LUGANO_EVENTS })],
     ['/events/ambrosian', request => (ambrosianEventsFail
         ? { ok: false, status: 500, statusText: 'Internal Server Error', url: request.url, json: async () => ({}) }
@@ -363,6 +365,7 @@ function installGlobals() {
     ambrosianEventsFail = false;
     extraMilanoRows = [];
     nextDeleteAnswer = null;
+    luganoLaVa = {};
     globalThis.fetch = vi.fn(serveRequest);
 }
 
@@ -711,23 +714,43 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
             expect(i18n.la_VA.StsProtaseGervase).toBe(BERGAMO_NAMES.la_VA.StsProtaseGervase);
         });
 
-        it('keeps the names of a locale whose reload fails to bring them', async () => {
+        /** Makes `locale` the current locale, which reloads the calendar in it. */
+        const switchCurrentLocale = async locale => {
+            const localeSelect = document.getElementById('currentLocalizationDiocesan');
+            localeSelect.value = locale;
+            localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            await settle();
+        };
+
+        it('keeps a name learned in another locale that the primary load\'s rows lack', async () => {
             await follow('?choice=diocesan&calendar=bergam_it&rite=ambrosian');
-            // The reload in la_VA serves the it_IT names without the setProperty row's celebration.
-            const itNames = BERGAMO_NAMES.it_IT;
-            BERGAMO_NAMES.it_IT = { SanGiovanniXXIII: itNames.SanGiovanniXXIII, SanGaudenzioDiBrescia: itNames.SanGaudenzioDiBrescia };
+            // la_VA's names came from its translation map; its rows, loaded next, lack one.
+            const laNames = BERGAMO_NAMES.la_VA;
+            BERGAMO_NAMES.la_VA = { SanGiovanniXXIII: laNames.SanGiovanniXXIII, SanGaudenzioDiBrescia: laNames.SanGaudenzioDiBrescia };
             try {
-                const localeSelect = document.getElementById('currentLocalizationDiocesan');
-                localeSelect.value = 'la_VA';
-                localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
-                await settle();
+                await switchCurrentLocale('la_VA');
                 await click('saveDiocesanCalendar_btn');
             } finally {
-                BERGAMO_NAMES.it_IT = itNames;
+                BERGAMO_NAMES.la_VA = laNames;
             }
 
             const { i18n } = patches()[0].body;
-            expect(i18n.it_IT.StsProtaseGervase).toBe(itNames.StsProtaseGervase);
+            expect(i18n.la_VA.StsProtaseGervase).toBe(laNames.StsProtaseGervase);
+            expect(i18n.it_IT.StsProtaseGervase).toBe(BERGAMO_NAMES.it_IT.StsProtaseGervase);
+        });
+
+        it('drops a name that a reloaded translation map no longer has', async () => {
+            luganoLaVa = { StsProtaseGervase: 'Sanctorum Protasii et Gervasii, martyrum', StFrancisOfAssisi: 'Sancti Francisci Assisiensis' };
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            // Removed upstream since the calendar was loaded.
+            luganoLaVa = { StsProtaseGervase: 'Sanctorum Protasii et Gervasii, martyrum' };
+            await switchCurrentLocale('la_VA');
+            await switchCurrentLocale('it_IT');
+            await click('saveDiocesanCalendar_btn');
+
+            const { i18n } = patches()[0].body;
+            expect(i18n.la_VA.StsProtaseGervase).toBe('Sanctorum Protasii et Gervasii, martyrum');
+            expect(i18n.la_VA).not.toHaveProperty('StFrancisOfAssisi');
         });
     });
 
