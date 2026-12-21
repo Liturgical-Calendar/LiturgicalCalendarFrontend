@@ -163,6 +163,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // Focus username input when login modal is shown
     const loginModalElement = document.getElementById('loginModal');
     if (loginModalElement) {
+        // A dismissed modal drops the action that asked for the sign-in: a later sign-in from
+        // elsewhere (the navbar) must not run a save or delete the user walked away from.
+        // A successful sign-in takes its callback before hiding the modal, so this cannot drop it.
+        loginModalElement.addEventListener('hidden.bs.modal', () => {
+            loginSuccessCallback = null;
+            window.postLoginCallback = null;
+        });
         loginModalElement.addEventListener('shown.bs.modal', () => {
             const usernameInput = document.getElementById('loginUsername');
             if (usernameInput) {
@@ -323,6 +330,14 @@ async function handleLogin() {
 
         await Auth.login(username, password, rememberMe);
 
+        // Take the callback this sign-in was asked for (the module-scoped one first, then the
+        // fallback extending.js sets) before hiding the modal: dismissing the modal clears both,
+        // and Bootstrap may fire `hidden.bs.modal` synchronously when the modal has no transition.
+        const pendingLoginCallback = loginSuccessCallback
+            ?? (typeof window.postLoginCallback === 'function' ? window.postLoginCallback : null);
+        loginSuccessCallback = null;
+        window.postLoginCallback = null;
+
         // Hide modal with proper cleanup after transition
         const loginModalElement = document.getElementById('loginModal');
         if (loginModalElement && typeof bootstrap !== 'undefined') {
@@ -361,14 +376,9 @@ async function handleLogin() {
             console.log('Login successful');
         }
 
-        // Call success callback if provided (check both module-scoped and global fallback)
-        if (loginSuccessCallback) {
-            loginSuccessCallback();
-            loginSuccessCallback = null;
-        } else if (typeof window.postLoginCallback === 'function') {
-            // Fallback for callbacks set by extending.js before login-modal.php loaded
-            window.postLoginCallback();
-            window.postLoginCallback = null;
+        // Run the action that asked for this sign-in, if any
+        if (pendingLoginCallback) {
+            pendingLoginCallback();
         }
     } catch (error) {
         errorDiv.textContent = error.message || <?php echo json_encode(_('Login failed. Please check your credentials.')); ?>;
