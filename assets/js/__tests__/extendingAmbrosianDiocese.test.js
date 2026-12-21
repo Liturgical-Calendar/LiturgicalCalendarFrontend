@@ -309,6 +309,26 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
         expect(latin).not.toBe('undefined');
     });
 
+    it('keeps la_VA among the current-locale choices when the locales change', async () => {
+        await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+
+        const locales = document.getElementById('diocesanCalendarLocales');
+        const italian = [...locales.options].find(({ value }) => value === 'it_IT');
+        // As bootstrap-multiselect does: it changes the option's selection, then dispatches `change`.
+        for (const selected of [false, true]) {
+            italian.selected = selected;
+            locales.dispatchEvent(new Event('change', { bubbles: true }));
+            await settle();
+        }
+
+        const choices = [...document.querySelector('.currentLocalizationChoices').options];
+        expect(choices.map(({ value }) => value)).toEqual(['it_IT', 'la_VA']);
+        const latin = choices.find(({ value }) => value === 'la_VA').textContent.trim();
+        expect(latin).not.toBe('');
+        expect(latin).not.toBe('undefined');
+        expect(latin).not.toBe('la_VA');
+    });
+
     it('keeps la_VA in the saved metadata', async () => {
         await follow('?choice=diocesan&calendar=milano_it&rite=ambrosian');
         await click('saveDiocesanCalendar_btn');

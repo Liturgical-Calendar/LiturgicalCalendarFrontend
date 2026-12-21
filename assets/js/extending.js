@@ -1984,6 +1984,17 @@ const litEventChanged = (ev) => {
 
 
 /**
+ * The current-locale choices for the locales selected: those of `AvailableLocalesWithRegion`
+ * among them, or, on an Ambrosian diocese, all of them, labelled with localeLabel(), since the
+ * list lacks the calendar's `la_VA` (ICU has no such locale).
+ * @param {string[]} locales - the selected locales
+ * @returns {Array<[string, string]>} `[locale, label]` pairs, safe as markup
+ */
+const localizationChoicesFor = (locales) => (isAmbrosianDiocese()
+    ? locales.map(locale => [escapeHtml(locale), escapeHtml(localeLabel(locale))])
+    : Object.entries(AvailableLocalesWithRegion).filter(([localeIso, ]) => locales.includes(localeIso)));
+
+/**
  * Handles the change event for the list of locales that should be used for the localization of the calendar.
  *
  * This function is called when the user selects or deselects a locale from the list of available locales.
@@ -1995,9 +2006,7 @@ const litEventChanged = (ev) => {
 const calendarLocalesChanged = (ev) => {
     const updatedLocales = Array.from(ev.target.selectedOptions).map(({ value }) => value);
     console.log('updatedLocales:', updatedLocales);
-    const updatedLocalizationChoices = Object.entries(AvailableLocalesWithRegion).filter(([localeIso, ]) => {
-        return updatedLocales.includes(localeIso);
-    });
+    const updatedLocalizationChoices = localizationChoicesFor(updatedLocales);
     const currentLocalizationEl = document.querySelector('.currentLocalizationChoices');
     const currentLocalization = currentLocalizationEl.value;
     console.log(`currentLocalizationEl.value: ${currentLocalizationEl.value}`);
@@ -5803,14 +5812,12 @@ const diocesanCalendarNationalDependencyChanged = (ev) => {
  */
 const setDiocesanLocaleChoices = (locales) => {
     const diocesanCalendarLocales = document.querySelector('#diocesanCalendarLocales');
-    let localesForDiocese;
+    const localesForDiocese = localizationChoicesFor(locales);
     if (isAmbrosianDiocese()) {
-        localesForDiocese = locales.map(locale => [escapeHtml(locale), escapeHtml(localeLabel(locale))]);
         diocesanCalendarLocales.innerHTML = localesForDiocese.map(([locale, label]) => `<option value="${locale}">${label}</option>`).join('');
         $(diocesanCalendarLocales).multiselect('rebuild');
     } else {
         diocesanCalendarLocales.value = locales;
-        localesForDiocese = Object.entries(AvailableLocalesWithRegion).filter(([localeIso, ]) => locales.includes(localeIso));
     }
     document.querySelector('.currentLocalizationChoices').innerHTML = localesForDiocese.map(item => `<option value="${item[0]}">${item[1]}</option>`).join('');
     $('#diocesanCalendarLocales').multiselect('deselectAll', false).multiselect('select', locales);
