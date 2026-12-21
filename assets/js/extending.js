@@ -752,7 +752,21 @@ function nationLabel(nation) {
  */
 function offerDiocesanNation(nation) {
     if (offersOption('diocesanCalendarNationalDependency', (value) => value === nation)) return;
-    document.querySelector('#diocesanCalendarNationalDependency').append(new Option(nationLabel(nation), nation));
+    const option = new Option(nationLabel(nation), nation);
+    // Withdrawn once the form is released (withdrawAmbrosianNations): no Roman diocese may be started in it.
+    option.dataset.ambrosianOnly = 'true';
+    document.querySelector('#diocesanCalendarNationalDependency').append(option);
+}
+
+/**
+ * Removes the nations offerDiocesanNation added, but for the one selected: a released form
+ * offers again only the nations with a national calendar.
+ */
+function withdrawAmbrosianNations() {
+    const select = document.querySelector('#diocesanCalendarNationalDependency');
+    select.querySelectorAll(':scope > option[data-ambrosian-only]').forEach((option) => {
+        if (option.value !== select.value) option.remove();
+    });
 }
 
 /**
@@ -773,7 +787,8 @@ function dioceseOptionFor(calendar, name) {
 
 /**
  * Locks the nation and the diocese of an Ambrosian diocese, which the form opens only from its
- * deep link, and shows its rite beside them; unlocked, the nation is free again and the rite hidden.
+ * deep link, and shows its rite beside them; unlocked, the nation is free again, the rite hidden,
+ * and a nation added for the diocese withdrawn unless it is still selected.
  * @param {boolean} locked
  */
 function lockAmbrosianDiocese(locked) {
@@ -783,6 +798,7 @@ function lockAmbrosianDiocese(locked) {
     }
     const badge = document.querySelector('#diocesanCalendarRiteBadge');
     if (badge) badge.hidden = !locked;
+    if (!locked) withdrawAmbrosianNations();
 }
 
 /**

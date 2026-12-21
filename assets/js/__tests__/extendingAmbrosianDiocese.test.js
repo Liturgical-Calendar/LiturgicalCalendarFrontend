@@ -495,6 +495,49 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
         expect(deletes[0].url.split('?')[0]).toBe(`${DATA}/ambrosian/diocese/lugano_ch`);
     });
 
+    it('withdraws Switzerland from the nations once a deleted Lugano releases the form', async () => {
+        await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+        await click('deleteDiocesanCalendarConfirm');
+
+        const nation = document.getElementById('diocesanCalendarNationalDependency');
+        expect(nation.value).toBe('');
+        expect(nation.disabled).toBe(false);
+        expect([...nation.options].map(({ value }) => value)).toEqual(['', 'IT']);
+    });
+
+    it('opens a Roman diocese chosen after a deleted Ambrosian one as a Roman one', async () => {
+        await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+        await click('deleteDiocesanCalendarConfirm');
+        const before = requests.length;
+        const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+        try {
+            const nation = document.getElementById('diocesanCalendarNationalDependency');
+            nation.value = 'IT';
+            nation.dispatchEvent(new Event('change', { bubbles: true }));
+            await settle();
+            const diocese = document.getElementById('diocesanCalendarDioceseName');
+            diocese.value = ROMAN_NAME;
+            diocese.dispatchEvent(new Event('change', { bubbles: true }));
+            await settle();
+
+            const gets = requests.slice(before).filter(({ method, url }) => method === 'GET' && url.startsWith(DATA));
+            expect(gets.map(({ url }) => url.split('?')[0])).toEqual([`${DATA}/diocese/${ROMAN_ID}`]);
+            expect(nation.disabled).toBe(false);
+            expect(diocese.disabled).toBe(false);
+            expect(document.getElementById('diocesanCalendarRiteBadge').hidden).toBe(true);
+
+            // Lugano's own locales are gone: la_VA is no longer a locale the form may ask for.
+            const localeSelect = document.getElementById('currentLocalizationDiocesan');
+            localeSelect.append(new Option('Latin', 'la_VA'));
+            localeSelect.value = 'la_VA';
+            localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            await settle();
+            expect(errors.mock.calls.some(([message]) => String(message).includes('locale=la_VA'))).toBe(true);
+        } finally {
+            errors.mockRestore();
+        }
+    });
+
     it('a Roman deep link still opens as before', async () => {
         await follow(`?choice=diocesan&calendar=${ROMAN_ID}&rite=roman`);
 
