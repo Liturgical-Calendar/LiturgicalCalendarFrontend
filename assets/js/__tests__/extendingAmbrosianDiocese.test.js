@@ -1413,10 +1413,16 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
                 const since = field('StCharlesBorromeo', 'Grade', 'since_year');
                 expect(since.value).toBe('');
                 expect(document.activeElement).toBe(since);
+                // Not an error before the editor has had a chance to fill it: once the field is left.
+                expect(since.classList.contains('is-invalid')).toBe(false);
+                since.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+                await settle();
+                expect(field('StCharlesBorromeo', 'Grade', 'since_year').classList.contains('is-invalid')).toBe(true);
 
                 await click('saveDiocesanCalendar_btn');
                 expect(patches()).toHaveLength(0);
                 expect(toastedErrors()).toContain(Messages['Property changes invalid']);
+                expect(field('StCharlesBorromeo', 'Grade', 'since_year').classList.contains('is-invalid')).toBe(true);
 
                 await enter(field('StCharlesBorromeo', 'Grade', 'since_year'), '2025');
                 await click('saveDiocesanCalendar_btn');
@@ -1459,6 +1465,40 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
                 const since = lines('StsProtaseGervase', 'Grade').at(-1).querySelector('[data-field="since_year"]');
                 expect(since.classList.contains('is-invalid')).toBe(true);
                 expect(since.parentElement.querySelector('.invalid-feedback').textContent).toBe(Messages['Property change overlaps']);
+            });
+
+            it('shows a new line\'s missing since year as invalid when a save is refused, without leaving the field', async () => {
+                await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+                await addChange('StCharlesBorromeo', 'grade');
+                expect(field('StCharlesBorromeo', 'Grade', 'since_year').classList.contains('is-invalid')).toBe(false);
+
+                await click('saveDiocesanCalendar_btn');
+                expect(patches()).toHaveLength(0);
+                const since = field('StCharlesBorromeo', 'Grade', 'since_year');
+                expect(since.classList.contains('is-invalid')).toBe(true);
+                expect(document.activeElement).toBe(since);
+            });
+
+            it('adds one line for two Adds in a row before the pop-up has closed', async () => {
+                await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+                const before = document.querySelectorAll('#diocesanPropertyRows tr[data-line-id]').length;
+                await openPrompt();
+                choose('StCharlesBorromeo', 'grade');
+                addButton().dispatchEvent(new Event('click', { bubbles: true }));
+                expect(addButton().disabled).toBe(true);
+                addButton().dispatchEvent(new Event('click', { bubbles: true }));
+                celebrationInput().form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+                promptEvent('hidden.bs.modal');
+                await settle();
+
+                expect(document.querySelectorAll('#diocesanPropertyRows tr[data-line-id]')).toHaveLength(before + 1);
+                expect(lines('StCharlesBorromeo', 'Grade')).toHaveLength(1);
+
+                // Open again, it offers the celebrations again.
+                await openPrompt();
+                choose('StsProtaseGervase', 'grade');
+                expect(addButton().disabled).toBe(false);
+                promptEvent('hidden.bs.modal');
             });
 
             it('adds nothing when the pop-up is cancelled, and gives the focus back to the add button', async () => {
