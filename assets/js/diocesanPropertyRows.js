@@ -352,3 +352,149 @@ export const propertyRowsHtml = (state, { eventName, messages, commonLabel = com
         + `<th scope="col">${e(messages.Until)}</th>`
         + `</tr></thead><tbody>${rows}</tbody></table></div>`;
 };
+
+/** The order of a celebration's lines in the editor; a property not listed comes after these. */
+const PROPERTY_ORDER = ['grade', 'common', 'name'];
+
+/**
+ * The lines grouped by celebration, in the order each first appears, and within a celebration by
+ * property: grade, common, name.
+ *
+ * @param {PropertyLine[]} lines
+ * @returns {PropertyLine[]}
+ */
+const editorOrder = lines => {
+    const keys = [...propertyKeys(lines)];
+    const rank = ({ row }) => {
+        const index = PROPERTY_ORDER.indexOf(row.metadata.property);
+        return index === -1 ? PROPERTY_ORDER.length : index;
+    };
+    return keys.flatMap(key => lines
+        .filter(({ row }) => row.liturgical_event.event_key === key)
+        .map((line, index) => ({ line, index }))
+        .sort((a, b) => rank(a.line) - rank(b.line) || a.index - b.index)
+        .map(({ line }) => line));
+};
+
+/**
+ * The id of the error under a field of the property editor.
+ *
+ * @param {string} lineId - The line's id.
+ * @param {string} field - `value`, `since_year`, `until_year`, `overlap`, or `title:<locale>`.
+ * @returns {string}
+ */
+export const propertyErrorId = (lineId, field) => `diocesanProperty-${lineId}-${field.replace(/[^A-Za-z0-9_-]/g, '-')}-error`;
+
+/**
+ * The editable list of a diocese's `setProperty` lines.
+ *
+ * The lines are grouped by celebration, each named on its first line only. Each line shows the
+ * property it changes, a control for its value (a grade list, a list of commons, or a title per
+ * locale), its years, and a button to remove it.
+ *
+ * @param {PropertyLine[]} lines
+ * @param {Object} options
+ * @param {string[]} options.locales - The selected locales, current locale first.
+ * @param {(eventKey: string) => string} options.eventName - A celebration's name in the current locale.
+ * @param {Object} options.messages - The page's Messages; a missing message shows as its key.
+ * @param {(selected: string[]) => string} options.commonOptionsHtml - The options of the commons, with these selected.
+ * @param {(lineId: string) => (number|undefined)} [options.loadedValue] - A grade line's loaded grade, kept on offer.
+ * @param {(locale: string, key: string) => (string|undefined)} options.namesFor - The names loaded for a celebration.
+ * @param {(line: PropertyLine) => Object<string, string>} [options.rowErrors] - A line's errors, by field
+ *     ({@link propertyLineErrors} by default).
+ * @returns {string} The editor's HTML: heading, help, the table if there are lines, and the add button.
+ */
+export const propertyEditorHtml = (lines, {
+    locales, eventName, messages, commonOptionsHtml, loadedValue = () => undefined, namesFor,
+    rowErrors = line => propertyLineErrors(line, lines, locales, namesFor)
+}) => {
+    const e = escapeHtml;
+    const m = key => messages[key] ?? key;
+    // The error shown under a field, and the attributes that mark the field invalid and point to it.
+    const feedback = (line, errors, field) => errors[field] === undefined
+        ? ''
+        : `<div class="invalid-feedback" id="${propertyErrorId(line.id, field)}">${e(m(errors[field]))}</div>`;
+    const invalid = (line, errors, field) => errors[field] === undefined
+        ? { cls: '', aria: '' }
+        : { cls: ' is-invalid', aria: ` aria-invalid="true" aria-describedby="${propertyErrorId(line.id, field)}"` };
+
+    const gradeControl = (line, errors) => {
+        const { grade } = line.row.liturgical_event;
+        const grades = [...new Set([...PROPERTY_GRADES, grade, loadedValue(line.id)])].filter(Number.isInteger).sort((a, b) => a - b);
+        const options = grades.map(g => `<option value="${e(g)}"${g === grade ? ' selected' : ''}>${e(messages.GradeNames?.[g] ?? String(g))}</option>`);
+        const { cls, aria } = invalid(line, errors, 'value');
+        return `<select class="form-select form-select-sm propertyField${cls}" data-field="value"${aria}>${options.join('')}</select>`
+            + feedback(line, errors, 'value');
+    };
+    const commonControl = (line, errors) => {
+        const selected = [line.row.liturgical_event.common ?? []].flat();
+        const { cls, aria } = invalid(line, errors, 'value');
+        return `<select multiple class="form-select form-select-sm propertyField${cls}" data-field="value"${aria}>`
+            + `${commonOptionsHtml(selected)}</select>`
+            + feedback(line, errors, 'value');
+    };
+    const nameControl = (line, errors) => locales.map(locale => {
+        const field = `title:${locale}`;
+        const { cls, aria } = invalid(line, errors, field);
+        return '<div class="mb-1">'
+            + `<input type="text" class="form-control form-control-sm propertyField${cls}" data-field="title" data-locale="${e(locale)}"`
+            + ` aria-label="${e(m('Title in %1$s').replace('%1$s', locale))}" value="${e(lineTitle(line, locale, namesFor) ?? '')}"${aria}>`
+            + `${feedback(line, errors, field)}</div>`;
+    }).join('');
+    const valueControl = (line, errors) => {
+        const controls = { grade: gradeControl, common: commonControl, name: nameControl };
+        const { property } = line.row.metadata;
+        return Object.hasOwn(controls, property)
+            ? controls[property](line, errors)
+            : e(line.row.liturgical_event[property] ?? '');
+    };
+    // An overlap is shown on since_year: it is the year to change, and it has no error of its own then.
+    const sinceControl = (line, errors) => {
+        const field = errors.since_year === undefined && errors.overlap !== undefined ? 'overlap' : 'since_year';
+        const { cls, aria } = invalid(line, errors, field);
+        return `<input type="number" class="form-control form-control-sm propertyField${cls}" data-field="since_year"`
+            + ` required min="1970" max="9999" step="1" value="${e(line.row.metadata.since_year ?? '')}"${aria}>`
+            + feedback(line, errors, field);
+    };
+    const untilControl = (line, errors) => {
+        const { cls, aria } = invalid(line, errors, 'until_year');
+        return `<input type="number" class="form-control form-control-sm propertyField${cls}" data-field="until_year"`
+            + ` min="1970" max="9999" step="1" value="${e(line.row.metadata.until_year ?? '')}"${aria}>`
+            + feedback(line, errors, 'until_year');
+    };
+
+    let previousKey = null;
+    const rows = editorOrder(lines).map(line => {
+        const errors = rowErrors(line);
+        const key = line.row.liturgical_event.event_key;
+        const { property } = line.row.metadata;
+        const celebration = key === previousKey ? '' : eventName(key);
+        previousKey = key;
+        return `<tr data-line-id="${e(line.id)}" data-event-key="${e(key)}">`
+            + `<td>${e(celebration)}</td>`
+            + `<td>${e(Object.hasOwn(PROPERTY_LABELS, property) ? m(PROPERTY_LABELS[property]) : property)}</td>`
+            + `<td>${valueControl(line, errors)}</td>`
+            + `<td>${sinceControl(line, errors)}</td>`
+            + `<td>${untilControl(line, errors)}</td>`
+            + '<td><button type="button" class="btn btn-sm btn-outline-danger" data-property-action="remove"'
+            + ` aria-label="${e(m('Remove property change'))}">&times;</button></td>`
+            + '</tr>';
+    }).join('');
+    const table = lines.length === 0
+        ? ''
+        : '<div class="table-responsive"><table class="table table-sm align-middle">'
+            + '<thead><tr>'
+            + `<th scope="col">${e(m('Celebration'))}</th>`
+            + `<th scope="col">${e(m('Diocesan property'))}</th>`
+            + `<th scope="col">${e(m('Diocesan property value'))}</th>`
+            + `<th scope="col">${e(m('Since'))}</th>`
+            + `<th scope="col">${e(m('Until'))}</th>`
+            + '<th scope="col"></th>'
+            + `</tr></thead><tbody>${rows}</tbody></table></div>`;
+    return `<h5 class="fw-bold text-primary">${e(m('Diocesan property changes'))}</h5>`
+        + `<p class="small text-muted">${e(m('Diocesan property changes help'))}</p>`
+        + table
+        + '<button type="button" id="addDiocesanPropertyChange" class="btn btn-sm btn-primary" data-requires-auth="true"'
+        + ' data-bs-toggle="modal" data-bs-target="#diocesanPropertyPrompt">'
+        + `${e(m('Add a property change'))}</button>`;
+};
