@@ -552,6 +552,22 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
             expect(toastr.success).not.toHaveBeenCalledWith(expect.anything(), Messages['Success']);
         });
 
+        it('reports a retry that fails, without prompting a sign-in that would send it again', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            nextSaveAnswers = [UNAUTHORIZED, Promise.reject(new TypeError('Failed to fetch'))];
+            nextSaveAnswers[1].catch(() => {});
+            const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+            try {
+                await click('saveDiocesanCalendar_btn');
+            } finally {
+                errors.mockRestore();
+            }
+
+            expect(writes.filter(({ method }) => method === 'PATCH')).toHaveLength(2);
+            expect(toastedErrors().some(message => message.includes('Failed to fetch'))).toBe(true);
+            expect(toastedErrors().some(message => /Login|Authentication/.test(message))).toBe(false);
+        });
+
         it('reads the retried answer as a first answer is read: refused', async () => {
             await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
             nextSaveAnswers = [UNAUTHORIZED, { ok: false, status: 422, statusText: 'Unprocessable Content', json: async () => ({ status: 422, detail: 'Refused' }) }];

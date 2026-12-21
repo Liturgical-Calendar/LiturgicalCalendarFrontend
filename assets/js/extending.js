@@ -495,20 +495,23 @@ async function handleAuthError(response, retryRequest, fullFlowCallback) {
         }
 
         // Token expired, try to refresh
+        authRetryCounters.set(retryRequest, retryCount + 1);
         try {
-            authRetryCounters.set(retryRequest, retryCount + 1);
             await Auth.refreshToken();
-            // Retry just the HTTP request (not the full flow) to get a fresh Response
-            const retriedResponse = await retryRequest();
-            // Success - clear retry counter
-            authRetryCounters.delete(retryRequest);
-            return retriedResponse;
         } catch (error) {
             // Refresh failed, prompt for login with full flow callback
             authRetryCounters.delete(retryRequest);
             console.error('Token refresh failed:', error.message);
             showLoginModal(fullFlowCallback);
             throw new Error('Authentication required', { cause: error });
+        }
+        // Retry just the HTTP request (not the full flow) to get a fresh Response. A retry that
+        // fails is reported as itself, not as a sign-in to redo: it may have reached the API, and
+        // signing in again would send the write a third time without anyone checking its outcome.
+        try {
+            return await retryRequest();
+        } finally {
+            authRetryCounters.delete(retryRequest);
         }
     } else if (response.status === 403) {
         toastr.error('You do not have permission to perform this action', 'Permission Denied');
