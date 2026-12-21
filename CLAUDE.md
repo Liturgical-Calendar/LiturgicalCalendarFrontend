@@ -334,6 +334,13 @@ The Ambrosian rite has no national tier and its own set of diocesan calendars (`
 `calendarSelect.linkToRiteSelect(riteSelect)`, or `ApiOptions.linkToCalendarSelect().linkToRiteSelect()`
 when an `ApiOptions` form is already present — to repartition its list when the rite changes.
 
+Ambrosian diocesan calendars open in the diocesan form from the hub's Edit link
+(`?choice=diocesan&calendar={id}&rite=ambrosian`). The form reads and writes `/data/ambrosian/diocese/{id}`, and reads the
+catalogs `/events/ambrosian/diocese/{id}` then `/events/ambrosian` — never the nation's or the General Roman Calendar's.
+It locks the nation and the diocese, offers the calendar's own locales (`la_VA` is not in `AvailableLocalesWithRegion`,
+hence `CalendarOwnLocales` and `localeLabel`), and never creates a calendar. `setProperty` rows (any diocese) are shown
+read-only by `assets/js/diocesanPropertyRows.js` and saved unchanged, with their names in every locale; editing them is a follow-up.
+
 ### PHP vs JS components
 
 Frontend pages use **liturgy-components-js**. The PHP library (`liturgical-calendar/components`) is a
@@ -480,7 +487,7 @@ log line saying nothing was written.
 | ------------- | -------------------------------------------------------------------------------------------- |
 | National      | `setProperty`, `createNew`, `createNewFromExisting`, `moveEvent`, `makeDoctor`, `makePatron` |
 | Wider Region  | `createNew`, `makePatron` only                                                               |
-| Diocesan      | `createNew`, `makePatron` only                                                               |
+| Diocesan      | `createNew`, `makePatron`, `setProperty` (read-only in the form)                             |
 
 Wider region **ids** (lowercase kebab-case: `^[a-z]+(-[a-z]+)*$`, API #1018) identify regions; **labels**
 (`metadata.labels`, per language) display them. Prospective regions (all five continents) are curated in
