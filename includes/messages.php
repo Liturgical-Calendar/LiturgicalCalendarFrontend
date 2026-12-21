@@ -326,9 +326,11 @@ $messages = [
     /** translators: shown when a name typed in an empty row of a saved diocesan calendar is a celebration the calendar already has */
     'Event key already in calendar'                   => _('This celebration is already in the calendar of the diocese: change its existing row instead.'),
     'Event key is a patron celebration'               => _('This celebration is already one of the patronal celebrations of the diocese: give it a title there, or remove it from them first.'),
+    /** translators: error when a celebration of a diocesan calendar would take the same name as a celebration whose grade, common or name the diocese changes */
+    'Event key has property changes'                  => _('The diocese already changes the grade, common or name of this celebration: change them there, or remove those changes first.'),
     /** translators: error when saving a diocesan calendar whose patronal celebrations have invalid years */
     'Patron rows invalid'                             => _('Correct the patronal celebrations marked in red before saving.'),
-    /** translators: warning when the "Designate patron" pop-up of a diocesan calendar cannot load the celebrations of the diocese's nation */
+    /** translators: warning when the "Designate patron" pop-up, or the pop-up adding a change of grade, common or name, of a diocesan calendar cannot load the celebrations of the diocese's nation */
     'Patron candidates national unavailable'          => _('The celebrations of the nation could not be loaded: only those of the General Roman Calendar are offered.'),
     /** translators: warning when the "Designate patron" pop-up of an Ambrosian-rite diocesan calendar cannot load the celebrations of the Ambrosian rite */
     'Patron candidates ambrosian unavailable'         => _('The celebrations of the Ambrosian rite could not be loaded: no patron can be designated now. Try again later.'),
@@ -336,7 +338,7 @@ $messages = [
     'Choose a patron celebration'                     => _('Choose a celebration of the General Roman Calendar or of the nation'),
     /** translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to an Ambrosian-rite diocesan calendar */
     'Choose an Ambrosian patron celebration'          => _('Choose a celebration of the Ambrosian rite'),
-    /** translators: error under the input of the "Designate patron" pop-up of a diocesan calendar, when the value is not one of those offered */
+    /** translators: error under the input of the "Designate patron" pop-up, or of the pop-up adding a change of grade, common or name, of a diocesan calendar, when the value is not one of those offered */
     'Patron celebration not in list'                  => _('Choose a celebration from the list.'),
     /** translators: placeholder of the input of the "Designate patron" pop-up of a diocesan calendar, while the celebrations it offers load */
     'Loading celebrations'                            => _('Loading the celebrations…'),

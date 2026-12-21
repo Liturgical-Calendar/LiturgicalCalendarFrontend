@@ -43,7 +43,7 @@ import {
     patronRowErrors, patronPayloadRows, patronErrorId } from './diocesanPatronRows.js';
 import {
     isPropertyRow, propertyLinesFromLoad, addPropertyLine, updatePropertyLine, removePropertyLine, propertyLineErrors,
-    propertyPayloadRows, propertySaveNames, propertyEditorHtml, propertyErrorId, PROPERTY_GRADES
+    propertyPayloadRows, propertySaveNames, propertyEditorHtml, propertyErrorId, propertyKeys, PROPERTY_GRADES
 } from './diocesanPropertyRows.js';
 import { fetchWithRetry, mapWithConcurrency } from './boundedFetch.js';
 import { withClientKey } from './apiKey.js';
@@ -1565,7 +1565,8 @@ const checkCalendarExists = () => {
  * @returns {?Object} The entry added to CalendarData.litcal, or null if none was
  */
 const createNewLiturgicalEvent = (row, card, newEventKey, eventName, targetInput) => {
-    if (refusePatronEventKey(newEventKey, targetInput) || refuseRepeatedKeyOnSavedCalendar(newEventKey, targetInput)) {
+    if (refusePatronEventKey(newEventKey, targetInput) || refusePropertyEventKey(newEventKey, targetInput)
+        || refuseRepeatedKeyOnSavedCalendar(newEventKey, targetInput)) {
         return null;
     }
     const existingEvent = CalendarData.litcal.find(item => item.liturgical_event.event_key === newEventKey) ?? null;
@@ -1649,6 +1650,25 @@ const refuseRepeatedKeyOnSavedCalendar = (eventKey, targetInput) => {
 };
 
 /**
+ * Refuses a dated row whose event key already has lines in the property editor: the dated row
+ * would define the celebration the `setProperty` rows change, and share their translation key in
+ * `i18n`. The name input is emptied and marked, as for a patron celebration.
+ *
+ * @param {string} eventKey - The key the dated row would take
+ * @param {HTMLInputElement} targetInput - The event name input element
+ * @returns {boolean} True if the key is refused
+ */
+const refusePropertyEventKey = (eventKey, targetInput) => {
+    if (!diocesanPropertyKeys().has(eventKey)) {
+        return false;
+    }
+    targetInput.value = '';
+    targetInput.classList.add('is-invalid');
+    toastr['error'](Messages['Event key has property changes'], Messages['Error']);
+    return true;
+};
+
+/**
  * Handles event key collision when creating a new event
  *
  * @param {Object} existingEvent - The existing event with the same key
@@ -1708,7 +1728,7 @@ const handleEventKeyCollision = (existingEvent, row, card, newEventKey, eventNam
 const updateExistingEventKey = (oldEventKey, newEventKey, eventName, row, targetInput) => {
     const litEvent = CalendarData.litcal.find(item => item.liturgical_event.event_key === oldEventKey) ?? null;
     if (litEvent !== null && oldEventKey !== newEventKey) {
-        if (refusePatronEventKey(newEventKey, targetInput)) {
+        if (refusePatronEventKey(newEventKey, targetInput) || refusePropertyEventKey(newEventKey, targetInput)) {
             // The row keeps the name it had, so the form shows what will be saved.
             targetInput.value = litEvent.liturgical_event.name ?? '';
             targetInput.classList.remove('is-invalid');
@@ -5902,12 +5922,20 @@ const diocesanEventKeys = rowFilter => new Set([
 ]);
 
 /**
- * The diocese's own celebrations, which cannot be made its patrons: the keys of the carousel's
- * named rows, unsaved ones included, and of the loaded calendar's rows other than patron rows.
+ * The keys of the celebrations the property editor has lines for, added this session included
+ * and removed ones left out.
  *
  * @returns {Set<string>}
  */
-const diocesanOwnEventKeys = () => diocesanEventKeys(row => !isPatronRow(row));
+const diocesanPropertyKeys = () => propertyKeys(DiocesanPropertyLines);
+
+/**
+ * The diocese's own celebrations, which cannot be made its patrons: its dated celebrations and
+ * those the property editor has lines for (a celebration it changes keeps its own title there).
+ *
+ * @returns {Set<string>}
+ */
+const diocesanOwnEventKeys = () => new Set([...diocesanDatedEventKeys(), ...diocesanPropertyKeys()]);
 
 /**
  * The diocese's dated celebrations: the keys of the carousel's named rows, unsaved ones included,
@@ -6509,8 +6537,9 @@ const diocesanPatronSaveRefused = () => {
     }
 
     // Nor is a dated row sharing its key with a patron row: they would share one name in i18n.
+    // A `setProperty` row is no dated row: loaded data may give a patron's key property lines too.
     const patronKeys = new Set(DiocesanPatronState.map(row => row.event_key));
-    if (CalendarData.litcal.some(item => !isPatronRow(item) && patronKeys.has(item.liturgical_event.event_key))) {
+    if (CalendarData.litcal.some(item => !isPatronRow(item) && !isPropertyRow(item) && patronKeys.has(item.liturgical_event.event_key))) {
         toastr['error'](Messages['Event key is a patron celebration'], Messages['Error']);
         return true;
     }
