@@ -4041,7 +4041,7 @@ const serializeRegionalNationalDataClicked = (ev) => {
         }
 
         if (API.category === 'widerregion' && !editsWholeWiderRegion(CalendarEditRights, API.key)) {
-            saveOwnWiderRegionLocales(JSON.parse(JSON.stringify(finalPayload.i18n)), baseHeaders, { path: API.path, locales: [], outcomes: [] });
+            saveOwnWiderRegionLocales(JSON.parse(JSON.stringify(finalPayload.i18n)), baseHeaders, { path: API.path, locales: [], results: [] });
             return;
         }
 
@@ -4217,6 +4217,23 @@ const lockWiderRegionLabels = () => {
 };
 
 /**
+ * One toast for the locales a per-locale wider-region save has sent; a pending review outranks
+ * an applied write. Nothing is shown when none was sent.
+ *
+ * @param {Object[]} results - the API's answers, one per locale sent
+ * @param {string[]} locales - the locales they answer
+ */
+const reportLocaleOutcomes = (results, locales) => {
+    if (results.length === 0) {
+        return;
+    }
+    const message = Messages['Wider region translations saved'].replace('%s', locales.join(', '));
+    const outcomes = results.map(data => describeWriteOutcome(data, Messages, message));
+    const outcome = outcomes.find(o => !o.applied) ?? outcomes[outcomes.length - 1];
+    toastr[outcome.severity](outcome.message, outcome.applied ? Messages['Success'] : Messages['Pending Review']);
+};
+
+/**
  * A national calendar editor's save of a wider region: one
  * `PUT /data/widerregion/{region}/{locale}` per locale they may write, with the
  * translations the whole-region save collected. The whole-region PATCH is not
@@ -4224,9 +4241,9 @@ const lockWiderRegionLabels = () => {
  *
  * @param {Object<string, Object<string, string>>} i18n
  * @param {Headers} headers
- * @param {{ path: string, locales: string[], outcomes: Object[] }} earlier the region's API path
+ * @param {{ path: string, locales: string[], results: Object[] }} earlier the region's API path
  *     when the save was asked for, and what a save interrupted for a sign-in already did: its
- *     locales are not sent again, and its outcomes are reported with these
+ *     locales are not sent again, and the API's answers to them are reported with these
  */
 const saveOwnWiderRegionLocales = async (i18n, headers, earlier) => {
     const regionKey = API.key;
@@ -4236,9 +4253,8 @@ const saveOwnWiderRegionLocales = async (i18n, headers, earlier) => {
             toastr['warning'](Messages['Wider region nothing to save'], Messages['Warning']);
             return;
         }
-        const outcomes = [...earlier.outcomes];
+        const results = [...earlier.results];
         const saved = [...earlier.locales];
-        const allLocales = [...earlier.locales, ...writes.map(({ locale }) => locale)];
         for (const { locale, names } of writes) {
             const makeRequest = () => makeAuthenticatedRequest('PUT', `${earlier.path}/${locale}`, { body: names, headers });
             let response = await makeRequest();
@@ -4248,11 +4264,13 @@ const saveOwnWiderRegionLocales = async (i18n, headers, earlier) => {
             if (response.status === 401 || response.status === 403) {
                 response = await handleAuthError(response, makeRequest, () => {
                     // Resumed only for the region it was asked for, not one chosen meanwhile.
+                    // What was saved before the interruption is still reported.
                     if (writeTargetChanged(earlier.path, `widerregion/${regionKey}`, 'Save not resumed')) {
+                        reportLocaleOutcomes(results, saved);
                         return;
                     }
                     document.querySelector('#overlay').classList.remove('hidden');
-                    saveOwnWiderRegionLocales(i18n, headers, { path: earlier.path, locales: [...saved], outcomes: [...outcomes] });
+                    saveOwnWiderRegionLocales(i18n, headers, { path: earlier.path, locales: [...saved], results: [...results] });
                 });
             }
             const data = await response.json().catch(() => ({}));
@@ -4260,15 +4278,9 @@ const saveOwnWiderRegionLocales = async (i18n, headers, earlier) => {
                 throw Object.assign(data, { status: response.status });
             }
             saved.push(locale);
-            outcomes.push(describeWriteOutcome(
-                data,
-                Messages,
-                Messages['Wider region translations saved'].replace('%s', allLocales.join(', '))
-            ));
+            results.push(data);
         }
-        // One toast for the whole save; a pending review outranks an applied write.
-        const outcome = outcomes.find(o => !o.applied) ?? outcomes[outcomes.length - 1];
-        toastr[outcome.severity](outcome.message, outcome.applied ? Messages['Success'] : Messages['Pending Review']);
+        reportLocaleOutcomes(results, saved);
     } catch (error) {
         const status = error && error.status ? `${error.status}: ` : '';
         toastr['error'](status + extractErrorMessage(error), Messages['Error']);
@@ -6255,6 +6267,8 @@ const deleteDiocesanCalendarConfirmClicked = () => {
     const confirmedId = `${API.category}/${API.key}`;
     const confirmedKey = API.key;
     const confirmedRite = API.rite;
+    // The load the confirmed form came from: a later load, even of the same calendar, owns the form.
+    const confirmedLoad = DiocesanLoadSeq;
     const makeDeleteRequest = () => makeAuthenticatedRequest('DELETE', confirmedPath, { headers: baseHeaders });
 
     // Wrap the entire delete flow so retry after login goes through all handlers
@@ -6270,8 +6284,8 @@ const deleteDiocesanCalendarConfirmClicked = () => {
             return response;
         }).then(response => handleDeleteResponse(response, () => {
             forgetDiocesanCalendarMetadata(confirmedKey, confirmedRite);
-            // Another diocese chosen meanwhile keeps its form: only the deleted one is cleared.
-            if (API.path !== confirmedPath) {
+            // Another diocese chosen meanwhile, or a later load, keeps its form: only the deleted one is cleared.
+            if (API.path !== confirmedPath || DiocesanLoadSeq !== confirmedLoad) {
                 return;
             }
 

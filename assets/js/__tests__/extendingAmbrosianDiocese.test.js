@@ -310,7 +310,7 @@ function installGlobals() {
         Warning:                       'Warning',
         'Pending Review':              'Pending review',
         'Calendar not found':          'Calendar not found',
-        'Save not resumed':            'Calendar \'%1$s\' was not saved: another calendar has been chosen since the save was asked for.',
+        'Save not resumed':            'The save of calendar \'%1$s\' was not resumed: another calendar has been chosen since it was asked for.',
         'Delete not resumed':          'Calendar \'%1$s\' was not deleted: another calendar has been chosen since the deletion was confirmed.',
         'Ambrosian rite':              'Ambrosian rite',
         'Navigator - ambrosian':       'Ambrosian rite',
