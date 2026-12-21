@@ -2265,8 +2265,8 @@ msgstr "Calendrier introuvable"
 #. translators: error message when a wider region id typed by the user does not match the required shape
 #: includes/messages.php:254
 msgid ""
-"A wider region id is one or more lowercase words (a–z) joined by hyphens, e."
-"g. german-language-area."
+"A wider region id is one or more lowercase words (a–z) joined by hyphens, "
+"e.g. german-language-area."
 msgstr ""
 "Un identifiant de région élargie est constitué d'un ou plusieurs mots en "
 "minuscules (a–z) reliés par des tirets, par exemple german-language-area."
@@ -4718,8 +4718,8 @@ msgid ""
 "This locale is not ready to be promoted. Open “View checks” to see what is "
 "missing."
 msgstr ""
-"Cette locale n'est pas prête à être promue. Ouvrez « Voir les vérifications "
-"» pour voir ce qui manque."
+"Cette locale n'est pas prête à être promue. Ouvrez « Voir les "
+"vérifications » pour voir ce qui manque."
 
 #: admin-locales.php:126
 msgid ""

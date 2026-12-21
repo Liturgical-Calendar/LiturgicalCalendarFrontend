@@ -2255,8 +2255,8 @@ msgstr "Calendario no encontrado"
 #. translators: error message when a wider region id typed by the user does not match the required shape
 #: includes/messages.php:254
 msgid ""
-"A wider region id is one or more lowercase words (a–z) joined by hyphens, e."
-"g. german-language-area."
+"A wider region id is one or more lowercase words (a–z) joined by hyphens, "
+"e.g. german-language-area."
 msgstr ""
 "Un identificador de región más amplia es una o más palabras en minúsculas (a–"
 "z) unidas por guiones, p. ej. german-language-area."
