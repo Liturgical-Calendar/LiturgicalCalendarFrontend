@@ -604,6 +604,45 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
         expect(rows.map(({ liturgical_event, metadata }) => [liturgical_event.grade, metadata.since_year, metadata.until_year])).toEqual([[6, 2020, 2024]]);
     });
 
+    it('saves the day shown when a shorter month clamps it', async () => {
+        await follow('?choice=diocesan&calendar=milano_it&rite=ambrosian');
+        await enterInBlankRow('carouselItemMemorials', 'S. Abbondio, vescovo', { day: 31, month: 1 });
+        const month = Array.from(document.querySelectorAll('#carouselItemMemorials form .litEventName'))
+            .find(input => input.value === 'S. Abbondio, vescovo').closest('.row').querySelector('.litEventMonth');
+        month.value = '4';
+        month.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        await click('saveDiocesanCalendar_btn');
+
+        const patch = writes.find(({ method }) => method === 'PATCH');
+        const added = patch.body.litcal.find(({ liturgical_event }) => liturgical_event.event_key === 'SAbbondio');
+        expect(added.liturgical_event).toMatchObject({ day: 30, month: 4 });
+    });
+
+    it('does not give a row\'s old translations to the celebration entered after it was cleared', async () => {
+        await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+        await enterInBlankRow('carouselItemMemorials', 'S. Abbondio, vescovo', { day: 2, month: 9 });
+        const name = Array.from(document.querySelectorAll('#carouselItemMemorials form .litEventName'))
+            .find(input => input.value === 'S. Abbondio, vescovo');
+        const latin = name.parentElement.querySelector('input[data-locale="la_VA"]');
+        expect(latin).not.toBeNull();
+        latin.value = 'Sancti Abundii, episcopi';
+        latin.dispatchEvent(new Event('change', { bubbles: true }));
+        name.value = '';
+        name.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        name.value = 'S. Fedele, martire';
+        name.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        expect(name.parentElement.querySelectorAll('input[data-locale="la_VA"]')).toHaveLength(1);
+        name.parentElement.querySelector('input[data-locale="la_VA"]').value = 'Sancti Fidelis, martyris';
+        await click('saveDiocesanCalendar_btn');
+
+        const { i18n } = writes.find(({ method }) => method === 'PATCH').body;
+        expect(i18n.la_VA.SFedele).toBe('Sancti Fidelis, martyris');
+        expect(i18n.la_VA).not.toHaveProperty('SAbbondio');
+    });
+
     it('deletes on the Ambrosian path', async () => {
         await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
         await click('deleteDiocesanCalendarConfirm');

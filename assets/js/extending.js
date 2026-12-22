@@ -1504,6 +1504,12 @@ const deleteEventByKey = (row, targetInput) => {
         : (targetInput.dataset.hasOwnProperty('valuewas') ? targetInput.dataset.valuewas : '');
     console.log('Deleting event with key: ' + oldEventKey);
     CalendarData.litcal = CalendarData.litcal.filter(item => item.liturgical_event.event_key !== oldEventKey);
+    // Its translations go with it: a name entered in the row again starts with fresh ones, which
+    // the save would otherwise read after these.
+    if (choice === 'diocesan') {
+        targetInput.parentElement.querySelectorAll(`input[id^="${targetInput.id}_"][data-locale]`)
+            .forEach(input => input.closest('.input-group').remove());
+    }
     if (oldEventKeyEl) {
         oldEventKeyEl.value = '';
     } else {
@@ -1910,9 +1916,12 @@ const litEventMonthChangeHandler = (ev) => {
             litEvent.liturgical_event.month = selcdMonth;
         }
     }
-    row.querySelector('.litEventDay').max = getMonthMaxDay(selcdMonth);
-    if (parseInt(row.querySelector('.litEventDay').value) > parseInt(row.querySelector('.litEventDay').max)) {
-        row.querySelector('.litEventDay').value = parseInt(row.querySelector('.litEventDay').max);
+    const dayInput = row.querySelector('.litEventDay');
+    dayInput.max = getMonthMaxDay(selcdMonth);
+    if (parseInt(dayInput.value) > parseInt(dayInput.max)) {
+        dayInput.value = parseInt(dayInput.max);
+        // The day saved is the one shown: a shorter month clamps both.
+        dayInput.dispatchEvent(new Event('change', { bubbles: true }));
     }
 }
 
