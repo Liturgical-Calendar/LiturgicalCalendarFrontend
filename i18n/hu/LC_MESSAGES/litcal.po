@@ -11,7 +11,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 13:57+0000\n"
 "PO-Revision-Date: 2026-12-22 17:04+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Hungarian <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/hu/>\n"
 "Language: hu\n"
@@ -1432,7 +1432,7 @@ msgstr "Addig"
 #. translators: column heading, or the name of a property of a celebration, its common or proper texts
 #: src/FormControls.php:310 includes/messages.php:352 admin-decrees.php:501
 msgid "Common (or Proper)"
-msgstr "Általános (vagy Sajátos)"
+msgstr "Közös (vagy Saját)"
 
 #: layout/header.php:24
 msgid "Toggle sidebar"
@@ -1911,8 +1911,8 @@ msgid ""
 "The save of calendar '%1$s' was not resumed: another calendar has been "
 "chosen since it was asked for."
 msgstr ""
-"A naptár mentése ('%1$s') nem lett folytatva: közben egy másik naptár lett "
-"kiválasztva, miután ezt kérték."
+"A(z) '%1$s' naptár mentése nem folytatódott: a kérés óta egy másik naptár "
+"lett kiválasztva."
 
 #. translators: shown when a delete interrupted by a sign-in is not resumed, because another calendar was chosen meanwhile; %1$s is the calendar confirmed for deletion
 #: includes/messages.php:100
@@ -1921,8 +1921,8 @@ msgid ""
 "Calendar '%1$s' was not deleted: another calendar has been chosen since the "
 "deletion was confirmed."
 msgstr ""
-"A(z) ('%1$s') naptár nem lett törölve: közben egy másik naptár lett "
-"kiválasztva, miután a törlést megerősítették."
+"A(z) '%1$s' naptár nem lett törölve: a törlés megerősítése óta egy másik "
+"naptár lett kiválasztva."
 
 #. translators: confirmation shown after saving a national calendar
 #: includes/messages.php:102
@@ -2348,7 +2348,7 @@ msgstr "Nemzeti naptár beállításai"
 #. translators: heading of the list of the celebrations a diocese keeps as its patrons
 #: includes/messages.php:300
 msgid "Patronal celebrations"
-msgstr "Társvédő-ünnepségek"
+msgstr "Védőszenti ünnepek"
 
 #. translators: help under the editable list of a diocese's patronal celebrations
 #: includes/messages.php:302
@@ -2368,9 +2368,9 @@ msgid ""
 "own, and may give them a title of its own in each language. Leave a title "
 "empty to keep the celebration's usual name."
 msgstr ""
-"A szentszék ezeknek az ambrózián szertartásrend ünepeinek saját besorolási "
-"szintjét tartja fenn, és nyelvenként saját címet is adhat nekik. Hagyd a "
-"címet üresen, hogy az ünnepség szokásos neve megmaradjon."
+"Az egyházmegye az ambrozián rítus ezen ünnepeit saját fokozattal tartja meg, "
+"és nyelvenként saját címet adhat nekik. Hagyd üresen a címet, hogy az ünnep "
+"szokásos neve maradjon meg."
 
 #. translators: introduces the list of which grade to give a diocese's patronal celebrations; the Table of Liturgical Days is the one in the General Norms for the Liturgical Year and the Calendar
 #: includes/messages.php:308
@@ -2427,7 +2427,7 @@ msgid ""
 "This celebration is already in the calendar of the diocese: change its "
 "existing row instead."
 msgstr ""
-"Ez az ünnepség már szerepel a egyházmegye naptárában: inkább a meglévő sort "
+"Ez az ünnep már szerepel az egyházmegye naptárában: inkább a meglévő sort "
 "módosítsd."
 
 #: includes/messages.php:328
@@ -2444,8 +2444,8 @@ msgid ""
 "The diocese already changes the grade, common or name of this celebration: "
 "change them there, or remove those changes first."
 msgstr ""
-"A egyházmegye már módosítja ennek az ünnepségnek a besorolását, a közös "
-"ünnepet vagy a nevét: ott változtasd meg, vagy először távolítsd el ezeket a "
+"Az egyházmegye már módosítja ennek az ünnepnek a fokozatát, közös részét "
+"vagy nevét: ott változtasd meg őket, vagy előbb távolítsd el ezeket a "
 "módosításokat."
 
 #. translators: error when saving a diocesan calendar whose patronal celebrations have invalid years
@@ -2468,8 +2468,8 @@ msgid ""
 "The celebrations of the Ambrosian rite could not be loaded: no patron can be "
 "designated now. Try again later."
 msgstr ""
-"Az ambróziánus szertartásrend ünnepei nem tölthetők be: most nem jelölhető "
-"ki pártfogó. Próbáld meg később."
+"Az ambrozián rítus ünnepeit nem sikerült betölteni: most nem lehet "
+"védőszentet kijelölni. Próbáld újra később."
 
 #. translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to a diocesan calendar
 #: includes/messages.php:338
@@ -2480,7 +2480,7 @@ msgstr ""
 #. translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to an Ambrosian-rite diocesan calendar
 #: includes/messages.php:340
 msgid "Choose a celebration of the Ambrosian rite"
-msgstr "Válasszon egy ambrozián rítus szerinti ünnepet"
+msgstr "Válassz egy ambrozián rítusú ünnepet"
 
 #. translators: error under the input of the "Designate patron" pop-up, or of the pop-up adding a change of grade, common or name, of a diocesan calendar, when the value is not one of those offered
 #: includes/messages.php:342
@@ -2509,7 +2509,7 @@ msgstr ""
 #. translators: heading of the list of the changes a diocesan calendar makes to celebrations it already has (their grade, common or name)
 #: includes/messages.php:354
 msgid "Changes to existing celebrations"
-msgstr "Változások a meglévő ünnepségeken"
+msgstr "A meglévő ünnepek módosításai"
 
 #. translators: help under the heading of the editable list of the changes a diocesan calendar makes to celebrations it already has
 #: includes/messages.php:356
@@ -2517,9 +2517,8 @@ msgid ""
 "The diocese may change the grade, the common or the name of a celebration it "
 "already keeps, from a year on, or for some years only."
 msgstr ""
-"Az egyházmegye egy későbbi időponttól kezdve, vagy csak néhány évre "
-"módosíthatja annak az ünnepségnek a besorolását, a közös ünnepet vagy a "
-"nevét, amelyet már megtart."
+"Az egyházmegye egy adott évtől kezdve, vagy csak néhány évre módosíthatja "
+"egy általa már megtartott ünnep fokozatát, közös részét vagy nevét."
 
 #. translators: button that adds a change to a celebration a diocesan calendar already has (its grade, common or name)
 #: includes/messages.php:358
@@ -2530,17 +2529,17 @@ msgstr "Adj hozzá egy módosítást"
 #: includes/messages.php:360
 #, php-format
 msgid "Remove this change to %1$s (%2$s)"
-msgstr "Távolítsd el ezt a módosítást innen: %1$s (%2$s)"
+msgstr "Távolítsd el ezt a módosítást: %1$s (%2$s)"
 
 #. translators: error under the commons of a change to the common of a celebration a diocesan calendar already has
 #: includes/messages.php:366
 msgid "Choose at least one common."
-msgstr "Válassz legalább egyet a közül."
+msgstr "Válassz legalább egy közös részt."
 
 #. translators: error under a title of a change to the name of a celebration a diocesan calendar already has, when it is empty in a language of the calendar
 #: includes/messages.php:368
 msgid "Enter the name in this language."
-msgstr "Add meg a nevet ebben a nyelvben."
+msgstr "Add meg a nevet ezen a nyelven."
 
 #. translators: error under the start year of a change to a celebration a diocesan calendar already has, when another change to the same property of the same celebration covers some of the same years
 #: includes/messages.php:370
@@ -2548,8 +2547,8 @@ msgid ""
 "Another change to this property of the celebration covers some of these "
 "years."
 msgstr ""
-"Ennek az ünnepséggel kapcsolatos tulajdonságnak egy másik módosítása további "
-"ezek közül néhány évre is vonatkozik."
+"Az ünnep ugyanezen tulajdonságának egy másik módosítása is vonatkozik ezen "
+"évek némelyikére."
 
 #. translators: note under the disabled names of a change to the name of a celebration of a diocesan calendar, when the diocese also keeps the celebration as a patronal celebration or as a celebration of its own with a date, whose name is the one saved
 #: includes/messages.php:372
@@ -2557,15 +2556,15 @@ msgid ""
 "The diocese also keeps this celebration as a patronal celebration or with a "
 "date of its own: the name given there is the one saved."
 msgstr ""
-"Az egyházmegye ezt az ünnepet is megtartja főünnepként, vagy saját dátummal: "
-"ott megadott név kerül mentésre."
+"Az egyházmegye ezt az ünnepet védőszenti ünnepként vagy saját dátummal is "
+"megtartja: az ott megadott név kerül mentésre."
 
 #. translators: error when saving a diocesan calendar whose changes to existing celebrations are invalid
 #: includes/messages.php:374
 msgid ""
 "Correct the changes to existing celebrations marked in red before saving."
 msgstr ""
-"A mentés előtt javítsd a pirossal jelölt, meglévő ünnepségek módosításait."
+"A mentés előtt javítsd ki a meglévő ünnepek pirossal jelölt módosításait."
 
 #. translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: which property (grade, common or name) is changed
 #: includes/messages.php:376
@@ -2580,7 +2579,7 @@ msgstr "Érték"
 #. translators: label of the input of the pop-up that adds a change to a celebration of a diocesan calendar (its grade, common or name): the celebration to change
 #: includes/messages.php:380
 msgid "Choose a celebration to change"
-msgstr "Válassz ki egy ünnepet, hogy módosítsd"
+msgstr "Válaszd ki a módosítandó ünnepet"
 
 #. translators: warning when the pop-up that adds a change to a celebration of an Ambrosian-rite diocesan calendar cannot load the celebrations of the Ambrosian rite
 #: includes/messages.php:382
@@ -2588,7 +2587,7 @@ msgid ""
 "The celebrations of the Ambrosian rite could not be loaded: no change can be "
 "added now. Try again later."
 msgstr ""
-"Az ambrozián rítus ünnepségeit nem sikerült betölteni: most nem lehet "
+"Az ambrozián rítus ünnepeit nem sikerült betölteni: most nem lehet "
 "módosítást hozzáadni. Próbáld újra később."
 
 #. translators: heading for diocesan overrides section
