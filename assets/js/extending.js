@@ -1920,8 +1920,12 @@ const litEventMonthChangeHandler = (ev) => {
     dayInput.max = getMonthMaxDay(selcdMonth);
     if (parseInt(dayInput.value) > parseInt(dayInput.max)) {
         dayInput.value = parseInt(dayInput.max);
-        // The day saved is the one shown: a shorter month clamps both.
-        dayInput.dispatchEvent(new Event('change', { bubbles: true }));
+        // The day saved is the one shown: a shorter month clamps both. Not for a key defined in
+        // several periods, whose handlers reach only the first one (issue #730).
+        const eventKey = row.querySelector('.litEventName').dataset.valuewas;
+        if (CalendarData.litcal.filter(item => item.liturgical_event.event_key === eventKey).length === 1) {
+            dayInput.dispatchEvent(new Event('change', { bubbles: true }));
+        }
     }
 }
 
