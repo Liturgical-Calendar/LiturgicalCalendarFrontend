@@ -12,7 +12,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 13:57+0000\n"
 "PO-Revision-Date: 2026-12-22 17:04+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Slovak <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/sk/>\n"
 "Language: sk\n"
@@ -2435,8 +2435,8 @@ msgid ""
 "The diocese already changes the grade, common or name of this celebration: "
 "change them there, or remove those changes first."
 msgstr ""
-"Diecéza už mení stupeň, spoločnosť alebo názov tejto oslavy: zmeňte ich tam, "
-"alebo najprv odstráňte tieto zmeny."
+"Diecéza už mení stupeň, spoločné texty alebo názov tohto slávenia: zmeň ich "
+"tam alebo najprv odstráň tieto zmeny."
 
 #. translators: error when saving a diocesan calendar whose patronal celebrations have invalid years
 #: includes/messages.php:332
@@ -2506,8 +2506,8 @@ msgid ""
 "The diocese may change the grade, the common or the name of a celebration it "
 "already keeps, from a year on, or for some years only."
 msgstr ""
-"Diecéza môže od určitého roka meniť stupeň, spoločnosť alebo názov oslavy, "
-"ktorú už uchováva, alebo to robiť iba pre niektoré roky."
+"Diecéza môže zmeniť stupeň, spoločné texty alebo názov slávenia, ktoré už "
+"má, od určitého roka alebo len na niekoľko rokov."
 
 #. translators: button that adds a change to a celebration a diocesan calendar already has (its grade, common or name)
 #: includes/messages.php:358
@@ -2523,19 +2523,19 @@ msgstr "Odstrániť túto zmenu pre %1$s (%2$s)"
 #. translators: error under the commons of a change to the common of a celebration a diocesan calendar already has
 #: includes/messages.php:366
 msgid "Choose at least one common."
-msgstr "Vyber si aspoň jednu bežnú možnosť."
+msgstr "Vyber aspoň jeden spoločný formulár."
 
 #. translators: error under a title of a change to the name of a celebration a diocesan calendar already has, when it is empty in a language of the calendar
 #: includes/messages.php:368
 msgid "Enter the name in this language."
-msgstr "Zadajte názov v tomto jazyku."
+msgstr "Zadaj názov v tomto jazyku."
 
 #. translators: error under the start year of a change to a celebration a diocesan calendar already has, when another change to the same property of the same celebration covers some of the same years
 #: includes/messages.php:370
 msgid ""
 "Another change to this property of the celebration covers some of these "
 "years."
-msgstr "Ďalšia zmena tohto údaja o oslave pokrýva niektoré z týchto rokov."
+msgstr "Iná zmena tejto vlastnosti slávenia pokrýva niektoré z týchto rokov."
 
 #. translators: note under the disabled names of a change to the name of a celebration of a diocesan calendar, when the diocese also keeps the celebration as a patronal celebration or as a celebration of its own with a date, whose name is the one saved
 #: includes/messages.php:372
@@ -2543,15 +2543,14 @@ msgid ""
 "The diocese also keeps this celebration as a patronal celebration or with a "
 "date of its own: the name given there is the one saved."
 msgstr ""
-"Diecéza si tiež uchováva túto oslavu ako patrónsku oslavu alebo s vlastným "
-"dátumom: názov, ktorý sa tam uvedie, je ten uložený."
+"Diecéza má toto slávenie aj ako patrónske slávenie alebo s vlastným dátumom: "
+"uloží sa názov, ktorý je uvedený tam."
 
 #. translators: error when saving a diocesan calendar whose changes to existing celebrations are invalid
 #: includes/messages.php:374
 msgid ""
 "Correct the changes to existing celebrations marked in red before saving."
-msgstr ""
-"Oprav zmeny existujúcich osláv označených červenou farbou pred uložením."
+msgstr "Pred uložením oprav zmeny existujúcich slávení označené červenou."
 
 #. translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: which property (grade, common or name) is changed
 #: includes/messages.php:376
@@ -2566,7 +2565,7 @@ msgstr "Hodnota"
 #. translators: label of the input of the pop-up that adds a change to a celebration of a diocesan calendar (its grade, common or name): the celebration to change
 #: includes/messages.php:380
 msgid "Choose a celebration to change"
-msgstr "Vyberte oslavu, ktorú chcete zmeniť"
+msgstr "Vyber slávenie, ktoré chceš zmeniť"
 
 #. translators: warning when the pop-up that adds a change to a celebration of an Ambrosian-rite diocesan calendar cannot load the celebrations of the Ambrosian rite
 #: includes/messages.php:382
@@ -2574,8 +2573,8 @@ msgid ""
 "The celebrations of the Ambrosian rite could not be loaded: no change can be "
 "added now. Try again later."
 msgstr ""
-"Slávnosti ambroziánskeho rítu sa nedali načítať: teraz sa nedá pridať žiadna "
-"zmena. Skúste to neskôr."
+"Slávenia ambroziánskeho obradu sa nepodarilo načítať: teraz nemožno pridať "
+"žiadnu zmenu. Skús to neskôr."
 
 #. translators: heading for diocesan overrides section
 #: includes/messages.php:384
