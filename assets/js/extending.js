@@ -41,9 +41,10 @@ import { emptyTranslations } from './calendarTranslations.js';
 import {
     isPatronRow, addPatron, addPatronTitles, patronCandidates, patronEditorHtml, patronStateFromLoad, updatePatron, removePatron,
     patronRowErrors, patronPayloadRows, patronErrorId } from './diocesanPatronRows.js';
+import { isPropertyRow, propertyStateFromLoad, propertyPayloadRows, propertyNames, propertyRowsHtml } from './diocesanPropertyRows.js';
 import { fetchWithRetry, mapWithConcurrency } from './boundedFetch.js';
 import { withClientKey } from './apiKey.js';
-import { editsWholeWiderRegion, editsWiderRegionLocale, localeWrites } from './widerRegionEditRights.js';
+import { editsWholeWiderRegion, editsWiderRegionLocale, localeWrites, withoutLocales } from './widerRegionEditRights.js';
 import { widerRegionsForNation } from './widerRegionForNation.js';
 import { eligibleWiderRegions, nationWiderRegions, widerRegionKey, widerRegionLabelById, widerRegionRoster, widerRegionsByNation } from './widerRegions.js';
 import { buildWiderRegionLabelFields, country2flag, labelFieldsFor, labelsToSave, m49Suggestions, readLabelInputs, rebuiltLabelState } from './widerRegionLabels.js';
@@ -132,6 +133,13 @@ const diocesanCalendarChosen = () => {
  * @param {() => void} reenable re-enables the button through the path that honours its other rules
  * @returns {boolean} `blocked`
  */
+/**
+ * Whether the chosen Ambrosian diocese answered 404. Nothing can be saved to it (no Ambrosian
+ * calendar is created), so Save stays disabled whatever else would enable it, until another
+ * diocese is chosen.
+ */
+let AmbrosianDioceseMissing = false;
+
 const applyMissingEventsRule = (button, blocked, reenable) => {
     const wasBlocking = button.dataset.missingEvents === '1';
     button.dataset.missingEvents = blocked ? '1' : '';
@@ -178,6 +186,9 @@ const refreshMissingEventsRule = () => {
                 diocesanButton.disabled = false;
             }
         });
+    }
+    if (diocesanButton && AmbrosianDioceseMissing) {
+        diocesanButton.disabled = true;
     }
     // On the diocesan page a chosen calendar is a known diocese, the same test that re-enables Save.
     showMissingEventsNote(blocked, diocesanButton ? diocesanCalendarChosen() : Boolean(API.key));
@@ -448,13 +459,14 @@ function showLoginModal(callback) {
         window.postLoginCallback = callback;
     }
 
-    // Try to use existing modal instance if available
-    const existingModal = bootstrap.Modal.getInstance(modalEl);
-    if (existingModal) {
-        existingModal.show();
+    // Bootstrap ignores show() while the modal is still fading out (after a sign-in, say, whose
+    // resumed write was refused again): the prompt would never appear, and the callback would wait
+    // for an unrelated sign-in. login-modal.php marks a hide in progress; show once it has ended.
+    const show = () => (bootstrap.Modal.getInstance(modalEl) ?? new bootstrap.Modal(modalEl)).show();
+    if (modalEl.dataset.hiding === 'true') {
+        modalEl.addEventListener('hidden.bs.modal', show, { once: true });
     } else {
-        const loginModal = new bootstrap.Modal(modalEl);
-        loginModal.show();
+        show();
     }
 }
 
@@ -494,14 +506,9 @@ async function handleAuthError(response, retryRequest, fullFlowCallback) {
         }
 
         // Token expired, try to refresh
+        authRetryCounters.set(retryRequest, retryCount + 1);
         try {
-            authRetryCounters.set(retryRequest, retryCount + 1);
             await Auth.refreshToken();
-            // Retry just the HTTP request (not the full flow) to get a fresh Response
-            const retriedResponse = await retryRequest();
-            // Success - clear retry counter
-            authRetryCounters.delete(retryRequest);
-            return retriedResponse;
         } catch (error) {
             // Refresh failed, prompt for login with full flow callback
             authRetryCounters.delete(retryRequest);
@@ -509,6 +516,21 @@ async function handleAuthError(response, retryRequest, fullFlowCallback) {
             showLoginModal(fullFlowCallback);
             throw new Error('Authentication required', { cause: error });
         }
+        // Retry just the HTTP request (not the full flow) to get a fresh Response. A retry that
+        // fails is reported as itself, not as a sign-in to redo: it may have reached the API, and
+        // signing in again would send the write a third time without anyone checking its outcome.
+        let retriedResponse;
+        try {
+            retriedResponse = await retryRequest();
+        } finally {
+            authRetryCounters.delete(retryRequest);
+        }
+        // Refused again after a refresh: nothing was applied, so signing in and resending is safe.
+        if (retriedResponse.status === 401) {
+            showLoginModal(fullFlowCallback);
+            throw new Error('Authentication required');
+        }
+        return retriedResponse;
     } else if (response.status === 403) {
         toastr.error('You do not have permission to perform this action', 'Permission Denied');
         throw new Error('You do not have permission to perform this action');
@@ -732,16 +754,162 @@ function openNationalDeepLink({ calendar }) {
 }
 
 /**
- * Selects the diocese's nation, then the diocese, as a user would. The form reads and writes
- * `/data/diocese/{id}`, the Roman rite's path, so it opens Roman-rite dioceses only.
+ * The display name of a nation, by its ISO 3166-1 code, in the UI language.
+ * @param {string} nation - e.g. `CH`
+ * @returns {string} the name, or the code when `Intl` has none
+ */
+function nationLabel(nation) {
+    try {
+        return new Intl.DisplayNames([jsLocale], { type: 'region' }).of(nation) ?? nation;
+    } catch {
+        return nation;
+    }
+}
+
+/**
+ * Adds the nation to #diocesanCalendarNationalDependency unless it is there already: it lists the
+ * nations with a national calendar, and an Ambrosian diocese's nation may have none.
+ * @param {string} nation - ISO 3166-1 code
+ */
+function offerDiocesanNation(nation) {
+    if (offersOption('diocesanCalendarNationalDependency', (value) => value === nation)) return;
+    const option = new Option(nationLabel(nation), nation);
+    // Withdrawn once the form is released (withdrawAmbrosianNations): no Roman diocese may be started in it.
+    option.dataset.ambrosianOnly = 'true';
+    document.querySelector('#diocesanCalendarNationalDependency').append(option);
+}
+
+/**
+ * Removes the nations offerDiocesanNation added, but for the one selected: a released form
+ * offers again only the nations with a national calendar.
+ */
+function withdrawAmbrosianNations() {
+    const select = document.querySelector('#diocesanCalendarNationalDependency');
+    select.querySelectorAll(':scope > option[data-ambrosian-only]').forEach((option) => {
+        if (option.value !== select.value) option.remove();
+    });
+}
+
+/**
+ * Whether a `/calendars` diocesan entry is the calendar of `id` in `rite`. A diocese can have a
+ * calendar in each rite under the same id (Bergamo, Novara and Lugano are mostly Roman); an entry
+ * without `rite` is of the Roman rite.
+ * @param {{calendar_id: string, rite?: string}} entry
+ * @param {string} id
+ * @param {string} rite
+ * @returns {boolean}
+ */
+const sameDiocesanCalendar = (entry, id, rite) => entry.calendar_id === id && (entry.rite ?? ROMAN_RITE) === rite;
+
+/**
+ * The metadata's entry for the calendar of diocese `id` in `rite`.
+ * @param {string} id
+ * @param {string} rite
+ * @returns {Object|undefined}
+ */
+const findDiocesanCalendar = (id, rite) => LitCalMetadata.diocesan_calendars.find((entry) => sameDiocesanCalendar(entry, id, rite));
+
+/**
+ * Removes the calendar of diocese `id` in `rite` from the metadata. The id leaves
+ * diocesan_calendars_keys only when no calendar of another rite still has it.
+ * @param {string} id
+ * @param {string} rite
+ */
+const forgetDiocesanCalendarMetadata = (id, rite) => {
+    LitCalMetadata.diocesan_calendars = LitCalMetadata.diocesan_calendars.filter((entry) => !sameDiocesanCalendar(entry, id, rite));
+    if (!LitCalMetadata.diocesan_calendars.some((entry) => entry.calendar_id === id)) {
+        LitCalMetadata.diocesan_calendars_keys = LitCalMetadata.diocesan_calendars_keys.filter((key) => key !== id);
+    }
+};
+
+/**
+ * The #DiocesesList option of a diocese, added under `name` if the list has none for its id.
+ * @param {string} calendar - the diocese id, the options' data-value
+ * @param {string} name
+ * @returns {HTMLOptionElement}
+ */
+function dioceseOptionFor(calendar, name) {
+    const list = document.querySelector('#DiocesesList');
+    const found = Array.from(list.querySelectorAll(':scope > option')).find((option) => option.dataset.value === calendar);
+    if (found) return found;
+    const option = new Option('', name);
+    option.dataset.value = calendar;
+    list.append(option);
+    return option;
+}
+
+/**
+ * Makes the diocesan form offer the colour palette of `rite`: the rows built from now on, and,
+ * when the palette changes, the options of every colour select already in the carousel, which
+ * keeps those of its selected colours the palette holds. Run before a load fills the rows, which
+ * select colours by value.
+ * @param {string} rite - the rite's path segment
+ */
+function applyDiocesanPalette(rite) {
+    const before = FormControls.palette;
+    FormControls.setRite(rite);
+    if (FormControls.palette === before) return;
+    document.querySelectorAll('#carouselExampleIndicators .litEventColor').forEach((select) => {
+        const selected = Array.from(select.selectedOptions, ({ value }) => value);
+        select.innerHTML = FormControls.generateColorOptionsHtml(selected);
+        $(select).multiselect('rebuild');
+    });
+}
+
+/**
+ * Locks the nation and the diocese of an Ambrosian diocese, which the form opens only from its
+ * deep link, and shows its rite beside them and offers its colour palette; unlocked, the nation
+ * is free again, the rite hidden, the Roman palette back, and a nation added for the diocese
+ * withdrawn unless it is still selected.
+ * @param {boolean} locked
+ */
+function lockAmbrosianDiocese(locked) {
+    applyDiocesanPalette(locked ? AMBROSIAN_RITE : ROMAN_RITE);
+    document.querySelector('#diocesanCalendarNationalDependency').disabled = locked;
+    if (locked) {
+        document.querySelector('#diocesanCalendarDioceseName').disabled = true;
+    }
+    const badge = document.querySelector('#diocesanCalendarRiteBadge');
+    if (badge) badge.hidden = !locked;
+    if (!locked) withdrawAmbrosianNations();
+}
+
+/**
+ * Opens an Ambrosian diocese, which the metadata must list as one. The rite has no national tier,
+ * so its nation (Switzerland for Lugano) may have no national calendar, and the diocese may be in
+ * no nation's list of dioceses: both are added for the occasion. The nation and the diocese are
+ * then selected as a user would, and locked.
+ * @param {string} calendar - the diocese id
+ * @returns {boolean} False when the metadata lists no Ambrosian calendar of that id
+ */
+function openAmbrosianDiocesanDeepLink(calendar) {
+    const existing = findDiocesanCalendar(calendar, AMBROSIAN_RITE);
+    if (!existing?.nation) return false;
+    const nation = String(existing.nation).toUpperCase();
+    offerDiocesanNation(nation);
+    // The nation's `change` resets the form (API.clear() included) and rebuilds #DiocesesList.
+    setValueAsUser(document.querySelector('#diocesanCalendarNationalDependency'), nation);
+    API.rite = AMBROSIAN_RITE;
+    (existing.locales ?? []).forEach((locale) => CalendarOwnLocales.add(locale));
+    const option = dioceseOptionFor(calendar, existing.diocese ?? existing.diocese_name ?? calendar);
+    setValueAsUser(document.querySelector('#diocesanCalendarDioceseName'), option.value);
+    lockAmbrosianDiocese(true);
+    return true;
+}
+
+/**
+ * Selects a Roman-rite diocese's nation, then the diocese, as a user would. The form reads and
+ * writes `/data/diocese/{id}`, the Roman rite's path.
  * @param {{calendar: string, rite: string}} link
  * @returns {boolean} False for a diocese the form cannot open: not of the Roman rite (by the link
  *   or by its existing calendar), unknown to both the metadata and the world's dioceses, or of a
  *   nation with no national calendar
  */
-function openDiocesanDeepLink({ calendar, rite }) {
-    const existing = LitCalMetadata.diocesan_calendars.find((entry) => entry.calendar_id === calendar);
-    if (rite !== ROMAN_RITE || (existing && (existing.rite ?? ROMAN_RITE) !== ROMAN_RITE)) return false;
+function openRomanDiocesanDeepLink({ calendar, rite }) {
+    if (rite !== ROMAN_RITE) return false;
+    // An id the metadata lists only as another rite's calendar is not a Roman diocese to open.
+    if (!findDiocesanCalendar(calendar, ROMAN_RITE)
+        && LitCalMetadata.diocesan_calendars.some((entry) => entry.calendar_id === calendar)) return false;
     const worldDioceses = diocesesByNation({ catholic_dioceses_latin_rite: DiocesesList });
     const nation = dioceseNation(calendar, LitCalMetadata, worldDioceses);
     if (nation === null
@@ -756,6 +924,15 @@ function openDiocesanDeepLink({ calendar, rite }) {
     if (!option) return false;
     setValueAsUser(document.querySelector('#diocesanCalendarDioceseName'), option.value);
     return true;
+}
+
+/**
+ * Opens the diocese a deep link names, by its rite.
+ * @param {{calendar: string, rite: string}} link
+ * @returns {boolean} False for a diocese the form cannot open
+ */
+function openDiocesanDeepLink(link) {
+    return link.rite === AMBROSIAN_RITE ? openAmbrosianDiocesanDeepLink(link.calendar) : openRomanDiocesanDeepLink(link);
 }
 
 /**
@@ -854,17 +1031,26 @@ function updateBreadcrumb(calendarKey, rite = ROMAN_RITE) {
  * (PUT creation also targets a per-item URL: /{category}/{key}).
  * @param {string} category - the calendar category, or '' when not yet set
  * @param {string} key - the calendar key, or '' when not yet set
- * @returns {string} `${RegionalDataUrl}/{category}/{key}`, `${RegionalDataUrl}/{category}`, or `${RegionalDataUrl}`
+ * @param {string} rite - the rite; the segment is added only when it is not Roman, so Roman paths are unchanged
+ * @returns {string} `${RegionalDataUrl}[/{rite}]/{category}/{key}`, `${RegionalDataUrl}[/{rite}]/{category}`, or `${RegionalDataUrl}`
  */
-const buildRegionalDataPath = (category = '', key = '') => {
+const buildRegionalDataPath = (category = '', key = '', rite = ROMAN_RITE) => {
+    const base = rite === ROMAN_RITE ? `${RegionalDataUrl}` : `${RegionalDataUrl}/${rite}`;
     if (category !== '' && key !== '') {
-        return `${RegionalDataUrl}/${category}/${key}`;
+        return `${base}/${category}/${key}`;
     }
     if (category !== '') {
-        return `${RegionalDataUrl}/${category}`;
+        return `${base}/${category}`;
     }
     return `${RegionalDataUrl}`;
 };
+
+/**
+ * Derives the RegionalData path from a proxied API object's current fields.
+ * @param {Object} target - the proxied API object
+ * @returns {string} the path
+ */
+const derivePath = target => buildRegionalDataPath(target['category'] ?? '', target['key'] ?? '', target['rite'] ?? ROMAN_RITE);
 
 /**
  * Returned by a property sanitizer of the proxied API object to reject the assignment.
@@ -960,7 +1146,7 @@ const sanitizeApiKey = (target, value) => {
 
     // only derive the path once a category has been set (a bare key has no URL shape)
     if (( target['category'] ?? '' ) !== '') {
-        target['path'] = buildRegionalDataPath(target['category'], value);
+        target['path'] = buildRegionalDataPath(target['category'], value, target['rite'] ?? ROMAN_RITE);
     }
     return value;
 };
@@ -976,17 +1162,21 @@ const sanitizeApiCategory = (target, value) => {
         console.error(`property 'category' of this object must be one of the values 'widerregion', 'nation', or 'diocese'`);
         return REJECTED;
     }
-    target['path'] = buildRegionalDataPath(value, target['key'] ?? '');
+    target['path'] = buildRegionalDataPath(value, target['key'] ?? '', target['rite'] ?? ROMAN_RITE);
     return value;
 };
 
 /**
- * Sanitizes the locale of the proxied API object, which must be an available locale.
+ * Sanitizes the locale of the proxied API object, which must be an available locale or one of
+ * the open Ambrosian calendar's own (CalendarOwnLocales).
  * @param {Object} target - the proxied API object
  * @param {string} value - the escaped locale
  * @returns {string|symbol} the locale to store, or REJECTED
  */
 const sanitizeApiLocale = (target, value) => {
+    if (CalendarOwnLocales.has(value)) {
+        return value;
+    }
     if (false === Object.keys(AvailableLocales).includes(value) && false === Object.keys(AvailableLocalesWithRegion).includes(value)) {
         console.error(`property 'locale=${value}' of this object is not a valid value, possible values are: ${Object.keys(AvailableLocales).join(', ')}, ${Object.keys(AvailableLocalesWithRegion).join(', ')}`);
         return REJECTED;
@@ -1005,7 +1195,22 @@ const sanitizeApiMethod = (target, value) => {
         console.error(`property 'method=${value}' of this object is not a valid value, possible values are: 'GET', 'POST', 'PUT', 'PATCH', 'DELETE'`);
         return REJECTED;
     }
-    target['path'] = buildRegionalDataPath(target['category'] ?? '', target['key'] ?? '');
+    target['path'] = derivePath(target);
+    return value;
+};
+
+/**
+ * Sanitizes the rite of the proxied API object, and derives the path again.
+ * @param {Object} target - the proxied API object
+ * @param {string} value - the escaped rite
+ * @returns {string|symbol} the rite to store, or REJECTED
+ */
+const sanitizeApiRite = (target, value) => {
+    if (false === [ROMAN_RITE, AMBROSIAN_RITE].includes(value)) {
+        console.error(`property 'rite=${value}' of this object is not a valid value, possible values are: '${ROMAN_RITE}', '${AMBROSIAN_RITE}'`);
+        return REJECTED;
+    }
+    target['path'] = buildRegionalDataPath(target['category'] ?? '', target['key'] ?? '', value);
     return value;
 };
 
@@ -1015,8 +1220,9 @@ const sanitizeApiMethod = (target, value) => {
  * @type {Map<string, function(Object, string): (string|symbol)>}
  */
 const apiPropertySanitizers = new Map([
-    ['path', target => buildRegionalDataPath(target['category'] ?? '', target['key'] ?? '')],
+    ['path', derivePath],
     ['category', sanitizeApiCategory],
+    ['rite', sanitizeApiRite],
     ['key', sanitizeApiKey],
     ['locale', sanitizeApiLocale],
     ['method', sanitizeApiMethod]
@@ -1041,6 +1247,7 @@ const sanitizeProxiedAPI = {
                 target.path = '';
                 target.locale = '';
                 target.method = '';
+                target.rite = ROMAN_RITE;
             };
         }
         return Reflect.get(target, prop);
@@ -1075,6 +1282,7 @@ const sanitizeProxiedAPI = {
  * @property {string} path - URL path for API query. Will be set by the proxy once category and key are set.
  * @property {string} locale - locale in which the API query result will be returned, or the payload will be PUT. Must be a valid locale.
  * @property {string} method - HTTP method for API query. Must be one of the values 'GET', 'POST', 'PUT', 'PATCH', 'DELETE'.
+ * @property {string} rite - rite of the calendar: 'roman' (default) or 'ambrosian'. A non-Roman rite adds a path segment.
  */
 
 /**
@@ -1085,8 +1293,40 @@ const API = new Proxy({
     key: '',
     path: '',
     locale: '',
-    method: ''
+    method: '',
+    rite: ROMAN_RITE
 }, sanitizeProxiedAPI);
+
+/**
+ * The open Ambrosian calendar's own locales (its `metadata.locales`); empty otherwise. They are
+ * not filtered by `AvailableLocalesWithRegion`, which lacks `la_VA` (ICU has no such locale).
+ * @type {Set<string>}
+ */
+const CalendarOwnLocales = new Set();
+
+/**
+ * @returns {boolean} Whether the form has an Ambrosian diocese open
+ */
+const isAmbrosianDiocese = () => API.category === 'diocese' && API.rite === AMBROSIAN_RITE;
+
+/**
+ * A locale's display name: the one the page lists, else the language and the region as `Intl`
+ * names them in the UI language (`la_VA`: "Latin (Vatican City)"), else the locale itself.
+ * @param {string} locale - e.g. `it_IT`
+ * @returns {string}
+ */
+const localeLabel = (locale) => {
+    if (Object.prototype.hasOwnProperty.call(AvailableLocalesWithRegion, locale)) {
+        return AvailableLocalesWithRegion[locale];
+    }
+    try {
+        const [language, region] = locale.split('_');
+        const languageName = new Intl.DisplayNames([jsLocale], { type: 'language' }).of(language);
+        return region ? `${languageName} (${new Intl.DisplayNames([jsLocale], { type: 'region' }).of(region)})` : languageName;
+    } catch {
+        return locale;
+    }
+};
 
 class DataLoader {
     static lastRequestPath = '';
@@ -1122,7 +1362,7 @@ const translationTemplate = (path, locale, el) => {
     const parts = localeStr.split('-');
     const region = parts.length > 1 ? parts[1] : localeObj.region;
     const lang = localeObj.language.toUpperCase();
-    const langWithRegion = AvailableLocalesWithRegion[locale];
+    const langWithRegion = localeLabel(locale);
     const row = el.closest('.row');
     const eventKeyEl = row.querySelector('.litEventEventKey');
     const eventKey = eventKeyEl ? rowNameKey(row, eventKeyEl.value) : (el.dataset.hasOwnProperty('valuewas') ? el.dataset.valuewas : '');
@@ -1288,7 +1528,7 @@ const checkCalendarExists = () => {
             const currentDioceseName = document.querySelector('#diocesanCalendarDioceseName').value;
             const currentDioceseOption = findDioceseOption(currentDioceseName);
             const currentDiocese = currentDioceseOption ? currentDioceseOption.dataset.value : null;
-            const exists = LitCalMetadata.diocesan_calendars_keys.includes(currentDiocese);
+            const exists = findDiocesanCalendar(currentDiocese, API.rite) !== undefined;
             console.log(`Diocesan calendar for ${currentDiocese} already exists: ${exists}`);
             return exists;
         }
@@ -1835,6 +2075,17 @@ const litEventChanged = (ev) => {
 
 
 /**
+ * The current-locale choices for the locales selected: those of `AvailableLocalesWithRegion`
+ * among them, or, on an Ambrosian diocese, all of them, labelled with localeLabel(), since the
+ * list lacks the calendar's `la_VA` (ICU has no such locale).
+ * @param {string[]} locales - the selected locales
+ * @returns {Array<[string, string]>} `[locale, label]` pairs, safe as markup
+ */
+const localizationChoicesFor = (locales) => (isAmbrosianDiocese()
+    ? locales.map(locale => [escapeHtml(locale), escapeHtml(localeLabel(locale))])
+    : Object.entries(AvailableLocalesWithRegion).filter(([localeIso, ]) => locales.includes(localeIso)));
+
+/**
  * Handles the change event for the list of locales that should be used for the localization of the calendar.
  *
  * This function is called when the user selects or deselects a locale from the list of available locales.
@@ -1846,9 +2097,7 @@ const litEventChanged = (ev) => {
 const calendarLocalesChanged = (ev) => {
     const updatedLocales = Array.from(ev.target.selectedOptions).map(({ value }) => value);
     console.log('updatedLocales:', updatedLocales);
-    const updatedLocalizationChoices = Object.entries(AvailableLocalesWithRegion).filter(([localeIso, ]) => {
-        return updatedLocales.includes(localeIso);
-    });
+    const updatedLocalizationChoices = localizationChoicesFor(updatedLocales);
     const currentLocalizationEl = document.querySelector('.currentLocalizationChoices');
     const currentLocalization = currentLocalizationEl.value;
     console.log(`currentLocalizationEl.value: ${currentLocalizationEl.value}`);
@@ -2679,7 +2928,10 @@ const getEventsUrlForCategory = () => {
     const isWiderRegion = API.category === 'widerregion';
     const isNewNationalCalendar = API.category === 'nation' && !LitCalMetadata.national_calendars_keys.includes(API.key);
 
-    return (isWiderRegion || isNewNationalCalendar) ? EventsUrl : `${EventsUrl}/${API.category}/${API.key}`;
+    if (isWiderRegion || isNewNationalCalendar) {
+        return EventsUrl;
+    }
+    return API.category === 'diocese' ? diocesanEventsUrl() : `${EventsUrl}/${API.category}/${API.key}`;
 };
 
 /**
@@ -2701,12 +2953,12 @@ const shouldFetchEvents = (eventsUrlForCategory) => {
             } catch (err) {
                 console.warn('likelyLanguage failed for region', API.key, err);
             }
-            const localeLabel = likelyLocale || API.key;
+            const regionLocaleLabel = likelyLocale || API.key;
             console.log(`shouldFetchEvents: API.locale is empty for national calendar ${API.key}; likely locale ${likelyLocale} is not available.`);
             return {
                 shouldFetch: false,
                 isBlocked: true,
-                reason: Messages['Locale not officially supported'].replace('%s', localeLabel)
+                reason: Messages['Locale not officially supported'].replace('%s', regionLocaleLabel)
             };
         }
         console.log('shouldFetchEvents: API.locale is empty; skipping events fetch and missing-translation checks until a locale is selected.');
@@ -2772,7 +3024,14 @@ const processEventsResponse = (json, eventsUrlForCategory) => {
  *
  * @returns {void}
  */
+/**
+ * Counts the loads of the national or wider-region form, as DiocesanLoadSeq does for the diocesan
+ * one: a delete's clean-up clears the form only if no later load, even of the same calendar, owns it.
+ */
+let RegionalLoadSeq = 0;
+
 const fetchEventsAndCalendarData = () => {
+    RegionalLoadSeq++;
     // A new calendar starts with nothing pending; its own load sets this again.
     translationsIncomplete = false;
     unofficialLocalesSelected = [];
@@ -3304,6 +3563,22 @@ const actionPromptButtonClicked = (ev) => {
  * the API.category based on the current selected calendar, and the API.key based
  * on the current selected calendar.
  */
+/**
+ * Drop a deleted wider region or national calendar from the page's metadata.
+ *
+ * @param {string} category - 'widerregion' or 'nation'
+ * @param {string} key - the calendar's id
+ */
+const forgetRegionalCalendarMetadata = (category, key) => {
+    if (category === 'widerregion') {
+        LitCalMetadata.wider_regions = LitCalMetadata.wider_regions.filter(el => widerRegionKey(el) !== key);
+        LitCalMetadata.wider_regions_keys = LitCalMetadata.wider_regions_keys.filter(el => el !== key);
+    } else if (category === 'nation') {
+        LitCalMetadata.national_calendars = LitCalMetadata.national_calendars.filter(el => el.calendar_id !== key);
+        LitCalMetadata.national_calendars_keys = LitCalMetadata.national_calendars_keys.filter(el => el !== key);
+    }
+};
+
 const deleteCalendarConfirmClicked = () => {
     // Check authentication before allowing delete
     if (!requireAuth(deleteCalendarConfirmClicked)) {
@@ -3324,10 +3599,20 @@ const deleteCalendarConfirmClicked = () => {
         baseHeaders.append('Accept-Language', API.locale.replaceAll('_', '-'));
     }
 
-    const makeDeleteRequest = () => makeAuthenticatedRequest('DELETE', API.path, { headers: baseHeaders });
+    // The calendar the user confirmed: a delete resumed after a sign-in goes nowhere else.
+    const confirmedPath = API.path;
+    const confirmedId = `${API.category}/${API.key}`;
+    const confirmedCategory = API.category;
+    const confirmedKey = API.key;
+    // The load the confirmed form came from: a later load, even of the same calendar, owns the form.
+    const confirmedLoad = RegionalLoadSeq;
+    const makeDeleteRequest = () => makeAuthenticatedRequest('DELETE', confirmedPath, { headers: baseHeaders });
 
     // Wrap the entire delete flow so retry after login goes through all handlers
     const runDeleteFlow = () => {
+        if (writeTargetChanged(confirmedPath, confirmedId, 'Delete not resumed')) {
+            return Promise.resolve();
+        }
         return makeDeleteRequest().then(async response => {
             // Handle auth errors - pass low-level request and full flow separately
             if (response.status === 401 || response.status === 403) {
@@ -3335,15 +3620,16 @@ const deleteCalendarConfirmClicked = () => {
             }
             return response;
         }).then(response => handleDeleteResponse(response, () => {
-            switch ( API.category ) {
+            forgetRegionalCalendarMetadata(confirmedCategory, confirmedKey);
+            // Another calendar chosen meanwhile, or a later load, keeps its form: only the deleted one is cleared.
+            if (API.path !== confirmedPath || RegionalLoadSeq !== confirmedLoad) {
+                return;
+            }
+            switch ( confirmedCategory ) {
                 case 'widerregion':
-                    LitCalMetadata.wider_regions = LitCalMetadata.wider_regions.filter(el => widerRegionKey(el) !== API.key);
-                    LitCalMetadata.wider_regions_keys = LitCalMetadata.wider_regions_keys.filter(el => el !== API.key);
                     clearWiderRegionLabels();
                     break;
                 case 'nation': {
-                    LitCalMetadata.national_calendars = LitCalMetadata.national_calendars.filter(el => el.calendar_id !== API.key);
-                    LitCalMetadata.national_calendars_keys = LitCalMetadata.national_calendars_keys.filter(el => el !== API.key);
                     document.querySelector('#nationalCalendarSettingsForm').reset();
                     document.querySelector('#publishedRomanMissalList').innerHTML = '';
                     const localeOptions = Object.entries(AvailableLocalesWithRegion).map(([localeIso, localeDisplayName]) => {
@@ -3370,7 +3656,7 @@ const deleteCalendarConfirmClicked = () => {
             document.querySelector('.regionalNationalDataForm').innerHTML = '';
             // Clear API state so auth:login handler doesn't act on deleted calendar
             API.clear();
-        }, Messages['Calendar deleted'].replace('%s', `${API.category}/${API.key}`)
+        }, Messages['Calendar deleted'].replace('%s', confirmedId)
         )).catch(error => {
             console.error(error);
             // Show user-facing feedback for unexpected errors (404, 500, network failures, etc.)
@@ -3764,11 +4050,15 @@ const serializeRegionalNationalDataClicked = (ev) => {
         }
 
         if (API.category === 'widerregion' && !editsWholeWiderRegion(CalendarEditRights, API.key)) {
-            saveOwnWiderRegionLocales(JSON.parse(JSON.stringify(finalPayload.i18n)), baseHeaders);
+            saveOwnWiderRegionLocales(JSON.parse(JSON.stringify(finalPayload.i18n)), baseHeaders, { path: API.path, locales: [] });
             return;
         }
 
-        const makeRequest = () => makeAuthenticatedRequest(API.method, API.path, {
+        // The calendar this save was made for: a save resumed after a sign-in goes nowhere else.
+        const confirmedPath = API.path;
+        const confirmedMethod = API.method;
+        const confirmedId = `${API.category}/${API.key}`;
+        const makeRequest = () => makeAuthenticatedRequest(confirmedMethod, confirmedPath, {
             body: finalPayload,
             headers: baseHeaders
         });
@@ -3779,12 +4069,16 @@ const serializeRegionalNationalDataClicked = (ev) => {
 
         // Wrap the entire save flow so retry after login goes through all handlers
         const runSaveFlow = () => {
+            if (writeTargetChanged(confirmedPath, confirmedId, 'Save not resumed')) {
+                return Promise.resolve();
+            }
             return makeRequest()
-            .then(async response => {
-                // Handle auth errors - pass low-level request and full flow separately
-                if (response.status === 401 || response.status === 403) {
-                    return await handleAuthError(response, makeRequest, runSaveFlow);
-                }
+            .then(async firstResponse => {
+                // Handle auth errors - pass low-level request and full flow separately. A request
+                // retried after a session refresh is answered like a first one: checked, then parsed.
+                const response = (firstResponse.status === 401 || firstResponse.status === 403)
+                    ? await handleAuthError(firstResponse, makeRequest, runSaveFlow)
+                    : firstResponse;
                 if (!response.ok) {
                     return response.json().then(err => { throw err; });
                 }
@@ -3794,7 +4088,7 @@ const serializeRegionalNationalDataClicked = (ev) => {
                 console.log('Data returned from save action:', data);
                 // This handler serves wider regions too (see the category switch above),
                 // so the confirmation has to name the category actually being saved.
-                const appliedMessage = API.category === 'widerregion'
+                const appliedMessage = confirmedId.startsWith('widerregion/')
                     ? Messages['Wider region saved']
                     : Messages['National calendar saved'];
                 const outcome = describeWriteOutcome(data, Messages, appliedMessage);
@@ -3932,6 +4226,26 @@ const lockWiderRegionLabels = () => {
 };
 
 /**
+ * Report the locales a per-locale wider-region save has sent: one toast for those applied, and
+ * one for each left for review, so a pending review does not hide an applied write. Nothing is
+ * shown when none was sent.
+ *
+ * @param {Array<{locale: string, data: Object}>} results - the API's answer for each locale sent
+ */
+const reportLocaleOutcomes = (results) => {
+    const applied = results.filter(({ data }) => describeWriteOutcome(data, Messages, '').applied);
+    if (applied.length > 0) {
+        const locales = applied.map(({ locale }) => locale).join(', ');
+        toastr['success'](Messages['Wider region translations saved'].replace('%s', locales), Messages['Success']);
+    }
+    // Each locale left for review says so with its own batch, naming the locale.
+    results.filter(result => !applied.includes(result)).forEach(({ locale, data }) => {
+        const outcome = describeWriteOutcome(data, Messages, '');
+        toastr[outcome.severity](`${locale}: ${outcome.message}`, Messages['Pending Review']);
+    });
+};
+
+/**
  * A national calendar editor's save of a wider region: one
  * `PUT /data/widerregion/{region}/{locale}` per locale they may write, with the
  * translations the whole-region save collected. The whole-region PATCH is not
@@ -3939,40 +4253,50 @@ const lockWiderRegionLabels = () => {
  *
  * @param {Object<string, Object<string, string>>} i18n
  * @param {Headers} headers
+ * @param {{ path: string, locales: string[] }} earlier the region's API path when the save was
+ *     asked for, and the locales a save interrupted for a sign-in already sent (and reported),
+ *     which are not sent again
  */
-const saveOwnWiderRegionLocales = async (i18n, headers) => {
-    const writes = localeWrites(i18n, CalendarEditRights, API.key, widerRegionMembership());
+const saveOwnWiderRegionLocales = async (i18n, headers, earlier) => {
+    const regionKey = API.key;
+    const writes = localeWrites(withoutLocales(i18n, earlier.locales), CalendarEditRights, regionKey, widerRegionMembership());
+    const results = [];
+    const saved = [...earlier.locales];
     try {
         if (writes.length === 0) {
             toastr['warning'](Messages['Wider region nothing to save'], Messages['Warning']);
             return;
         }
-        const outcomes = [];
         for (const { locale, names } of writes) {
-            const makeRequest = () => makeAuthenticatedRequest('PUT', `${API.path}/${locale}`, { body: names, headers });
+            const makeRequest = () => makeAuthenticatedRequest('PUT', `${earlier.path}/${locale}`, { body: names, headers });
             let response = await makeRequest();
             // As the whole-region save does: a 401 refreshes the session and retries this
-            // PUT; if a login is needed, it resumes the whole save, whose PUTs are idempotent.
+            // PUT. If a sign-in is needed, the save resumes with the locales not yet saved:
+            // sending a saved one again could overwrite an edit made since.
             if (response.status === 401 || response.status === 403) {
                 response = await handleAuthError(response, makeRequest, () => {
+                    // Resumed only for the region it was asked for, not one chosen meanwhile.
+                    // What was saved before the interruption was reported when it paused.
+                    if (writeTargetChanged(earlier.path, `widerregion/${regionKey}`, 'Save not resumed')) {
+                        return;
+                    }
                     document.querySelector('#overlay').classList.remove('hidden');
-                    saveOwnWiderRegionLocales(i18n, headers);
+                    saveOwnWiderRegionLocales(i18n, headers, { path: earlier.path, locales: [...saved] });
                 });
             }
             const data = await response.json().catch(() => ({}));
             if (!response.ok) {
                 throw Object.assign(data, { status: response.status });
             }
-            outcomes.push(describeWriteOutcome(
-                data,
-                Messages,
-                Messages['Wider region translations saved'].replace('%s', writes.map(({ locale: l }) => l).join(', '))
-            ));
+            saved.push(locale);
+            results.push({ locale, data });
         }
-        // One toast for the whole save; a pending review outranks an applied write.
-        const outcome = outcomes.find(o => !o.applied) ?? outcomes[outcomes.length - 1];
-        toastr[outcome.severity](outcome.message, outcome.applied ? Messages['Success'] : Messages['Pending Review']);
+        reportLocaleOutcomes(results);
     } catch (error) {
+        // The locales accepted before the failure stay saved: say so with the error, also when
+        // the save pauses for a sign-in that may never come (a dismissed prompt). A resumed save
+        // reports only the locales it sends itself.
+        reportLocaleOutcomes(results);
         const status = error && error.status ? `${error.status}: ` : '';
         toastr['error'](status + extractErrorMessage(error), Messages['Error']);
     } finally {
@@ -4225,10 +4549,23 @@ const forgetDeletedDiocese = (requestPath) => {
     resetDiocesanCarouselForms();
     resetOtherLocalizationInputs();
     TranslationData.delete(requestPath);
-    LitCalMetadata.diocesan_calendars = LitCalMetadata.diocesan_calendars.filter(el => el.calendar_id !== API.key);
-    LitCalMetadata.diocesan_calendars_keys = LitCalMetadata.diocesan_calendars_keys.filter(el => el !== API.key);
+    forgetDiocesanCalendarMetadata(API.key, API.rite);
     document.querySelector('#removeExistingDiocesanDataBtn').disabled = true;
     document.getElementById('removeDiocesanCalendarPrompt')?.remove();
+};
+
+/**
+ * An Ambrosian diocese the API no longer has (404). No Ambrosian calendar is ever created, so,
+ * unlike a Roman one, the form does not switch to creating it: it says the calendar is not found,
+ * forgets what was loaded, and keeps Save disabled (the method stays PATCH, which a save refuses
+ * while nothing is loaded: see diocesanSaveReady).
+ * @param {string} requestPath - the calendar's API path
+ */
+const refuseMissingAmbrosianDiocese = (requestPath) => {
+    toastr["error"](Messages['Calendar not found'], Messages['Error']);
+    forgetDeletedDiocese(requestPath);
+    AmbrosianDioceseMissing = true;
+    document.querySelector('#saveDiocesanCalendar_btn').disabled = true;
 };
 
 /**
@@ -4279,6 +4616,9 @@ const loadDiocesanCalendarData = () => {
         }
         if (response.ok) {
             return response.json();
+        } else if (response.status === 404 && isAmbrosianDiocese()) {
+            refuseMissingAmbrosianDiocese(requestPath);
+            return Promise.resolve({});
         } else if (response.status === 404) {
             toastr["warning"](response.status + ' ' + response.statusText + ': ' + response.url + '<br />The Diocesan Calendar for ' + diocese + ' does not exist yet.', Messages['Warning']).attr('data-toast-type', 'calendar-not-found');
             console.log(response.status + ' ' + response.statusText + ': ' + response.url + 'The Diocesan Calendar for ' + diocese + ' does not exist yet.');
@@ -4343,6 +4683,7 @@ const loadDiocesanCalendarData = () => {
                         failures.push(error);
                     } else {
                         TranslationData.get(requestPath).set(otherLocalizations[i], localizationData);
+                        replacePropertyNames(otherLocalizations[i], localizationData);
                     }
                 });
                 console.log('TranslationData:', TranslationData);
@@ -4503,9 +4844,16 @@ const fillDiocesanFormWithData = (data, locale) => {
     LoadedPatronGrades = new Map(DiocesanPatronState.map(row => [row.event_key, row.grade]));
     forgetUnreadableYears();
     renderDiocesanPatronRows();
+    // Nor can they hold the `setProperty` rows, which the form cannot edit yet: it lists them
+    // read-only, and a save sends them back as loaded, named in every locale.
+    DiocesanPropertyState = propertyStateFromLoad(data.litcal);
+    replacePropertyNames(locale, Object.fromEntries(data.litcal
+        .filter(entry => isPropertyRow(entry) && typeof entry.liturgical_event.name === 'string')
+        .map(({ liturgical_event }) => [liturgical_event.event_key, liturgical_event.name])));
+    renderDiocesanPropertyRows();
 
     for (const entry of data.litcal) {
-        if (isPatronRow(entry)) {
+        if (isPatronRow(entry) || isPropertyRow(entry)) {
             continue;
         }
         const { liturgical_event, metadata } = entry;
@@ -4528,6 +4876,58 @@ const fillDiocesanFormWithData = (data, locale) => {
  * @type {import('./diocesanPatronRows.js').PatronRow[]}
  */
 let DiocesanPatronState = [];
+
+/**
+ * The diocese's `setProperty` rows, as loaded: listed read-only, and saved unchanged. Copies of the
+ * loaded rows, so that a save, which takes the names out of the rows it sends, leaves them whole.
+ * @type {Object[]}
+ */
+let DiocesanPropertyState = [];
+
+/**
+ * The names of the diocese's celebrations, by locale and event key, from the loads of its
+ * calendar since it was chosen. A save sends them with the `setProperty` rows. Each load of a
+ * locale replaces what was kept for it, so a name removed upstream does not come back with the
+ * next save: another locale's translation map is the complete set of its names, and the primary
+ * load's rows are named by the API from that same map (a row without a name is a key the map no
+ * longer has). Locales a reload does not load keep their names.
+ * @type {Object<string, Object<string, string>>}
+ */
+let DiocesanPropertyNames = {};
+
+/**
+ * Replaces a locale's names in DiocesanPropertyNames with the names a load of it brought.
+ * @param {string} locale
+ * @param {Object<string, string>} names - by event key
+ */
+const replacePropertyNames = (locale, names) => {
+    DiocesanPropertyNames[locale] = { ...names };
+};
+
+/** Forgets the `setProperty` rows and their names, when the diocese changes or its form is reset. */
+const forgetDiocesanPropertyRows = () => {
+    DiocesanPropertyState = [];
+    DiocesanPropertyNames = {};
+    renderDiocesanPropertyRows();
+};
+
+/**
+ * Draws the read-only list of the `setProperty` rows from DiocesanPropertyState into
+ * #diocesanPropertyRows, hidden and emptied when there are none. A celebration is named as the
+ * load named it, else by the events catalog, else by its key.
+ */
+const renderDiocesanPropertyRows = () => {
+    const container = document.getElementById('diocesanPropertyRows');
+    if (!container) {
+        return;
+    }
+    const locale = DiocesanLoadedLocale ?? document.querySelector('.currentLocalizationChoices')?.value ?? '';
+    container.innerHTML = propertyRowsHtml(DiocesanPropertyState, {
+        eventName: eventKey => DiocesanPropertyNames[locale]?.[eventKey] ?? catalogEventName(eventKey) ?? eventKey,
+        messages:  Messages
+    });
+    container.hidden = DiocesanPropertyState.length === 0;
+};
 
 /**
  * The grade each patron row started with, loaded or added, by event key: one outside the patron
@@ -4654,9 +5054,48 @@ const diocesanNation = () => document.getElementById('diocesanCalendarNationalDe
 const nationalEventsUrl = nation => `${EventsUrl}/nation/${nation}`;
 
 /**
+ * The URL of the Ambrosian rite's events catalog, its sanctorale.
+ * @type {string}
+ */
+const AmbrosianEventsUrl = `${EventsUrl}/${AMBROSIAN_RITE}`;
+
+/**
+ * The URL of the open diocese's own events catalog: on the Ambrosian rite's path for an Ambrosian
+ * diocese.
+ *
+ * @returns {string}
+ */
+const diocesanEventsUrl = () => (isAmbrosianDiocese()
+    ? `${AmbrosianEventsUrl}/diocese/${API.key}`
+    : `${EventsUrl}/${API.category}/${API.key}`);
+
+/**
+ * The URL of the catalog the diocesan patron editor offers its celebrations from: the nation's,
+ * or for an Ambrosian diocese the Ambrosian rite's (its nation is not a liturgical tier).
+ *
+ * @param {string} nation - An ISO 3166-1 alpha-2 code.
+ * @returns {string}
+ */
+const patronCatalogUrl = nation => (isAmbrosianDiocese() ? AmbrosianEventsUrl : nationalEventsUrl(nation));
+
+/**
+ * The URLs of the catalogs catalogsInLookupOrder reads, in its order.
+ *
+ * @param {string} nation - The diocese's nation, or ''.
+ * @returns {string[]}
+ */
+const catalogUrlsInLookupOrder = (nation) => {
+    if (isAmbrosianDiocese()) {
+        return [diocesanEventsUrl(), AmbrosianEventsUrl];
+    }
+    return [`${EventsUrl}/${API.category}/${API.key}`, ...(nation === '' ? [] : [nationalEventsUrl(nation)]), EventsUrl];
+};
+
+/**
  * The events catalogs the diocesan editor reads, in the order it reads them: the diocese's own
  * if loaded, then its nation's (the General Roman Calendar's celebrations and the nation's), then
  * the General Roman Calendar's, each in the current locale if loaded, else in the interface's.
+ * An Ambrosian diocese reads its own, then the Ambrosian rite's.
  *
  * @returns {LiturgicalEvent[][]}
  */
@@ -4664,7 +5103,7 @@ const catalogsInLookupOrder = () => {
     const isDiocese = API.category === 'diocese';
     const nation = isDiocese ? diocesanNation() : '';
     const locale = isDiocese ? diocesanCurrentLocale() : API.locale;
-    return [`${EventsUrl}/${API.category}/${API.key}`, ...(nation === '' ? [] : [nationalEventsUrl(nation)]), EventsUrl]
+    return catalogUrlsInLookupOrder(nation)
         .map(url => {
             const byLocale = EventsCollection.get(url);
             return byLocale?.get(locale) ?? byLocale?.get(LOCALE);
@@ -4673,16 +5112,25 @@ const catalogsInLookupOrder = () => {
 };
 
 /**
- * The national events catalog of `nation` in `locale`, from EventsCollection or fetched into it.
- * Stored apart from what the national form loads: EventsLoader and #existingLiturgicalEventsList
- * are left as they are. A failed fetch is not stored, so the next open asks again.
+ * The patron editor's catalog of `nation` in `locale` (patronCatalogUrl), from EventsCollection
+ * or fetched into it.
  *
  * @param {string} nation
  * @param {string} locale
  * @returns {Promise<LiturgicalEvent[]>} Rejects if the catalog could not be loaded.
  */
-const loadNationalEvents = (nation, locale) => {
-    const url = nationalEventsUrl(nation);
+const loadNationalEvents = (nation, locale) => loadEventsCatalog(patronCatalogUrl(nation), locale);
+
+/**
+ * The events catalog at `url` in `locale`, from EventsCollection or fetched into it.
+ * Stored apart from what the national form loads: EventsLoader and #existingLiturgicalEventsList
+ * are left as they are. A failed fetch is not stored, so the next open asks again.
+ *
+ * @param {string} url
+ * @param {string} locale
+ * @returns {Promise<LiturgicalEvent[]>} Rejects if the catalog could not be loaded.
+ */
+const loadEventsCatalog = (url, locale) => {
     const cached = EventsCollection.get(url)?.get(locale);
     if (Array.isArray(cached)) {
         return Promise.resolve(cached);
@@ -4702,9 +5150,9 @@ const loadNationalEvents = (nation, locale) => {
 const NationalEventsRequests = new Map();
 
 /**
- * Fetches a national events catalog in `locale` and stores it in EventsCollection.
+ * Fetches an events catalog in `locale` and stores it in EventsCollection.
  *
- * @param {string} url - nationalEventsUrl(nation)
+ * @param {string} url - patronCatalogUrl(nation) or diocesanEventsUrl()
  * @param {string} locale
  * @returns {Promise<LiturgicalEvent[]>}
  */
@@ -4955,16 +5403,36 @@ const markPatronRowYears = (tr) => {
  * locale, unless it is there already: the "Designate patron" pop-up then opens with its list
  * ready, and the editor names the nation's own celebrations as soon as it has them, by drawing
  * itself again. A failure is only logged here: the pop-up asks again, and says so if it fails.
+ * For an Ambrosian diocese it loads the Ambrosian rite's catalog instead (patronCatalogUrl),
+ * whatever its nation, and the diocese's own catalog too.
  */
 const prefetchNationalEvents = () => {
     const nation = diocesanNation();
     const locale = diocesanCurrentLocale();
-    const key = `${nation}|${locale}`;
-    if (nation === '' || !locale || PrefetchFailed.has(key) || Array.isArray(EventsCollection.get(nationalEventsUrl(nation))?.get(locale))) {
+    if (isAmbrosianDiocese()) {
+        prefetchEventsCatalog(diocesanEventsUrl(), nation, locale, `${diocesanEventsUrl()}|${locale}`);
+    } else if (nation === '') {
+        return;
+    }
+    prefetchEventsCatalog(patronCatalogUrl(nation), nation, locale, `${nation}|${locale}`);
+};
+
+/**
+ * Starts loading the catalog at `url` in `locale` for the diocesan editor, unless it is there
+ * already or its prefetch has failed (PrefetchFailed, by `key`); draws the editor again once it
+ * is there, if a row's name changed.
+ *
+ * @param {string} url
+ * @param {string} nation - diocesanNation()
+ * @param {string} locale - diocesanCurrentLocale()
+ * @param {string} key - The PrefetchFailed key.
+ */
+const prefetchEventsCatalog = (url, nation, locale, key) => {
+    if (!locale || PrefetchFailed.has(key) || Array.isArray(EventsCollection.get(url)?.get(locale))) {
         return;
     }
     const redraw = redrawWhenRowNamesChange(nation, locale);
-    loadNationalEvents(nation, locale).then(redraw, error => {
+    loadEventsCatalog(url, locale).then(redraw, error => {
         // Not tried again on every redraw: the pop-up asks again itself, and warns if it fails.
         PrefetchFailed.add(key);
         console.warn(error);
@@ -5153,7 +5621,7 @@ const openPatronPromptForDiocese = (modal) => {
         const byLocale = EventsCollection.get(EventsUrl);
         return byLocale?.get(locale) ?? byLocale?.get(LOCALE) ?? [];
     };
-    if (nation === '') {
+    if (nation === '' && !isAmbrosianDiocese()) {
         fill(generalRomanEvents());
         return;
     }
@@ -5165,11 +5633,30 @@ const openPatronPromptForDiocese = (modal) => {
         redraw();
     }, error => {
         console.error(error);
+        // An Ambrosian diocese is offered nothing rather than the General Roman Calendar's celebrations.
+        const ambrosian = isAmbrosianDiocese();
         if (modal.dataset.patronTarget === 'diocesan' && modal.dataset.patronCandidatesFor === request) {
-            toastr['warning'](Messages['Patron candidates national unavailable'], Messages['Warning']);
+            const warning = ambrosian ? 'Patron candidates ambrosian unavailable' : 'Patron candidates national unavailable';
+            toastr['warning'](Messages[warning], Messages['Warning']);
         }
-        fill(generalRomanEvents());
+        fill(ambrosian ? [] : generalRomanEvents());
     });
+};
+
+/**
+ * Labels the "Designate patron" pop-up's input for the diocesan patron editor, by the rite whose
+ * celebrations it offers; the national form's label is kept to give back.
+ *
+ * @param {HTMLElement} modal - #makePatronActionPrompt.
+ * @param {HTMLInputElement} input - Its `.existingLiturgicalEventName`.
+ */
+const showPatronPromptLabel = (modal, input) => {
+    const label = input.id ? modal.querySelector(`label[for="${input.id}"]`) : null;
+    if (!label) return;
+    if (label.dataset.nationalText === undefined) {
+        label.dataset.nationalText = label.textContent;
+    }
+    label.textContent = Messages[isAmbrosianDiocese() ? 'Choose an Ambrosian patron celebration' : 'Choose a patron celebration'];
 };
 
 /**
@@ -5183,13 +5670,7 @@ const openPatronPromptForDiocese = (modal) => {
  * @param {HTMLInputElement} input - Its `.existingLiturgicalEventName`.
  */
 const showPatronPromptWording = (modal, input) => {
-    const label = input.id ? modal.querySelector(`label[for="${input.id}"]`) : null;
-    if (label && label.dataset.nationalText === undefined) {
-        label.dataset.nationalText = label.textContent;
-    }
-    if (label) {
-        label.textContent = Messages['Choose a patron celebration'];
-    }
+    showPatronPromptLabel(modal, input);
     let feedback = modal.querySelector('.invalid-feedback');
     if (!feedback) {
         feedback = document.createElement('div');
@@ -5532,6 +6013,7 @@ const resetDiocesanCarouselForms = () => {
     forgetUnreadableYears();
     DiocesanLoadedLocale = null;
     renderDiocesanPatronRows();
+    forgetDiocesanPropertyRows();
 };
 
 /**
@@ -5578,6 +6060,9 @@ const diocesanCalendarNationalDependencyChanged = (ev) => {
     document.querySelector('#diocesanOverridesForm').reset();
     resetOtherLocalizationInputs();
     API.clear();
+    // An Ambrosian diocese opened before leaves neither its locales nor its lock.
+    CalendarOwnLocales.clear();
+    lockAmbrosianDiocese(false);
 
     // Reset the list of dioceses for the current selected nation
     const diocesesForNation = Object.freeze(DiocesesList.find(item => item.country_iso.toUpperCase() === currentSelectedNation)?.dioceses ?? null);
@@ -5628,6 +6113,25 @@ const diocesanCalendarNationalDependencyChanged = (ev) => {
 }
 
 /**
+ * Offers an existing diocesan calendar's locales, and selects them. A Roman diocese's are those of
+ * `AvailableLocalesWithRegion` it has; an Ambrosian one's are its own, all of them, Latin included
+ * (ICU has no `la_VA`), so the list of locales is rebuilt with them.
+ * @param {string[]} locales - the calendar's `locales`
+ */
+const setDiocesanLocaleChoices = (locales) => {
+    const diocesanCalendarLocales = document.querySelector('#diocesanCalendarLocales');
+    const localesForDiocese = localizationChoicesFor(locales);
+    if (isAmbrosianDiocese()) {
+        diocesanCalendarLocales.innerHTML = localesForDiocese.map(([locale, label]) => `<option value="${locale}">${label}</option>`).join('');
+        $(diocesanCalendarLocales).multiselect('rebuild');
+    } else {
+        diocesanCalendarLocales.value = locales;
+    }
+    document.querySelector('.currentLocalizationChoices').innerHTML = localesForDiocese.map(item => `<option value="${item[0]}">${item[1]}</option>`).join('');
+    $('#diocesanCalendarLocales').multiselect('deselectAll', false).multiselect('select', locales);
+};
+
+/**
  * Handles the change event for the diocese name input in the diocesan calendar form.
  *
  * This function is triggered when the diocese name input changes. It processes the input
@@ -5654,7 +6158,9 @@ const diocesanCalendarDioceseNameChanged = (ev) => {
     LoadedPatronGrades = new Map();
     forgetUnreadableYears();
     DiocesanLoadedLocale = null;
+    AmbrosianDioceseMissing = false;
     renderDiocesanPatronRows();
+    forgetDiocesanPropertyRows();
     document.querySelectorAll('.carousel-item form').forEach(form => {
         form.reset();
         form.querySelectorAll('.row').forEach((row, idx) => {
@@ -5688,11 +6194,11 @@ const diocesanCalendarDioceseNameChanged = (ev) => {
         refreshMissingEventsRule();
         API.category = 'diocese';
         API.key = selectedOption.getAttribute('data-value');
-        updateBreadcrumb(API.key);
+        updateBreadcrumb(API.key, API.rite);
         console.log('selected diocese with key = ' + API.key);
-        if (LitCalMetadata.diocesan_calendars_keys.includes(API.key)) {
+        const diocesan_calendar = findDiocesanCalendar(API.key, API.rite);
+        if (diocesan_calendar) {
             API.method = 'PATCH';
-            const diocesan_calendar = LitCalMetadata.diocesan_calendars.find(el => el.calendar_id === API.key);
 
             // Enable "Remove diocesan data" button
             document.querySelector('#removeExistingDiocesanDataBtn').disabled = false;
@@ -5706,10 +6212,7 @@ const diocesanCalendarDioceseNameChanged = (ev) => {
             }
 
             // Set the list of locales for the current selected diocese
-            document.querySelector('#diocesanCalendarLocales').value = diocesan_calendar.locales;
-            const LocalesForDiocese = Object.entries(AvailableLocalesWithRegion).filter(([localeIso, ]) => diocesan_calendar.locales.includes(localeIso));
-            document.querySelector('.currentLocalizationChoices').innerHTML = LocalesForDiocese.map(item => `<option value="${item[0]}">${item[1]}</option>`).join('');
-            $('#diocesanCalendarLocales').multiselect('deselectAll', false).multiselect('select', diocesan_calendar.locales);
+            setDiocesanLocaleChoices(diocesan_calendar.locales);
 
             // Set the timezone for the current selected diocese
             document.querySelector('#diocesanCalendarTimezone').value = diocesan_calendar.timezone;
@@ -5763,7 +6266,9 @@ const deleteDiocesanCalendarConfirmClicked = () => {
     modal.toggle();
     document.querySelector('#diocesanCalendarNationalDependency').focus();
 
-    API.method = 'DELETE';
+    // The request names its method itself, and the path does not depend on it. API.method stays
+    // the loaded calendar's (PATCH): a delete left for review, or one that fails, keeps the
+    // calendar, and the next save must not send DELETE.
     API.category = 'diocese';
     const diocese = document.querySelector('#diocesanCalendarDioceseName').value;
     API.key = findDioceseOption(diocese).dataset.value;
@@ -5772,10 +6277,20 @@ const deleteDiocesanCalendarConfirmClicked = () => {
         'Accept': 'application/json'
     });
 
-    const makeDeleteRequest = () => makeAuthenticatedRequest('DELETE', API.path, { headers: baseHeaders });
+    // The calendar the user confirmed: a delete resumed after a sign-in goes nowhere else.
+    const confirmedPath = API.path;
+    const confirmedId = `${API.category}/${API.key}`;
+    const confirmedKey = API.key;
+    const confirmedRite = API.rite;
+    // The load the confirmed form came from: a later load, even of the same calendar, owns the form.
+    const confirmedLoad = DiocesanLoadSeq;
+    const makeDeleteRequest = () => makeAuthenticatedRequest('DELETE', confirmedPath, { headers: baseHeaders });
 
     // Wrap the entire delete flow so retry after login goes through all handlers
     const runDeleteFlow = () => {
+        if (writeTargetChanged(confirmedPath, confirmedId, 'Delete not resumed')) {
+            return Promise.resolve();
+        }
         return makeDeleteRequest().then(async response => {
             // Handle auth errors - pass low-level request and full flow separately
             if (response.status === 401 || response.status === 403) {
@@ -5783,8 +6298,11 @@ const deleteDiocesanCalendarConfirmClicked = () => {
             }
             return response;
         }).then(response => handleDeleteResponse(response, () => {
-            LitCalMetadata.diocesan_calendars = LitCalMetadata.diocesan_calendars.filter(el => el.calendar_id !== API.key);
-            LitCalMetadata.diocesan_calendars_keys = LitCalMetadata.diocesan_calendars_keys.filter(el => el !== API.key);
+            forgetDiocesanCalendarMetadata(confirmedKey, confirmedRite);
+            // Another diocese chosen meanwhile, or a later load, keeps its form: only the deleted one is cleared.
+            if (API.path !== confirmedPath || DiocesanLoadSeq !== confirmedLoad) {
+                return;
+            }
 
             document.getElementById('diocesanCalendarNationalDependency').value = '';
             document.getElementById('diocesanCalendarNationalDependency').dispatchEvent(new CustomEvent('change', {
@@ -5798,7 +6316,7 @@ const deleteDiocesanCalendarConfirmClicked = () => {
             resetOtherLocalizationInputs();
             // Clear API state so auth:login handler doesn't act on deleted calendar
             API.clear();
-        }, Messages['Diocesan calendar deleted'].replace('%s', API.key)
+        }, Messages['Diocesan calendar deleted'].replace('%s', confirmedKey)
         )).catch(error => {
             console.error(error);
             // Show user-facing feedback for unexpected errors (404, 500, network failures, etc.)
@@ -5812,6 +6330,39 @@ const deleteDiocesanCalendarConfirmClicked = () => {
     // Start the delete flow
     runDeleteFlow();
 }
+
+/**
+ * Register a diocesan calendar the API has just created in the page's metadata.
+ *
+ * @param {Object} created - the created calendar's metadata, as the API answers it
+ */
+const registerCreatedDiocese = (created) => {
+    const { diocese_id, diocese_name, ...rest } = created;
+    // The id may already be listed, as the calendar of the diocese in another rite.
+    const pushOnce = (list, id) => list.includes(id) || list.push(id);
+    pushOnce(LitCalMetadata.diocesan_calendars_keys, diocese_id);
+    LitCalMetadata.diocesan_calendars.push({ calendar_id: diocese_id, diocese: diocese_name, ...rest });
+    pushOnce(LitCalMetadata.national_calendars.filter(el => el.calendar_id === created.nation)[0].dioceses, diocese_id);
+    console.log('updated LitCalMetadata:', LitCalMetadata);
+};
+
+/**
+ * Whether another calendar has been chosen since a save or delete was confirmed, as when it is
+ * resumed after a sign-in. If so it is not sent, and the user is told.
+ *
+ * @param {string} confirmedPath - the API path of the calendar the write was confirmed for
+ * @param {string} confirmedId - its category and key, for the message
+ * @param {string} messageKey - 'Save not resumed' or 'Delete not resumed'
+ * @returns {boolean}
+ */
+const writeTargetChanged = (confirmedPath, confirmedId, messageKey) => {
+    if (API.path === confirmedPath) {
+        return false;
+    }
+    toastr['warning'](Messages[messageKey].replace('%1$s', confirmedId), Messages['Warning']);
+    document.querySelector('#overlay').classList.add('hidden');
+    return true;
+};
 
 /**
  * Whether a diocesan save is refused before it starts, with the reason shown: no events, names
@@ -5922,6 +6473,24 @@ const addDatedRowTranslations = (i18n, eventKeys) => {
 };
 
 /**
+ * Adds to i18n the names of the `setProperty` rows' celebrations, in every locale that has them:
+ * the API replaces each locale's file of names, so a name left out would be deleted. A name the
+ * dated or patron rows already set is kept.
+ *
+ * @param {Object<string, Object<string, string>>} i18n - The payload's names, by locale, changed in place
+ * @param {string[]} locales - The locales the calendar announces
+ */
+const addPropertyNames = (i18n, locales) => {
+    const names = propertyNames(DiocesanPropertyState, DiocesanPropertyNames);
+    for (const locale of locales) {
+        i18n[locale] ??= {};
+        for (const [eventKey, name] of Object.entries(names[locale] ?? {})) {
+            i18n[locale][eventKey] ??= name;
+        }
+    }
+};
+
+/**
  * The headers of a diocesan save, in the given locale if there is one.
  *
  * @param {string} locale
@@ -5956,6 +6525,10 @@ const diocesanSaveMetadata = (diocese_id) => {
     const diocesanGroup = document.querySelector('#diocesanCalendarGroup').value;
     if (diocesanGroup !== '') {
         metadata.group = diocesanGroup;
+    }
+    // The API checks the colours against the rite's own palette; a Roman calendar's file names none.
+    if (API.rite !== ROMAN_RITE) {
+        metadata.rite = API.rite;
     }
     return metadata;
 };
@@ -5995,9 +6568,15 @@ const saveDiocesanCalendar_btnClicked = () => {
     }
     API.locale = document.querySelector('.currentLocalizationChoices').value;
 
-    // The dated rows; the patron rows are built from the editor's state, after them (issue #702).
-    const datedRows = saveObj.payload.litcal.filter(item => !isPatronRow(item));
-    saveObj.payload.litcal = [...datedRows, ...patronPayloadRows(DiocesanPatronState)];
+    // The dated rows; the patron rows are built from the editor's state, after them (issue #702),
+    // and the `setProperty` rows, as loaded, after those.
+    const datedRows = saveObj.payload.litcal.filter(item => !isPatronRow(item) && !isPropertyRow(item));
+    const patronRows = patronPayloadRows(DiocesanPatronState);
+    saveObj.payload.litcal = [
+        ...datedRows,
+        ...patronRows,
+        ...propertyPayloadRows(DiocesanPropertyState, datedRows.length + patronRows.length)
+    ];
 
     // The patron rows' titles are added below, for every locale, from the state; none is read from the forms.
     saveObj.payload.i18n[API.locale] = datedRows.reduce((obj, item) => {
@@ -6041,23 +6620,32 @@ const saveDiocesanCalendar_btnClicked = () => {
             saveObj.payload.metadata.locales,
             locale => TranslationData.get(API.path)?.get(locale)
         );
+        addPropertyNames(saveObj.payload.i18n, saveObj.payload.metadata.locales);
 
         // For a patch request, we only need to provide the payload with `litcal` and `i18n` properties
         const finalPayload = saveObj.payload;
 
-        const makeRequest = () => makeAuthenticatedRequest(API.method, API.path, {
+        // The diocese this save was made for: a save resumed after a sign-in goes nowhere else.
+        const confirmedPath = API.path;
+        const confirmedMethod = API.method;
+        const confirmedId = `diocese/${API.key}`;
+        const makeRequest = () => makeAuthenticatedRequest(confirmedMethod, confirmedPath, {
             body: finalPayload,
             headers
         });
 
         // Wrap the entire save flow so retry after login goes through all handlers
         const runSaveFlow = () => {
+            if (writeTargetChanged(confirmedPath, confirmedId, 'Save not resumed')) {
+                return Promise.resolve();
+            }
             return makeRequest()
-            .then(async response => {
-                // Handle auth errors - pass low-level request and full flow separately
-                if (response.status === 401 || response.status === 403) {
-                    return await handleAuthError(response, makeRequest, runSaveFlow);
-                }
+            .then(async firstResponse => {
+                // Handle auth errors - pass low-level request and full flow separately. A request
+                // retried after a session refresh is answered like a first one: checked, then parsed.
+                const response = (firstResponse.status === 401 || firstResponse.status === 403)
+                    ? await handleAuthError(firstResponse, makeRequest, runSaveFlow)
+                    : firstResponse;
                 if (!response.ok) {
                     return response.json().then(err => { throw err; });
                 }
@@ -6076,6 +6664,13 @@ const saveDiocesanCalendar_btnClicked = () => {
             if (false === outcome.applied) {
                 return;
             }
+            if (confirmedMethod === 'PUT') {
+                registerCreatedDiocese(responseData.data.metadata);
+            }
+            // Another diocese chosen meanwhile is not the one saved: its form is left as it is.
+            if (API.path !== confirmedPath) {
+                return;
+            }
 
             document.querySelector('#removeExistingDiocesanDataBtn').disabled = false;
 
@@ -6087,19 +6682,9 @@ const saveDiocesanCalendar_btnClicked = () => {
 
             // If we just created a calendar, we should now set the method to PATCH to allow updating the calendar
             // and update our global metadata to reflect the new calendar
-            if (API.method === 'PUT') {
-                const { diocese_id, diocese_name, ...rest } = responseData.data.metadata;
-                const metadata = {
-                    calendar_id: diocese_id,
-                    diocese: diocese_name,
-                    ...rest
-                };
-                LitCalMetadata.diocesan_calendars_keys.push(diocese_id);
-                LitCalMetadata.diocesan_calendars.push(metadata);
-                LitCalMetadata.national_calendars.filter(el => el.calendar_id === responseData.data.metadata.nation)[0].dioceses.push(diocese_id);
-                console.log('updated LitCalMetadata:', LitCalMetadata);
+            if (confirmedMethod === 'PUT') {
                 API.method = 'PATCH';
-                API.key = diocese_id;
+                API.key = responseData.data.metadata.diocese_id;
                 API.locale = document.querySelector('.currentLocalizationChoices').value;
                 // The calendar now exists as saved in this locale, so the next save may be a PATCH in it.
                 DiocesanLoadedLocale = API.locale;
@@ -6635,5 +7220,5 @@ document.addEventListener('auth:login', () => {
     refreshMissingEventsRule();
 }
 
-// For the unit tests: the page itself only uses the proxied API object.
-export { sanitizeProxiedAPI };
+// For the unit tests: the page itself uses neither the proxied API object nor openDeepLink() from here.
+export { sanitizeProxiedAPI, openDeepLink, reportLocaleOutcomes };

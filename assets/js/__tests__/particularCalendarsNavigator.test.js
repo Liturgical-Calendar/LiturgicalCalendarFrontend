@@ -47,7 +47,6 @@ const MESSAGES = {
     'Navigator - Proper of Saints': 'Proper of Saints (%1$s)',
     'Navigator - Request access': 'Request access',
     'Navigator - No national Missal data': 'No national Missal data: the national calendar alone defines it',
-    'Navigator - ambrosian-unsupported': 'Ambrosian diocesan calendars cannot be edited here yet',
     'Navigator - nation-missing': 'Create the national calendar first',
     'Navigator - no-region': 'Nations in no wider region',
     'Navigator - ambrosian': 'Ambrosian rite',
@@ -231,14 +230,13 @@ describe('renderNavigator — a diocese of a nation without a calendar, for a us
 });
 
 describe('renderNavigator — an Ambrosian diocese', () => {
-    it('offers Request access, with the note, to a user without rights on it', () => {
+    it('offers Request access, without a note, to a user without rights on it', () => {
         const container = render({ tree: tree(rights()), view: 'all' });
         const [lugano] = rows(container, 'diocese', 'lugano_ch');
         expect(actionLabels(lugano)).toEqual(['Request access']);
         expect(lugano.querySelector('.pcn-actions a').getAttribute('href'))
             .toBe('permission-requests.php?object_type=diocesan_calendar&object_id=ambrosian%2Flugano_ch');
-        expect(lugano.querySelector('.pcn-note').textContent)
-            .toBe('Ambrosian diocesan calendars cannot be edited here yet');
+        expect(lugano.querySelector('.pcn-note')).toBeNull();
     });
 });
 
@@ -471,12 +469,13 @@ describe('the page wiring — sessionStorage unavailable', () => {
 });
 
 describe('renderNavigator — Ambrosian dioceses', () => {
-    it('shows the not-yet-supported note and no action buttons', () => {
+    it('shows an Edit button linking to the Ambrosian diocesan form, and no note', () => {
         const container = render({ tree: tree(rights({ isGlobalAdmin: true })) });
         const [lugano] = rows(container, 'diocese', 'lugano_ch');
         expect(lugano).toBeTruthy();
-        expect(lugano.querySelector('.pcn-note')?.textContent)
-            .toBe('Ambrosian diocesan calendars cannot be edited here yet');
-        expect(actionLabels(lugano)).toEqual([]);
+        expect(lugano.querySelector('.pcn-note')).toBeNull();
+        expect(actionLabels(lugano)).toEqual(['Edit']);
+        expect(lugano.querySelector('.pcn-actions a').getAttribute('href'))
+            .toBe('extending.php?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
     });
 });

@@ -63,6 +63,10 @@
 // Module-scoped variables to avoid global pollution
 let loginModal = null;
 let loginSuccessCallback = null;
+// Counts the openings of the modal that have ended. A sign-in compares it before and after it
+// waits for the API, so one completing after its prompt was dismissed adopts nothing that a
+// later prompt registered: that prompt keeps its own sign-in decision.
+let loginPromptGeneration = 0;
 let expiryWarningShown = false;
 let sessionExpiryToast = null;
 let sessionExpiryTimeout = null;
@@ -163,6 +167,21 @@ document.addEventListener('DOMContentLoaded', () => {
     // Focus username input when login modal is shown
     const loginModalElement = document.getElementById('loginModal');
     if (loginModalElement) {
+        // A dismissed modal drops the action that asked for the sign-in: a later sign-in from
+        // elsewhere (the navbar), or one still in flight when the modal was closed, must not run
+        // a save or delete the user walked away from. Cleared as hiding starts, not once the fade
+        // ends, so a sign-in that resolves during the fade finds nothing to run. A successful
+        // sign-in takes its callback before hiding the modal, so this cannot drop it.
+        loginModalElement.addEventListener('hide.bs.modal', () => {
+            loginPromptGeneration += 1;
+            loginSuccessCallback = null;
+            window.postLoginCallback = null;
+            // Read by the pages that reopen the modal: Bootstrap ignores show() until the fade ends.
+            loginModalElement.dataset.hiding = 'true';
+        });
+        loginModalElement.addEventListener('hidden.bs.modal', () => {
+            delete loginModalElement.dataset.hiding;
+        });
         loginModalElement.addEventListener('shown.bs.modal', () => {
             const usernameInput = document.getElementById('loginUsername');
             if (usernameInput) {
@@ -282,7 +301,26 @@ function showLoginModal(onSuccess = null) {
         loginForm.reset();
     }
 
-    loginModal.show();
+    // Bootstrap ignores show() while the modal is still fading out: show once the fade has ended.
+    if (loginModalElement.dataset.hiding === 'true') {
+        loginModalElement.addEventListener('hidden.bs.modal', () => loginModal.show(), { once: true });
+    } else {
+        loginModal.show();
+    }
+}
+
+/**
+ * The action a sign-in was asked for: the module-scoped callback first, then the fallback
+ * extending.js sets. Both slots are emptied.
+ *
+ * @returns {Function|null}
+ */
+function takeLoginCallback() {
+    const callback = loginSuccessCallback
+        ?? (typeof window.postLoginCallback === 'function' ? window.postLoginCallback : null);
+    loginSuccessCallback = null;
+    window.postLoginCallback = null;
+    return callback;
 }
 
 /**
@@ -321,11 +359,20 @@ async function handleLogin() {
         loginSubmit.disabled = true;
         loginSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>' + <?php echo json_encode(_('Logging in...')); ?>;
 
+        const generation = loginPromptGeneration;
         await Auth.login(username, password, rememberMe);
+        // The prompt this sign-in was typed into is still open: it may take its action and close.
+        const promptStillOpen = generation === loginPromptGeneration;
+
+        // Take the callback this sign-in was asked for (the module-scoped one first, then the
+        // fallback extending.js sets) before hiding the modal: dismissing the modal clears both,
+        // and Bootstrap may fire `hidden.bs.modal` synchronously when the modal has no transition.
+        // A sign-in whose prompt was dismissed takes nothing: the callbacks belong to a later prompt.
+        const pendingLoginCallback = promptStillOpen ? takeLoginCallback() : null;
 
         // Hide modal with proper cleanup after transition
         const loginModalElement = document.getElementById('loginModal');
-        if (loginModalElement && typeof bootstrap !== 'undefined') {
+        if (promptStillOpen && loginModalElement && typeof bootstrap !== 'undefined') {
             const modalInstance = bootstrap.Modal.getInstance(loginModalElement);
 
             if (modalInstance) {
@@ -361,14 +408,9 @@ async function handleLogin() {
             console.log('Login successful');
         }
 
-        // Call success callback if provided (check both module-scoped and global fallback)
-        if (loginSuccessCallback) {
-            loginSuccessCallback();
-            loginSuccessCallback = null;
-        } else if (typeof window.postLoginCallback === 'function') {
-            // Fallback for callbacks set by extending.js before login-modal.php loaded
-            window.postLoginCallback();
-            window.postLoginCallback = null;
+        // Run the action that asked for this sign-in, if any
+        if (pendingLoginCallback) {
+            pendingLoginCallback();
         }
     } catch (error) {
         errorDiv.textContent = error.message || <?php echo json_encode(_('Login failed. Please check your credentials.')); ?>;

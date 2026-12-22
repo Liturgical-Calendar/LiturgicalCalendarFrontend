@@ -1,0 +1,1067 @@
+/**
+ * The diocesan form opens an Ambrosian diocese from the navigator's deep link
+ * (`?choice=diocesan&calendar={id}&rite=ambrosian`): it reads and writes the calendar on the
+ * Ambrosian path, offers the calendar's own locales (Latin included, which ICU has no `la_VA` for),
+ * keeps the rite in the breadcrumb, and never offers to create one.
+ *
+ * The real module is loaded once in jsdom against a fixture with the ids extending.php renders, as
+ * in extendingDiocesanPatronRows.test.js. Each test puts a fresh page in place and follows a deep
+ * link through `openDeepLink()`, which the page runs on load.
+ */
+
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach, onTestFinished } from 'vitest';
+
+vi.hoisted(() => {
+    globalThis.EventsUrl       = 'http://localhost:8000/events';
+    globalThis.MissalsUrl      = 'http://localhost:8000/missals';
+    globalThis.RegionalDataUrl = 'http://localhost:8000/data';
+    // The General Roman Calendar's catalog, which an Ambrosian diocese must never offer.
+    globalThis.LiturgicalEventCollection = [{ event_key: 'StAgnes', name: 'Saint Agnes, Virgin and Martyr', grade: 3, color: ['red'], common: [] }];
+    // From common.js, which the page loads first: FormControls builds the rows a load lacks with it
+    // (Lugano's SanLuigiGuanella is row 6 of the solemnities, which the fixture has three of).
+    String.prototype.formatUnicorn ??= function (args) {
+        let str = this.toString();
+        for (const key in args) {
+            str = str.replace(new RegExp('\\{' + key + '\\}', 'gi'), args[key]);
+        }
+        return str;
+    };
+});
+
+const DATA = 'http://localhost:8000/data';
+const ROMAN_ID = 'bresci_it';
+const ROMAN_NAME = 'Diocesi di Brescia';
+const MILANO_NAME = 'Arcidiocesi di Milano';
+const BERGAMO_NAME = 'Diocesi di Bergamo';
+const PROTASE_IT = 'Ss. Protaso e Gervaso, martiri';
+const FRANCIS_IT = 'S. Francesco d\'Assisi';
+
+const MONTHS = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
+
+const ROW = `
+    <div class="row">
+        <div class="form-group"><input type="text" class="litEvent litEventName" data-valuewas=""></div>
+        <input type="number" class="litEvent litEventDay" min="1" max="31" value="1">
+        <select class="litEvent litEventMonth">${MONTHS}</select>
+        <select class="litEvent litEventCommon" multiple></select>
+        <select class="litEvent litEventColor" multiple></select>
+        <input type="number" class="litEvent litEventSinceYear" min="1582" max="9999" value="1970">
+        <input type="number" class="litEvent litEventUntilYear" min="1970" max="9999">
+    </div>`;
+
+const CAROUSEL_ITEM = id => `<div class="carousel-item" id="${id}"><div class="card-body"><form>${ROW}${ROW}${ROW}</form></div></div>`;
+
+/** As extending.php renders it: the nations with a national calendar (Italy, not Switzerland). */
+const FIXTURE_HTML = `
+    <div id="overlay" class="hidden"></div>
+    <nav aria-label="breadcrumb" id="particularCalendarsBreadcrumb"></nav>
+    <select id="diocesanCalendarNationalDependency"><option value=""></option><option value="IT">Italy</option></select>
+    <input type="text" id="diocesanCalendarDioceseName" list="DiocesesList" value="" disabled>
+    <small id="diocesanCalendarDioceseNameHelp">Select a national calendar first</small>
+    <span id="diocesanCalendarRiteBadge" class="badge text-bg-info" hidden>Ambrosian rite</span>
+    <datalist id="DiocesesList"><option value=""></option></datalist>
+
+    <ul id="diocesanCalendarDefinitionCardLinks" class="diocesan-disabled"><li></li><li></li><li></li><li></li><li></li><li></li></ul>
+    <div id="carouselExampleIndicators" class="carousel diocesan-disabled">
+        ${CAROUSEL_ITEM('carouselItemSolemnities')}${CAROUSEL_ITEM('carouselItemFeasts')}
+        ${CAROUSEL_ITEM('carouselItemMemorials')}${CAROUSEL_ITEM('carouselItemOptionalMemorials')}
+    </div>
+    <div id="diocesanPatronCelebrations" class="container my-4" hidden></div>
+    <div id="diocesanPropertyRows" class="container my-4" hidden></div>
+    <div id="diocesanOverridesContainer" class="diocesan-disabled"></div>
+
+    <input type="text" id="diocesanCalendarGroup" value="" disabled>
+    <select class="form-select currentLocalizationChoices" id="currentLocalizationDiocesan" disabled></select>
+    <select class="calendarLocales" id="diocesanCalendarLocales" multiple disabled></select>
+    <select id="diocesanCalendarTimezone" disabled><option value=""></option></select>
+    <form id="diocesanOverridesForm">
+        <select id="diocesanCalendarOverrideEpiphany"><option value="" selected></option></select>
+        <select id="diocesanCalendarOverrideAscension"><option value="" selected></option></select>
+        <select id="diocesanCalendarOverrideCorpusChristi"><option value="" selected></option></select>
+    </form>
+    <button type="button" id="saveDiocesanCalendar_btn" disabled>Save</button>
+    <button type="button" id="removeExistingDiocesanDataBtn" disabled>Remove</button>
+    <datalist id="existingLiturgicalEventsList"></datalist>
+    <datalist id="diocesanPatronCandidatesList"></datalist>
+
+    <div class="modal fade actionPromptModal" id="makePatronActionPrompt" tabindex="-1" role="dialog">
+        <div class="modal-body"><form class="row needs-validation" novalidate>
+            <div class="form-group col col-md-10">
+                <label for="existingLiturgicalEventName_0" class="fw-bold">Designate a patron</label>
+                <input list="existingLiturgicalEventsList" class="form-control existingLiturgicalEventName" id="existingLiturgicalEventName_0">
+            </div>
+        </form></div>
+        <div class="modal-footer">
+            <button type="button" id="designatePatronButton" class="btn btn-primary actionPromptButton" disabled>Designate patron</button>
+        </div>
+    </div>
+`;
+
+const TZDATA = [
+    { name: 'Europe/Zurich', alternativeName: 'Central European Time', mainCities: ['Zurich'], abbreviation: 'CET', countryCode: 'CH' },
+    { name: 'Europe/Rome', alternativeName: 'Central European Time', mainCities: ['Rome'], abbreviation: 'CET', countryCode: 'IT' }
+];
+
+/** Lugano's calendar as the API serves it in it_IT: two dated rows and five `setProperty` rows, each named. */
+const luganoRows = () => [
+    {
+        liturgical_event: { event_key: 'BeatoManfredoSettala', name: 'B. Manfredo Settala, presbitero', color: ['white'], grade: 3, common: ['Proper'], day: 27, month: 1 },
+        metadata:         { since_year: 2024, form_rownum: 0 }
+    },
+    { liturgical_event: { event_key: 'StsProtaseGervase', name: PROTASE_IT, grade: 3 }, metadata: { action: 'setProperty', property: 'grade', since_year: 2024, form_rownum: 1 } },
+    { liturgical_event: { event_key: 'StsProtaseGervase', name: PROTASE_IT, common: ['Proper'] }, metadata: { action: 'setProperty', property: 'common', since_year: 2024, form_rownum: 2 } },
+    { liturgical_event: { event_key: 'StFrancisOfAssisi', name: FRANCIS_IT, grade: 3 }, metadata: { action: 'setProperty', property: 'grade', since_year: 2024, form_rownum: 3 } },
+    { liturgical_event: { event_key: 'StFrancisOfAssisi', name: FRANCIS_IT, common: ['Proper'] }, metadata: { action: 'setProperty', property: 'common', since_year: 2024, form_rownum: 4 } },
+    { liturgical_event: { event_key: 'StFrancisOfAssisi', name: FRANCIS_IT }, metadata: { action: 'setProperty', property: 'name', since_year: 2024, form_rownum: 5 } },
+    {
+        liturgical_event: { event_key: 'SanLuigiGuanella', name: 'S. Luigi Guanella, presbitero', color: ['white'], grade: 6, common: ['Proper'], day: 24, month: 10 },
+        metadata:         { since_year: 2024, form_rownum: 6 }
+    }
+];
+
+/** Milan's calendar, cut to two dated rows (no `setProperty` rows). */
+const milanoRows = () => [
+    {
+        liturgical_event: { event_key: 'BeatoManfredoSettala', name: 'B. Manfredo Settala, presbitero', color: ['white'], grade: 3, common: ['Proper'], day: 27, month: 1 },
+        metadata:         { since_year: 2024, form_rownum: 0 }
+    },
+    {
+        liturgical_event: { event_key: 'SanPietroDaVerona', name: 'S. Pietro da Verona, martire', color: ['red'], grade: 3, common: ['Proper'], day: 6, month: 4 },
+        metadata:         { since_year: 2024, form_rownum: 1 }
+    }
+];
+
+/**
+ * Bergamo's names, by locale: a celebration of the General Roman Calendar whose grade and common
+ * the diocese changes (two `setProperty` rows), and two dated rows of its own.
+ */
+const BERGAMO_NAMES = {
+    it_IT: {
+        StsProtaseGervase:     PROTASE_IT,
+        SanGiovanniXXIII:      'S. Giovanni XXIII, papa',
+        SanGaudenzioDiBrescia: 'S. Gaudenzio di Brescia, vescovo'
+    },
+    la_VA: {
+        StsProtaseGervase:     'Sanctorum Protasii et Gervasii, martyrum',
+        SanGiovanniXXIII:      'Sancti Ioannis XXIII, papae',
+        SanGaudenzioDiBrescia: 'Sancti Gaudentii Brixiensis, episcopi'
+    }
+};
+
+/** Bergamo's calendar as the API serves it in `locale`: every row named in it. */
+const bergamoRows = locale => [
+    { liturgical_event: { event_key: 'StsProtaseGervase', grade: 3 }, metadata: { action: 'setProperty', property: 'grade', since_year: 2024, form_rownum: 0 } },
+    { liturgical_event: { event_key: 'StsProtaseGervase', common: ['Proper'] }, metadata: { action: 'setProperty', property: 'common', since_year: 2024, form_rownum: 1 } },
+    {
+        liturgical_event: { event_key: 'SanGiovanniXXIII', color: ['white'], grade: 3, common: ['Proper'], day: 11, month: 10 },
+        metadata:         { since_year: 2024, form_rownum: 2 }
+    },
+    {
+        liturgical_event: { event_key: 'SanGaudenzioDiBrescia', color: ['white'], grade: 3, common: ['Proper'], day: 25, month: 10 },
+        metadata:         { since_year: 2024, form_rownum: 3 }
+    }
+].map(row => ({ ...row, liturgical_event: { ...row.liturgical_event, name: BERGAMO_NAMES[locale][row.liturgical_event.event_key] } }));
+
+const MILANO_LA_VA = {
+    BeatoManfredoSettala: 'Beati Manfredi Settala, presbyteri',
+    SanPietroDaVerona:    'Sancti Petri Veronensis, martyris'
+};
+
+const ambrosianMetadata = (nation, id, name, timezone) => ({
+    nation, diocese_id: id, diocese_name: name, locales: ['it_IT', 'la_VA'], timezone, rite: 'ambrosian'
+});
+
+const romanRows = () => [{
+    liturgical_event: { event_key: 'StAngelaMerici', name: 'Sant\'Angela Merici', color: ['white'], grade: 4, common: ['Proper'], day: 27, month: 1 },
+    metadata:         { since_year: 1970, form_rownum: 0 }
+}];
+
+/**
+ * Every events catalog path the page has asked for since the module loaded: the page keeps a
+ * catalog it has once for good, so a test after the first open of a calendar sees no request.
+ */
+const eventsGetsEver = [];
+/** Every request the page sent, and the bodies of its writes. */
+let requests;
+let writes;
+/** Whether the API answers 404 to the next calendar GET. */
+let goneNextCalendarGet;
+/** Rows added to Lugano's calendar as served. */
+let extraLuganoRows;
+/** Whether `/events/ambrosian` answers 500. */
+let ambrosianEventsFail;
+/** Rows added to Milan's calendar as served. */
+let extraMilanoRows;
+/** The answer to the next DELETE, when not the default applied one. */
+let nextDeleteAnswer;
+/** Answers for the next PATCH/PUT writes, in order; the default answer once they run out. */
+let nextSaveAnswers = [];
+/** Lugano's la_VA names, as `/ambrosian/diocese/lugano_ch/la_VA` serves them. */
+let luganoLaVa;
+
+/** Lugano's events catalog, `/events/ambrosian/diocese/lugano_ch`: its own celebrations. */
+const LUGANO_EVENTS = [
+    { event_key: 'BeatoManfredoSettala', name: 'B. Manfredo Settala, presbitero', grade: 3 },
+    { event_key: 'SanLuigiGuanella', name: 'S. Luigi Guanella, presbitero', grade: 6 }
+];
+
+/** The Ambrosian sanctorale, `/events/ambrosian`. */
+const AMBROSIAN_EVENTS = [
+    { event_key: 'StCharlesBorromeo', name: 'S. Carlo Borromeo, vescovo', grade: 6 },
+    { event_key: 'StAmbrose', name: 'S. Ambrogio, vescovo e dottore della Chiesa', grade: 6 }
+];
+
+const okJson = body => ({ ok: true, status: 200, statusText: 'OK', json: async () => body });
+
+const serveCalendar = body => request => {
+    if (goneNextCalendarGet) {
+        goneNextCalendarGet = false;
+        return { ok: false, status: 404, statusText: 'Not Found', url: request.url, json: async () => ({}) };
+    }
+    return okJson(body(request));
+};
+
+/** The GET routes, by the end of the path; the first match answers. */
+const GET_ROUTES = [
+    ['/ambrosian/diocese/lugano_ch/la_VA', () => okJson(luganoLaVa)],
+    ['/events/ambrosian/diocese/lugano_ch', () => okJson({ litcal_events: LUGANO_EVENTS })],
+    ['/events/ambrosian', request => (ambrosianEventsFail
+        ? { ok: false, status: 500, statusText: 'Internal Server Error', url: request.url, json: async () => ({}) }
+        : okJson({ litcal_events: AMBROSIAN_EVENTS }))],
+    ['/ambrosian/diocese/lugano_ch', serveCalendar(() => ({ litcal: [...luganoRows(), ...extraLuganoRows], metadata: ambrosianMetadata('CH', 'lugano_ch', 'Lugano', 'Europe/Zurich') }))],
+    ['/ambrosian/diocese/milano_it/la_VA', () => okJson(MILANO_LA_VA)],
+    ['/events/ambrosian/diocese/bergam_it', () => okJson({ litcal_events: [] })],
+    ['/ambrosian/diocese/bergam_it/la_VA', () => okJson(BERGAMO_NAMES.la_VA)],
+    ['/ambrosian/diocese/bergam_it/it_IT', () => okJson(BERGAMO_NAMES.it_IT)],
+    ['/ambrosian/diocese/bergam_it', serveCalendar(request => ({
+        litcal:   bergamoRows(request.headers.get('Accept-Language') === 'la-VA' ? 'la_VA' : 'it_IT'),
+        metadata: ambrosianMetadata('IT', 'bergam_it', BERGAMO_NAME, 'Europe/Rome')
+    }))],
+    ['/ambrosian/diocese/milano_it', serveCalendar(() => ({ litcal: [...milanoRows(), ...extraMilanoRows], metadata: ambrosianMetadata('IT', 'milano_it', MILANO_NAME, 'Europe/Rome') }))],
+    [`/data/diocese/${ROMAN_ID}`, serveCalendar(() => ({ litcal: romanRows(), metadata: { diocese_id: ROMAN_ID, locales: ['it_IT'] } }))]
+];
+
+const serveRequest = async (input, init) => {
+    const request = input instanceof Request ? input : new Request(input, init);
+    requests.push({ method: request.method, url: request.url });
+    if (request.method === 'GET' && new URL(request.url).pathname.startsWith('/events')) {
+        eventsGetsEver.push(new URL(request.url).pathname);
+    }
+    if (request.method !== 'GET') {
+        const text = await request.text();
+        writes.push({ method: request.method, url: request.url, body: text ? JSON.parse(text) : null });
+        if (request.method === 'DELETE' && Array.isArray(nextDeleteAnswer) && nextDeleteAnswer.length > 0) {
+            return nextDeleteAnswer.shift();
+        }
+        if (request.method === 'DELETE' && nextDeleteAnswer && !Array.isArray(nextDeleteAnswer)) {
+            const answer = nextDeleteAnswer;
+            nextDeleteAnswer = null;
+            return answer;
+        }
+        if (request.method !== 'DELETE' && nextSaveAnswers.length > 0) {
+            return nextSaveAnswers.shift();
+        }
+        return okJson({ success: 'done', disposition: 'applied', data: {} });
+    }
+    if (request.url.includes('raw-time-zones')) {
+        return okJson(TZDATA);
+    }
+    const { pathname } = new URL(request.url);
+    const route = GET_ROUTES.find(([suffix]) => pathname.endsWith(suffix));
+    if (route) {
+        return route[1](request);
+    }
+    // Any other GET, the events catalogs included, answers an empty catalog.
+    return okJson(pathname.startsWith('/events') ? { litcal_events: [] } : {});
+};
+
+function installGlobals() {
+    document.body.innerHTML = FIXTURE_HTML;
+    globalThis.LitCalMetadata = {
+        diocesan_calendars:      [
+            { calendar_id: 'lugano_ch', nation: 'CH', diocese_name: 'Lugano', locales: ['it_IT', 'la_VA'], timezone: 'Europe/Zurich', rite: 'ambrosian' },
+            { calendar_id: 'milano_it', nation: 'IT', diocese: MILANO_NAME, locales: ['it_IT', 'la_VA'], timezone: 'Europe/Rome', rite: 'ambrosian' },
+            { calendar_id: 'bergam_it', nation: 'IT', diocese: BERGAMO_NAME, locales: ['it_IT', 'la_VA'], timezone: 'Europe/Rome', rite: 'ambrosian' },
+            { calendar_id: ROMAN_ID, nation: 'IT', diocese: ROMAN_NAME, locales: ['it_IT'], timezone: 'Europe/Rome' }
+        ],
+        diocesan_calendars_keys: ['lugano_ch', 'milano_it', 'bergam_it', ROMAN_ID],
+        national_calendars:      [{ calendar_id: 'IT', dioceses: [ROMAN_ID], locales: ['it_IT'] }],
+        national_calendars_keys: ['IT'],
+        wider_regions:           [],
+        wider_regions_keys:      []
+    };
+    globalThis.Messages = {
+        LOCALE:                        'en_US',
+        LOCALE_WITH_REGION:            'en_US',
+        AvailableLocales:              { en: 'English', it: 'Italian' },
+        // ICU has no la_VA, so the list of locales with a region lacks it.
+        AvailableLocalesWithRegion:    { it_IT: 'Italian (Italy)', en_US: 'English (United States)' },
+        CountriesWithCatholicDioceses: { IT: 'Italy', CH: 'Switzerland' },
+        DiocesesList:                  [
+            { country_iso: 'CH', dioceses: [{ diocese_id: 'lugano_ch', diocese_name: 'Lugano', province: 'Lugano' }] },
+            // Bergamo is mostly of the Roman rite: its Roman calendar can be created or opened too.
+            { country_iso: 'IT', dioceses: [
+                { diocese_id: ROMAN_ID, diocese_name: ROMAN_NAME, province: 'Milano' },
+                { diocese_id: 'bergam_it', diocese_name: BERGAMO_NAME, province: 'Milano' }
+            ] }
+        ],
+        Success:                       'Success',
+        Error:                         'Error',
+        Warning:                       'Warning',
+        'Pending Review':              'Pending review',
+        'Wider region translations saved': 'Translations saved for %s',
+        'Calendar not found':          'Calendar not found',
+        'Save not resumed':            'The save of calendar \'%1$s\' was not resumed: another calendar has been chosen since it was asked for.',
+        'Delete not resumed':          'Calendar \'%1$s\' was not deleted: another calendar has been chosen since the deletion was confirmed.',
+        'Ambrosian rite':              'Ambrosian rite',
+        'Navigator - ambrosian':       'Ambrosian rite',
+        'Breadcrumb - Particular Calendars': 'Particular Calendars',
+        'Diocesan calendar deleted':   'Diocesan Calendar \'%s\' was deleted successfully',
+        'Patronal celebrations':       'Patronal celebrations',
+        'Add patronal celebration':    'Add patronal celebration',
+        'Title in %1$s':               'Title in %1$s',
+        'Add at least one liturgical event before saving': 'Add at least one liturgical event before saving.',
+        'Calendar not loaded in this language': 'The calendar could not be loaded in this language.',
+        'Loading celebrations':        'Loading the celebrations…',
+        'Patron candidates national unavailable':  'The celebrations of the nation could not be loaded.',
+        'Patron candidates ambrosian unavailable': 'The celebrations of the Ambrosian rite could not be loaded.',
+        'Choose a patron celebration': 'Choose a patron celebration',
+        'Choose an Ambrosian patron celebration': 'Choose a celebration of the Ambrosian rite',
+        Celebration:                   'Celebration',
+        Name:                          'Name',
+        Grade:                         'Grade',
+        Since:                         'Since',
+        Until:                         'Until',
+        'Common (or Proper)':          'Common (or Proper)',
+        'Diocesan property':           'Property',
+        'Diocesan property value':     'Value',
+        'Diocesan property changes':   'Changes to existing celebrations',
+        'Diocesan property changes read-only': 'These changes cannot be edited here yet: they are saved as they are.',
+        GradeNames:                    { 3: 'Memorial', 4: 'Feast', 6: 'SOLEMNITY' },
+        commonsTemplate:               '<div class="form-group col-sm-{colWidth}"><select class="litEvent litEventCommon" id="onTheFly{uniqid}Common" multiple></select></div>',
+        writeSubmitted:                'Submitted for review as batch %s.',
+        writeApproved:                 'Approved as batch %s, queued for publication.',
+        writeSuperseded:               'Folded in: %s',
+        writeUnknown:                  'Unrecognized outcome (%s).'
+    };
+    globalThis.toastr = { options: {}, success: vi.fn(), info: vi.fn(), warning: vi.fn(() => ({ attr: vi.fn() })), error: vi.fn() };
+    globalThis.Auth = { isAuthenticated: () => true, refreshToken: vi.fn() };
+    globalThis.bootstrap = {
+        Carousel: class { static getInstance() { return { to() {} }; } },
+        Modal:    { getInstance: () => ({ show() {}, hide() {}, toggle() {} }), getOrCreateInstance: () => ({ show() {}, hide() {} }) }
+    };
+    globalThis.alert = vi.fn();
+    // bootstrap-multiselect selects the diocese's locales in #diocesanCalendarLocales.
+    const jqStub = target => {
+        const el = typeof target === 'string' ? document.querySelector(target) : target;
+        const chain = {
+            multiselect: (command, values) => {
+                if (el instanceof HTMLSelectElement && command === 'deselectAll') {
+                    [...el.options].forEach(option => { option.selected = false; });
+                }
+                if (el instanceof HTMLSelectElement && command === 'select') {
+                    const wanted = [values].flat();
+                    [...el.options].forEach(option => { option.selected ||= wanted.includes(option.value); });
+                }
+                return chain;
+            },
+            prop: () => chain,
+            val:  () => chain
+        };
+        return chain;
+    };
+    globalThis.$ = jqStub;
+    globalThis.jQuery = jqStub;
+
+    requests = [];
+    writes = [];
+    goneNextCalendarGet = false;
+    extraLuganoRows = [];
+    ambrosianEventsFail = false;
+    extraMilanoRows = [];
+    nextDeleteAnswer = null;
+    luganoLaVa = {};
+    globalThis.fetch = vi.fn(serveRequest);
+}
+
+const settle = async (turns = 8) => {
+    for (let i = 0; i < turns; i++) {
+        await new Promise(resolve => setTimeout(resolve, 0));
+    }
+};
+
+const ROMAN_PALETTE = ['white', 'red', 'purple', 'green', 'rose'];
+const AMBROSIAN_PALETTE = ['white', 'red', 'green', 'morello', 'black'];
+
+/** The option values of every colour select in the carousel. */
+const carouselColorOptions = () => Array.from(
+    document.querySelectorAll('#carouselExampleIndicators .litEventColor'),
+    select => Array.from(select.options, ({ value }) => value)
+);
+
+/** The URLs of the /data GETs, without the query string. */
+const dataGets = () => requests
+    .filter(({ method, url }) => method === 'GET' && url.startsWith(DATA))
+    .map(({ url }) => url.split('?')[0]);
+
+const click = async id => {
+    document.getElementById(id).dispatchEvent(new Event('click', { bubbles: true }));
+    await settle();
+};
+
+const toastedErrors = () => toastr.error.mock.calls.map(([message]) => message);
+
+let openDeepLink;
+let reportLocaleOutcomes;
+let sanitizeProxiedAPI;
+
+const follow = async search => {
+    openDeepLink(search);
+    await settle();
+};
+
+beforeAll(async () => {
+    window.history.replaceState({}, '', '/extending.php?choice=diocesan');
+    installGlobals();
+    ({ openDeepLink, sanitizeProxiedAPI, reportLocaleOutcomes } = await import('../extending.js'));
+    await settle();
+});
+
+beforeEach(() => {
+    vi.clearAllMocks();
+    installGlobals();
+});
+
+describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
+    it('opens lugano_ch from ?choice=diocesan&calendar=lugano_ch&rite=ambrosian', async () => {
+        await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+
+        expect(dataGets()[0]).toBe(`${DATA}/ambrosian/diocese/lugano_ch`);
+        const nation = document.getElementById('diocesanCalendarNationalDependency');
+        const diocese = document.getElementById('diocesanCalendarDioceseName');
+        expect(nation.value).toBe('CH');
+        expect(diocese.value).toBe('Lugano');
+        expect(nation.disabled).toBe(true);
+        expect(diocese.disabled).toBe(true);
+        const badge = document.getElementById('diocesanCalendarRiteBadge');
+        expect(badge.hidden).toBe(false);
+        expect(badge.textContent.trim()).toBe('Ambrosian rite');
+    });
+
+    it('offers the calendar\'s own locales, Latin included', async () => {
+        await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+
+        const locales = document.getElementById('diocesanCalendarLocales');
+        expect(Array.from(locales.selectedOptions, ({ value }) => value)).toEqual(['it_IT', 'la_VA']);
+        const choices = [...document.querySelector('.currentLocalizationChoices').options];
+        expect(choices.map(({ value }) => value)).toEqual(['it_IT', 'la_VA']);
+        const latin = choices.find(({ value }) => value === 'la_VA').textContent.trim();
+        expect(latin).not.toBe('');
+        expect(latin).not.toBe('undefined');
+    });
+
+    it('keeps la_VA among the current-locale choices when the locales change', async () => {
+        await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+
+        const locales = document.getElementById('diocesanCalendarLocales');
+        const italian = [...locales.options].find(({ value }) => value === 'it_IT');
+        // As bootstrap-multiselect does: it changes the option's selection, then dispatches `change`.
+        for (const selected of [false, true]) {
+            italian.selected = selected;
+            locales.dispatchEvent(new Event('change', { bubbles: true }));
+            await settle();
+        }
+
+        const choices = [...document.querySelector('.currentLocalizationChoices').options];
+        expect(choices.map(({ value }) => value)).toEqual(['it_IT', 'la_VA']);
+        const latin = choices.find(({ value }) => value === 'la_VA').textContent.trim();
+        expect(latin).not.toBe('');
+        expect(latin).not.toBe('undefined');
+        expect(latin).not.toBe('la_VA');
+    });
+
+    it('keeps la_VA in the saved metadata', async () => {
+        await follow('?choice=diocesan&calendar=milano_it&rite=ambrosian');
+        await click('saveDiocesanCalendar_btn');
+
+        expect(writes).toHaveLength(1);
+        const [{ method, url, body }] = writes;
+        expect(method).toBe('PATCH');
+        expect(url.split('?')[0]).toBe(`${DATA}/ambrosian/diocese/milano_it`);
+        expect(body.metadata.locales).toEqual(['it_IT', 'la_VA']);
+        expect(body.metadata.rite).toBe('ambrosian');
+        expect(Object.keys(body.i18n).sort()).toEqual(['it_IT', 'la_VA']);
+        expect(body.i18n.la_VA).toEqual(MILANO_LA_VA);
+    });
+
+    it('keeps the rite in the breadcrumb', async () => {
+        await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+
+        const items = [...document.querySelectorAll('#particularCalendarsBreadcrumb li')].map(li => li.textContent.trim());
+        expect(items).toHaveLength(3);
+        expect(items[1]).toBe(Messages['Navigator - ambrosian']);
+    });
+
+    it('refuses an Ambrosian id the metadata does not list', async () => {
+        await follow('?choice=diocesan&calendar=novara_it&rite=ambrosian');
+
+        expect(toastedErrors()).toContain('Calendar not found');
+        expect(dataGets()).toEqual([]);
+    });
+
+    it('does not offer to create on a 404', async () => {
+        goneNextCalendarGet = true;
+        await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+
+        expect(dataGets()).toEqual([`${DATA}/ambrosian/diocese/lugano_ch`]);
+        expect(toastedErrors()).toContain('Calendar not found');
+        const saveButton = document.getElementById('saveDiocesanCalendar_btn');
+        expect(saveButton.disabled).toBe(true);
+        // Entering a celebration lifts the empty-calendar rule, but not the missing calendar's.
+        const firstName = document.querySelector('.carousel-item form .litEventName');
+        firstName.value = 'S. Abbondio';
+        firstName.dispatchEvent(new Event('change', { bubbles: true }));
+        document.dispatchEvent(new Event('auth:login'));
+        expect(saveButton.disabled).toBe(true);
+        // Save enabled again, as the auth:login handler can, with an event entered, so the save
+        // handler runs past its missing-events guard: it must still send nothing.
+        saveButton.disabled = false;
+        document.querySelector('.carousel-item form .litEventName').value = 'S. Abbondio';
+        await click('saveDiocesanCalendar_btn');
+        expect(writes.map(({ method }) => method)).toEqual([]);
+        expect(toastedErrors()).toContain(Messages['Calendar not loaded in this language']);
+        expect(document.getElementById('diocesanCalendarNationalDependency').disabled).toBe(true);
+        expect(document.getElementById('diocesanCalendarDioceseName').disabled).toBe(true);
+    });
+
+    it('deletes on the Ambrosian path', async () => {
+        await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+        await click('deleteDiocesanCalendarConfirm');
+
+        const deletes = writes.filter(({ method }) => method === 'DELETE');
+        expect(deletes).toHaveLength(1);
+        expect(deletes[0].url.split('?')[0]).toBe(`${DATA}/ambrosian/diocese/lugano_ch`);
+    });
+
+    it('does not resume a delete after a sign-in once another diocese is chosen', async () => {
+        const UNAUTHORIZED = { ok: false, status: 401, statusText: 'Unauthorized', json: async () => ({}) };
+        await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+        nextDeleteAnswer = [UNAUTHORIZED, UNAUTHORIZED];
+        // The login modal as login-modal.php renders its parts, so the prompt really opens.
+        document.body.insertAdjacentHTML('beforeend',
+            '<div id="loginModal"><form id="loginForm"><button type="button" id="loginSubmit"></button></form></div>');
+        const getInstance = vi.spyOn(bootstrap.Modal, 'getInstance')
+            .mockImplementation(el => (el?.id === 'loginModal' ? { show() {}, hide() {} } : { show() {}, hide() {}, toggle() {} }));
+        onTestFinished(() => {
+            getInstance.mockRestore();
+            document.getElementById('loginModal')?.remove();
+            nextDeleteAnswer = null;
+            window.postLoginCallback = null;
+        });
+        const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+        try {
+            await click('deleteDiocesanCalendarConfirm');
+        } finally {
+            errors.mockRestore();
+        }
+        expect(writes.filter(({ method }) => method === 'DELETE')).toHaveLength(2);
+        expect(typeof window.postLoginCallback).toBe('function');
+
+        // Another diocese is chosen before the sign-in completes.
+        await follow('?choice=diocesan&calendar=milano_it&rite=ambrosian');
+        await window.postLoginCallback();
+        await settle();
+
+        expect(writes.filter(({ method }) => method === 'DELETE')).toHaveLength(2);
+        const warnings = toastr.warning.mock.calls.map(([message]) => message);
+        expect(warnings.some(message => message.includes('diocese/lugano_ch'))).toBe(true);
+    });
+
+    it('reports applied and submitted locales of a wider-region save separately', () => {
+        reportLocaleOutcomes([
+            { locale: 'en_CA', data: { disposition: 'applied' } },
+            { locale: 'fr_CA', data: { disposition: 'submitted', change_request: { batch_id: 'b-7' } } }
+        ]);
+        expect(toastr.success).toHaveBeenCalledTimes(1);
+        expect(toastr.success.mock.calls[0][0]).toContain('en_CA');
+        expect(toastr.success.mock.calls[0][0]).not.toContain('fr_CA');
+        const pending = toastr.info.mock.calls.map(([message]) => message);
+        expect(pending).toEqual([expect.stringContaining('fr_CA')]);
+        expect(pending[0]).toContain('b-7');
+    });
+
+    describe('a save retried after a session refresh', () => {
+        const UNAUTHORIZED = { ok: false, status: 401, statusText: 'Unauthorized', json: async () => ({}) };
+        afterEach(() => {
+            nextSaveAnswers = [];
+        });
+
+        it('reads the retried answer as a first answer is read: left for review', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            nextSaveAnswers = [UNAUTHORIZED, okJson({
+                success:        'Calendar data "ambrosian/diocese/lugano_ch" update submitted.',
+                disposition:    'submitted',
+                change_request: { batch_id: 'batch-722', review_status: 'submitted', superseded_batch_ids: [] }
+            })];
+            toastr.success.mockClear();
+            await click('saveDiocesanCalendar_btn');
+
+            expect(writes.filter(({ method }) => method === 'PATCH')).toHaveLength(2);
+            const titles = ['success', 'info', 'warning'].flatMap(level => toastr[level].mock.calls.map(([, title]) => title));
+            expect(titles).toContain(Messages['Pending Review']);
+            expect(toastr.success).not.toHaveBeenCalledWith(expect.anything(), Messages['Success']);
+        });
+
+        it('reports a retry that fails, without prompting a sign-in that would send it again', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            nextSaveAnswers = [UNAUTHORIZED, Promise.reject(new TypeError('Failed to fetch'))];
+            nextSaveAnswers[1].catch(() => {});
+            const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+            try {
+                await click('saveDiocesanCalendar_btn');
+            } finally {
+                errors.mockRestore();
+            }
+
+            expect(writes.filter(({ method }) => method === 'PATCH')).toHaveLength(2);
+            expect(toastedErrors().some(message => message.includes('Failed to fetch'))).toBe(true);
+            expect(toastedErrors().some(message => /Login|Authentication/.test(message))).toBe(false);
+        });
+
+        it('asks for a sign-in again when the retried save is refused as unauthorized', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            nextSaveAnswers = [UNAUTHORIZED, UNAUTHORIZED];
+            // The login modal as login-modal.php renders its parts, so the prompt really opens.
+            document.body.insertAdjacentHTML('beforeend',
+                '<div id="loginModal"><form id="loginForm"><button type="button" id="loginSubmit"></button></form></div>');
+            const loginShow = vi.fn();
+            const getInstance = vi.spyOn(bootstrap.Modal, 'getInstance')
+                .mockImplementation(el => (el?.id === 'loginModal' ? { show: loginShow, hide() {} } : { show() {}, hide() {}, toggle() {} }));
+            onTestFinished(() => {
+                getInstance.mockRestore();
+                document.getElementById('loginModal')?.remove();
+                window.postLoginCallback = null;
+            });
+            const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+            try {
+                await click('saveDiocesanCalendar_btn');
+            } finally {
+                errors.mockRestore();
+            }
+
+            expect(writes.filter(({ method }) => method === 'PATCH')).toHaveLength(2);
+            expect(toastedErrors().some(message => message.startsWith('401'))).toBe(false);
+            expect(toastedErrors().some(message => /not available|not properly configured/.test(message))).toBe(false);
+            expect(loginShow).toHaveBeenCalledTimes(1);
+            expect(typeof window.postLoginCallback).toBe('function');
+        });
+
+        it('does not resume a save after a sign-in once another diocese is chosen', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            nextSaveAnswers = [UNAUTHORIZED, UNAUTHORIZED];
+            document.body.insertAdjacentHTML('beforeend',
+                '<div id="loginModal"><form id="loginForm"><button type="button" id="loginSubmit"></button></form></div>');
+            const getInstance = vi.spyOn(bootstrap.Modal, 'getInstance')
+                .mockImplementation(el => (el?.id === 'loginModal' ? { show() {}, hide() {} } : { show() {}, hide() {}, toggle() {} }));
+            onTestFinished(() => {
+                getInstance.mockRestore();
+                document.getElementById('loginModal')?.remove();
+                window.postLoginCallback = null;
+            });
+            const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+            try {
+                await click('saveDiocesanCalendar_btn');
+            } finally {
+                errors.mockRestore();
+            }
+            expect(writes.filter(({ method }) => method === 'PATCH')).toHaveLength(2);
+            expect(typeof window.postLoginCallback).toBe('function');
+
+            // Another diocese is opened before the sign-in completes.
+            await follow('?choice=diocesan&calendar=milano_it&rite=ambrosian');
+            await window.postLoginCallback();
+            await settle();
+
+            expect(writes.filter(({ method }) => method === 'PATCH')).toHaveLength(2);
+            const warnings = toastr.warning.mock.calls.map(([message]) => message);
+            expect(warnings.some(message => message.includes('diocese/lugano_ch'))).toBe(true);
+        });
+
+        it('reads the retried answer as a first answer is read: refused', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            nextSaveAnswers = [UNAUTHORIZED, { ok: false, status: 422, statusText: 'Unprocessable Content', json: async () => ({ status: 422, detail: 'Refused' }) }];
+            toastr.success.mockClear();
+            const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+            try {
+                await click('saveDiocesanCalendar_btn');
+            } finally {
+                errors.mockRestore();
+            }
+
+            expect(toastedErrors().some(message => message.includes('Refused'))).toBe(true);
+            expect(toastr.success).not.toHaveBeenCalledWith(expect.anything(), Messages['Success']);
+        });
+    });
+
+    describe('a delete that is not applied', () => {
+        const SUBMITTED = okJson({
+            success:        'Calendar data "ambrosian/diocese/lugano_ch" deletion successful.',
+            disposition:    'submitted',
+            change_request: { batch_id: 'batch-722', review_status: 'submitted', superseded_batch_ids: [] }
+        });
+        const FAILED = { ok: false, status: 500, statusText: 'Internal Server Error', json: async () => ({}) };
+
+        it.each([['left for review', SUBMITTED], ['that fails', FAILED]])('leaves the next save a PATCH after a delete %s', async (_, answer) => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            nextDeleteAnswer = answer;
+            const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+            try {
+                await click('deleteDiocesanCalendarConfirm');
+                await click('saveDiocesanCalendar_btn');
+            } finally {
+                errors.mockRestore();
+            }
+
+            const methods = writes.map(({ method }) => method);
+            expect(methods).toEqual(['DELETE', 'PATCH']);
+            expect(writes[1].url.split('?')[0]).toBe(`${DATA}/ambrosian/diocese/lugano_ch`);
+        });
+    });
+
+    it('withdraws Switzerland from the nations once a deleted Lugano releases the form', async () => {
+        await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+        await click('deleteDiocesanCalendarConfirm');
+
+        const nation = document.getElementById('diocesanCalendarNationalDependency');
+        expect(nation.value).toBe('');
+        expect(nation.disabled).toBe(false);
+        expect([...nation.options].map(({ value }) => value)).toEqual(['', 'IT']);
+    });
+
+    it('opens a Roman diocese chosen after a deleted Ambrosian one as a Roman one', async () => {
+        /** Whether the API object would take `locale` as its locale now. */
+        const acceptsLocale = locale => {
+            const target = { locale: '' };
+            sanitizeProxiedAPI.set(target, 'locale', locale);
+            return target.locale === locale;
+        };
+        await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+        expect(acceptsLocale('la_VA')).toBe(true);
+        await click('deleteDiocesanCalendarConfirm');
+        const before = requests.length;
+        const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+        try {
+            const nation = document.getElementById('diocesanCalendarNationalDependency');
+            nation.value = 'IT';
+            nation.dispatchEvent(new Event('change', { bubbles: true }));
+            await settle();
+            const diocese = document.getElementById('diocesanCalendarDioceseName');
+            diocese.value = ROMAN_NAME;
+            diocese.dispatchEvent(new Event('change', { bubbles: true }));
+            await settle();
+
+            const gets = requests.slice(before).filter(({ method, url }) => method === 'GET' && url.startsWith(DATA));
+            expect(gets.map(({ url }) => url.split('?')[0])).toEqual([`${DATA}/diocese/${ROMAN_ID}`]);
+            expect(nation.disabled).toBe(false);
+            expect(diocese.disabled).toBe(false);
+            expect(document.getElementById('diocesanCalendarRiteBadge').hidden).toBe(true);
+            // Lugano's own locales are gone: la_VA is no longer a locale the form may ask for.
+            expect(acceptsLocale('la_VA')).toBe(false);
+            expect(acceptsLocale('it_IT')).toBe(true);
+            // Lugano's palette is gone too: the Roman one is back on every colour select.
+            const options = carouselColorOptions();
+            expect(options.length).toBeGreaterThan(0);
+            options.forEach(values => expect(values).toEqual(ROMAN_PALETTE));
+        } finally {
+            errors.mockRestore();
+        }
+    });
+
+    it('offers the Ambrosian palette on an Ambrosian diocese', async () => {
+        await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+
+        const options = carouselColorOptions();
+        expect(options.length).toBeGreaterThan(0);
+        options.forEach(values => expect(values).toEqual(AMBROSIAN_PALETTE));
+    });
+
+    it('selects morello loaded on an Ambrosian row', async () => {
+        extraMilanoRows = [{
+            liturgical_event: { event_key: 'SanMorello', name: 'S. Morello, vescovo', color: ['morello'], grade: 3, common: ['Proper'], day: 9, month: 5 },
+            metadata:         { since_year: 2024, form_rownum: 2 }
+        }];
+        await follow('?choice=diocesan&calendar=milano_it&rite=ambrosian');
+
+        const name = Array.from(document.querySelectorAll('.carousel-item form .litEventName'))
+            .find(input => input.dataset.valuewas === 'SanMorello');
+        const select = name.closest('.row').querySelector('.litEventColor');
+        expect(Array.from(select.selectedOptions, ({ value }) => value)).toEqual(['morello']);
+
+        await click('saveDiocesanCalendar_btn');
+        const patch = writes.find(({ method }) => method === 'PATCH');
+        const row = patch.body.litcal.find(({ liturgical_event }) => liturgical_event.event_key === 'SanMorello');
+        expect(row.liturgical_event.color).toEqual(['morello']);
+    });
+
+    it('a Roman deep link still opens as before', async () => {
+        await follow(`?choice=diocesan&calendar=${ROMAN_ID}&rite=roman`);
+
+        expect(dataGets()[0]).toBe(`${DATA}/diocese/${ROMAN_ID}`);
+        expect(document.getElementById('diocesanCalendarNationalDependency').disabled).toBe(false);
+        expect(document.getElementById('diocesanCalendarDioceseName').disabled).toBe(false);
+        expect(document.getElementById('diocesanCalendarRiteBadge').hidden).toBe(true);
+    });
+
+    describe('a diocese with a calendar in both rites', () => {
+        /** Bergamo's Roman calendar, listed `where` its Ambrosian one is. */
+        const addRomanBergamo = where => {
+            const roman = { calendar_id: 'bergam_it', nation: 'IT', diocese: BERGAMO_NAME, locales: ['it_IT'], timezone: 'Europe/Rome', group: 'Lombardia' };
+            const calendars = LitCalMetadata.diocesan_calendars;
+            const ambrosian = calendars.findIndex(({ calendar_id }) => calendar_id === 'bergam_it');
+            calendars.splice(where === 'before' ? ambrosian : ambrosian + 1, 0, roman);
+        };
+        const selectedLocales = () => Array.from(document.getElementById('diocesanCalendarLocales').selectedOptions, ({ value }) => value);
+
+        it('takes the Ambrosian calendar\'s locales on an Ambrosian link', async () => {
+            addRomanBergamo('before');
+            await follow('?choice=diocesan&calendar=bergam_it&rite=ambrosian');
+
+            expect(dataGets()[0]).toBe(`${DATA}/ambrosian/diocese/bergam_it`);
+            expect(selectedLocales()).toEqual(['it_IT', 'la_VA']);
+            expect(document.getElementById('diocesanCalendarGroup').value).toBe('');
+        });
+
+        it('keeps the Roman calendar when the Ambrosian one is deleted', async () => {
+            addRomanBergamo('before');
+            await follow('?choice=diocesan&calendar=bergam_it&rite=ambrosian');
+            await click('deleteDiocesanCalendarConfirm');
+
+            expect(writes.map(({ method }) => method)).toEqual(['DELETE']);
+            const left = LitCalMetadata.diocesan_calendars.filter(({ calendar_id }) => calendar_id === 'bergam_it');
+            expect(left).toHaveLength(1);
+            expect(left[0].rite ?? 'roman').toBe('roman');
+            expect(LitCalMetadata.diocesan_calendars_keys).toContain('bergam_it');
+        });
+
+        it('opens the Roman calendar on a Roman link', async () => {
+            addRomanBergamo('after');
+            await follow('?choice=diocesan&calendar=bergam_it&rite=roman');
+
+            expect(toastedErrors()).not.toContain('Calendar not found');
+            expect(dataGets()[0]).toBe(`${DATA}/diocese/bergam_it`);
+            expect(selectedLocales()).toEqual(['it_IT']);
+            expect(document.getElementById('diocesanCalendarRiteBadge').hidden).toBe(true);
+        });
+
+        it('still refuses a Roman link to a diocese with only an Ambrosian calendar', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=roman');
+
+            expect(toastedErrors()).toContain('Calendar not found');
+            expect(dataGets()).toEqual([]);
+        });
+    });
+
+    describe('setProperty rows', () => {
+        /** The keys of the carousel's dated rows. */
+        const datedKeys = () => Array.from(document.querySelectorAll('.carousel-item form .litEventName'), input => input.dataset.valuewas)
+            .filter(Boolean);
+        const withoutName = row => {
+            const copy = structuredClone(row);
+            delete copy.liturgical_event.name;
+            return copy;
+        };
+        const patches = () => writes.filter(({ method }) => method === 'PATCH');
+
+        it('lists setProperty rows read-only', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+
+            const container = document.getElementById('diocesanPropertyRows');
+            expect(container.hidden).toBe(false);
+            const rows = [...container.querySelectorAll('tbody tr')];
+            expect(rows.map(tr => tr.dataset.eventKey)).toEqual(['StsProtaseGervase', 'StsProtaseGervase', 'StFrancisOfAssisi', 'StFrancisOfAssisi', 'StFrancisOfAssisi']);
+            expect(rows[0].cells[0].textContent).toBe(PROTASE_IT);
+            expect(container.querySelectorAll('input, select, textarea, button')).toHaveLength(0);
+            expect(datedKeys().sort()).toEqual(['BeatoManfredoSettala', 'SanLuigiGuanella']);
+        });
+
+        it('hides the list for a calendar without setProperty rows', async () => {
+            await follow('?choice=diocesan&calendar=milano_it&rite=ambrosian');
+
+            const container = document.getElementById('diocesanPropertyRows');
+            expect(container.hidden).toBe(true);
+            expect(container.innerHTML).toBe('');
+        });
+
+        it('saves setProperty rows unchanged', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            await click('saveDiocesanCalendar_btn');
+
+            expect(patches()).toHaveLength(1);
+            const { litcal, i18n } = patches()[0].body;
+            expect(litcal.slice(0, 2).map(({ liturgical_event }) => liturgical_event.event_key)).toEqual(['BeatoManfredoSettala', 'SanLuigiGuanella']);
+            const loaded = luganoRows().slice(1, 6).map(withoutName);
+            expect(litcal.slice(2)).toEqual(loaded.map((row, i) => ({ ...row, metadata: { ...row.metadata, form_rownum: 2 + i } })));
+            expect(i18n.it_IT.StsProtaseGervase).toBe(PROTASE_IT);
+            expect(i18n.it_IT.StFrancisOfAssisi).toBe(FRANCIS_IT);
+        });
+
+        it('numbers the setProperty rows after the patron rows', async () => {
+            extraLuganoRows = [{
+                liturgical_event: { event_key: 'StAmbrose', grade: 6 },
+                metadata:         { action: 'makePatron', since_year: 2024, form_rownum: 7 }
+            }];
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            await click('saveDiocesanCalendar_btn');
+
+            const { litcal } = patches()[0].body;
+            expect(litcal.map(({ metadata }) => metadata.action ?? 'dated')).toEqual(['dated', 'dated', 'makePatron', ...Array(5).fill('setProperty')]);
+            expect(litcal.slice(3).map(({ metadata }) => metadata.form_rownum)).toEqual([3, 4, 5, 6, 7]);
+        });
+
+        it('keeps a grade-only row\'s name in every locale', async () => {
+            await follow('?choice=diocesan&calendar=bergam_it&rite=ambrosian');
+            await click('saveDiocesanCalendar_btn');
+
+            expect(patches()).toHaveLength(1);
+            const { litcal, i18n } = patches()[0].body;
+            expect(litcal.filter(({ metadata }) => metadata.action === 'setProperty')).toEqual(
+                bergamoRows('it_IT').slice(0, 2).map(withoutName).map((row, i) => ({ ...row, metadata: { ...row.metadata, form_rownum: 2 + i } }))
+            );
+            expect(i18n.it_IT.StsProtaseGervase).toBe(BERGAMO_NAMES.it_IT.StsProtaseGervase);
+            expect(i18n.la_VA.StsProtaseGervase).toBe(BERGAMO_NAMES.la_VA.StsProtaseGervase);
+        });
+
+        it('keeps them after switching the current locale', async () => {
+            await follow('?choice=diocesan&calendar=bergam_it&rite=ambrosian');
+            const localeSelect = document.getElementById('currentLocalizationDiocesan');
+            localeSelect.value = 'la_VA';
+            localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            await settle();
+            await click('saveDiocesanCalendar_btn');
+
+            expect(patches()).toHaveLength(1);
+            const { i18n } = patches()[0].body;
+            expect(i18n.it_IT.StsProtaseGervase).toBe(BERGAMO_NAMES.it_IT.StsProtaseGervase);
+            expect(i18n.la_VA.StsProtaseGervase).toBe(BERGAMO_NAMES.la_VA.StsProtaseGervase);
+        });
+
+        /** Makes `locale` the current locale, which reloads the calendar in it. */
+        const switchCurrentLocale = async locale => {
+            const localeSelect = document.getElementById('currentLocalizationDiocesan');
+            localeSelect.value = locale;
+            localeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            await settle();
+        };
+
+        it('drops a name that the primary load\'s rows no longer have', async () => {
+            await follow('?choice=diocesan&calendar=bergam_it&rite=ambrosian');
+            // la_VA's names came from its translation map; one is removed upstream before its rows
+            // are loaded. The API names every row whose key the locale's map has, so a row without
+            // a name is a name the map no longer has.
+            const laNames = BERGAMO_NAMES.la_VA;
+            BERGAMO_NAMES.la_VA = { SanGiovanniXXIII: laNames.SanGiovanniXXIII, SanGaudenzioDiBrescia: laNames.SanGaudenzioDiBrescia };
+            try {
+                await switchCurrentLocale('la_VA');
+                await click('saveDiocesanCalendar_btn');
+            } finally {
+                BERGAMO_NAMES.la_VA = laNames;
+            }
+
+            const { i18n } = patches()[0].body;
+            expect(i18n.la_VA).not.toHaveProperty('StsProtaseGervase');
+            expect(i18n.it_IT.StsProtaseGervase).toBe(BERGAMO_NAMES.it_IT.StsProtaseGervase);
+        });
+
+        it('drops a name that a reloaded translation map no longer has', async () => {
+            luganoLaVa = { StsProtaseGervase: 'Sanctorum Protasii et Gervasii, martyrum', StFrancisOfAssisi: 'Sancti Francisci Assisiensis' };
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            // Removed upstream since the calendar was loaded.
+            luganoLaVa = { StsProtaseGervase: 'Sanctorum Protasii et Gervasii, martyrum' };
+            await switchCurrentLocale('la_VA');
+            await switchCurrentLocale('it_IT');
+            await click('saveDiocesanCalendar_btn');
+
+            const { i18n } = patches()[0].body;
+            expect(i18n.la_VA.StsProtaseGervase).toBe('Sanctorum Protasii et Gervasii, martyrum');
+            expect(i18n.la_VA).not.toHaveProperty('StFrancisOfAssisi');
+        });
+    });
+
+    describe('events catalogs', () => {
+        const modal = () => document.getElementById('makePatronActionPrompt');
+        /** Opens the pop-up as Bootstrap does: the add button is the event's relatedTarget. */
+        const openFromAddButton = async () => {
+            const ev = new Event('show.bs.modal', { bubbles: true });
+            Object.defineProperty(ev, 'relatedTarget', { value: document.getElementById('addDiocesanPatron') });
+            modal().dispatchEvent(ev);
+            await settle();
+        };
+        const closePrompt = () => {
+            const ev = new Event('hidden.bs.modal', { bubbles: true });
+            Object.defineProperty(ev, 'relatedTarget', { value: null });
+            modal().dispatchEvent(ev);
+        };
+        const candidates = () => Array.from(document.querySelectorAll('#diocesanPatronCandidatesList option'), option => option.value);
+        const notRead = ['/events/nation/CH', '/events/diocese/lugano_ch', '/events'];
+
+        it('reads the diocese\'s Ambrosian catalog', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+
+            expect(eventsGetsEver).toContain('/events/ambrosian/diocese/lugano_ch');
+            for (const path of notRead) {
+                expect(eventsGetsEver).not.toContain(path);
+            }
+        });
+
+        it('offers patron candidates from the Ambrosian catalog', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            await openFromAddButton();
+
+            expect(modal().dataset.patronTarget).toBe('diocesan');
+            expect(candidates()).toContain('StCharlesBorromeo');
+            expect(eventsGetsEver).not.toContain('/events/nation/CH');
+            closePrompt();
+        });
+
+        it('labels the pop-up\'s input with the Ambrosian rite', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            await openFromAddButton();
+
+            const label = modal().querySelector('label[for="existingLiturgicalEventName_0"]');
+            expect(label.textContent).toBe(Messages['Choose an Ambrosian patron celebration']);
+            closePrompt();
+        });
+
+        it('offers no General Roman candidates when the Ambrosian catalog fails', async () => {
+            ambrosianEventsFail = true;
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+            // de_CH, which no other test loads the Ambrosian catalog in, so the pop-up asks for it.
+            const localeSelect = document.getElementById('currentLocalizationDiocesan');
+            localeSelect.append(new Option('German (Switzerland)', 'de_CH'));
+            localeSelect.value = 'de_CH';
+            await openFromAddButton();
+
+            expect(candidates()).not.toContain('StAgnes');
+            expect(candidates()).toEqual([]);
+            const input = modal().querySelector('.existingLiturgicalEventName');
+            expect(input.checkValidity()).toBe(false);
+            expect(document.getElementById('designatePatronButton').disabled).toBe(true);
+            const warnings = toastr.warning.mock.calls.map(([message]) => message);
+            expect(warnings).toContain(Messages['Patron candidates ambrosian unavailable']);
+            expect(warnings).not.toContain(Messages['Patron candidates national unavailable']);
+            closePrompt();
+        });
+
+        it('names a dated row from the Ambrosian catalog', async () => {
+            // A patron row of a celebration the diocese's catalog lacks and the Ambrosian one has.
+            extraLuganoRows = [{
+                liturgical_event: { event_key: 'StAmbrose', grade: 6 },
+                metadata:         { action: 'makePatron', since_year: 2024, form_rownum: 7 }
+            }];
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+
+            const row = document.querySelector('#diocesanPatronCelebrations tr[data-event-key="StAmbrose"]');
+            expect(row?.cells[0].textContent).toBe('S. Ambrogio, vescovo e dottore della Chiesa');
+        });
+    });
+});

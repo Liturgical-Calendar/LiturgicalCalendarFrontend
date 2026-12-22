@@ -94,6 +94,10 @@ $messages = [
     'Calendar deleted'                                => _('Calendar \'%s\' was deleted successfully'),
     /** translators: %s is a diocese identifier such as "rome_it" */
     'Diocesan calendar deleted'                       => _('Diocesan Calendar \'%s\' was deleted successfully'),
+    /** translators: shown when a save interrupted by a sign-in is not resumed, because another calendar was chosen meanwhile (what was saved before the interruption is reported separately); %1$s is the calendar the save was made for */
+    'Save not resumed'                                => _('The save of calendar \'%1$s\' was not resumed: another calendar has been chosen since it was asked for.'),
+    /** translators: shown when a delete interrupted by a sign-in is not resumed, because another calendar was chosen meanwhile; %1$s is the calendar confirmed for deletion */
+    'Delete not resumed'                              => _('Calendar \'%1$s\' was not deleted: another calendar has been chosen since the deletion was confirmed.'),
     /** translators: confirmation shown after saving a national calendar */
     'National calendar saved'                         => _('National Calendar was created or updated successfully'),
     /** translators: confirmation shown after saving a wider region calendar */
@@ -120,6 +124,10 @@ $messages = [
     'purple'                                          => _('purple'),
     /** translators: liturgical color - rose/pink */
     'rose'                                            => _('rose'),
+    /** translators: liturgical color - morello (dark red), Ambrosian rite */
+    'morello'                                         => _('morello'),
+    /** translators: liturgical color - black, Ambrosian rite */
+    'black'                                           => _('black'),
 
     // =========================================================================
     // Form row action titles (displayed as section headers)
@@ -317,8 +325,12 @@ $messages = [
     'Patron rows invalid'                             => _('Correct the patronal celebrations marked in red before saving.'),
     /** translators: warning when the "Designate patron" pop-up of a diocesan calendar cannot load the celebrations of the diocese's nation */
     'Patron candidates national unavailable'          => _('The celebrations of the nation could not be loaded: only those of the General Roman Calendar are offered.'),
+    /** translators: warning when the "Designate patron" pop-up of an Ambrosian-rite diocesan calendar cannot load the celebrations of the Ambrosian rite */
+    'Patron candidates ambrosian unavailable'         => _('The celebrations of the Ambrosian rite could not be loaded: no patron can be designated now. Try again later.'),
     /** translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to a diocesan calendar */
     'Choose a patron celebration'                     => _('Choose a celebration of the General Roman Calendar or of the nation'),
+    /** translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to an Ambrosian-rite diocesan calendar */
+    'Choose an Ambrosian patron celebration'          => _('Choose a celebration of the Ambrosian rite'),
     /** translators: error under the input of the "Designate patron" pop-up of a diocesan calendar, when the value is not one of those offered */
     'Patron celebration not in list'                  => _('Choose a celebration from the list.'),
     /** translators: placeholder of the input of the "Designate patron" pop-up of a diocesan calendar, while the celebrations it offers load */
@@ -329,6 +341,16 @@ $messages = [
     'Calendar not loaded in this language'            => _('The calendar could not be loaded in all its languages, so it cannot be saved. Choose the language again, or reload the page.'),
     /** translators: column heading, the grade of a celebration */
     'Grade'                                           => _('Grade'),
+    /** translators: column heading, or the name of a property of a celebration, its common or proper texts */
+    'Common (or Proper)'                              => _('Common (or Proper)'),
+    /** translators: heading of the list of the changes a diocesan calendar makes to celebrations it already has (their grade, common or name) */
+    'Diocesan property changes'                       => _('Changes to existing celebrations'),
+    /** translators: note under the list of the changes a diocesan calendar makes to celebrations it already has */
+    'Diocesan property changes read-only'             => _('These changes cannot be edited here yet: they are saved as they are.'),
+    /** translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: which property (grade, common or name) is changed */
+    'Diocesan property'                               => _('Property'),
+    /** translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: what the property is changed to */
+    'Diocesan property value'                         => _('Value'),
     /** translators: heading for diocesan overrides section */
     'Diocesan overrides'                              => _('Diocesan overrides to the national calendar for …'),
 
@@ -496,14 +518,14 @@ $messages = [
     'Navigator - Request access'                      => _('Request access'),
     /** translators: note on a nation that has no national Missal edition */
     'Navigator - No national Missal data'             => _('No national Missal data: the national calendar alone defines it'),
-    /** translators: note on an Ambrosian rite diocese in the navigator, which offers no Edit button for it */
-    'Navigator - ambrosian-unsupported'               => _('Ambrosian diocesan calendars cannot be edited here yet'),
     /** translators: why a diocese's Create button is disabled */
     'Navigator - nation-missing'                      => _('Create the national calendar first'),
     /** translators: navigator group of the nations that belong to no wider region */
     'Navigator - no-region'                           => _('Nations in no wider region'),
     /** translators: navigator group of the Ambrosian rite's diocesan calendars */
     'Navigator - ambrosian'                           => _('Ambrosian rite'),
+    /** translators: label beside a diocese whose calendar follows the Ambrosian rite */
+    'Ambrosian rite'                                  => _('Ambrosian rite'),
     /** translators: error shown under a nation when its list of dioceses could not be fetched */
     'Navigator - Could not load the dioceses'         => _('Could not load the dioceses'),
     /** translators: button to fetch the list of dioceses again */

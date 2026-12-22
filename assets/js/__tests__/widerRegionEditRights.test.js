@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { nationOfLocale, editsWholeWiderRegion, editsWiderRegionLocale, localeWrites, nationMayJoinWiderRegion } from '../widerRegionEditRights.js';
+import { nationOfLocale, editsWholeWiderRegion, editsWiderRegionLocale, localeWrites, nationMayJoinWiderRegion, withoutLocales } from '../widerRegionEditRights.js';
 
 const CANADA_EDITOR = { isGlobalAdmin: false, nations: ['CA'], widerRegions: [] };
 const AMERICAS_EDITOR = { isGlobalAdmin: false, nations: [], widerRegions: ['Americas'] };
@@ -107,5 +107,14 @@ describe('membership from every roster', () => {
         // Hungary: on Europe's roster, no calendar of its own, not on the Americas'.
         const americas = { members: ['CA', 'US'], declaredRegions: { HU: ['Europe'] } };
         expect(nationMayJoinWiderRegion('HU', 'Americas', americas)).toBe(false);
+    });
+});
+
+describe('withoutLocales', () => {
+    it('leaves out the locales already saved, so a resumed save does not send them again', () => {
+        const i18n = { en_CA: { StX: 'St X' }, fr_CA: { StX: 'S. X' }, es_MX: { StX: 'San X' } };
+        expect(withoutLocales(i18n, ['en_CA'])).toEqual({ fr_CA: { StX: 'S. X' }, es_MX: { StX: 'San X' } });
+        expect(withoutLocales(i18n, [])).toEqual(i18n);
+        expect(withoutLocales(null, ['en_CA'])).toEqual({});
     });
 });

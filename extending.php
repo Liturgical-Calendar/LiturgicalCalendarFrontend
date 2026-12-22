@@ -563,6 +563,7 @@ if (!$isNavigatorHub) {
                             <div class="form-group col col-md-3">
                                 <label for="diocesanCalendarDioceseName" class="fw-bold"><?php echo $messages['Diocese']; ?>:</label>
                                 <input list="DiocesesList" class="form-control" id="diocesanCalendarDioceseName" required disabled>
+                                <span id="diocesanCalendarRiteBadge" class="badge text-bg-info mt-1" hidden><?php echo $messages['Ambrosian rite']; ?></span>
                                 <small id="diocesanCalendarDioceseNameHelp" class="form-text text-muted">
                                     <i class="fas fa-circle-info me-1"></i><?php echo $messages['Select a national calendar first']; ?>
                                 </small>
@@ -766,6 +767,9 @@ if (!$isNavigatorHub) {
 
                 <?php // The patron rows of the loaded diocese, read-only: assets/js/diocesanPatronRows.js (issue #702). ?>
                 <div id="diocesanPatronCelebrations" class="container my-4" hidden></div>
+
+                <?php // The setProperty rows of the loaded diocese, read-only and saved as loaded: assets/js/diocesanPropertyRows.js. ?>
+                <div id="diocesanPropertyRows" class="container my-4" hidden></div>
 
                 <div id="diocesanOverridesContainer" class="container diocesan-disabled">
                     <p id="diocesanOverridesTitle" class="text-center"><?php echo $messages['Diocesan overrides']; ?></p>

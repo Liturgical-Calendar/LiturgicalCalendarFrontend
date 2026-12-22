@@ -43,7 +43,6 @@ const DEFAULT_MESSAGES = {
     'Navigator - Proper of Saints': 'Proper of Saints (%1$s)',
     'Navigator - Request access': 'Request access',
     'Navigator - No national Missal data': 'No national Missal data: the national calendar alone defines it',
-    'Navigator - ambrosian-unsupported': 'Ambrosian diocesan calendars cannot be edited here yet',
     'Navigator - nation-missing': 'Create the national calendar first',
     'Navigator - no-region': 'Nations in no wider region',
     'Navigator - ambrosian': 'Ambrosian rite',
@@ -59,7 +58,6 @@ const DEFAULT_MESSAGES = {
 /** The message key of each node `note`. */
 const NOTE_KEYS = {
     'no-missal': 'Navigator - No national Missal data',
-    'ambrosian-unsupported': 'Navigator - ambrosian-unsupported',
 };
 
 /** The label key of each action button (`sanctorale` takes the Missal ids as `%1$s`). */
