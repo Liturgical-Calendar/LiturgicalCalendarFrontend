@@ -11,7 +11,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 13:57+0000\n"
 "PO-Revision-Date: 2026-12-22 16:29+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Croatian <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/hr/>\n"
 "Language: hr\n"
@@ -2353,9 +2353,9 @@ msgid ""
 "own, and may give them a title of its own in each language. Leave a title "
 "empty to keep the celebration's usual name."
 msgstr ""
-"Biskupija čuva ove proslave ambrozijanskog obreda na vlastitoj razini i može "
-"im dati vlastiti naziv na svakom jeziku. Ostavite naziv praznim kako biste "
-"zadržali uobičajeni naziv proslave."
+"Biskupija slavi ova slavlja ambrozijanskog obreda u vlastitom rangu i može "
+"im dati vlastiti naslov na svakom jeziku. Ostavi naslov prazan kako bi se "
+"zadržao uobičajeni naziv slavlja."
 
 #. translators: introduces the list of which grade to give a diocese's patronal celebrations; the Table of Liturgical Days is the one in the General Norms for the Liturgical Year and the Calendar
 #: includes/messages.php:308
@@ -2429,8 +2429,8 @@ msgid ""
 "The diocese already changes the grade, common or name of this celebration: "
 "change them there, or remove those changes first."
 msgstr ""
-"Biskupija već mijenja razred, uobičajeni naziv ili naziv ove proslave: "
-"promijeni ih tamo ili prvo ukloni te izmjene."
+"Biskupija već mijenja rang, zajedničko ili naziv ovog slavlja: promijeni ih "
+"ondje ili najprije ukloni te izmjene."
 
 #. translators: error when saving a diocesan calendar whose patronal celebrations have invalid years
 #: includes/messages.php:332
@@ -2452,8 +2452,8 @@ msgid ""
 "The celebrations of the Ambrosian rite could not be loaded: no patron can be "
 "designated now. Try again later."
 msgstr ""
-"Svečanosti ambrozijanskog obreda nije bilo moguće učitati: trenutno se ne "
-"može odrediti zaštitnik. Pokušajte ponovno kasnije."
+"Slavlja ambrozijanskog obreda nije bilo moguće učitati: trenutno se ne može "
+"odrediti zaštitnik. Pokušaj ponovno kasnije."
 
 #. translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to a diocesan calendar
 #: includes/messages.php:338
@@ -2463,7 +2463,7 @@ msgstr "Odaberi slavlje Općeg rimskog kalendara ili naroda"
 #. translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to an Ambrosian-rite diocesan calendar
 #: includes/messages.php:340
 msgid "Choose a celebration of the Ambrosian rite"
-msgstr "Odaberite slavlje ambrozijanskog obreda"
+msgstr "Odaberi slavlje ambrozijanskog obreda"
 
 #. translators: error under the input of the "Designate patron" pop-up, or of the pop-up adding a change of grade, common or name, of a diocesan calendar, when the value is not one of those offered
 #: includes/messages.php:342
@@ -2500,8 +2500,8 @@ msgid ""
 "The diocese may change the grade, the common or the name of a celebration it "
 "already keeps, from a year on, or for some years only."
 msgstr ""
-"Biskupija može, od jedne godine nadalje, ili samo za neke godine, "
-"promijeniti razred, uobičajeni naziv ili naziv proslave koju već čuva."
+"Biskupija može promijeniti rang, zajedničko ili naziv slavlja koje već "
+"slavi, od neke godine nadalje ili samo za neke godine."
 
 #. translators: button that adds a change to a celebration a diocesan calendar already has (its grade, common or name)
 #: includes/messages.php:358
@@ -2517,7 +2517,7 @@ msgstr "Ukloni ovu izmjenu za %1$s (%2$s)"
 #. translators: error under the commons of a change to the common of a celebration a diocesan calendar already has
 #: includes/messages.php:366
 msgid "Choose at least one common."
-msgstr "Odaberi barem jednu."
+msgstr "Odaberi barem jedno zajedničko."
 
 #. translators: error under a title of a change to the name of a celebration a diocesan calendar already has, when it is empty in a language of the calendar
 #: includes/messages.php:368
@@ -2537,15 +2537,15 @@ msgid ""
 "The diocese also keeps this celebration as a patronal celebration or with a "
 "date of its own: the name given there is the one saved."
 msgstr ""
-"Biskupija također čuva ovu proslavu kao zavjetnu (patronalnu) proslavu ili s "
-"vlastitim datumom: naziv koji ondje bude upisan je onaj koji se sprema."
+"Biskupija ovo slavlje slavi i kao slavlje zaštitnika ili s vlastitim "
+"datumom: sprema se naziv koji je ondje upisan."
 
 #. translators: error when saving a diocesan calendar whose changes to existing celebrations are invalid
 #: includes/messages.php:374
 msgid ""
 "Correct the changes to existing celebrations marked in red before saving."
 msgstr ""
-"Ispravi izmjene postojećih proslava označenih crvenom bojom prije spremanja."
+"Prije spremanja ispravi izmjene postojećih proslava označene crvenom bojom."
 
 #. translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: which property (grade, common or name) is changed
 #: includes/messages.php:376
@@ -5601,7 +5601,7 @@ msgstr "Struktura čitanja"
 
 #: sanctorale.php:200
 msgid "From the Common"
-msgstr "Iz Zajedničkog"
+msgstr "Iz zajedničkog obrasca"
 
 #: sanctorale.php:201
 msgid ""
