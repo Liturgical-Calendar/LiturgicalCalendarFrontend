@@ -11,7 +11,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 13:57+0000\n"
 "PO-Revision-Date: 2026-12-22 17:04+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Polish <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/pl/>\n"
 "Language: pl\n"
@@ -1169,72 +1169,72 @@ msgstr "Dla utrzymania pokoju i sprawiedliwości"
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi dedicationis ecclesiæ"
 #: src/LitCommon.php:228
 msgid "From the Common of the Dedication of a Church"
-msgstr "Ze wspólnego z Poświęcenie kościoła"
+msgstr "Z tekstów wspólnych o rocznicy poświęcenia kościoła"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi beatæ Mariæ Virginis"
 #: src/LitCommon.php:230
 msgid "From the Common of the Blessed Virgin Mary"
-msgstr "Ze wspólnego z Najświętsza Maryja Panna"
+msgstr "Z tekstów wspólnych o Najświętszej Maryi Pannie"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi martyrum"
 #: src/LitCommon.php:232
 msgid "From the Common of Martyrs"
-msgstr "Ze wspólnego z Męczennicy"
+msgstr "Z tekstów wspólnych o męczennikach"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi pastorum"
 #: src/LitCommon.php:234
 msgid "From the Common of Pastors"
-msgstr "Ze wspólnego z Pasterze"
+msgstr "Z tekstów wspólnych o pasterzach"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi doctorum Ecclesiæ"
 #: src/LitCommon.php:236
 msgid "From the Common of Doctors of the Church"
-msgstr "Ze wspólnego z Doktorzy"
+msgstr "Z tekstów wspólnych o doktorach Kościoła"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi virginum"
 #: src/LitCommon.php:238
 msgid "From the Common of Virgins"
-msgstr "Ze wspólnego z Dziewice"
+msgstr "Z tekstów wspólnych o dziewicach"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi sanctorum"
 #: src/LitCommon.php:240
 msgid "From the Common of Holy Men and Women"
-msgstr "Ze wspólnego z Święci mężczyźni i kobiety"
+msgstr "Z tekstów wspólnych o świętych mężczyznach i kobietach"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi dedicationis ecclesiæ"
 #: src/LitCommon.php:254
 msgid "or from the Common of the Dedication of a Church"
-msgstr "lub Ze wspólnego z Poświęcenie kościoła"
+msgstr "lub z tekstów wspólnych o rocznicy poświęcenia kościoła"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi beatæ Mariæ Virginis"
 #: src/LitCommon.php:256
 msgid "or from the Common of the Blessed Virgin Mary"
-msgstr "lub Ze wspólnego z Najświętsza Maryja Panna"
+msgstr "lub z tekstów wspólnych o Najświętszej Maryi Pannie"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi martyrum"
 #: src/LitCommon.php:258
 msgid "or from the Common of Martyrs"
-msgstr "lub Ze wspólnego z Męczennicy"
+msgstr "lub z tekstów wspólnych o męczennikach"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi pastorum"
 #: src/LitCommon.php:260
 msgid "or from the Common of Pastors"
-msgstr "lub Ze wspólnego z Pasterze"
+msgstr "lub z tekstów wspólnych o pasterzach"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi doctorum Ecclesiæ"
 #: src/LitCommon.php:262
 msgid "or from the Common of Doctors of the Church"
-msgstr "lub Ze wspólnego z Doktorzy"
+msgstr "lub z tekstów wspólnych o doktorach Kościoła"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi virginum"
 #: src/LitCommon.php:264
 msgid "or from the Common of Virgins"
-msgstr "lub Ze wspólnego z Dziewice"
+msgstr "lub z tekstów wspólnych o dziewicach"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi sanctorum"
 #: src/LitCommon.php:266
 msgid "or from the Common of Holy Men and Women"
-msgstr "lub Ze wspólnego z Święci mężczyźni i kobiety"
+msgstr "lub z tekstów wspólnych o świętych mężczyznach i kobietach"
 
 #. translators: between two alternative Commons, before "or from the Common of …"; a comma in the Roman Missal
 #: src/LitCommon.php:300
@@ -2354,7 +2354,7 @@ msgstr "Ustawienia kalendarza narodowego"
 #. translators: heading of the list of the celebrations a diocese keeps as its patrons
 #: includes/messages.php:300
 msgid "Patronal celebrations"
-msgstr "Uroczystości odpustowe"
+msgstr "Obchody patronalne"
 
 #. translators: help under the editable list of a diocese's patronal celebrations
 #: includes/messages.php:302
@@ -2374,9 +2374,9 @@ msgid ""
 "own, and may give them a title of its own in each language. Leave a title "
 "empty to keep the celebration's usual name."
 msgstr ""
-"Diecezja zachowuje te celebracje rytu ambrozjańskiego w stopniu jej własnym "
-"i może nadać im własny tytuł w każdym języku. Pozostaw tytuł pusty, aby "
-"zachować zwykłą nazwę danej celebracji."
+"Diecezja obchodzi te celebracje rytu ambrozjańskiego we własnym stopniu i "
+"może nadać im własny tytuł w każdym języku. Pozostaw tytuł pusty, aby "
+"zachować zwykłą nazwę celebracji."
 
 #. translators: introduces the list of which grade to give a diocese's patronal celebrations; the Table of Liturgical Days is the one in the General Norms for the Liturgical Year and the Calendar
 #: includes/messages.php:308
@@ -2433,8 +2433,8 @@ msgid ""
 "This celebration is already in the calendar of the diocese: change its "
 "existing row instead."
 msgstr ""
-"To wydarzenie jest już w kalendarzu diecezji: zamiast tego zmień istniejący "
-"wpis."
+"Ten obchód jest już w kalendarzu diecezji: zmień zamiast tego istniejący "
+"wiersz."
 
 #: includes/messages.php:328
 msgid ""
@@ -2450,7 +2450,7 @@ msgid ""
 "The diocese already changes the grade, common or name of this celebration: "
 "change them there, or remove those changes first."
 msgstr ""
-"Diecezja już zmienia rangę, wspólnotę lub nazwę tego święta: zmień je tam "
+"Diecezja już zmienia stopień, wspólne lub nazwę tego obchodu: zmień je tam "
 "albo najpierw usuń te zmiany."
 
 #. translators: error when saving a diocesan calendar whose patronal celebrations have invalid years
@@ -2521,8 +2521,8 @@ msgid ""
 "The diocese may change the grade, the common or the name of a celebration it "
 "already keeps, from a year on, or for some years only."
 msgstr ""
-"Diecezja może od pewnego roku zmieniać rangę, wspólnotę lub nazwę święta, "
-"które już prowadzi, albo robić to tylko przez kilka lat."
+"Diecezja może zmienić stopień, wspólne lub nazwę obchodu, który już "
+"obchodzi, od określonego roku albo tylko na kilka lat."
 
 #. translators: button that adds a change to a celebration a diocesan calendar already has (its grade, common or name)
 #: includes/messages.php:358
@@ -2538,7 +2538,7 @@ msgstr "Usuń tę zmianę dla %1$s (%2$s)"
 #. translators: error under the commons of a change to the common of a celebration a diocesan calendar already has
 #: includes/messages.php:366
 msgid "Choose at least one common."
-msgstr "Wybierz co najmniej jedno wspólne"
+msgstr "Wybierz co najmniej jedno wspólne."
 
 #. translators: error under a title of a change to the name of a celebration a diocesan calendar already has, when it is empty in a language of the calendar
 #: includes/messages.php:368
@@ -2558,16 +2558,16 @@ msgid ""
 "The diocese also keeps this celebration as a patronal celebration or with a "
 "date of its own: the name given there is the one saved."
 msgstr ""
-"Diecezja także zachowuje to święto jako święto patronalne albo z własną "
-"datą: podana tam nazwa jest zapisana."
+"Diecezja obchodzi to święto także jako święto patronalne albo z własną datą: "
+"zapisywana jest nazwa podana tam."
 
 #. translators: error when saving a diocesan calendar whose changes to existing celebrations are invalid
 #: includes/messages.php:374
 msgid ""
 "Correct the changes to existing celebrations marked in red before saving."
 msgstr ""
-"Popraw zmiany w istniejących uroczystościach oznaczonych na czerwono przed "
-"zapisaniem."
+"Przed zapisaniem popraw zmiany w istniejących obchodach oznaczone na "
+"czerwono."
 
 #. translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: which property (grade, common or name) is changed
 #: includes/messages.php:376
@@ -2590,8 +2590,8 @@ msgid ""
 "The celebrations of the Ambrosian rite could not be loaded: no change can be "
 "added now. Try again later."
 msgstr ""
-"Nie udało się wczytać uroczystości obrządku ambrozjańskiego: nie można teraz "
-"dodać żadnych zmian. Spróbuj ponownie później."
+"Nie udało się wczytać obchodów rytu ambrozjańskiego: nie można teraz dodać "
+"żadnych zmian. Spróbuj ponownie później."
 
 #. translators: heading for diocesan overrides section
 #: includes/messages.php:384
@@ -5633,7 +5633,7 @@ msgstr "Struktura czytań"
 
 #: sanctorale.php:200
 msgid "From the Common"
-msgstr "Ze wspólnego"
+msgstr "Z tekstów wspólnych"
 
 #: sanctorale.php:201
 msgid ""
