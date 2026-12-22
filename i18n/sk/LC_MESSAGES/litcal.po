@@ -12,7 +12,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 13:57+0000\n"
 "PO-Revision-Date: 2026-12-22 16:29+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Slovak <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/sk/>\n"
 "Language: sk\n"
@@ -1159,72 +1159,72 @@ msgstr "Pre zachovanie mieru a spravodlivosti"
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi dedicationis ecclesiæ"
 #: src/LitCommon.php:228
 msgid "From the Common of the Dedication of a Church"
-msgstr "Z bežného z Posviacka kostola"
+msgstr "Zo spoločných textov na výročie posviacky chrámu"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi beatæ Mariæ Virginis"
 #: src/LitCommon.php:230
 msgid "From the Common of the Blessed Virgin Mary"
-msgstr "Z bežného z Blahoslavená Panna Mária"
+msgstr "Zo spoločných textov o Panne Márii"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi martyrum"
 #: src/LitCommon.php:232
 msgid "From the Common of Martyrs"
-msgstr "Z bežného z Mučeníci"
+msgstr "Zo spoločných textov o mučeníkoch"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi pastorum"
 #: src/LitCommon.php:234
 msgid "From the Common of Pastors"
-msgstr "Z bežného z Pastori"
+msgstr "Zo spoločných textov o duchovných pastieroch"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi doctorum Ecclesiæ"
 #: src/LitCommon.php:236
 msgid "From the Common of Doctors of the Church"
-msgstr "Z bežného z Učitelia Cirkvi"
+msgstr "Zo spoločných textov o učiteľoch Cirkvi"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi virginum"
 #: src/LitCommon.php:238
 msgid "From the Common of Virgins"
-msgstr "Z bežného z Panny"
+msgstr "Zo spoločných textov o pannách"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi sanctorum"
 #: src/LitCommon.php:240
 msgid "From the Common of Holy Men and Women"
-msgstr "Z bežného z Svätí muži a ženy"
+msgstr "Zo spoločných textov o svätých mužoch a ženách"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi dedicationis ecclesiæ"
 #: src/LitCommon.php:254
 msgid "or from the Common of the Dedication of a Church"
-msgstr "alebo Z bežného z Posviacka kostola"
+msgstr "alebo zo spoločných textov na výročie posviacky chrámu"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi beatæ Mariæ Virginis"
 #: src/LitCommon.php:256
 msgid "or from the Common of the Blessed Virgin Mary"
-msgstr "alebo Z bežného z Blahoslavená Panna Mária"
+msgstr "alebo zo spoločných textov o Panne Márii"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi martyrum"
 #: src/LitCommon.php:258
 msgid "or from the Common of Martyrs"
-msgstr "alebo Z bežného z Mučeníci"
+msgstr "alebo zo spoločných textov o mučeníkoch"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi pastorum"
 #: src/LitCommon.php:260
 msgid "or from the Common of Pastors"
-msgstr "alebo Z bežného z Pastori"
+msgstr "alebo zo spoločných textov o duchovných pastieroch"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi doctorum Ecclesiæ"
 #: src/LitCommon.php:262
 msgid "or from the Common of Doctors of the Church"
-msgstr "alebo Z bežného z Učitelia Cirkvi"
+msgstr "alebo zo spoločných textov o učiteľoch Cirkvi"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi virginum"
 #: src/LitCommon.php:264
 msgid "or from the Common of Virgins"
-msgstr "alebo Z bežného z Panny"
+msgstr "alebo zo spoločných textov o pannách"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi sanctorum"
 #: src/LitCommon.php:266
 msgid "or from the Common of Holy Men and Women"
-msgstr "alebo Z bežného z Svätí muži a ženy"
+msgstr "alebo zo spoločných textov o svätých mužoch a ženách"
 
 #. translators: between two alternative Commons, before "or from the Common of …"; a comma in the Roman Missal
 #: src/LitCommon.php:300
@@ -1425,7 +1425,7 @@ msgstr "Až do"
 #. translators: column heading, or the name of a property of a celebration, its common or proper texts
 #: src/FormControls.php:310 includes/messages.php:352 admin-decrees.php:501
 msgid "Common (or Proper)"
-msgstr "Bežné (alebo Vlastné)"
+msgstr "Spoločné (alebo Vlastné)"
 
 #: layout/header.php:24
 msgid "Toggle sidebar"
@@ -1904,8 +1904,8 @@ msgid ""
 "The save of calendar '%1$s' was not resumed: another calendar has been "
 "chosen since it was asked for."
 msgstr ""
-"Uloženie kalendára '%1$s' nebolo obnovene: odvtedy bol vybraný iný kalendár, "
-"odkedy o ň ho požiadavali."
+"Uloženie kalendára '%1$s' nebolo obnovené: odkedy bolo požadované, bol "
+"vybraný iný kalendár."
 
 #. translators: shown when a delete interrupted by a sign-in is not resumed, because another calendar was chosen meanwhile; %1$s is the calendar confirmed for deletion
 #: includes/messages.php:100
@@ -1914,8 +1914,8 @@ msgid ""
 "Calendar '%1$s' was not deleted: another calendar has been chosen since the "
 "deletion was confirmed."
 msgstr ""
-"Kalendár '%1$s' nebolo vymazaný: odvtedy bol vybraný iný kalendár, odkedy "
-"bol vymaz potvrdený."
+"Kalendár '%1$s' nebol vymazaný: od potvrdenia vymazania bol vybraný iný "
+"kalendár."
 
 #. translators: confirmation shown after saving a national calendar
 #: includes/messages.php:102
@@ -2360,9 +2360,9 @@ msgid ""
 "own, and may give them a title of its own in each language. Leave a title "
 "empty to keep the celebration's usual name."
 msgstr ""
-"Diecéza si ponecháva tieto slávenia ambroziánskeho rítu v kategórii, akú má "
-"sama, a v každom jazyku im môže dať vlastný názov. Nechajte názov prázdny, "
-"aby sa ponepral zvyčajný názov slávenia."
+"Diecéza slávi tieto slávenia ambroziánskeho obradu vo vlastnom stupni a v "
+"každom jazyku im môže dať vlastný názov. Nechaj názov prázdny, aby sa "
+"zachoval zvyčajný názov slávenia."
 
 #. translators: introduces the list of which grade to give a diocese's patronal celebrations; the Table of Liturgical Days is the one in the General Norms for the Liturgical Year and the Calendar
 #: includes/messages.php:308
@@ -2419,8 +2419,7 @@ msgid ""
 "This celebration is already in the calendar of the diocese: change its "
 "existing row instead."
 msgstr ""
-"Toto slávenie už je v kalendári diecézy: namiesto toho zmeňte jeho "
-"existujúci riadok."
+"Toto slávenie už je v kalendári diecézy: zmeň radšej jeho existujúci riadok."
 
 #: includes/messages.php:328
 msgid ""
@@ -2436,8 +2435,8 @@ msgid ""
 "The diocese already changes the grade, common or name of this celebration: "
 "change them there, or remove those changes first."
 msgstr ""
-"Diecéza už mení stupeň, spoločnosť alebo názov tejto oslavy: zmeňte ich tam, "
-"alebo najprv odstráňte tieto zmeny."
+"Diecéza už mení stupeň, spoločné texty alebo názov tohto slávenia: zmeň ich "
+"tam alebo najprv odstráň tieto zmeny."
 
 #. translators: error when saving a diocesan calendar whose patronal celebrations have invalid years
 #: includes/messages.php:332
@@ -2459,8 +2458,8 @@ msgid ""
 "The celebrations of the Ambrosian rite could not be loaded: no patron can be "
 "designated now. Try again later."
 msgstr ""
-"Slávenia ambroziánskeho obradu sa nepodarilo načítať: teraz nie je možné "
-"určiť patróna. Skúste to neskôr."
+"Slávenia ambroziánskeho obradu sa nepodarilo načítať: teraz nemožno určiť "
+"patróna. Skús to neskôr."
 
 #. translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to a diocesan calendar
 #: includes/messages.php:338
@@ -2470,7 +2469,7 @@ msgstr "Vyber slávenie Všeobecného rímskeho kalendára alebo národa"
 #. translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to an Ambrosian-rite diocesan calendar
 #: includes/messages.php:340
 msgid "Choose a celebration of the Ambrosian rite"
-msgstr "Vyberte si slávenie ambroziánskeho obradového ritua"
+msgstr "Vyber slávenie ambroziánskeho obradu"
 
 #. translators: error under the input of the "Designate patron" pop-up, or of the pop-up adding a change of grade, common or name, of a diocesan calendar, when the value is not one of those offered
 #: includes/messages.php:342
@@ -2507,8 +2506,8 @@ msgid ""
 "The diocese may change the grade, the common or the name of a celebration it "
 "already keeps, from a year on, or for some years only."
 msgstr ""
-"Diecéza môže od určitého roka meniť stupeň, spoločnosť alebo názov oslavy, "
-"ktorú už uchováva, alebo to robiť iba pre niektoré roky."
+"Diecéza môže zmeniť stupeň, spoločné texty alebo názov slávenia, ktoré už "
+"má, od určitého roka alebo len na niekoľko rokov."
 
 #. translators: button that adds a change to a celebration a diocesan calendar already has (its grade, common or name)
 #: includes/messages.php:358
@@ -2524,19 +2523,19 @@ msgstr "Odstrániť túto zmenu pre %1$s (%2$s)"
 #. translators: error under the commons of a change to the common of a celebration a diocesan calendar already has
 #: includes/messages.php:366
 msgid "Choose at least one common."
-msgstr "Vyber si aspoň jednu bežnú možnosť."
+msgstr "Vyber aspoň jeden spoločný formulár."
 
 #. translators: error under a title of a change to the name of a celebration a diocesan calendar already has, when it is empty in a language of the calendar
 #: includes/messages.php:368
 msgid "Enter the name in this language."
-msgstr "Zadajte názov v tomto jazyku."
+msgstr "Zadaj názov v tomto jazyku."
 
 #. translators: error under the start year of a change to a celebration a diocesan calendar already has, when another change to the same property of the same celebration covers some of the same years
 #: includes/messages.php:370
 msgid ""
 "Another change to this property of the celebration covers some of these "
 "years."
-msgstr "Ďalšia zmena tohto údaja o oslave pokrýva niektoré z týchto rokov."
+msgstr "Iná zmena tejto vlastnosti slávenia pokrýva niektoré z týchto rokov."
 
 #. translators: note under the disabled names of a change to the name of a celebration of a diocesan calendar, when the diocese also keeps the celebration as a patronal celebration or as a celebration of its own with a date, whose name is the one saved
 #: includes/messages.php:372
@@ -2544,20 +2543,19 @@ msgid ""
 "The diocese also keeps this celebration as a patronal celebration or with a "
 "date of its own: the name given there is the one saved."
 msgstr ""
-"Diecéza si tiež uchováva túto oslavu ako patrónsku oslavu alebo s vlastným "
-"dátumom: názov, ktorý sa tam uvedie, je ten uložený."
+"Diecéza má toto slávenie aj ako patrónske slávenie alebo s vlastným dátumom: "
+"uloží sa názov, ktorý je uvedený tam."
 
 #. translators: error when saving a diocesan calendar whose changes to existing celebrations are invalid
 #: includes/messages.php:374
 msgid ""
 "Correct the changes to existing celebrations marked in red before saving."
-msgstr ""
-"Oprav zmeny existujúcich osláv označených červenou farbou pred uložením."
+msgstr "Pred uložením oprav zmeny existujúcich slávení označené červenou."
 
 #. translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: which property (grade, common or name) is changed
 #: includes/messages.php:376
 msgid "Property"
-msgstr "Vlastníctvo"
+msgstr "Vlastnosť"
 
 #. translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: what the property is changed to
 #: includes/messages.php:378
@@ -2567,7 +2565,7 @@ msgstr "Hodnota"
 #. translators: label of the input of the pop-up that adds a change to a celebration of a diocesan calendar (its grade, common or name): the celebration to change
 #: includes/messages.php:380
 msgid "Choose a celebration to change"
-msgstr "Vyberte oslavu, ktorú chcete zmeniť"
+msgstr "Vyber slávenie, ktoré chceš zmeniť"
 
 #. translators: warning when the pop-up that adds a change to a celebration of an Ambrosian-rite diocesan calendar cannot load the celebrations of the Ambrosian rite
 #: includes/messages.php:382
@@ -2575,8 +2573,8 @@ msgid ""
 "The celebrations of the Ambrosian rite could not be loaded: no change can be "
 "added now. Try again later."
 msgstr ""
-"Slávnosti ambroziánskeho rítu sa nedali načítať: teraz sa nedá pridať žiadna "
-"zmena. Skúste to neskôr."
+"Slávenia ambroziánskeho obradu sa nepodarilo načítať: teraz nemožno pridať "
+"žiadnu zmenu. Skús to neskôr."
 
 #. translators: heading for diocesan overrides section
 #: includes/messages.php:384
@@ -5605,7 +5603,7 @@ msgstr "Štruktúra čítaní"
 
 #: sanctorale.php:200
 msgid "From the Common"
-msgstr "Z bežného"
+msgstr "Zo spoločných textov"
 
 #: sanctorale.php:201
 msgid ""
