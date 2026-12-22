@@ -12,7 +12,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 13:57+0000\n"
 "PO-Revision-Date: 2026-12-22 17:03+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: German <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/de/>\n"
 "Language: de\n"
@@ -1041,7 +1041,7 @@ msgstr "schwarz"
 
 #: src/LitCommon.php:87
 msgid "Proper"
-msgstr "Eigen"
+msgstr "Eigentexte"
 
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:98
@@ -1187,72 +1187,72 @@ msgstr "Für den Erhalt von Frieden und Gerechtigkeit"
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi dedicationis ecclesiæ"
 #: src/LitCommon.php:228
 msgid "From the Common of the Dedication of a Church"
-msgstr "Aus dem Gemeinsamen der Kirchweihe"
+msgstr "Aus den Commune-Texten für Kirchweihe"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi beatæ Mariæ Virginis"
 #: src/LitCommon.php:230
 msgid "From the Common of the Blessed Virgin Mary"
-msgstr "Aus dem Gemeinsamen der seligen Jungfrau Maria"
+msgstr "Aus den Commune-Texten für Marienmessen"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi martyrum"
 #: src/LitCommon.php:232
 msgid "From the Common of Martyrs"
-msgstr "Aus dem Gemeinsamen der Märtyrer"
+msgstr "Aus den Commune-Texten für Märtyrer"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi pastorum"
 #: src/LitCommon.php:234
 msgid "From the Common of Pastors"
-msgstr "Aus dem Gemeinsamen der Hirten"
+msgstr "Aus den Commune-Texten für Hirten der Kirche"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi doctorum Ecclesiæ"
 #: src/LitCommon.php:236
 msgid "From the Common of Doctors of the Church"
-msgstr "Aus dem Gemeinsamen der Kirchenlehrer"
+msgstr "Aus den Commune-Texten für Kirchenlehrer"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi virginum"
 #: src/LitCommon.php:238
 msgid "From the Common of Virgins"
-msgstr "Aus dem Gemeinsamen der Jungfrauen"
+msgstr "Aus den Commune-Texten für Jungfrauen"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi sanctorum"
 #: src/LitCommon.php:240
 msgid "From the Common of Holy Men and Women"
-msgstr "Aus dem Gemeinsamen der heiligen Männer und Frauen"
+msgstr "Aus den Commune-Texten für heilige Männer und heilige Frauen"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi dedicationis ecclesiæ"
 #: src/LitCommon.php:254
 msgid "or from the Common of the Dedication of a Church"
-msgstr "oder aus dem Gemeinsamen der Kirchweihe"
+msgstr "oder aus den Commune-Texten für Kirchweihe"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi beatæ Mariæ Virginis"
 #: src/LitCommon.php:256
 msgid "or from the Common of the Blessed Virgin Mary"
-msgstr "oder aus dem Gemeinsamen der seligen Jungfrau Maria"
+msgstr "oder aus den Commune-Texten für Marienmessen"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi martyrum"
 #: src/LitCommon.php:258
 msgid "or from the Common of Martyrs"
-msgstr "oder aus dem Gemeinsamen der Märtyrer"
+msgstr "oder aus den Commune-Texten für Märtyrer"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi pastorum"
 #: src/LitCommon.php:260
 msgid "or from the Common of Pastors"
-msgstr "oder aus dem Gemeinsamen der Hirten"
+msgstr "oder aus den Commune-Texten für Hirten der Kirche"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi doctorum Ecclesiæ"
 #: src/LitCommon.php:262
 msgid "or from the Common of Doctors of the Church"
-msgstr "oder aus dem Gemeinsamen der Kirchenlehrer"
+msgstr "oder aus den Commune-Texten für Kirchenlehrer"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi virginum"
 #: src/LitCommon.php:264
 msgid "or from the Common of Virgins"
-msgstr "oder aus dem Gemeinsamen der Jungfrauen"
+msgstr "oder aus den Commune-Texten für Jungfrauen"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi sanctorum"
 #: src/LitCommon.php:266
 msgid "or from the Common of Holy Men and Women"
-msgstr "oder aus dem Gemeinsamen der heiligen Männer und Frauen"
+msgstr "oder aus den Commune-Texten für heilige Männer und heilige Frauen"
 
 #. translators: between two alternative Commons, before "or from the Common of …"; a comma in the Roman Missal
 #: src/LitCommon.php:300
@@ -1457,7 +1457,7 @@ msgstr "Bis"
 #. translators: column heading, or the name of a property of a celebration, its common or proper texts
 #: src/FormControls.php:310 includes/messages.php:352 admin-decrees.php:501
 msgid "Common (or Proper)"
-msgstr "Gemeinsames (oder Eigenes)"
+msgstr "Commune (oder Eigentexte)"
 
 #: layout/header.php:24
 msgid "Toggle sidebar"
@@ -2479,8 +2479,8 @@ msgid ""
 "The diocese already changes the grade, common or name of this celebration: "
 "change them there, or remove those changes first."
 msgstr ""
-"Das Bistum ändert bereits den Rang, das Gemeinsame oder den Namen dieser "
-"Feier: Ändern Sie das dort oder entfernen Sie zuerst diese Änderungen."
+"Die Diözese ändert bereits den Rang, das Commune oder den Namen dieser "
+"Feier: Ändere sie dort oder entferne zuerst diese Änderungen."
 
 #. translators: error when saving a diocesan calendar whose patronal celebrations have invalid years
 #: includes/messages.php:332
@@ -2551,8 +2551,8 @@ msgid ""
 "The diocese may change the grade, the common or the name of a celebration it "
 "already keeps, from a year on, or for some years only."
 msgstr ""
-"Das Bistum kann den Rang, das Gemeinsame oder den Namen einer Feier, die es "
-"bereits führt, ab einem Jahr ändern oder auch nur für einige Jahre."
+"Die Diözese kann den Rang, das Commune oder den Namen einer Feier, die sie "
+"bereits begeht, ab einem bestimmten Jahr oder nur für einige Jahre ändern."
 
 #. translators: button that adds a change to a celebration a diocesan calendar already has (its grade, common or name)
 #: includes/messages.php:358
@@ -2563,17 +2563,17 @@ msgstr "Änderung hinzufügen"
 #: includes/messages.php:360
 #, php-format
 msgid "Remove this change to %1$s (%2$s)"
-msgstr "Diese Änderung zu %1$s entfernen ( %2$s )"
+msgstr "Diese Änderung an %1$s entfernen (%2$s)"
 
 #. translators: error under the commons of a change to the common of a celebration a diocesan calendar already has
 #: includes/messages.php:366
 msgid "Choose at least one common."
-msgstr "Wähle mindestens einen gemeinsamen Eintrag."
+msgstr "Wähle mindestens ein Commune."
 
 #. translators: error under a title of a change to the name of a celebration a diocesan calendar already has, when it is empty in a language of the calendar
 #: includes/messages.php:368
 msgid "Enter the name in this language."
-msgstr "Geben Sie den Namen in dieser Sprache ein."
+msgstr "Gib den Namen in dieser Sprache ein."
 
 #. translators: error under the start year of a change to a celebration a diocesan calendar already has, when another change to the same property of the same celebration covers some of the same years
 #: includes/messages.php:370
@@ -2590,16 +2590,16 @@ msgid ""
 "The diocese also keeps this celebration as a patronal celebration or with a "
 "date of its own: the name given there is the one saved."
 msgstr ""
-"Das Bistum führt diese Feier außerdem als Patronatsfeier oder mit einem "
-"eigenen Datum: Der dort angegebene Name wird gespeichert."
+"Die Diözese begeht diese Feier außerdem als Patronatsfeier oder an einem "
+"eigenen Datum: Gespeichert wird der dort angegebene Name."
 
 #. translators: error when saving a diocesan calendar whose changes to existing celebrations are invalid
 #: includes/messages.php:374
 msgid ""
 "Correct the changes to existing celebrations marked in red before saving."
 msgstr ""
-"Korrigieren Sie die Änderungen an vorhandenen Feiern, die vor dem Speichern "
-"in Rot markiert sind."
+"Korrigiere vor dem Speichern die rot markierten Änderungen an bestehenden "
+"Feiern."
 
 #. translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: which property (grade, common or name) is changed
 #: includes/messages.php:376
@@ -2614,7 +2614,7 @@ msgstr "Wert"
 #. translators: label of the input of the pop-up that adds a change to a celebration of a diocesan calendar (its grade, common or name): the celebration to change
 #: includes/messages.php:380
 msgid "Choose a celebration to change"
-msgstr "Wähle eine Feier zum Ändern"
+msgstr "Wähle die Feier, die du ändern willst"
 
 #. translators: warning when the pop-up that adds a change to a celebration of an Ambrosian-rite diocesan calendar cannot load the celebrations of the Ambrosian rite
 #: includes/messages.php:382
@@ -2623,7 +2623,7 @@ msgid ""
 "added now. Try again later."
 msgstr ""
 "Die Feiern des ambrosianischen Ritus konnten nicht geladen werden: Es kann "
-"jetzt keine Änderung hinzugefügt werden. Versuchen Sie es später erneut."
+"jetzt keine Änderung hinzugefügt werden. Versuche es später noch einmal."
 
 #. translators: heading for diocesan overrides section
 #: includes/messages.php:384
@@ -3481,7 +3481,7 @@ msgstr "Farbe(n)"
 #. Martyrs, Doctors. NOT "common" meaning ordinary or generic
 #: admin-decrees.php:496
 msgid "Common(s)"
-msgstr "Gemeinsames"
+msgstr "Commune"
 
 #. translators: the grammatical gender of the saint declared a Doctor of the Church, so that
 #. the calendar's message about the declaration agrees with it in gendered languages
@@ -5701,7 +5701,7 @@ msgstr "Struktur der Lesungen"
 
 #: sanctorale.php:200
 msgid "From the Common"
-msgstr "Aus dem Gemeinsamen"
+msgstr "Aus den Commune-Texten"
 
 #: sanctorale.php:201
 msgid ""
@@ -5858,7 +5858,7 @@ msgstr "Farbe"
 
 #: sanctorale.php:285
 msgid "Common"
-msgstr "Allgemein"
+msgstr "Commune"
 
 #: sanctorale.php:286
 msgid "From this Missal"
