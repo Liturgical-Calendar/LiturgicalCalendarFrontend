@@ -1503,7 +1503,13 @@ const deleteEventByKey = (row, targetInput) => {
         ? oldEventKeyEl.value
         : (targetInput.dataset.hasOwnProperty('valuewas') ? targetInput.dataset.valuewas : '');
     console.log('Deleting event with key: ' + oldEventKey);
-    CalendarData.litcal = CalendarData.litcal.filter(item => item.liturgical_event.event_key !== oldEventKey);
+    // A key defined again for later years has an entry per period: only this row's goes.
+    const periods = CalendarData.litcal.filter(item => item.liturgical_event.event_key === oldEventKey);
+    const sinceYear = parseInt(row.querySelector('.litEventSinceYear')?.value);
+    const own = periods.length > 1 ? periods.find(item => item.metadata.since_year === sinceYear) : undefined;
+    CalendarData.litcal = own
+        ? CalendarData.litcal.filter(item => item !== own)
+        : CalendarData.litcal.filter(item => item.liturgical_event.event_key !== oldEventKey);
     if (oldEventKeyEl) {
         oldEventKeyEl.value = '';
     } else {
@@ -1553,11 +1559,11 @@ const checkCalendarExists = () => {
  * @param {string} newEventKey - The generated event key
  * @param {string} eventName - The event name
  * @param {HTMLInputElement} targetInput - The event name input element
- * @returns {boolean} True if event was created successfully
+ * @returns {?Object} The entry added to CalendarData.litcal, or null if none was
  */
 const createNewLiturgicalEvent = (row, card, newEventKey, eventName, targetInput) => {
     if (refusePatronEventKey(newEventKey, targetInput)) {
-        return false;
+        return null;
     }
     const existingEvent = CalendarData.litcal.find(item => item.liturgical_event.event_key === newEventKey) ?? null;
 
@@ -1591,9 +1597,10 @@ const createNewLiturgicalEvent = (row, card, newEventKey, eventName, targetInput
             targetInput.insertAdjacentHTML('afterend', otherLocalizationsInputs.join(''));
         }
 
-        CalendarData.litcal.push({ liturgical_event, metadata });
+        const created = { liturgical_event, metadata };
+        CalendarData.litcal.push(created);
         console.log('Added new event to CalendarData');
-        return true;
+        return created;
     } else {
         return handleEventKeyCollision(existingEvent, row, card, newEventKey, eventName, targetInput);
     }
@@ -1627,19 +1634,19 @@ const refusePatronEventKey = (eventKey, targetInput) => {
  * @param {string} newEventKey - The event key
  * @param {string} eventName - The event name
  * @param {HTMLInputElement} targetInput - The event name input element
- * @returns {boolean} True if collision was resolved
+ * @returns {?Object} The entry added for the following years, or null if none was
  */
 const handleEventKeyCollision = (existingEvent, row, card, newEventKey, eventName, targetInput) => {
     if (!existingEvent.metadata.hasOwnProperty('until_year')) {
         console.log('Event key collision: key already exists without until_year property');
         targetInput.value = '';
         targetInput.classList.add('is-invalid');
-        return false;
+        return null;
     }
 
     const confirmed = confirm('The same liturgical event name was already defined elsewhere. However an untilYear property was also defined, so perhaps you are wanting to define again for the years following. If this is the case, press OK, otherwise Cancel');
     if (!confirmed) {
-        return false;
+        return null;
     }
 
     const { until_year } = existingEvent.metadata;
@@ -1660,9 +1667,10 @@ const handleEventKeyCollision = (existingEvent, row, card, newEventKey, eventNam
         form_rownum: Array.from(card.querySelectorAll('.row')).indexOf(row)
     };
 
-    CalendarData.litcal.push({ liturgical_event, metadata });
+    const created = { liturgical_event, metadata };
+    CalendarData.litcal.push(created);
     console.log('Added event following existing until_year');
-    return true;
+    return created;
 };
 
 /**
@@ -1698,13 +1706,22 @@ const updateExistingEventKey = (oldEventKey, newEventKey, eventName, row, target
 };
 
 /**
+ * The first entry of CalendarData.litcal with an event key, or null.
+ *
+ * @param {string} eventKey
+ * @returns {?Object}
+ */
+const findLitcalEntry = (eventKey) => CalendarData.litcal.find(item => item.liturgical_event.event_key === eventKey) ?? null;
+
+/**
  * Updates event grade based on carousel item (diocesan calendars only)
  *
  * @param {string} eventKey - The event key
  * @param {HTMLElement} carouselItem - The carousel item element
+ * @param {?Object} [entry] - The entry to update; by default the first with the key
  */
-const updateEventGradeByCarousel = (eventKey, carouselItem) => {
-    const litEvent = CalendarData.litcal.find(item => item.liturgical_event.event_key === eventKey) ?? null;
+const updateEventGradeByCarousel = (eventKey, carouselItem, entry = findLitcalEntry(eventKey)) => {
+    const litEvent = entry;
     if (litEvent === null) return;
 
     switch (carouselItem.id) {
@@ -1729,9 +1746,10 @@ const updateEventGradeByCarousel = (eventKey, carouselItem) => {
  * @param {string} eventName - The event name
  * @param {string} eventKey - The event key
  * @param {HTMLElement} row - The row element
+ * @param {?Object} [entry] - The entry to update; by default the first with the key
  */
-const updateEventColorForMartyrs = (eventName, eventKey, row) => {
-    const litEvent = CalendarData.litcal.find(item => item.liturgical_event.event_key === eventKey) ?? null;
+const updateEventColorForMartyrs = (eventName, eventKey, row, entry = findLitcalEntry(eventKey)) => {
+    const litEvent = entry;
     const isMartyr = eventName.match(/(martyr|martir|mártir|märtyr)/i) !== null;
     const color = isMartyr ? 'red' : 'white';
 
@@ -1782,13 +1800,15 @@ const rowEventKey = (row, input) => {
  * @param {HTMLElement} row
  * @param {string} eventKey
  * @param {string} eventName
+ * @param {?Object} [entry] - The row's entry, by default the first with the key; null when none
+ *     was created for the row, which then changes nothing
  */
-const setDiocesanRowGradeAndColor = (input, row, eventKey, eventName) => {
-    if (choice !== 'diocesan') {
+const setDiocesanRowGradeAndColor = (input, row, eventKey, eventName, entry = findLitcalEntry(eventKey)) => {
+    if (choice !== 'diocesan' || entry === null) {
         return;
     }
-    updateEventGradeByCarousel(eventKey, input.closest('.carousel-item'));
-    updateEventColorForMartyrs(eventName, eventKey, row);
+    updateEventGradeByCarousel(eventKey, input.closest('.carousel-item'), entry);
+    updateEventColorForMartyrs(eventName, eventKey, row, entry);
 };
 
 /**
@@ -1822,9 +1842,11 @@ const litEventNameChangeHandler = (ev) => {
 
     if (oldEventKey === '' && (!calendarExists || choice === 'diocesan')) {
         // A new celebration: in a diocese whose calendar exists, a blank row is added too, or the
-        // save would leave it out.
-        createNewLiturgicalEvent(row, card, newEventKey, eventName, ev.target);
-        setDiocesanRowGradeAndColor(ev.target, row, newEventKey, eventName);
+        // save would leave it out. Only the entry created for this row takes its section's grade
+        // and colour: a refused key leaves the celebration it repeats alone, and a continuation
+        // leaves the earlier years as they were.
+        const created = createNewLiturgicalEvent(row, card, newEventKey, eventName, ev.target);
+        setDiocesanRowGradeAndColor(ev.target, row, newEventKey, eventName, created);
     } else if (!calendarExists) {
         console.log('Calendar does not exist in API, updating event key');
         if (choice === 'diocesan') {
