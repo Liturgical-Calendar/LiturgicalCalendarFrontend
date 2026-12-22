@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 13:57+0000\n"
-"PO-Revision-Date: 2026-12-22 13:57+0000\n"
+"PO-Revision-Date: 2026-12-22 16:29+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Dutch <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/nl/>\n"
@@ -2460,6 +2460,8 @@ msgid ""
 "The diocese already changes the grade, common or name of this celebration: "
 "change them there, or remove those changes first."
 msgstr ""
+"Het bisdom verandert al de graad, het gemeen of de naam van deze viering: "
+"wijzig ze daar, of verwijder eerst die wijzigingen."
 
 #. translators: error when saving a diocesan calendar whose patronal celebrations have invalid years
 #: includes/messages.php:332
@@ -2530,29 +2532,29 @@ msgid ""
 "The diocese may change the grade, the common or the name of a celebration it "
 "already keeps, from a year on, or for some years only."
 msgstr ""
+"Vanaf een bepaald jaar kan het bisdom de graad, het gemeen of de naam "
+"veranderen van een viering die het al bijhoudt, of alleen voor een paar jaar."
 
 #. translators: button that adds a change to a celebration a diocesan calendar already has (its grade, common or name)
 #: includes/messages.php:358
 msgid "Add a change"
-msgstr ""
+msgstr "Een wijziging toevoegen"
 
 #. translators: accessible label of the button that removes a change to a celebration a diocesan calendar already has; %1$s is the name of the celebration, %2$s the property changed (grade, common or name)
 #: includes/messages.php:360
 #, php-format
 msgid "Remove this change to %1$s (%2$s)"
-msgstr ""
+msgstr "Verwijder deze wijziging voor %1$s (%2$s)"
 
 #. translators: error under the commons of a change to the common of a celebration a diocesan calendar already has
 #: includes/messages.php:366
-#, fuzzy
-#| msgid "Choose a month."
 msgid "Choose at least one common."
-msgstr "Kies een maand."
+msgstr "Kies minstens één optie."
 
 #. translators: error under a title of a change to the name of a celebration a diocesan calendar already has, when it is empty in a language of the calendar
 #: includes/messages.php:368
 msgid "Enter the name in this language."
-msgstr ""
+msgstr "Vul de naam in voor deze taal."
 
 #. translators: error under the start year of a change to a celebration a diocesan calendar already has, when another change to the same property of the same celebration covers some of the same years
 #: includes/messages.php:370
@@ -2560,6 +2562,8 @@ msgid ""
 "Another change to this property of the celebration covers some of these "
 "years."
 msgstr ""
+"Een andere wijziging van deze eigenschap van de viering omvat een aantal van "
+"deze jaren."
 
 #. translators: note under the disabled names of a change to the name of a celebration of a diocesan calendar, when the diocese also keeps the celebration as a patronal celebration or as a celebration of its own with a date, whose name is the one saved
 #: includes/messages.php:372
@@ -2567,15 +2571,16 @@ msgid ""
 "The diocese also keeps this celebration as a patronal celebration or with a "
 "date of its own: the name given there is the one saved."
 msgstr ""
+"Het bisdom houdt deze viering ook bij als parochieviering of met een eigen "
+"datum: de naam die je daar opgeeft, is de naam die wordt opgeslagen."
 
 #. translators: error when saving a diocesan calendar whose changes to existing celebrations are invalid
 #: includes/messages.php:374
-#, fuzzy
-#| msgid "Correct the patronal celebrations marked in red before saving."
 msgid ""
 "Correct the changes to existing celebrations marked in red before saving."
 msgstr ""
-"Corrigeer de in het rood gemarkeerde patroonsvieringen vóór het opslaan."
+"Corrigeer de wijzigingen in bestaande vieringen die rood zijn gemarkeerd "
+"voordat je opslaat."
 
 #. translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: which property (grade, common or name) is changed
 #: includes/messages.php:376
@@ -2589,23 +2594,17 @@ msgstr "Waarde"
 
 #. translators: label of the input of the pop-up that adds a change to a celebration of a diocesan calendar (its grade, common or name): the celebration to change
 #: includes/messages.php:380
-#, fuzzy
-#| msgid "Choose a celebration from the list."
 msgid "Choose a celebration to change"
-msgstr "Kies een viering uit de lijst."
+msgstr "Kies een viering om te wijzigen"
 
 #. translators: warning when the pop-up that adds a change to a celebration of an Ambrosian-rite diocesan calendar cannot load the celebrations of the Ambrosian rite
 #: includes/messages.php:382
-#, fuzzy
-#| msgid ""
-#| "The celebrations of the Ambrosian rite could not be loaded: no patron can "
-#| "be designated now. Try again later."
 msgid ""
 "The celebrations of the Ambrosian rite could not be loaded: no change can be "
 "added now. Try again later."
 msgstr ""
 "De vieringen van de ambrosiaanse ritus konden niet worden geladen: er kan nu "
-"geen patroon worden aangewezen. Probeer het later opnieuw."
+"geen wijziging meer worden toegevoegd. Probeer het later opnieuw."
 
 #. translators: heading for diocesan overrides section
 #: includes/messages.php:384
