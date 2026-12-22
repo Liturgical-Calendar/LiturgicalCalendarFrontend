@@ -69,6 +69,7 @@ const FIXTURE_HTML = `
         ${CAROUSEL_ITEM('carouselItemMemorials')}${CAROUSEL_ITEM('carouselItemOptionalMemorials')}
     </div>
     <div id="diocesanPatronCelebrations" class="container my-4" hidden></div>
+    <div id="diocesanPropertyRows" class="container my-4" hidden></div>
     <div id="diocesanOverridesContainer" class="diocesan-disabled"></div>
 
     <input type="text" id="diocesanCalendarGroup" value="">
@@ -103,6 +104,25 @@ const FIXTURE_HTML = `
     </div>
     <datalist id="existingLiturgicalEventsList"><option value="StMartinPope">Saint Martin I, Pope and Martyr</option></datalist>
     <datalist id="diocesanPatronCandidatesList"></datalist>
+
+    <div class="modal fade" id="diocesanPropertyPrompt" tabindex="-1" role="dialog">
+        <div class="modal-body"><form class="row needs-validation" novalidate>
+            <div class="form-group col-12">
+                <label for="diocesanPropertyCelebration" class="fw-bold">Choose a celebration to change</label>
+                <input list="diocesanPropertyCandidatesList" class="form-control" id="diocesanPropertyCelebration" required>
+            </div>
+            <div class="form-group col-md-6">
+                <label for="diocesanPropertyToChange" class="fw-bold">Property</label>
+                <select class="form-select" id="diocesanPropertyToChange">
+                    <option value="grade">Grade</option><option value="common">Common (or Proper)</option><option value="name">Name</option>
+                </select>
+            </div>
+        </form></div>
+        <div class="modal-footer">
+            <button type="button" id="diocesanPropertyPromptAdd" class="btn btn-primary" disabled>Add a change</button>
+        </div>
+    </div>
+    <datalist id="diocesanPropertyCandidatesList"></datalist>
 `;
 
 const PETER_IT = 'Santi Pietro e Paolo, patroni di Roma';
@@ -211,6 +231,7 @@ function installGlobals() {
         'Patron until year invalid':   'Until year is invalid',
         'Patron rows invalid':         'Correct the patronal celebrations marked in red.',
         'Event key is a patron celebration': 'Already a patronal celebration of the diocese.',
+        'Event key has property changes': 'The diocese already changes this celebration.',
         'Patron candidates national unavailable': 'Only the General Roman Calendar is offered.',
         Warning:                       'Warning',
         'Choose a patron celebration':    'Choose a celebration of the General Roman Calendar or of the nation',
@@ -1600,5 +1621,70 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
     it('heads the first column "Celebration"', async () => {
         await loadRome();
         expect(document.querySelector('#diocesanPatronCelebrations thead th').textContent).toBe(Messages.Celebration);
+    });
+});
+
+describe('extending.js — adding a change to a Roman diocese\'s celebrations through the pop-up', () => {
+    const prompt = () => document.getElementById('diocesanPropertyPrompt');
+    const promptEvent = type => {
+        const ev = new Event(type, { bubbles: true });
+        Object.defineProperty(ev, 'relatedTarget', { value: type === 'show.bs.modal' ? document.getElementById('addDiocesanPropertyChange') : null });
+        prompt().dispatchEvent(ev);
+    };
+    const candidates = () => Array.from(document.querySelectorAll('#diocesanPropertyCandidatesList option'), option => option.value);
+
+    it('offers the nation\'s celebrations, as the patron pop-up does, but the diocese\'s dated and patron ones', async () => {
+        const input = document.getElementById('diocesanCalendarDioceseName');
+        input.value = 'Nowhere';
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        await loadDiocese();
+        promptEvent('show.bs.modal');
+        await settle();
+
+        expect(candidates()).toContain(NATIONAL_ONLY.event_key);
+        expect(candidates()).toContain('StAgnes');
+        for (const row of servedRows()) {
+            expect(candidates()).not.toContain(row.liturgical_event.event_key);
+        }
+        promptEvent('hidden.bs.modal');
+    });
+
+    it('keeps a dated row\'s name when renaming it as a celebration with property lines is refused', async () => {
+        const metadataBefore = structuredClone(LitCalMetadata);
+        onTestFinished(() => {
+            globalThis.LitCalMetadata = metadataBefore;
+        });
+        LitCalMetadata.diocesan_calendars = LitCalMetadata.diocesan_calendars.filter(el => el.calendar_id !== OTHER_ID);
+        LitCalMetadata.diocesan_calendars_keys = LitCalMetadata.diocesan_calendars_keys.filter(el => el !== OTHER_ID);
+        for (const name of ['Nowhere', OTHER_NAME]) {
+            const dioceseInput = document.getElementById('diocesanCalendarDioceseName');
+            dioceseInput.value = name;
+            dioceseInput.dispatchEvent(new Event('change', { bubbles: true }));
+            await settle();
+        }
+        const nameInput = document.querySelector('.carousel-item .litEventName');
+        nameInput.value = 'Local Feast';
+        nameInput.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        promptEvent('show.bs.modal');
+        await settle();
+        const celebration = document.getElementById('diocesanPropertyCelebration');
+        celebration.value = 'StAgnes';
+        celebration.dispatchEvent(new Event('input', { bubbles: true }));
+        document.getElementById('diocesanPropertyToChange').value = 'grade';
+        document.getElementById('diocesanPropertyPromptAdd').dispatchEvent(new Event('click', { bubbles: true }));
+        promptEvent('hidden.bs.modal');
+        await settle();
+        expect(document.querySelector('#diocesanPropertyRows tr[data-event-key="StAgnes"]')).not.toBeNull();
+        toastr.error.mockClear();
+
+        nameInput.value = 'St Agnes';
+        nameInput.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        expect(toastr.error).toHaveBeenLastCalledWith(Messages['Event key has property changes'], 'Error');
+        expect(nameInput.value).toBe('Local Feast');
+        expect(nameInput.classList.contains('is-invalid')).toBe(false);
+        expect(nameInput.dataset.valuewas).toBe('LocalFeast');
     });
 });

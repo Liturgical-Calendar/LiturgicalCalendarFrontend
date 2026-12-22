@@ -326,9 +326,11 @@ $messages = [
     /** translators: shown when a name typed in an empty row of a saved diocesan calendar is a celebration the calendar already has */
     'Event key already in calendar'                   => _('This celebration is already in the calendar of the diocese: change its existing row instead.'),
     'Event key is a patron celebration'               => _('This celebration is already one of the patronal celebrations of the diocese: give it a title there, or remove it from them first.'),
+    /** translators: error when a celebration of a diocesan calendar would take the same name as a celebration whose grade, common or name the diocese changes */
+    'Event key has property changes'                  => _('The diocese already changes the grade, common or name of this celebration: change them there, or remove those changes first.'),
     /** translators: error when saving a diocesan calendar whose patronal celebrations have invalid years */
     'Patron rows invalid'                             => _('Correct the patronal celebrations marked in red before saving.'),
-    /** translators: warning when the "Designate patron" pop-up of a diocesan calendar cannot load the celebrations of the diocese's nation */
+    /** translators: warning when the "Designate patron" pop-up, or the pop-up adding a change of grade, common or name, of a diocesan calendar cannot load the celebrations of the diocese's nation */
     'Patron candidates national unavailable'          => _('The celebrations of the nation could not be loaded: only those of the General Roman Calendar are offered.'),
     /** translators: warning when the "Designate patron" pop-up of an Ambrosian-rite diocesan calendar cannot load the celebrations of the Ambrosian rite */
     'Patron candidates ambrosian unavailable'         => _('The celebrations of the Ambrosian rite could not be loaded: no patron can be designated now. Try again later.'),
@@ -336,7 +338,7 @@ $messages = [
     'Choose a patron celebration'                     => _('Choose a celebration of the General Roman Calendar or of the nation'),
     /** translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to an Ambrosian-rite diocesan calendar */
     'Choose an Ambrosian patron celebration'          => _('Choose a celebration of the Ambrosian rite'),
-    /** translators: error under the input of the "Designate patron" pop-up of a diocesan calendar, when the value is not one of those offered */
+    /** translators: error under the input of the "Designate patron" pop-up, or of the pop-up adding a change of grade, common or name, of a diocesan calendar, when the value is not one of those offered */
     'Patron celebration not in list'                  => _('Choose a celebration from the list.'),
     /** translators: placeholder of the input of the "Designate patron" pop-up of a diocesan calendar, while the celebrations it offers load */
     'Loading celebrations'                            => _('Loading the celebrations…'),
@@ -350,12 +352,34 @@ $messages = [
     'Common (or Proper)'                              => _('Common (or Proper)'),
     /** translators: heading of the list of the changes a diocesan calendar makes to celebrations it already has (their grade, common or name) */
     'Diocesan property changes'                       => _('Changes to existing celebrations'),
-    /** translators: note under the list of the changes a diocesan calendar makes to celebrations it already has */
-    'Diocesan property changes read-only'             => _('These changes cannot be edited here yet: they are saved as they are.'),
+    /** translators: help under the heading of the editable list of the changes a diocesan calendar makes to celebrations it already has */
+    'Diocesan property changes help'                  => _('The diocese may change the grade, the common or the name of a celebration it already keeps, from a year on, or for some years only.'),
+    /** translators: button that adds a change to a celebration a diocesan calendar already has (its grade, common or name) */
+    'Add a property change'                           => _('Add a change'),
+    /** translators: accessible label of the button that removes a change to a celebration a diocesan calendar already has; %1$s is the name of the celebration, %2$s the property changed (grade, common or name) */
+    'Remove property change (property)'               => _('Remove this change to %1$s (%2$s)'),
+    /** translators: error under the start year of a change to a celebration a diocesan calendar already has */
+    'Property since year invalid'                     => _('Enter a year from 1970 to 9999.'),
+    /** translators: error under the end year of a change to a celebration a diocesan calendar already has */
+    'Property until year invalid'                     => _('Leave empty, or enter a year after the start year, up to 9999.'),
+    /** translators: error under the commons of a change to the common of a celebration a diocesan calendar already has */
+    'Property common required'                        => _('Choose at least one common.'),
+    /** translators: error under a title of a change to the name of a celebration a diocesan calendar already has, when it is empty in a language of the calendar */
+    'Property title required'                         => _('Enter the name in this language.'),
+    /** translators: error under the start year of a change to a celebration a diocesan calendar already has, when another change to the same property of the same celebration covers some of the same years */
+    'Property change overlaps'                        => _('Another change to this property of the celebration covers some of these years.'),
+    /** translators: note under the disabled names of a change to the name of a celebration of a diocesan calendar, when the diocese also keeps the celebration as a patronal celebration or as a celebration of its own with a date, whose name is the one saved */
+    'Property name kept elsewhere'                    => _('The diocese also keeps this celebration as a patronal celebration or with a date of its own: the name given there is the one saved.'),
+    /** translators: error when saving a diocesan calendar whose changes to existing celebrations are invalid */
+    'Property changes invalid'                        => _('Correct the changes to existing celebrations marked in red before saving.'),
     /** translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: which property (grade, common or name) is changed */
     'Diocesan property'                               => _('Property'),
     /** translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: what the property is changed to */
     'Diocesan property value'                         => _('Value'),
+    /** translators: label of the input of the pop-up that adds a change to a celebration of a diocesan calendar (its grade, common or name): the celebration to change */
+    'Choose a celebration to change'                  => _('Choose a celebration to change'),
+    /** translators: warning when the pop-up that adds a change to a celebration of an Ambrosian-rite diocesan calendar cannot load the celebrations of the Ambrosian rite */
+    'Property candidates ambrosian unavailable'       => _('The celebrations of the Ambrosian rite could not be loaded: no change can be added now. Try again later.'),
     /** translators: heading for diocesan overrides section */
     'Diocesan overrides'                              => _('Diocesan overrides to the national calendar for …'),
 
