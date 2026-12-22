@@ -11,7 +11,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 13:57+0000\n"
 "PO-Revision-Date: 2026-12-22 16:29+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Dutch <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/nl/>\n"
 "Language: nl\n"
@@ -1180,72 +1180,72 @@ msgstr "Voor de handhaving van vrede en gerechtigheid"
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi dedicationis ecclesiæ"
 #: src/LitCommon.php:228
 msgid "From the Common of the Dedication of a Church"
-msgstr "Gemeenschappelijke voor de Kerkwijding"
+msgstr "Uit de gemeenschappelijke teksten voor de kerkwijding"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi beatæ Mariæ Virginis"
 #: src/LitCommon.php:230
 msgid "From the Common of the Blessed Virgin Mary"
-msgstr "Gemeenschappelijke voor de H. Maagd Maria"
+msgstr "Uit de gemeenschappelijke teksten voor de heilige Maagd Maria"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi martyrum"
 #: src/LitCommon.php:232
 msgid "From the Common of Martyrs"
-msgstr "Gemeenschappelijke voor Martelaren"
+msgstr "Uit de gemeenschappelijke teksten voor martelaren"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi pastorum"
 #: src/LitCommon.php:234
 msgid "From the Common of Pastors"
-msgstr "Gemeenschappelijke voor Herders"
+msgstr "Uit de gemeenschappelijke teksten voor herders"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi doctorum Ecclesiæ"
 #: src/LitCommon.php:236
 msgid "From the Common of Doctors of the Church"
-msgstr "Gemeenschappelijke voor Kerkleraren"
+msgstr "Uit de gemeenschappelijke teksten voor kerkleraren"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi virginum"
 #: src/LitCommon.php:238
 msgid "From the Common of Virgins"
-msgstr "Gemeenschappelijke voor Maagden"
+msgstr "Uit de gemeenschappelijke teksten voor maagden"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi sanctorum"
 #: src/LitCommon.php:240
 msgid "From the Common of Holy Men and Women"
-msgstr "Gemeenschappelijke voor Heilige mannen en vrouwen"
+msgstr "Uit de gemeenschappelijke teksten voor heilige mannen en vrouwen"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi dedicationis ecclesiæ"
 #: src/LitCommon.php:254
 msgid "or from the Common of the Dedication of a Church"
-msgstr "of Gemeenschappelijke voor de Kerkwijding"
+msgstr "of uit de gemeenschappelijke teksten voor de kerkwijding"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi beatæ Mariæ Virginis"
 #: src/LitCommon.php:256
 msgid "or from the Common of the Blessed Virgin Mary"
-msgstr "of Gemeenschappelijke voor de H. Maagd Maria"
+msgstr "of uit de gemeenschappelijke teksten voor de heilige Maagd Maria"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi martyrum"
 #: src/LitCommon.php:258
 msgid "or from the Common of Martyrs"
-msgstr "of Gemeenschappelijke voor Martelaren"
+msgstr "of uit de gemeenschappelijke teksten voor martelaren"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi pastorum"
 #: src/LitCommon.php:260
 msgid "or from the Common of Pastors"
-msgstr "of Gemeenschappelijke voor Herders"
+msgstr "of uit de gemeenschappelijke teksten voor herders"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi doctorum Ecclesiæ"
 #: src/LitCommon.php:262
 msgid "or from the Common of Doctors of the Church"
-msgstr "of Gemeenschappelijke voor Kerkleraren"
+msgstr "of uit de gemeenschappelijke teksten voor kerkleraren"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi virginum"
 #: src/LitCommon.php:264
 msgid "or from the Common of Virgins"
-msgstr "of Gemeenschappelijke voor Maagden"
+msgstr "of uit de gemeenschappelijke teksten voor maagden"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi sanctorum"
 #: src/LitCommon.php:266
 msgid "or from the Common of Holy Men and Women"
-msgstr "of Gemeenschappelijke voor Heilige mannen en vrouwen"
+msgstr "of uit de gemeenschappelijke teksten voor heilige mannen en vrouwen"
 
 #. translators: between two alternative Commons, before "or from the Common of …"; a comma in the Roman Missal
 #: src/LitCommon.php:300
@@ -2384,8 +2384,8 @@ msgid ""
 "own, and may give them a title of its own in each language. Leave a title "
 "empty to keep the celebration's usual name."
 msgstr ""
-"Het bisdom houdt deze vieringen van de Ambrosiaanse ritus bij op een eigen "
-"niveau en kan ze in elke taal een eigen titel geven. Laat een titel leeg om "
+"Het bisdom viert deze vieringen van de ambrosiaanse ritus met een eigen "
+"graad en kan ze in elke taal een eigen titel geven. Laat een titel leeg om "
 "de gebruikelijke naam van de viering te behouden."
 
 #. translators: introduces the list of which grade to give a diocese's patronal celebrations; the Table of Liturgical Days is the one in the General Norms for the Liturgical Year and the Calendar
@@ -2460,7 +2460,7 @@ msgid ""
 "The diocese already changes the grade, common or name of this celebration: "
 "change them there, or remove those changes first."
 msgstr ""
-"Het bisdom verandert al de graad, het gemeen of de naam van deze viering: "
+"Het bisdom wijzigt al de graad, het commune of de naam van deze viering: "
 "wijzig ze daar, of verwijder eerst die wijzigingen."
 
 #. translators: error when saving a diocesan calendar whose patronal celebrations have invalid years
@@ -2495,7 +2495,7 @@ msgstr "Kies een viering van de Algemene Romeinse kalender of van het land"
 #. translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to an Ambrosian-rite diocesan calendar
 #: includes/messages.php:340
 msgid "Choose a celebration of the Ambrosian rite"
-msgstr "Kies een viering van de Ambrosiaanse ritus"
+msgstr "Kies een viering van de ambrosiaanse ritus"
 
 #. translators: error under the input of the "Designate patron" pop-up, or of the pop-up adding a change of grade, common or name, of a diocesan calendar, when the value is not one of those offered
 #: includes/messages.php:342
@@ -2532,8 +2532,8 @@ msgid ""
 "The diocese may change the grade, the common or the name of a celebration it "
 "already keeps, from a year on, or for some years only."
 msgstr ""
-"Vanaf een bepaald jaar kan het bisdom de graad, het gemeen of de naam "
-"veranderen van een viering die het al bijhoudt, of alleen voor een paar jaar."
+"Het bisdom kan de graad, het commune of de naam van een viering die het al "
+"viert wijzigen, vanaf een bepaald jaar of slechts voor enkele jaren."
 
 #. translators: button that adds a change to a celebration a diocesan calendar already has (its grade, common or name)
 #: includes/messages.php:358
@@ -2549,7 +2549,7 @@ msgstr "Verwijder deze wijziging voor %1$s (%2$s)"
 #. translators: error under the commons of a change to the common of a celebration a diocesan calendar already has
 #: includes/messages.php:366
 msgid "Choose at least one common."
-msgstr "Kies minstens één optie."
+msgstr "Kies minstens één commune."
 
 #. translators: error under a title of a change to the name of a celebration a diocesan calendar already has, when it is empty in a language of the calendar
 #: includes/messages.php:368
@@ -2571,8 +2571,8 @@ msgid ""
 "The diocese also keeps this celebration as a patronal celebration or with a "
 "date of its own: the name given there is the one saved."
 msgstr ""
-"Het bisdom houdt deze viering ook bij als parochieviering of met een eigen "
-"datum: de naam die je daar opgeeft, is de naam die wordt opgeslagen."
+"Het bisdom viert deze viering ook als patronale viering of op een eigen "
+"datum: de naam die daar is opgegeven, wordt opgeslagen."
 
 #. translators: error when saving a diocesan calendar whose changes to existing celebrations are invalid
 #: includes/messages.php:374
@@ -2585,7 +2585,7 @@ msgstr ""
 #. translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: which property (grade, common or name) is changed
 #: includes/messages.php:376
 msgid "Property"
-msgstr "Eigendom"
+msgstr "Eigenschap"
 
 #. translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: what the property is changed to
 #: includes/messages.php:378
@@ -2604,7 +2604,7 @@ msgid ""
 "added now. Try again later."
 msgstr ""
 "De vieringen van de ambrosiaanse ritus konden niet worden geladen: er kan nu "
-"geen wijziging meer worden toegevoegd. Probeer het later opnieuw."
+"geen wijziging worden toegevoegd. Probeer het later opnieuw."
 
 #. translators: heading for diocesan overrides section
 #: includes/messages.php:384
@@ -5668,7 +5668,7 @@ msgstr "Lezingenstructuur"
 
 #: sanctorale.php:200
 msgid "From the Common"
-msgstr "Gemeenschappelijke"
+msgstr "Uit de gemeenschappelijke teksten"
 
 #: sanctorale.php:201
 msgid ""
