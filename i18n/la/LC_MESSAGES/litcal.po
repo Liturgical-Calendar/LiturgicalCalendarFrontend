@@ -10,8 +10,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 01:24+0100\n"
-"PO-Revision-Date: 2026-12-20 23:21+0000\n"
+"POT-Creation-Date: 2026-12-22 13:57+0000\n"
+"PO-Revision-Date: 2026-12-22 17:04+0000\n"
 "Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Latin <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/la/>\n"
@@ -262,13 +262,13 @@ msgstr ""
 
 #. translators: notification title
 #. translators: notification title for successful operations
-#: usage.php:11 includes/login-modal.php:359 includes/messages.php:51
+#: usage.php:11 includes/login-modal.php:406 includes/messages.php:51
 msgid "Success"
 msgstr "Successus"
 
 #. translators: notification title
 #. translators: notification title for failed operations
-#: usage.php:13 includes/login-modal.php:637 includes/messages.php:53
+#: usage.php:13 includes/login-modal.php:679 includes/messages.php:53
 msgid "Error"
 msgstr "Error"
 
@@ -972,41 +972,43 @@ msgstr ""
 
 #. translators: context = liturgical color
 #. translators: liturgical color - green
-#: src/LitColor.php:36 includes/messages.php:118
+#: src/LitColor.php:36 includes/messages.php:122
 msgid "green"
 msgstr "viridis"
 
 #. translators: context = liturgical color
 #. translators: liturgical color - purple/violet
-#: src/LitColor.php:39 includes/messages.php:120
+#: src/LitColor.php:39 includes/messages.php:124
 msgid "purple"
 msgstr "purpura"
 
 #. translators: context = liturgical color
 #. translators: liturgical color - white
-#: src/LitColor.php:42 includes/messages.php:114
+#: src/LitColor.php:42 includes/messages.php:118
 msgid "white"
 msgstr "albus"
 
 #. translators: context = liturgical color
 #. translators: liturgical color - red
-#: src/LitColor.php:45 includes/messages.php:116
+#: src/LitColor.php:45 includes/messages.php:120
 msgid "red"
 msgstr "ruber"
 
 #. translators: context = liturgical color
 #. translators: liturgical color - rose/pink
-#: src/LitColor.php:48 includes/messages.php:122
+#: src/LitColor.php:48 includes/messages.php:126
 msgid "rose"
 msgstr "rosea"
 
 #. translators: context = liturgical color (Ambrosian rite)
-#: src/LitColor.php:51
+#. translators: liturgical color - morello (dark red), Ambrosian rite
+#: src/LitColor.php:51 includes/messages.php:128
 msgid "morello"
 msgstr "morello"
 
 #. translators: context = liturgical color (Ambrosian rite)
-#: src/LitColor.php:54
+#. translators: liturgical color - black, Ambrosian rite
+#: src/LitColor.php:54 includes/messages.php:130
 msgid "black"
 msgstr "niger"
 
@@ -1275,7 +1277,7 @@ msgstr "SOLLEMNITAS"
 #. translators: liturgical rank. Keep lowercase
 #: src/LitGrade.php:123
 msgid "celebration with precedence over solemnities"
-msgstr "celebratio quae sollemnitatibus praecedit"
+msgstr "celebratio altioris ordinis quam sollemnitatis"
 
 #. translators: 1. BibleGet github url 2. Liturgical Calendar github url
 #: src/Utilities.php:117
@@ -1381,7 +1383,7 @@ msgid "Name"
 msgstr "Nomen"
 
 #. translators: column heading, the grade of a celebration
-#: src/Utilities.php:302 src/FormControls.php:320 includes/messages.php:331
+#: src/Utilities.php:302 src/FormControls.php:320 includes/messages.php:350
 #: admin-decrees.php:472 admin-decrees.php:534 temporale.php:75
 #: temporale.php:136 sanctorale.php:264
 msgid "Grade"
@@ -1421,7 +1423,8 @@ msgstr "Ab anno"
 msgid "Until"
 msgstr "Usque ad"
 
-#: src/FormControls.php:310 admin-decrees.php:501
+#. translators: column heading, or the name of a property of a celebration, its common or proper texts
+#: src/FormControls.php:310 includes/messages.php:352 admin-decrees.php:501
 msgid "Common (or Proper)"
 msgstr "Communis (vel Proprium)"
 
@@ -1462,7 +1465,7 @@ msgid "Logout"
 msgstr "Exi"
 
 #: layout/header.php:128 includes/login-modal.php:56
-#: includes/login-modal.php:379
+#: includes/login-modal.php:421
 msgid "Login"
 msgstr "Intra"
 
@@ -1475,7 +1478,7 @@ msgid "Usage"
 msgstr "Usus"
 
 #. translators: link to translations page
-#: layout/header.php:158 includes/messages.php:239 admin-decrees.php:668
+#: layout/header.php:158 includes/messages.php:247 admin-decrees.php:668
 msgid "Translations"
 msgstr "Translationes"
 
@@ -1520,7 +1523,7 @@ msgid "Decrees"
 msgstr "Decreta"
 
 #. translators: first, linked item of the breadcrumb above a particular calendar form; points back to the navigator hub
-#: layout/header.php:300 includes/messages.php:526
+#: layout/header.php:300 includes/messages.php:577
 msgid "Particular Calendars"
 msgstr "Calendaria Particularia"
 
@@ -1635,7 +1638,7 @@ msgstr "Nomen usoris"
 msgid "Password"
 msgstr "Tessera"
 
-#: includes/login-modal.php:40 includes/login-modal.php:157
+#: includes/login-modal.php:40 includes/login-modal.php:161
 msgid "Show password"
 msgstr "Tesseram ostende"
 
@@ -1644,7 +1647,7 @@ msgid "Remember me"
 msgstr "Memento mei"
 
 #. translators: button label for canceling an action
-#: includes/login-modal.php:55 includes/messages.php:174 admin-decrees.php:602
+#: includes/login-modal.php:55 includes/messages.php:182 admin-decrees.php:602
 #: admin-decrees.php:629 admin-permissions.php:341 admin-permissions.php:367
 #: admin-tests.php:269 admin-tests.php:296 admin-tests.php:323
 #: admin-applications.php:95 admin-users.php:112 admin-changes.php:121
@@ -1653,68 +1656,68 @@ msgstr "Memento mei"
 msgid "Cancel"
 msgstr "Cancella"
 
-#: includes/login-modal.php:105 includes/login-modal.php:670
+#: includes/login-modal.php:109 includes/login-modal.php:712
 #: user-profile.php:277
 msgid "Are you sure you want to logout?"
 msgstr "Certus es ut discedas?"
 
-#: includes/login-modal.php:152
+#: includes/login-modal.php:156
 msgid "Hide password"
 msgstr "Tesseram absconde"
 
-#: includes/login-modal.php:211
+#: includes/login-modal.php:230
 msgid "Unable to verify authentication status. The server may be unavailable."
 msgstr ""
 "Non posse perficere statum authenticationis. Server fortasse non præsto est."
 
-#: includes/login-modal.php:213
+#: includes/login-modal.php:232
 msgid "Connection Issue"
 msgstr "Problema Connexionis"
 
-#: includes/login-modal.php:314
+#: includes/login-modal.php:352
 msgid "Please enter both username and password"
 msgstr "Quæso et nomen usoris et tesseram inseras"
 
-#: includes/login-modal.php:322
+#: includes/login-modal.php:360
 msgid "Logging in..."
 msgstr "Intra..."
 
-#: includes/login-modal.php:359
+#: includes/login-modal.php:406
 msgid "Login successful"
 msgstr "Ingressus feliciter"
 
-#: includes/login-modal.php:374
+#: includes/login-modal.php:416
 msgid "Login failed. Please check your credentials."
 msgstr "Ingressus defecit. Quæso tua testimonia reexamina."
 
-#: includes/login-modal.php:540 includes/login-modal.php:545
+#: includes/login-modal.php:582 includes/login-modal.php:587
 #, php-format
 msgid "Your session will expire in less than %1$d minute."
 msgid_plural "Your session will expire in less than %1$d minutes."
 msgstr[0] "Sessio tua exspirabit minus quam %1$d minuto."
 msgstr[1] "Sessio tua exspirabit minus quam %1$d minutis."
 
-#: includes/login-modal.php:604
+#: includes/login-modal.php:646
 msgid "Extending..."
 msgstr "Extendens..."
 
-#: includes/login-modal.php:626
+#: includes/login-modal.php:668
 msgid "Your session has been extended."
 msgstr "Sessio tua extensa est."
 
-#: includes/login-modal.php:627
+#: includes/login-modal.php:669
 msgid "Session Extended"
 msgstr "Sessio Extensa"
 
-#: includes/login-modal.php:636
+#: includes/login-modal.php:678
 msgid "Failed to extend session. Please login again."
 msgstr "Sessionem extendere non potuit. Quæso iterum coniunge."
 
-#: includes/login-modal.php:700
+#: includes/login-modal.php:742
 msgid "Your session has expired. Please login again."
 msgstr "Sessio tua exspiravit. Quæso iterum coniunge."
 
-#: includes/login-modal.php:701
+#: includes/login-modal.php:743
 msgid "Session Expired"
 msgstr "Sessio Exspiravit"
 
@@ -1894,18 +1897,38 @@ msgstr "Calendarium '%s' deletum feliciter est."
 msgid "Diocesan Calendar '%s' was deleted successfully"
 msgstr "Calendarium dioecesanum '%s' feliciter deletum est."
 
-#. translators: confirmation shown after saving a national calendar
+#. translators: shown when a save interrupted by a sign-in is not resumed, because another calendar was chosen meanwhile (what was saved before the interruption is reported separately); %1$s is the calendar the save was made for
 #: includes/messages.php:98
+#, php-format
+msgid ""
+"The save of calendar '%1$s' was not resumed: another calendar has been "
+"chosen since it was asked for."
+msgstr ""
+"Servatio calendarii '%1$s' non resumpta est: aliud calendarium electum est "
+"postquam petita est."
+
+#. translators: shown when a delete interrupted by a sign-in is not resumed, because another calendar was chosen meanwhile; %1$s is the calendar confirmed for deletion
+#: includes/messages.php:100
+#, php-format
+msgid ""
+"Calendar '%1$s' was not deleted: another calendar has been chosen since the "
+"deletion was confirmed."
+msgstr ""
+"Calendarium '%1$s' deletum non est: aliud calendarium electum est postquam "
+"deletio confirmata est."
+
+#. translators: confirmation shown after saving a national calendar
+#: includes/messages.php:102
 msgid "National Calendar was created or updated successfully"
 msgstr "Calendarium nationalis feliciter creatum vel renovatum est."
 
 #. translators: confirmation shown after saving a wider region calendar
-#: includes/messages.php:100
+#: includes/messages.php:104
 msgid "Wider Region Calendar was created or updated successfully"
 msgstr "Calendarium regionis ampliatae feliciter creatum vel renovatum est."
 
 #. translators: %s = comma-separated locales, e.g. "en_CA, fr_CA". Shown to a national calendar editor viewing a wider region
-#: includes/messages.php:102
+#: includes/messages.php:106
 #, php-format
 msgid ""
 "You can edit this wider region's translations for: %s. Everything else is "
@@ -1915,7 +1938,7 @@ msgstr ""
 "licet."
 
 #. translators: shown to a national calendar editor with no locale of their own in the wider region
-#: includes/messages.php:104
+#: includes/messages.php:108
 msgid ""
 "You can add your nation's languages to this wider region in the Locales "
 "list; everything else is read-only."
@@ -1924,193 +1947,193 @@ msgstr ""
 "addere; cetera mutari non licet."
 
 #. translators: %s = comma-separated locales, e.g. "en_CA, fr_CA"
-#: includes/messages.php:106
+#: includes/messages.php:110
 #, php-format
 msgid "The wider region's translations for %s were saved"
 msgstr "Translationes huius regionis latiores pro %s servatae sunt."
 
 #. translators: shown when a national calendar editor saves a wider region with no translation they may write
-#: includes/messages.php:108
+#: includes/messages.php:112
 msgid "There are no translations here that you may edit."
 msgstr "Hic nullae translationes sunt quas mutare tibi licet."
 
 #. translators: form row title for designating a Doctor of the Church
-#: includes/messages.php:128
+#: includes/messages.php:136
 msgid "Designate Doctor of the Church"
 msgstr "Designare Doctorem Ecclesiæ"
 
 #. translators: form row title for creating a new liturgical event
-#: includes/messages.php:130
+#: includes/messages.php:138
 msgid "New liturgical event"
 msgstr "Novus eventus liturgicus"
 
 #. translators: form row title for changing the name of a liturgical event
-#: includes/messages.php:132
+#: includes/messages.php:140
 msgid "Change name"
 msgstr "Nomen mutare"
 
 #. translators: form row title for changing the grade of a liturgical event
-#: includes/messages.php:134
+#: includes/messages.php:142
 msgid "Change grade"
 msgstr "Gradum mutare"
 
 #. translators: form row title for changing name or grade
-#: includes/messages.php:136
+#: includes/messages.php:144
 msgid "Change name or grade"
 msgstr "Mutare nomen vel gradum"
 
 #. translators: form row title for moving a liturgical event to a new date
-#: includes/messages.php:138
+#: includes/messages.php:146
 msgid "Move liturgical event"
 msgstr "Move eventum liturgicum"
 
 #. translators: button text for adding a solemnity in diocesan calendar
-#: includes/messages.php:144
+#: includes/messages.php:152
 msgid "Other Solemnity"
 msgstr "Alia Sollemnitas"
 
 #. translators: button text for adding a feast in diocesan calendar
-#: includes/messages.php:146
+#: includes/messages.php:154
 msgid "Other Feast"
 msgstr "Alius Festus"
 
 #. translators: button text for adding a memorial in diocesan calendar
-#: includes/messages.php:148
+#: includes/messages.php:156
 msgid "Other Memorial"
 msgstr "Alia Memoria"
 
 #. translators: button text for adding an optional memorial in diocesan calendar
-#: includes/messages.php:150
+#: includes/messages.php:158
 msgid "Other Optional Memorial"
 msgstr "Aliud Memoriale Optionale"
 
 #. translators: button description for designating patron action
-#: includes/messages.php:156
+#: includes/messages.php:164
 msgid "Designate patron"
 msgstr "Patronum designa"
 
 #. translators: button description for changing name or grade of existing event
-#: includes/messages.php:158
+#: includes/messages.php:166
 msgid "Change name or grade of existing liturgical event"
 msgstr "Mutare nomen vel gradum eventus liturgici exsistentis"
 
 #. translators: button description for moving event to new date
-#: includes/messages.php:160
+#: includes/messages.php:168
 msgid "Move liturgical event to new date"
 msgstr "Move eventum liturgicum ad novam diem"
 
 #. translators: button description for creating new liturgical event
-#: includes/messages.php:162
+#: includes/messages.php:170
 msgid "Create new liturgical event"
 msgstr "Crea novum eventum liturgicum"
 
 #. translators: button description for designating Doctor of the Church
-#: includes/messages.php:164
+#: includes/messages.php:172
 msgid "Designate Doctor of the Church from existing liturgical event"
 msgstr "Designare Doctorem Ecclesiæ ex evento liturgico existente"
 
 #. translators: button label for deleting a calendar
-#: includes/messages.php:170
+#: includes/messages.php:178
 msgid "Delete calendar"
 msgstr "Calendarium delere"
 
 #. translators: button label for removing existing data
-#: includes/messages.php:172
+#: includes/messages.php:180
 msgid "Remove existing data"
 msgstr "Existentia data remove"
 
 #. translators: button label for setting a property
-#: includes/messages.php:176
+#: includes/messages.php:184
 msgid "Set Property"
 msgstr "Proprietatem Constitue"
 
 #. translators: button label for moving a liturgical event
-#: includes/messages.php:178
+#: includes/messages.php:186
 msgid "Move Liturgical Event"
 msgstr "Move Eventum Liturgicum"
 
 #. translators: button label for creating a liturgical event
-#: includes/messages.php:180
+#: includes/messages.php:188
 msgid "Create Liturgical Event"
 msgstr "Crea Eventum Liturgicum"
 
 #. translators: button label for creating event from existing
-#: includes/messages.php:182
+#: includes/messages.php:190
 msgid "New liturgical event from existing"
 msgstr "Novum eventum liturgicum ex existente"
 
 #. translators: button label for creating entirely new event
-#: includes/messages.php:184
+#: includes/messages.php:192
 msgid "New liturgical event ex novo"
 msgstr "Novum eventum liturgicum ex novo"
 
 #. translators: button label for adding a missal
-#: includes/messages.php:186
+#: includes/messages.php:194
 msgid "Add Missal"
 msgstr "Addere Missale"
 
 #. translators: button label for adding language edition Roman Missal
-#: includes/messages.php:188
+#: includes/messages.php:196
 msgid "Add language edition Roman Missal"
 msgstr "Adde editionem linguæ Missalis Romani"
 
 #. translators: link text for reading a decree document
-#: includes/messages.php:190
+#: includes/messages.php:198
 msgid "Read the Decree"
 msgstr "Legere Decretum"
 
 #. translators: button label for adding a column in admin table
-#: includes/messages.php:192
+#: includes/messages.php:200
 msgid "Add Column"
 msgstr "Addere Columnam"
 
 #. translators: button label for saving data in admin
-#: includes/messages.php:194
+#: includes/messages.php:202
 msgid "Save data"
 msgstr "Serva data"
 
 #. translators: button title for adding a decree
-#: includes/messages.php:196
+#: includes/messages.php:204
 msgid "Add Decree"
 msgstr "Addere Decretum"
 
 #. translators: page title for particular calendars
-#: includes/messages.php:202
+#: includes/messages.php:210
 msgid "General Roman Calendar - Particular Calendars"
 msgstr "Calendarium Romanum Generale - Calendaria Particularia"
 
 #. translators: page title for decrees
-#: includes/messages.php:204
+#: includes/messages.php:212
 msgid "General Roman Calendar - Decrees"
 msgstr "Calendarium Romanum Generale - Decreta"
 
 #. translators: page title for admin tools
-#: includes/messages.php:206
+#: includes/messages.php:214
 msgid "Administration tools"
 msgstr "Instrumenta Administrationis"
 
 #. translators: main heading for particular calendars page
-#: includes/messages.php:212
+#: includes/messages.php:220
 msgid "Define Particular Calendars based on the General Roman Calendar"
 msgstr "Define Calendaria Particularia secundum Calendarium Romanum Generale"
 
 #. translators: main heading for particular calendars page
-#: includes/messages.php:214
+#: includes/messages.php:222
 msgid "Particular Calendars - Define Wider Region events"
 msgstr "Calendaria Particularia - Define eventus Regionis Amplioris"
 
 #. translators: main heading for particular calendars page
-#: includes/messages.php:216
+#: includes/messages.php:224
 msgid "Particular Calendars - Define a National Calendar"
 msgstr "Calendaria Particularia - Define Calendarium Nationale"
 
 #. translators: main heading for particular calendars page
-#: includes/messages.php:218
+#: includes/messages.php:226
 msgid "Particular Calendars - Define a Diocesan Calendar"
 msgstr "Calendaria Particularia - Define Calendarium Diœcesanum"
 
 #. translators: main heading for decrees page
-#: includes/messages.php:220
+#: includes/messages.php:228
 msgid ""
 "Refine the General Roman Calendar with Decrees of the Dicastery for Divine "
 "Worship and the Discipline of the Sacraments"
@@ -2119,12 +2142,12 @@ msgstr ""
 "Disciplina Sacramentorum"
 
 #. translators: main heading for admin page
-#: includes/messages.php:222
+#: includes/messages.php:230
 msgid "Liturgical Calendar project Administration tools"
 msgstr "Instrumenta Administrationis pro proiecto Calendarii Liturgici"
 
 #. translators: introductory paragraph about decrees
-#: includes/messages.php:224
+#: includes/messages.php:232
 msgid ""
 "The Liturgical Calendar is based off of both published Roman Missals, and "
 "Decrees of the Dicastery for Divine Worship and the Discipline of the "
@@ -2139,7 +2162,7 @@ msgstr ""
 "coincidentiæ inter celebrationes mandatorias."
 
 #. translators: explanation about API endpoints for missals and decrees
-#: includes/messages.php:226
+#: includes/messages.php:234
 msgid ""
 "Data for <b>Roman Missals</b> is handled by the <code>/missals</code> "
 "endpoint of the API, while data for <b>Decrees</b> is handled by the <code>/"
@@ -2150,7 +2173,7 @@ msgstr ""
 "code> terminatione API."
 
 #. translators: explanation about hierarchy of particular calendars
-#: includes/messages.php:232
+#: includes/messages.php:240
 msgid ""
 "The <b>General Roman Calendar</b> serves as the foundation for <b>Particular "
 "Calendars</b>, which are established to meet the liturgical needs of a "
@@ -2161,7 +2184,7 @@ msgstr ""
 "territorii complendas."
 
 #. translators: explanation about hierarchy of particular calendars
-#: includes/messages.php:234
+#: includes/messages.php:242
 msgid ""
 "These calendars follow a hierarchical structure: a <b>Diocesan calendar</b> "
 "inherits and adapts the data from its respective <b>National calendar</b>. "
@@ -2173,7 +2196,7 @@ msgstr ""
 "Igitur, calendarium Nationale definiendum est priusquam calendarium "
 "Diœcesanum constitui possit."
 
-#: includes/messages.php:237
+#: includes/messages.php:245
 #, php-format
 msgid ""
 "The first step in this process is ensuring the <b>General Roman Calendar</b> "
@@ -2191,7 +2214,7 @@ msgstr ""
 "calendaria Nationalia intra illam iurisdictionem."
 
 #. translators: help text for diocesan group field
-#: includes/messages.php:242
+#: includes/messages.php:250
 msgid ""
 "If a group of dioceses decides to pool their Liturgical Calendar data, for "
 "example to print out one single yearly calendar with the data for all the "
@@ -2202,38 +2225,38 @@ msgstr ""
 "imprimant, cœtus hic definiri vel constitui potest."
 
 #. translators: label for wider region calendar name field
-#: includes/messages.php:248 includes/admin-blocks.php:55
+#: includes/messages.php:256 includes/admin-blocks.php:55
 #: admin-permissions.php:90 admin-permissions.php:324 admin-permissions.php:415
 #: permission-requests.php:281
 msgid "Wider Region"
 msgstr "Regio Latior"
 
 #. translators: suffix appended to a prospective wider region's option label in the datalist
-#: includes/messages.php:250
+#: includes/messages.php:258
 msgid "not yet created"
 msgstr "nondum creatum"
 
 #. translators: error toast when a link from the particular calendars navigator names a calendar the form cannot open
-#: includes/messages.php:252
+#: includes/messages.php:260
 msgid "Calendar not found"
 msgstr "Calendarium non repertum."
 
 #. translators: error message when a wider region id typed by the user does not match the required shape
-#: includes/messages.php:254
+#: includes/messages.php:262
 msgid ""
-"A wider region id is one or more lowercase words (a–z) joined by hyphens, e."
-"g. german-language-area."
+"A wider region id is one or more lowercase words (a–z) joined by hyphens, "
+"e.g. german-language-area."
 msgstr ""
 "ID regionis latiore est unum vel plura verba parva (a–z) iuncta per "
 "hyphenis, exempli gratia german-language-area."
 
 #. translators: heading of the wider region's label fields, one per language of the region
-#: includes/messages.php:256
+#: includes/messages.php:264
 msgid "Region name"
 msgstr "Nomen regionis"
 
 #. translators: hint under the wider region's label fields
-#: includes/messages.php:258
+#: includes/messages.php:266
 msgid ""
 "One name per language of the region. Languages without a name show the "
 "English one."
@@ -2242,84 +2265,84 @@ msgstr ""
 "monstrant."
 
 #. translators: tooltip of a wider region label pre-filled from the region's UN M.49 / CLDR name
-#: includes/messages.php:260
+#: includes/messages.php:268
 msgid "Suggested from UN M.49 / CLDR"
 msgstr "Suggeritur ex UN M.49 / CLDR."
 
 #. translators: tooltip of a wider region label field that the user may not change
-#: includes/messages.php:262
+#: includes/messages.php:270
 msgid "Only an editor of the whole wider region can change its names."
 msgstr "Tantum editor totius regionis latiore nomina mutare potest."
 
 #. translators: label of the list of wider regions a national calendar inherits from
-#: includes/messages.php:264
+#: includes/messages.php:272
 msgid "Wider regions"
 msgstr "Regiones amplius"
 
 #. translators: label for national calendar name field
-#: includes/messages.php:266 admin-permissions.php:88 admin-permissions.php:322
+#: includes/messages.php:274 admin-permissions.php:88 admin-permissions.php:322
 #: admin-permissions.php:413 admin-tests.php:157 admin-tests.php:361
 #: permission-requests.php:279
 msgid "National Calendar"
 msgstr "Calendarium Nationalis"
 
 #. translators: label for diocesan calendar dependency
-#: includes/messages.php:268
+#: includes/messages.php:276
 msgid "Depends on national calendar"
 msgstr "Pendens a calendario nationali"
 
 #. translators: label for diocese name field
-#: includes/messages.php:270
+#: includes/messages.php:278
 msgid "Diocese"
 msgstr "Diœcesis"
 
 #. translators: label for diocesan group field
-#: includes/messages.php:272
+#: includes/messages.php:280
 msgid "Diocesan group"
 msgstr "Cœtus diœcesanus"
 
 #. translators: label for locales selection
-#: includes/messages.php:274
+#: includes/messages.php:282
 msgid "Locales"
 msgstr "Linguæ"
 
 #. translators: label for current localization selection
-#: includes/messages.php:276
+#: includes/messages.php:284
 msgid "Current localization"
 msgstr "Lingua electa"
 
 #. translators: label for published Roman Missals list
-#: includes/messages.php:278
+#: includes/messages.php:286
 msgid "Published Roman Missals"
 msgstr "Missalia Romana edita"
 
 #. translators: card heading for creating wider region calendar
-#: includes/messages.php:284
+#: includes/messages.php:292
 msgid "Define a Calendar for a Wider Region"
 msgstr "Define Calendarium pro Regione Ampliore"
 
 #. translators: card heading for creating national calendar
-#: includes/messages.php:286
+#: includes/messages.php:294
 msgid "Define a National Calendar"
 msgstr "Define Calendarium Nationale"
 
 #. translators: card heading for creating diocesan calendar
-#: includes/messages.php:288
+#: includes/messages.php:296
 msgid "Define a Diocesan Calendar"
 msgstr "Define Calendarium Diœcesanum"
 
 #. translators: section heading for national calendar settings
-#: includes/messages.php:290
+#: includes/messages.php:298
 msgid "National calendar settings"
 msgstr "Nationalia calendarii occasus"
 
 #. translators: heading of the list of the celebrations a diocese keeps as its patrons
-#: includes/messages.php:292
+#: includes/messages.php:300
 msgid "Patronal celebrations"
 msgstr "Festa patronalis"
 
 #. translators: help under the editable list of a diocese's patronal celebrations
-#: includes/messages.php:294
+#: includes/messages.php:302
 msgid ""
 "The diocese keeps these celebrations of the General Roman Calendar or of the "
 "nation at a grade of its own, and may give them a title of its own in each "
@@ -2329,54 +2352,76 @@ msgstr ""
 "servat, eisque in unaquaque lingua titulum proprium dare potest. Titulum "
 "vacuum relinque, ut solitum celebrationis nomen servetur."
 
+#. translators: help under the editable list of the patronal celebrations of a diocese of the Ambrosian rite
+#: includes/messages.php:305
+msgid ""
+"The diocese keeps these celebrations of the Ambrosian rite at a grade of its "
+"own, and may give them a title of its own in each language. Leave a title "
+"empty to keep the celebration's usual name."
+msgstr ""
+"Dioecesis has celebrationes ritus Ambrosiani gradu proprio servat, et eis in "
+"unaquaque lingua titulum proprium dare potest. Titulum vacuum relinque, ut "
+"usitatum celebrationis nomen servetur."
+
 #. translators: introduces the list of which grade to give a diocese's patronal celebrations; the Table of Liturgical Days is the one in the General Norms for the Liturgical Year and the Calendar
-#: includes/messages.php:297
+#: includes/messages.php:308
 msgid "Which grade to choose, according to the Table of Liturgical Days:"
 msgstr "Quem gradum eligas, secundum Tabulam dierum liturgicorum:"
 
 #. translators: an item of the list of which grade to give a diocese's patronal celebrations
-#: includes/messages.php:299
+#: includes/messages.php:310
 msgid "the principal patron of the diocese is kept as a feast;"
 msgstr "patronus principalis dioecesis ut festum celebratur;"
 
 #. translators: an item of the list of which grade to give a diocese's patronal celebrations
-#: includes/messages.php:301
+#: includes/messages.php:312
 msgid "the principal patron of a place or city is kept as a solemnity;"
 msgstr "patronus principalis loci vel urbis ut sollemnitas celebratur;"
 
 #. translators: an item of the list of which grade to give a diocese's patronal celebrations
-#: includes/messages.php:303
+#: includes/messages.php:314
 msgid "a secondary patron is kept as an obligatory memorial."
 msgstr "patronus secundarius ut memoria obligatoria celebratur."
 
 #. translators: button that adds a celebration to a diocese's patronal celebrations
-#: includes/messages.php:305
+#: includes/messages.php:316
 msgid "Add patronal celebration"
 msgstr "Adde celebrationem patronalem"
 
 #. translators: accessible label of the button that removes a row from a diocese's patronal celebrations
-#: includes/messages.php:307
+#: includes/messages.php:318
 msgid "Remove patronal celebration"
 msgstr "Celebrationem patronalem remove"
 
 #. translators: column heading in a diocese's patronal celebrations; %1$s is the name of a language
-#: includes/messages.php:309
+#: includes/messages.php:320
 #, php-format
 msgid "Title in %1$s"
 msgstr "Titulus (%1$s)"
 
 #. translators: error under the start year of a diocese's patronal celebration
-#: includes/messages.php:311
+#. translators: error under the start year of a change to a celebration a diocesan calendar already has
+#: includes/messages.php:322 includes/messages.php:362
 msgid "Enter a year from 1970 to 9999."
 msgstr "Annum inter 1970 et 9999 inscribe."
 
 #. translators: error under the end year of a diocese's patronal celebration
-#: includes/messages.php:313
+#. translators: error under the end year of a change to a celebration a diocesan calendar already has
+#: includes/messages.php:324 includes/messages.php:364
 msgid "Leave empty, or enter a year after the start year, up to 9999."
 msgstr "Relinque vacuum, vel annum post annum initii inscribe, usque ad 9999."
 
 #. translators: error when a celebration of a diocesan calendar would take the same name as one of its patronal celebrations
-#: includes/messages.php:315
+#. translators: shown when a name typed in an empty row of a saved diocesan calendar is a celebration the calendar already has
+#: includes/messages.php:327
+msgid ""
+"This celebration is already in the calendar of the diocese: change its "
+"existing row instead."
+msgstr ""
+"Haec celebratio iam in calendario dioecesis est: eius ordinem iam "
+"exsistentem potius muta."
+
+#: includes/messages.php:328
 msgid ""
 "This celebration is already one of the patronal celebrations of the diocese: "
 "give it a title there, or remove it from them first."
@@ -2384,13 +2429,22 @@ msgstr ""
 "Haec celebratio iam una est celebrationum patronalium dioecesis: ei ibi "
 "titulum da, vel prius eam ab illis remove."
 
+#. translators: error when a celebration of a diocesan calendar would take the same name as a celebration whose grade, common or name the diocese changes
+#: includes/messages.php:330
+msgid ""
+"The diocese already changes the grade, common or name of this celebration: "
+"change them there, or remove those changes first."
+msgstr ""
+"Dioecesis gradum, commune vel nomen huius celebrationis iam mutat: illic ea "
+"muta, vel has mutationes prius remove."
+
 #. translators: error when saving a diocesan calendar whose patronal celebrations have invalid years
-#: includes/messages.php:317
+#: includes/messages.php:332
 msgid "Correct the patronal celebrations marked in red before saving."
 msgstr "Celebrationes patronales rubro notatas corrige antequam serves."
 
-#. translators: warning when the "Designate patron" pop-up of a diocesan calendar cannot load the celebrations of the diocese's nation
-#: includes/messages.php:319
+#. translators: warning when the "Designate patron" pop-up, or the pop-up adding a change of grade, common or name, of a diocesan calendar cannot load the celebrations of the diocese's nation
+#: includes/messages.php:334
 msgid ""
 "The celebrations of the nation could not be loaded: only those of the "
 "General Roman Calendar are offered."
@@ -2398,28 +2452,42 @@ msgstr ""
 "Celebrationes gentis afferri non potuerunt: solae Calendarii Romani "
 "Generalis proponuntur."
 
+#. translators: warning when the "Designate patron" pop-up of an Ambrosian-rite diocesan calendar cannot load the celebrations of the Ambrosian rite
+#: includes/messages.php:336
+msgid ""
+"The celebrations of the Ambrosian rite could not be loaded: no patron can be "
+"designated now. Try again later."
+msgstr ""
+"Celebrationes ritus Ambrosiani legi non potuerunt: nullus patronus nunc "
+"designari potest. Postea iterum conare."
+
 #. translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to a diocesan calendar
-#: includes/messages.php:321
+#: includes/messages.php:338
 msgid "Choose a celebration of the General Roman Calendar or of the nation"
 msgstr "Elige celebrationem Calendarii Romani Generalis vel gentis"
 
-#. translators: error under the input of the "Designate patron" pop-up of a diocesan calendar, when the value is not one of those offered
-#: includes/messages.php:323
+#. translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to an Ambrosian-rite diocesan calendar
+#: includes/messages.php:340
+msgid "Choose a celebration of the Ambrosian rite"
+msgstr "Elege celebrationem ritus Ambrosiani"
+
+#. translators: error under the input of the "Designate patron" pop-up, or of the pop-up adding a change of grade, common or name, of a diocesan calendar, when the value is not one of those offered
+#: includes/messages.php:342
 msgid "Choose a celebration from the list."
 msgstr "Elige celebrationem ex indice."
 
 #. translators: placeholder of the input of the "Designate patron" pop-up of a diocesan calendar, while the celebrations it offers load
-#: includes/messages.php:325
+#: includes/messages.php:344
 msgid "Loading the celebrations…"
 msgstr "Celebrationes afferuntur…"
 
 #. translators: column heading, the celebration a patron row of a diocesan calendar names
-#: includes/messages.php:327 sanctorale.php:143 sanctorale.php:196
+#: includes/messages.php:346 sanctorale.php:143 sanctorale.php:196
 msgid "Celebration"
 msgstr "Celebratio"
 
 #. translators: error when saving a diocesan calendar whose data could not be loaded in all its languages
-#: includes/messages.php:329
+#: includes/messages.php:348
 msgid ""
 "The calendar could not be loaded in all its languages, so it cannot be "
 "saved. Choose the language again, or reload the page."
@@ -2427,162 +2495,247 @@ msgstr ""
 "Calendarium in omnibus linguis suis onerari non potuit, ideo servari non "
 "potest. Lingua iterum elige, aut paginam recarga."
 
+#. translators: heading of the list of the changes a diocesan calendar makes to celebrations it already has (their grade, common or name)
+#: includes/messages.php:354
+msgid "Changes to existing celebrations"
+msgstr "Mutationes celebrationum iam existentium"
+
+#. translators: help under the heading of the editable list of the changes a diocesan calendar makes to celebrations it already has
+#: includes/messages.php:356
+msgid ""
+"The diocese may change the grade, the common or the name of a celebration it "
+"already keeps, from a year on, or for some years only."
+msgstr ""
+"Dioecesis gradum, commune vel nomen celebrationis quam iam servat mutare "
+"potest, a quodam anno deinceps, aut aliquot tantum annos."
+
+#. translators: button that adds a change to a celebration a diocesan calendar already has (its grade, common or name)
+#: includes/messages.php:358
+msgid "Add a change"
+msgstr "Mutationem adde"
+
+#. translators: accessible label of the button that removes a change to a celebration a diocesan calendar already has; %1$s is the name of the celebration, %2$s the property changed (grade, common or name)
+#: includes/messages.php:360
+#, php-format
+msgid "Remove this change to %1$s (%2$s)"
+msgstr "Remove hanc mutationem: %1$s (%2$s)"
+
+#. translators: error under the commons of a change to the common of a celebration a diocesan calendar already has
+#: includes/messages.php:366
+msgid "Choose at least one common."
+msgstr "Saltem unum commune elige."
+
+#. translators: error under a title of a change to the name of a celebration a diocesan calendar already has, when it is empty in a language of the calendar
+#: includes/messages.php:368
+msgid "Enter the name in this language."
+msgstr "Nomen hac lingua inscribe."
+
+#. translators: error under the start year of a change to a celebration a diocesan calendar already has, when another change to the same property of the same celebration covers some of the same years
+#: includes/messages.php:370
+msgid ""
+"Another change to this property of the celebration covers some of these "
+"years."
+msgstr ""
+"Alia mutatio huius proprietatis celebrationis nonnullos ex his annis "
+"complectitur."
+
+#. translators: note under the disabled names of a change to the name of a celebration of a diocesan calendar, when the diocese also keeps the celebration as a patronal celebration or as a celebration of its own with a date, whose name is the one saved
+#: includes/messages.php:372
+msgid ""
+"The diocese also keeps this celebration as a patronal celebration or with a "
+"date of its own: the name given there is the one saved."
+msgstr ""
+"Dioecesis etiam hanc celebrationem tamquam celebrationem patronalem vel cum "
+"propria die servat: nomen ibi datum id est quod servatur."
+
+#. translators: error when saving a diocesan calendar whose changes to existing celebrations are invalid
+#: includes/messages.php:374
+msgid ""
+"Correct the changes to existing celebrations marked in red before saving."
+msgstr ""
+"Antequam servas, emenda mutationes celebrationum iam exsistentium rubro "
+"notatas."
+
+#. translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: which property (grade, common or name) is changed
+#: includes/messages.php:376
+msgid "Property"
+msgstr "Proprietas"
+
+#. translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: what the property is changed to
+#: includes/messages.php:378
+msgid "Value"
+msgstr "Valor"
+
+#. translators: label of the input of the pop-up that adds a change to a celebration of a diocesan calendar (its grade, common or name): the celebration to change
+#: includes/messages.php:380
+msgid "Choose a celebration to change"
+msgstr "Celebrationem elige ad mutandum"
+
+#. translators: warning when the pop-up that adds a change to a celebration of an Ambrosian-rite diocesan calendar cannot load the celebrations of the Ambrosian rite
+#: includes/messages.php:382
+msgid ""
+"The celebrations of the Ambrosian rite could not be loaded: no change can be "
+"added now. Try again later."
+msgstr ""
+"Celebrationes ritus Ambrosiani legi non potuerunt: nulla mutatio nunc addi "
+"potest. Postea iterum conare."
+
 #. translators: heading for diocesan overrides section
-#: includes/messages.php:333
+#: includes/messages.php:384
 msgid "Diocesan overrides to the national calendar for …"
 msgstr "Diœcesanæ exceptiones ad calendarium nationale pro …"
 
 #. translators: label for Epiphany setting
-#: includes/messages.php:339
+#: includes/messages.php:390
 msgid "EPIPHANY"
 msgstr "EPIPHANIA"
 
 #. translators: option for Epiphany on January 6
-#: includes/messages.php:341
+#: includes/messages.php:392
 msgid "January 6"
 msgstr "6 Ianuarii"
 
 #. translators: option for Epiphany on Sunday
-#: includes/messages.php:343
+#: includes/messages.php:394
 msgid "Sunday between January 2 and January 8"
 msgstr "Dominica inter diem 2 Ianuarii et diem 8 Ianuarii"
 
 #. translators: label for Ascension setting
-#: includes/messages.php:345
+#: includes/messages.php:396
 msgid "ASCENSION"
 msgstr "ASCENSIO"
 
 #. translators: label for Corpus Christi setting
-#: includes/messages.php:347
+#: includes/messages.php:398
 msgid "CORPUS CHRISTI"
 msgstr "CORPUS CHRISTI"
 
 #. translators: label for Eternal High Priest setting
-#: includes/messages.php:349
+#: includes/messages.php:400
 msgid "ETERNAL HIGH PRIEST"
 msgstr "SUMMO ET AETERNO SACERDOTE"
 
 #. translators: label for the national calendar's holy days of obligation setting
-#: includes/messages.php:351
+#: includes/messages.php:402
 msgid "HOLY DAYS OF OBLIGATION"
 msgstr "Dies festi obligati"
 
 #. translators: a holy day of obligation (Nativity of the Lord)
-#: includes/messages.php:353 temporale.php:67
+#: includes/messages.php:404 temporale.php:67
 msgid "Christmas"
 msgstr "Nativitas"
 
 #. translators: a holy day of obligation
-#: includes/messages.php:355
+#: includes/messages.php:406
 msgid "Epiphany"
 msgstr "Epiphania"
 
 #. translators: a holy day of obligation
-#: includes/messages.php:357
+#: includes/messages.php:408
 msgid "Ascension"
 msgstr "Ascensio"
 
 #. translators: a holy day of obligation
-#: includes/messages.php:359
+#: includes/messages.php:410
 msgid "Corpus Christi"
 msgstr "Corpus Christi"
 
 #. translators: a holy day of obligation (Solemnity of Mary, Mother of God, January 1)
-#: includes/messages.php:361
+#: includes/messages.php:412
 msgid "Mary, Mother of God"
 msgstr "Maria, Mater Dei"
 
 #. translators: a holy day of obligation
-#: includes/messages.php:363
+#: includes/messages.php:414
 msgid "Immaculate Conception"
 msgstr "Immaculata Conceptio"
 
 #. translators: a holy day of obligation (Assumption of the Blessed Virgin Mary)
-#: includes/messages.php:365
+#: includes/messages.php:416
 msgid "Assumption"
 msgstr "Assumptio"
 
 #. translators: a holy day of obligation (Saint Joseph, Spouse of the Blessed Virgin Mary)
-#: includes/messages.php:367
+#: includes/messages.php:418
 msgid "St. Joseph"
 msgstr "Sanctus Ioseph"
 
 #. translators: a holy day of obligation
-#: includes/messages.php:369
+#: includes/messages.php:420
 msgid "Sts. Peter and Paul, Apostles"
 msgstr "Sancti Petri et Pauli Apostoli"
 
 #. translators: a holy day of obligation
-#: includes/messages.php:371
+#: includes/messages.php:422
 msgid "All Saints"
 msgstr "Omnes sancti"
 
 #. translators: tab label for solemnities section
-#: includes/messages.php:377
+#: includes/messages.php:428
 msgid "Solemnities"
 msgstr "Sollemnitates"
 
 #. translators: tab label for feasts section
-#: includes/messages.php:379
+#: includes/messages.php:430
 msgid "Feasts"
 msgstr "Festæ"
 
 #. translators: tab label for memorials section
-#: includes/messages.php:381
+#: includes/messages.php:432
 msgid "Memorials"
 msgstr "Memoriæ"
 
 #. translators: tab label for optional memorials section
-#: includes/messages.php:383
+#: includes/messages.php:434
 msgid "Optional memorials"
 msgstr "Memoriæ ad libitum"
 
 #. translators: subtitle for defining solemnities
-#: includes/messages.php:389
+#: includes/messages.php:440
 msgid "Define the Solemnities"
 msgstr "Solemnitates defini"
 
 #. translators: subtitle for defining feasts
-#: includes/messages.php:391
+#: includes/messages.php:442
 msgid "Define the Feasts"
 msgstr "Define Festas"
 
 #. translators: subtitle for defining memorials
-#: includes/messages.php:393
+#: includes/messages.php:444
 msgid "Define the Memorials"
 msgstr "Define Memorialia"
 
 #. translators: subtitle for defining optional memorials
-#: includes/messages.php:395
+#: includes/messages.php:446
 msgid "Define the Optional Memorials"
 msgstr "Define Memorialia Optionalia"
 
 #. translators: row title for principal patron solemnity
-#: includes/messages.php:401
+#: includes/messages.php:452
 msgid ""
 "Principal Patron(s) of the Place, Diocese, Region, Province or Territory"
 msgstr ""
 "Patronus Principalis Loci, Diœcesis, Regionis, Provinciæ vel Territorii"
 
 #. translators: row title for dedication of cathedral
-#: includes/messages.php:403
+#: includes/messages.php:454
 msgid "Dedication of the Cathedral"
 msgstr "Dedicatio Cathedralis"
 
 #. translators: row title for patron feast
-#: includes/messages.php:405
+#: includes/messages.php:456
 msgid "Patron(s) of the Place, Diocese, Region, Province or Territory"
 msgstr "Patronus/Patroni Loci, Diœcesis, Regionis, Provinciæ vel Territorii"
 
 #. translators: row title for secondary patron memorial
-#: includes/messages.php:407
+#: includes/messages.php:458
 msgid ""
 "Secondary Patron(s) of the Place, Diocese, Region, Province or Territory"
 msgstr ""
 "Patronus Secundarius Loci, Diœcesis, Regionis, Provinciæ vel Territorii"
 
 #. translators: row title for local saints optional memorial
-#: includes/messages.php:409
+#: includes/messages.php:460
 msgid ""
 "Saints whose veneration is local to the Place, Diocese, Region, Province or "
 "Territory"
@@ -2591,52 +2744,52 @@ msgstr ""
 "vel Territorium"
 
 #. translators: button to save wider region calendar data
-#: includes/messages.php:415
+#: includes/messages.php:466
 msgid "Save Wider Region Calendar Data"
 msgstr "Serva Data Calendarii Regionis Amplioris"
 
 #. translators: button to save national calendar data
-#: includes/messages.php:417
+#: includes/messages.php:468
 msgid "Save National Calendar Data"
 msgstr "Data Calendarii Nationalis Serva"
 
 #. translators: button to save diocesan calendar data
-#: includes/messages.php:419
+#: includes/messages.php:470
 msgid "Save Diocesan Calendar Data"
 msgstr "Serva data Calendarii Diœcesani"
 
 #. translators: modal title for changing name or grade
-#: includes/messages.php:425
+#: includes/messages.php:476
 msgid "Change the name or grade of an existing liturgical event"
 msgstr "Nomen vel gradum eventus liturgici existentis muta"
 
 #. translators: modal title for moving event
-#: includes/messages.php:427
+#: includes/messages.php:478
 msgid "Move a liturgical event to a new date"
 msgstr "Move eventum liturgicum ad novum diem"
 
 #. translators: modal title for creating new event
-#: includes/messages.php:429
+#: includes/messages.php:480
 msgid "Create a new liturgical event"
 msgstr "Crea novum eventum liturgicum"
 
 #. translators: modal title for choosing missal
-#: includes/messages.php:431
+#: includes/messages.php:482
 msgid "Choose from known Roman Missal language editions"
 msgstr "Elige ex notis editionibus linguæ Missalis Romani"
 
 #. translators: modal title for deleting a diocesan calendar
-#: includes/messages.php:433
+#: includes/messages.php:484
 msgid "Delete diocesan calendar"
 msgstr "Dele calendarium diœcesanum"
 
 #. translators: validation error when field is empty
-#: includes/messages.php:439
+#: includes/messages.php:490
 msgid "This value cannot be empty."
 msgstr "Hoc valore vacuo esse non potest."
 
 #. translators: validation error for unknown missal
-#: includes/messages.php:441
+#: includes/messages.php:492
 msgid ""
 "This Missal is unknown to the Liturgical Calendar API. Please choose from a "
 "value in the list, or contact the curator of the API to have the Missal "
@@ -2647,7 +2800,7 @@ msgstr ""
 "notæ."
 
 #. translators: warning message when deleting a calendar
-#: includes/messages.php:447
+#: includes/messages.php:498
 msgid ""
 "If you choose to delete this calendar, the liturgical events defined for the "
 "calendar and the corresponding index entries will be removed and no longer "
@@ -2658,7 +2811,7 @@ msgstr ""
 "clientibus præsto erunt."
 
 #. translators: tooltip explaining the first step in defining a national calendar
-#: includes/messages.php:453
+#: includes/messages.php:504
 msgid ""
 "please keep in mind that the first step to creating a national calendar, is "
 "to translate the already existing calendar data into the correct language. "
@@ -2669,12 +2822,12 @@ msgstr ""
 "servo translationis LitCal (vide supra pro singularibus)"
 
 #. translators: help text shown when diocese input is disabled
-#: includes/messages.php:455
+#: includes/messages.php:506
 msgid "Select a national calendar first to see available dioceses."
 msgstr "Primam eligere calendarium nationale ut diœceses præsto videre possis."
 
 #. translators: tooltip explaining the Eternal High Priest feast
-#: includes/messages.php:457
+#: includes/messages.php:508
 msgid ""
 "In 2012, Pope Benedict XVI gave faculty to the Episcopal Conferences to "
 "insert the Feast of Jesus Christ Eternal High Priest in their own liturgical "
@@ -2685,7 +2838,7 @@ msgstr ""
 "propriis calendariis liturgicis die Iovis post Pentecosten."
 
 #. translators: tooltip explaining published Roman Missals selection
-#: includes/messages.php:459
+#: includes/messages.php:510
 msgid ""
 "if data from the Proper of Saints of a given Missal for this nation has "
 "already been incorporated into the main LitCal engine, you can choose the "
@@ -2700,7 +2853,7 @@ msgstr ""
 
 #. translators: tooltip explaining wider region association
 #. translators: tooltip of the wider regions of a national calendar
-#: includes/messages.php:462
+#: includes/messages.php:513
 msgid ""
 "The wider regions whose data this national calendar inherits. Only the wider "
 "regions that list this nation are offered."
@@ -2709,133 +2862,129 @@ msgstr ""
 "regiones ampliores quae hanc nationem comprehendunt offeruntur."
 
 #. translators: screen reader text for previous button
-#: includes/messages.php:468 temporale.php:173
+#: includes/messages.php:519 temporale.php:173
 msgid "Previous"
 msgstr "Præcedens"
 
 #. translators: screen reader text for next button
-#: includes/messages.php:470 temporale.php:179
+#: includes/messages.php:521 temporale.php:179
 msgid "Next"
 msgstr "Proximum"
 
 #. translators: aria-label for diocesan calendar definition navigation
-#: includes/messages.php:472
+#: includes/messages.php:523
 msgid "Diocesan calendar definition"
 msgstr "Definitio calendarii diœcesani"
 
 #. translators: navigator view toggle - only the calendars the user holds rights on
-#: includes/messages.php:478
+#: includes/messages.php:529
 msgid "My calendars"
 msgstr "Calendaria mea"
 
 #. translators: navigator view toggle - every wider region, nation and diocese
-#: includes/messages.php:480
+#: includes/messages.php:531
 msgid "Show all"
 msgstr "Ostende omnia"
 
 #. translators: placeholder and label of the navigator's text filter on calendar names
-#: includes/messages.php:482
+#: includes/messages.php:533
 msgid "Filter"
 msgstr "Filtra"
 
 #. translators: screen reader text of the empty status dot of a calendar that does not exist yet
-#: includes/messages.php:484
+#: includes/messages.php:535
 msgid "Not yet created"
 msgstr "Nondum creatum."
 
 #. translators: screen reader text of the filled status dot of a calendar that exists
-#: includes/messages.php:486 admin-applications.php:130
+#: includes/messages.php:537 admin-applications.php:130
 #: developer-dashboard.php:305
 msgid "Created"
 msgstr "Creatum"
 
 #. translators: navigator action button - open an existing calendar in its form
-#: includes/messages.php:488 includes/admin-blocks.php:98 admin-decrees.php:711
+#: includes/messages.php:539 includes/admin-blocks.php:98 admin-decrees.php:711
 #: admin-tests.php:357 developer-dashboard.php:295 sanctorale.php:320
 msgid "Edit"
 msgstr "Recensere"
 
 #. translators: navigator action button - create a calendar that does not exist yet
-#: includes/messages.php:490
+#: includes/messages.php:541
 msgid "Create"
 msgstr "Crea"
 
 #. translators: navigator action button - translate a wider region into the user's nation's language
-#: includes/messages.php:492
+#: includes/messages.php:543
 msgid "Translate"
 msgstr "Interpretare"
 
 #. translators: navigator action button - open the nation's Missal edition in the sanctorale editor. %1$s = the Missal ids, e.g. "IT_1983"
-#: includes/messages.php:494
+#: includes/messages.php:545
 #, php-format
 msgid "Proper of Saints (%1$s)"
 msgstr "Proprium Sanctorum (%1$s)"
 
 #. translators: navigator action button - ask for rights on a calendar
-#: includes/messages.php:496
+#: includes/messages.php:547
 msgid "Request access"
 msgstr "Pete accessum"
 
 #. translators: note on a nation that has no national Missal edition
-#: includes/messages.php:498
+#: includes/messages.php:549
 msgid "No national Missal data: the national calendar alone defines it"
 msgstr "Nulla data Missalis nationalis: calendarium nationalis solum definit."
 
-#. translators: note on an Ambrosian rite diocese in the navigator, which offers no Edit button for it
-#: includes/messages.php:500
-msgid "Ambrosian diocesan calendars cannot be edited here yet"
-msgstr "Calendaria diocesana ambrosiana hic nondum edita esse possunt"
-
 #. translators: why a diocese's Create button is disabled
-#: includes/messages.php:502
+#: includes/messages.php:551
 msgid "Create the national calendar first"
 msgstr "Primum crea calendarium nationalis."
 
 #. translators: navigator group of the nations that belong to no wider region
-#: includes/messages.php:504
+#: includes/messages.php:553
 msgid "Nations in no wider region"
 msgstr "Nationes in nulla regione latiore"
 
 #. translators: navigator group of the Ambrosian rite's diocesan calendars
-#: includes/messages.php:506
+#. translators: label beside a diocese whose calendar follows the Ambrosian rite
+#: includes/messages.php:555 includes/messages.php:557
 msgid "Ambrosian rite"
 msgstr "Ritus Ambrosianus"
 
 #. translators: error shown under a nation when its list of dioceses could not be fetched
-#: includes/messages.php:508
+#: includes/messages.php:559
 msgid "Could not load the dioceses"
 msgstr "Dioeceses non potuerunt onerari."
 
 #. translators: button to fetch the list of dioceses again
-#: includes/messages.php:510 admin-permissions.php:459
+#: includes/messages.php:561 admin-permissions.php:459
 #: permission-requests.php:277
 msgid "Retry"
 msgstr "Conare iterum."
 
 #. translators: "My calendars" view of a user who holds no rights on any calendar
-#: includes/messages.php:512
+#: includes/messages.php:563
 msgid "You have no particular calendars yet"
 msgstr "Adhuc nulla calendaria propria habes."
 
 #. translators: button of the empty "My calendars" view, switching to "Show all"
-#: includes/messages.php:514
+#: includes/messages.php:565
 msgid "Browse all calendars"
 msgstr "Explora omnia calendaria"
 
 #. translators: screen reader label of the button that expands a nation. %1$s = the nation's name
-#: includes/messages.php:516
+#: includes/messages.php:567
 #, php-format
 msgid "Dioceses of %1$s"
 msgstr "Dioeceses %1$s"
 
 #. translators: shown while a nation's dioceses are being fetched
-#: includes/messages.php:518 admin-decrees.php:650 admin-locales.php:112
+#: includes/messages.php:569 admin-decrees.php:650 admin-locales.php:112
 #: admin-statistics.php:140 sanctorale.php:193
 msgid "Loading…"
 msgstr "Onus…"
 
 #. translators: shown when no calendar name matches the navigator's text filter
-#: includes/messages.php:520
+#: includes/messages.php:571
 msgid "No calendars match the filter"
 msgstr "Nulla calendaria cum filtro conveniunt."
 
@@ -5452,7 +5601,7 @@ msgstr "Structura lectionum"
 
 #: sanctorale.php:200
 msgid "From the Common"
-msgstr "De Commune"
+msgstr "De Communi"
 
 #: sanctorale.php:201
 msgid ""
@@ -5972,6 +6121,12 @@ msgstr "Sessio expleta est post 30 secundas."
 #: user-profile.php:407
 msgid "Session expired"
 msgstr "Sessio expleta est."
+
+#~ msgid "These changes cannot be edited here yet: they are saved as they are."
+#~ msgstr "Hae mutationes hic nondum edi possunt: ut sunt, ita servantur."
+
+#~ msgid "Ambrosian diocesan calendars cannot be edited here yet"
+#~ msgstr "Calendaria diocesana ambrosiana hic nondum edita esse possunt"
 
 #~ msgid "Dedication of a Church"
 #~ msgstr "Dedicationis ecclesiæ"
