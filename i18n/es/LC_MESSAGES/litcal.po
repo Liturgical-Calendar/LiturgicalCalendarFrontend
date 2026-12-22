@@ -12,7 +12,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 13:57+0000\n"
-"PO-Revision-Date: 2026-12-22 17:03+0000\n"
+"PO-Revision-Date: 2026-12-22 23:27+0000\n"
 "Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Spanish <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/es/>\n"
@@ -1274,7 +1274,7 @@ msgstr "Conmemoración"
 #. translators: liturgical rank. Keep Capitalized
 #: src/LitGrade.php:108 sanctorale.php:276
 msgid "Optional memorial"
-msgstr "Memoria opcional"
+msgstr "Memoria libre"
 
 #. translators: liturgical rank. Keep Capitalized
 #. translators: liturgical grade 3 of 7. These eight labels form a strict precedence ladder; each must be rendered
@@ -2037,7 +2037,7 @@ msgstr "Otra memoria"
 #. translators: button text for adding an optional memorial in diocesan calendar
 #: includes/messages.php:158
 msgid "Other Optional Memorial"
-msgstr "Otra memoria opcional"
+msgstr "Otra memoria libre"
 
 #. translators: button description for designating patron action
 #: includes/messages.php:164
@@ -2724,7 +2724,7 @@ msgstr "Memorias"
 #. translators: tab label for optional memorials section
 #: includes/messages.php:434
 msgid "Optional memorials"
-msgstr "Memorias opcionales"
+msgstr "Memorias libres"
 
 #. translators: subtitle for defining solemnities
 #: includes/messages.php:440
@@ -2744,7 +2744,7 @@ msgstr "Definir las Memorias"
 #. translators: subtitle for defining optional memorials
 #: includes/messages.php:446
 msgid "Define the Optional Memorials"
-msgstr "Definir las Memorias opcionales"
+msgstr "Definir las Memorias libres"
 
 #. translators: row title for principal patron solemnity
 #: includes/messages.php:452
@@ -3730,7 +3730,7 @@ msgstr "Fiesta"
 #. by one rank before
 #: admin-decrees.php:749
 msgid "Optional Memorial"
-msgstr "Memoria opcional"
+msgstr "Memoria libre"
 
 #. translators: liturgical grade 0 of 7. These eight labels form a strict precedence ladder; each must be rendered
 #. distinctly and none may reuse another rank's word. Machine translation has shifted this whole ladder
@@ -5517,7 +5517,7 @@ msgstr "Memoria (3)"
 
 #: temporale.php:83
 msgid "Optional Memorial (2)"
-msgstr "Memoria Opcional (2)"
+msgstr "Memoria libre (2)"
 
 #: temporale.php:84
 msgid "Commemoration (1)"
