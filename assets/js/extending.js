@@ -113,10 +113,14 @@ const regionalSaveBlockedForMissingEvents = () => {
     );
 };
 
-/** How many events the diocesan calendar has: the named rows of its form, and its patron rows (issue #702). */
+/**
+ * How many events the diocesan calendar has: the named rows of its form, its patron rows (issue #702)
+ * and its property lines, since the API counts every litcal row.
+ */
 const diocesanEventCount = () =>
     Array.from(document.querySelectorAll('.carousel-item form .litEventName')).filter(el => el.value !== '').length
-    + DiocesanPatronState.length;
+    + DiocesanPatronState.length
+    + DiocesanPropertyLines.length;
 
 /**
  * A diocese the list knows is entered. Not the empty name: #DiocesesList starts with a
@@ -1517,6 +1521,10 @@ const deleteEventByKey = (row, targetInput) => {
         oldEventKeyEl.value = '';
     } else {
         targetInput.setAttribute('data-valuewas', '');
+    }
+    // A name line of the same celebration no longer has its name kept by this row.
+    if (choice === 'diocesan') {
+        renderDiocesanPropertyRows();
     }
 };
 
@@ -5435,6 +5443,7 @@ const removeDiocesanPropertyLine = (button) => {
     DiocesanPropertyLines = removePropertyLine(DiocesanPropertyLines, tr.dataset.lineId);
     LoadedPropertyGrades.delete(tr.dataset.lineId);
     renderDiocesanPropertyRows({ focus: next === undefined ? { add: true } : { lineId: next, first: true } });
+    refreshMissingEventsRule();
 };
 
 /**
@@ -5712,6 +5721,7 @@ const addPropertyChangeFromPrompt = (modal) => {
         button.disabled = true;
     }
     renderDiocesanPropertyRows();
+    refreshMissingEventsRule();
     bootstrap.Modal.getInstance(modal)?.hide();
     return true;
 };

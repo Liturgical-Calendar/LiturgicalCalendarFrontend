@@ -1427,6 +1427,22 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
                 expect(other?.disabled ?? false).toBe(false);
             });
 
+            it('lets a name line\'s titles be edited once the dated row of its celebration is cleared', async () => {
+                extraLuganoRows = [{
+                    liturgical_event: { event_key: 'BeatoManfredoSettala', name: 'B. Manfredo Settala, presbitero' },
+                    metadata:         { action: 'setProperty', property: 'name', since_year: 2024, form_rownum: 7 }
+                }];
+                await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+                expect(field('BeatoManfredoSettala', 'Name', 'title', 'it_IT').disabled).toBe(true);
+
+                const dated = [...document.querySelectorAll('.carousel-item form .litEventName')]
+                    .find(input => input.dataset.valuewas === 'BeatoManfredoSettala');
+                dated.value = '';
+                dated.dispatchEvent(new Event('change', { bubbles: true }));
+                await settle();
+                expect(field('BeatoManfredoSettala', 'Name', 'title', 'it_IT').disabled).toBe(false);
+            });
+
             it('lets a name line\'s titles be edited once the patron row of its celebration is removed', async () => {
                 extraLuganoRows = [{
                     liturgical_event: { event_key: 'StFrancisOfAssisi', grade: 3 },
@@ -1687,6 +1703,27 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
                 choose('StsProtaseGervase', 'grade');
                 expect(addButton().disabled).toBe(false);
                 promptEvent('hidden.bs.modal');
+            });
+
+            it('lets a diocese be saved with property lines alone, and not once they are all removed', async () => {
+                await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+                const save = document.getElementById('saveDiocesanCalendar_btn');
+                for (const input of [...document.querySelectorAll('.carousel-item form .litEventName')].filter(el => el.value !== '')) {
+                    input.value = '';
+                    input.dispatchEvent(new Event('change', { bubbles: true }));
+                    await settle();
+                }
+                expect(save.disabled).toBe(false);
+
+                for (const tr of [...document.querySelectorAll('#diocesanPropertyRows tr[data-line-id]')]) {
+                    document.querySelector(`#diocesanPropertyRows tr[data-line-id="${tr.dataset.lineId}"] [data-property-action="remove"]`)
+                        .dispatchEvent(new Event('click', { bubbles: true }));
+                    await settle();
+                }
+                expect(save.disabled).toBe(true);
+
+                await addChange('StCharlesBorromeo', 'grade');
+                expect(save.disabled).toBe(false);
             });
 
             it('adds nothing when the pop-up is cancelled, and gives the focus back to the add button', async () => {
