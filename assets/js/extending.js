@@ -1555,6 +1555,18 @@ const checkCalendarExists = () => {
 };
 
 /**
+ * Whether a blank dated row's key is refused, with the reason shown: it is a patron celebration,
+ * it has property changes, or a saved calendar already has it.
+ *
+ * @param {string} eventKey - The key the dated row would take
+ * @param {HTMLInputElement} targetInput - The event name input element
+ * @returns {boolean}
+ */
+const refusedDatedRowKey = (eventKey, targetInput) => refusePatronEventKey(eventKey, targetInput)
+    || refusePropertyEventKey(eventKey, targetInput)
+    || refuseRepeatedKeyOnSavedCalendar(eventKey, targetInput);
+
+/**
  * Creates a new liturgical event and adds it to CalendarData
  *
  * @param {HTMLElement} row - The row element containing event inputs
@@ -1565,8 +1577,7 @@ const checkCalendarExists = () => {
  * @returns {?Object} The entry added to CalendarData.litcal, or null if none was
  */
 const createNewLiturgicalEvent = (row, card, newEventKey, eventName, targetInput) => {
-    if (refusePatronEventKey(newEventKey, targetInput) || refusePropertyEventKey(newEventKey, targetInput)
-        || refuseRepeatedKeyOnSavedCalendar(newEventKey, targetInput)) {
+    if (refusedDatedRowKey(newEventKey, targetInput)) {
         return null;
     }
     const existingEvent = CalendarData.litcal.find(item => item.liturgical_event.event_key === newEventKey) ?? null;
