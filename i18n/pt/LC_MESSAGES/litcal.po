@@ -12,7 +12,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 11:15+0000\n"
-"PO-Revision-Date: 2026-12-22 05:35+0000\n"
+"PO-Revision-Date: 2026-12-22 13:57+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Portuguese <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/pt/>\n"
@@ -2373,19 +2373,14 @@ msgstr ""
 
 #. translators: help under the editable list of the patronal celebrations of a diocese of the Ambrosian rite
 #: includes/messages.php:305
-#, fuzzy
-#| msgid ""
-#| "The diocese keeps these celebrations of the General Roman Calendar or of "
-#| "the nation at a grade of its own, and may give them a title of its own in "
-#| "each language. Leave a title empty to keep the celebration's usual name."
 msgid ""
 "The diocese keeps these celebrations of the Ambrosian rite at a grade of its "
 "own, and may give them a title of its own in each language. Leave a title "
 "empty to keep the celebration's usual name."
 msgstr ""
-"A diocese mantém estas celebrações do Calendário Romano Geral ou da nação "
-"num grau próprio e pode dar-lhes um título próprio em cada língua. Deixe um "
-"título vazio para manter o nome habitual da celebração."
+"A diocese celebra estas celebrações do rito ambrosiano num nível próprio, e "
+"pode dar-lhes um título próprio em cada língua. Deixe um título em branco "
+"para manter o nome habitual da celebração."
 
 #. translators: introduces the list of which grade to give a diocese's patronal celebrations; the Table of Liturgical Days is the one in the General Norms for the Liturgical Year and the Calendar
 #: includes/messages.php:308
@@ -2438,16 +2433,12 @@ msgstr "Deixe em branco ou introduza um ano após o ano de início, até 9999."
 #. translators: error when a celebration of a diocesan calendar would take the same name as one of its patronal celebrations
 #. translators: shown when a name typed in an empty row of a saved diocesan calendar is a celebration the calendar already has
 #: includes/messages.php:327
-#, fuzzy
-#| msgid ""
-#| "This celebration is already one of the patronal celebrations of the "
-#| "diocese: give it a title there, or remove it from them first."
 msgid ""
 "This celebration is already in the calendar of the diocese: change its "
 "existing row instead."
 msgstr ""
-"Esta celebração já é uma das celebrações patronais da diocese: dê-lhe lá um "
-"título ou remova-a primeiro dessas celebrações."
+"Esta celebração já está no calendário da diocese: em vez disso, altere a "
+"linha existente."
 
 #: includes/messages.php:328
 msgid ""
