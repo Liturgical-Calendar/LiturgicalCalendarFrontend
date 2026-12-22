@@ -12,7 +12,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 13:57+0000\n"
 "PO-Revision-Date: 2026-12-22 16:28+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: German <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/de/>\n"
 "Language: de\n"
@@ -1192,7 +1192,7 @@ msgstr "Aus dem Gemeinsamen der Kirchweihe"
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi beatæ Mariæ Virginis"
 #: src/LitCommon.php:230
 msgid "From the Common of the Blessed Virgin Mary"
-msgstr "Aus dem Gemeinsamen der Selige Jungfrau Maria"
+msgstr "Aus dem Gemeinsamen der seligen Jungfrau Maria"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi martyrum"
 #: src/LitCommon.php:232
@@ -1217,42 +1217,42 @@ msgstr "Aus dem Gemeinsamen der Jungfrauen"
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi sanctorum"
 #: src/LitCommon.php:240
 msgid "From the Common of Holy Men and Women"
-msgstr "Aus dem Gemeinsamen der Heilige Männer und Frauen"
+msgstr "Aus dem Gemeinsamen der heiligen Männer und Frauen"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi dedicationis ecclesiæ"
 #: src/LitCommon.php:254
 msgid "or from the Common of the Dedication of a Church"
-msgstr "oder Aus dem Gemeinsamen der Kirchweihe"
+msgstr "oder aus dem Gemeinsamen der Kirchweihe"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi beatæ Mariæ Virginis"
 #: src/LitCommon.php:256
 msgid "or from the Common of the Blessed Virgin Mary"
-msgstr "oder Aus dem Gemeinsamen der Selige Jungfrau Maria"
+msgstr "oder aus dem Gemeinsamen der seligen Jungfrau Maria"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi martyrum"
 #: src/LitCommon.php:258
 msgid "or from the Common of Martyrs"
-msgstr "oder Aus dem Gemeinsamen der Märtyrer"
+msgstr "oder aus dem Gemeinsamen der Märtyrer"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi pastorum"
 #: src/LitCommon.php:260
 msgid "or from the Common of Pastors"
-msgstr "oder Aus dem Gemeinsamen der Hirten"
+msgstr "oder aus dem Gemeinsamen der Hirten"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi doctorum Ecclesiæ"
 #: src/LitCommon.php:262
 msgid "or from the Common of Doctors of the Church"
-msgstr "oder Aus dem Gemeinsamen der Kirchenlehrer"
+msgstr "oder aus dem Gemeinsamen der Kirchenlehrer"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi virginum"
 #: src/LitCommon.php:264
 msgid "or from the Common of Virgins"
-msgstr "oder Aus dem Gemeinsamen der Jungfrauen"
+msgstr "oder aus dem Gemeinsamen der Jungfrauen"
 
 #. translators: an alternative Common, after a first one; Latin: "vel de Communi sanctorum"
 #: src/LitCommon.php:266
 msgid "or from the Common of Holy Men and Women"
-msgstr "oder Aus dem Gemeinsamen der Heilige Männer und Frauen"
+msgstr "oder aus dem Gemeinsamen der heiligen Männer und Frauen"
 
 #. translators: between two alternative Commons, before "or from the Common of …"; a comma in the Roman Missal
 #: src/LitCommon.php:300
@@ -1937,8 +1937,8 @@ msgid ""
 "The save of calendar '%1$s' was not resumed: another calendar has been "
 "chosen since it was asked for."
 msgstr ""
-"Das Speichern des Kalenders „%1$s“ wurde nicht fortgesetzt: Seit der "
-"Aufforderung wurde ein anderer Kalender ausgewählt."
+"Das Speichern des Kalenders „%1$s“ wurde nicht fortgesetzt: Seit es "
+"angefordert wurde, wurde ein anderer Kalender ausgewählt."
 
 #. translators: shown when a delete interrupted by a sign-in is not resumed, because another calendar was chosen meanwhile; %1$s is the calendar confirmed for deletion
 #: includes/messages.php:100
@@ -2400,9 +2400,9 @@ msgid ""
 "own, and may give them a title of its own in each language. Leave a title "
 "empty to keep the celebration's usual name."
 msgstr ""
-"Das Bistum pflegt diese Feiern des ambrosianischen Ritus in einer eigenen "
-"Einstufung und kann ihnen in jeder Sprache einen eigenen Titel geben. Lass "
-"ein Feld für den Titel leer, um den üblichen Namen der Feier beizubehalten."
+"Die Diözese begeht diese Feiern des ambrosianischen Ritus mit einem eigenen "
+"Rang und kann ihnen in jeder Sprache einen eigenen Titel geben. Lass einen "
+"Titel leer, um den üblichen Namen der Feier beizubehalten."
 
 #. translators: introduces the list of which grade to give a diocese's patronal celebrations; the Table of Liturgical Days is the one in the General Norms for the Liturgical Year and the Calendar
 #: includes/messages.php:308
@@ -2462,7 +2462,7 @@ msgid ""
 "This celebration is already in the calendar of the diocese: change its "
 "existing row instead."
 msgstr ""
-"Diese Feier steht bereits im Kalender des Bistums: ändere stattdessen die "
+"Diese Feier steht bereits im Kalender der Diözese: Ändere stattdessen die "
 "vorhandene Zeile."
 
 #: includes/messages.php:328
@@ -2479,8 +2479,8 @@ msgid ""
 "The diocese already changes the grade, common or name of this celebration: "
 "change them there, or remove those changes first."
 msgstr ""
-"Das Bistum ändert bereits den Rang, das Gemeinsame oder den Namen dieser "
-"Feier: Ändern Sie das dort oder entfernen Sie zuerst diese Änderungen."
+"Die Diözese ändert bereits den Rang, das Gemeinsame oder den Namen dieser "
+"Feier: Ändere sie dort oder entferne zuerst diese Änderungen."
 
 #. translators: error when saving a diocesan calendar whose patronal celebrations have invalid years
 #: includes/messages.php:332
@@ -2502,9 +2502,8 @@ msgid ""
 "The celebrations of the Ambrosian rite could not be loaded: no patron can be "
 "designated now. Try again later."
 msgstr ""
-"Die Feierlichkeiten des ambrosianischen Ritus konnten nicht geladen werden: "
-"Es kann gerade kein Patron bestimmt werden. Versuchen Sie es später noch "
-"einmal."
+"Die Feiern des ambrosianischen Ritus konnten nicht geladen werden: Es kann "
+"jetzt kein Patron bestimmt werden. Versuche es später noch einmal."
 
 #. translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to a diocesan calendar
 #: includes/messages.php:338
@@ -2514,7 +2513,7 @@ msgstr "Wähle eine Feier des Allgemeinen Römischen Kalenders oder der Nation"
 #. translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to an Ambrosian-rite diocesan calendar
 #: includes/messages.php:340
 msgid "Choose a celebration of the Ambrosian rite"
-msgstr "Wählen Sie eine Feier des ambrosianischen Ritus."
+msgstr "Wähle eine Feier des ambrosianischen Ritus"
 
 #. translators: error under the input of the "Designate patron" pop-up, or of the pop-up adding a change of grade, common or name, of a diocesan calendar, when the value is not one of those offered
 #: includes/messages.php:342
@@ -2544,7 +2543,7 @@ msgstr ""
 #. translators: heading of the list of the changes a diocesan calendar makes to celebrations it already has (their grade, common or name)
 #: includes/messages.php:354
 msgid "Changes to existing celebrations"
-msgstr "Änderungen an bestehenden Feierlichkeiten"
+msgstr "Änderungen an bestehenden Feiern"
 
 #. translators: help under the heading of the editable list of the changes a diocesan calendar makes to celebrations it already has
 #: includes/messages.php:356
@@ -2552,8 +2551,9 @@ msgid ""
 "The diocese may change the grade, the common or the name of a celebration it "
 "already keeps, from a year on, or for some years only."
 msgstr ""
-"Das Bistum kann den Rang, das Gemeinsame oder den Namen einer Feier, die es "
-"bereits führt, ab einem Jahr ändern oder auch nur für einige Jahre."
+"Die Diözese kann den Rang, das Gemeinsame oder den Namen einer Feier, die "
+"sie bereits begeht, ab einem bestimmten Jahr oder nur für einige Jahre "
+"ändern."
 
 #. translators: button that adds a change to a celebration a diocesan calendar already has (its grade, common or name)
 #: includes/messages.php:358
@@ -2564,17 +2564,17 @@ msgstr "Änderung hinzufügen"
 #: includes/messages.php:360
 #, php-format
 msgid "Remove this change to %1$s (%2$s)"
-msgstr "Diese Änderung zu %1$s entfernen ( %2$s )"
+msgstr "Diese Änderung an %1$s entfernen (%2$s)"
 
 #. translators: error under the commons of a change to the common of a celebration a diocesan calendar already has
 #: includes/messages.php:366
 msgid "Choose at least one common."
-msgstr "Wähle mindestens einen gemeinsamen Eintrag."
+msgstr "Wähle mindestens ein Commune."
 
 #. translators: error under a title of a change to the name of a celebration a diocesan calendar already has, when it is empty in a language of the calendar
 #: includes/messages.php:368
 msgid "Enter the name in this language."
-msgstr "Geben Sie den Namen in dieser Sprache ein."
+msgstr "Gib den Namen in dieser Sprache ein."
 
 #. translators: error under the start year of a change to a celebration a diocesan calendar already has, when another change to the same property of the same celebration covers some of the same years
 #: includes/messages.php:370
@@ -2591,16 +2591,16 @@ msgid ""
 "The diocese also keeps this celebration as a patronal celebration or with a "
 "date of its own: the name given there is the one saved."
 msgstr ""
-"Das Bistum führt diese Feier außerdem als Patronatsfeier oder mit einem "
-"eigenen Datum: Der dort angegebene Name wird gespeichert."
+"Die Diözese begeht diese Feier außerdem als Patronatsfeier oder an einem "
+"eigenen Datum: Gespeichert wird der dort angegebene Name."
 
 #. translators: error when saving a diocesan calendar whose changes to existing celebrations are invalid
 #: includes/messages.php:374
 msgid ""
 "Correct the changes to existing celebrations marked in red before saving."
 msgstr ""
-"Korrigieren Sie die Änderungen an vorhandenen Feiern, die vor dem Speichern "
-"in Rot markiert sind."
+"Korrigiere vor dem Speichern die rot markierten Änderungen an bestehenden "
+"Feiern."
 
 #. translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: which property (grade, common or name) is changed
 #: includes/messages.php:376
@@ -2615,7 +2615,7 @@ msgstr "Wert"
 #. translators: label of the input of the pop-up that adds a change to a celebration of a diocesan calendar (its grade, common or name): the celebration to change
 #: includes/messages.php:380
 msgid "Choose a celebration to change"
-msgstr "Wähle eine Feier zum Ändern"
+msgstr "Wähle die Feier, die du ändern willst"
 
 #. translators: warning when the pop-up that adds a change to a celebration of an Ambrosian-rite diocesan calendar cannot load the celebrations of the Ambrosian rite
 #: includes/messages.php:382
@@ -2624,7 +2624,7 @@ msgid ""
 "added now. Try again later."
 msgstr ""
 "Die Feiern des ambrosianischen Ritus konnten nicht geladen werden: Es kann "
-"jetzt keine Änderung hinzugefügt werden. Versuchen Sie es später erneut."
+"jetzt keine Änderung hinzugefügt werden. Versuche es später noch einmal."
 
 #. translators: heading for diocesan overrides section
 #: includes/messages.php:384
