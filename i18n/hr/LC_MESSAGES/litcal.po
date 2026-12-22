@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 13:57+0000\n"
-"PO-Revision-Date: 2026-12-22 17:04+0000\n"
+"PO-Revision-Date: 2026-12-22 21:16+0000\n"
 "Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Croatian <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/hr/>\n"
@@ -2937,7 +2937,7 @@ msgstr "Kreiraj nacionalni kalendar najprije"
 #. translators: navigator group of the nations that belong to no wider region
 #: includes/messages.php:553
 msgid "Nations in no wider region"
-msgstr "Nacije u užoj regiji"
+msgstr "Nacije izvan šire regije"
 
 #. translators: navigator group of the Ambrosian rite's diocesan calendars
 #. translators: label beside a diocese whose calendar follows the Ambrosian rite
