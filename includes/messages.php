@@ -301,6 +301,9 @@ $messages = [
     /** translators: help under the editable list of a diocese's patronal celebrations */
     'Patronal celebrations help'                      => _('The diocese keeps these celebrations of the General Roman Calendar or of the nation at a grade of its own, '
         . 'and may give them a title of its own in each language. Leave a title empty to keep the celebration\'s usual name.'),
+    /** translators: help under the editable list of the patronal celebrations of a diocese of the Ambrosian rite */
+    'Patronal celebrations help ambrosian'            => _('The diocese keeps these celebrations of the Ambrosian rite at a grade of its own, '
+        . 'and may give them a title of its own in each language. Leave a title empty to keep the celebration\'s usual name.'),
     /** translators: introduces the list of which grade to give a diocese's patronal celebrations; the Table of Liturgical Days is the one in the General Norms for the Liturgical Year and the Calendar */
     'Patron grade guidance'                           => _('Which grade to choose, according to the Table of Liturgical Days:'),
     /** translators: an item of the list of which grade to give a diocese's patronal celebrations */
@@ -320,6 +323,8 @@ $messages = [
     /** translators: error under the end year of a diocese's patronal celebration */
     'Patron until year invalid'                       => _('Leave empty, or enter a year after the start year, up to 9999.'),
     /** translators: error when a celebration of a diocesan calendar would take the same name as one of its patronal celebrations */
+    /** translators: shown when a name typed in an empty row of a saved diocesan calendar is a celebration the calendar already has */
+    'Event key already in calendar'                   => _('This celebration is already in the calendar of the diocese: change its existing row instead.'),
     'Event key is a patron celebration'               => _('This celebration is already one of the patronal celebrations of the diocese: give it a title there, or remove it from them first.'),
     /** translators: error when saving a diocesan calendar whose patronal celebrations have invalid years */
     'Patron rows invalid'                             => _('Correct the patronal celebrations marked in red before saving.'),

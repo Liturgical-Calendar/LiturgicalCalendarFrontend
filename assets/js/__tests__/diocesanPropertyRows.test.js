@@ -132,6 +132,26 @@ describe('propertyRowsHtml', () => {
         return container;
     };
 
+    it('labels each common with the label it is given', () => {
+        const labels = { Proper: 'Proprio', Martyrs: 'Comune dei martiri' };
+        const state = propertyStateFromLoad(luganoRows());
+        state[1].liturgical_event.common = ['Proper', 'Martyrs'];
+        const container = document.createElement('div');
+        container.innerHTML = propertyRowsHtml(state, {
+            eventName: key => NAMES.it_IT[key] ?? key, messages: MESSAGES, commonLabel: common => labels[common] ?? common
+        });
+        const commonRow = container.querySelectorAll('tbody tr')[1];
+        expect(commonRow.children[2].textContent).toBe('Proprio, Comune dei martiri');
+    });
+
+    it('shows a common without a label as it is', () => {
+        const container = document.createElement('div');
+        container.innerHTML = propertyRowsHtml(propertyStateFromLoad(luganoRows()), {
+            eventName: key => key, messages: MESSAGES, commonLabel: () => undefined
+        });
+        expect(container.querySelectorAll('tbody tr')[1].children[2].textContent).toBe('Proper');
+    });
+
     it('is empty without rows', () => {
         expect(propertyRowsHtml([], { eventName: key => key, messages: MESSAGES })).toBe('');
     });

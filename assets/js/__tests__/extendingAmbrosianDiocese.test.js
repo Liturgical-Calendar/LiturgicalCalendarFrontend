@@ -318,6 +318,9 @@ function installGlobals() {
         'Breadcrumb - Particular Calendars': 'Particular Calendars',
         'Diocesan calendar deleted':   'Diocesan Calendar \'%s\' was deleted successfully',
         'Patronal celebrations':       'Patronal celebrations',
+        'Patronal celebrations help':  'Kept from the General Roman Calendar or the nation.',
+        'Patronal celebrations help ambrosian': 'Kept from the Ambrosian rite.',
+        'Event key already in calendar': 'This celebration is already in the calendar of the diocese.',
         'Add patronal celebration':    'Add patronal celebration',
         'Title in %1$s':               'Title in %1$s',
         'Add at least one liturgical event before saving': 'Add at least one liturgical event before saving.',
@@ -338,7 +341,7 @@ function installGlobals() {
         'Diocesan property changes':   'Changes to existing celebrations',
         'Diocesan property changes read-only': 'These changes cannot be edited here yet: they are saved as they are.',
         GradeNames:                    { 3: 'Memorial', 4: 'Feast', 6: 'SOLEMNITY' },
-        commonsTemplate:               '<div class="form-group col-sm-{colWidth}"><select class="litEvent litEventCommon" id="onTheFly{uniqid}Common" multiple></select></div>',
+        commonsTemplate:               '<div class="form-group col-sm-{colWidth}"><select class="litEvent litEventCommon" id="onTheFly{uniqid}Common" multiple><option value="Proper">Proprio</option><option value="Martyrs">Comune dei martiri</option></select></div>',
         writeSubmitted:                'Submitted for review as batch %s.',
         writeApproved:                 'Approved as batch %s, queued for publication.',
         writeSuperseded:               'Folded in: %s',
@@ -532,6 +535,112 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
         expect(toastedErrors()).toContain(Messages['Calendar not loaded in this language']);
         expect(document.getElementById('diocesanCalendarNationalDependency').disabled).toBe(true);
         expect(document.getElementById('diocesanCalendarDioceseName').disabled).toBe(true);
+    });
+
+    it('saves a celebration entered in a blank row of an existing calendar', async () => {
+        await follow('?choice=diocesan&calendar=milano_it&rite=ambrosian');
+
+        const blank = Array.from(document.querySelectorAll('#carouselItemMemorials form .litEventName'))
+            .find(input => input.dataset.valuewas === '' && input.value === '');
+        const row = blank.closest('.row');
+        row.querySelector('.litEventDay').value = '2';
+        row.querySelector('.litEventMonth').value = '9';
+        row.querySelector('.litEventSinceYear').value = '2025';
+        blank.value = 'S. Abbondio, vescovo';
+        blank.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        await click('saveDiocesanCalendar_btn');
+
+        const patch = writes.find(({ method }) => method === 'PATCH');
+        expect(patch).toBeDefined();
+        const added = patch.body.litcal.find(({ liturgical_event }) => liturgical_event.event_key === 'SAbbondio');
+        expect(added).toBeDefined();
+        expect(added.liturgical_event).toMatchObject({ day: 2, month: 9, grade: 3 });
+        expect(added.metadata.since_year).toBe(2025);
+        expect(patch.body.i18n.it_IT.SAbbondio).toBe('S. Abbondio, vescovo');
+    });
+
+    /** Types a name into the first blank dated row of a section, as the editor would. */
+    const enterInBlankRow = async (sectionId, name, { day, month }) => {
+        const blank = Array.from(document.querySelectorAll(`#${sectionId} form .litEventName`))
+            .find(input => input.dataset.valuewas === '' && input.value === '');
+        const row = blank.closest('.row');
+        row.querySelector('.litEventDay').value = String(day);
+        row.querySelector('.litEventMonth').value = String(month);
+        blank.value = name;
+        blank.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+    };
+
+    it('leaves an existing celebration alone when a blank row repeats its key', async () => {
+        await follow('?choice=diocesan&calendar=milano_it&rite=ambrosian');
+        await enterInBlankRow('carouselItemSolemnities', 'Beato Manfredo Settala', { day: 27, month: 1 });
+        await click('saveDiocesanCalendar_btn');
+
+        const patch = writes.find(({ method }) => method === 'PATCH');
+        const rows = patch.body.litcal.filter(({ liturgical_event }) => liturgical_event.event_key === 'BeatoManfredoSettala');
+        expect(rows).toHaveLength(1);
+        expect(rows[0].liturgical_event.grade).toBe(3);
+    });
+
+    it('refuses a blank row that repeats a celebration of a saved calendar, also one with an until year', async () => {
+        extraMilanoRows = [{
+            liturgical_event: { event_key: 'SanCarloAcutis', name: 'S. Carlo Acutis', color: ['white'], grade: 6, common: ['Proper'], day: 12, month: 10 },
+            metadata:         { since_year: 2020, until_year: 2024, form_rownum: 2 }
+        }];
+        const confirmSpy = vi.spyOn(globalThis, 'confirm').mockReturnValue(true);
+        try {
+            await follow('?choice=diocesan&calendar=milano_it&rite=ambrosian');
+            await enterInBlankRow('carouselItemMemorials', 'San Carlo Acutis', { day: 12, month: 10 });
+            expect(confirmSpy).not.toHaveBeenCalled();
+        } finally {
+            confirmSpy.mockRestore();
+        }
+        expect(toastr.error).toHaveBeenCalledWith(Messages['Event key already in calendar'], Messages['Error']);
+        await click('saveDiocesanCalendar_btn');
+
+        const patch = writes.find(({ method }) => method === 'PATCH');
+        const rows = patch.body.litcal.filter(({ liturgical_event }) => liturgical_event.event_key === 'SanCarloAcutis');
+        expect(rows.map(({ liturgical_event, metadata }) => [liturgical_event.grade, metadata.since_year, metadata.until_year])).toEqual([[6, 2020, 2024]]);
+    });
+
+    it('saves the day shown when a shorter month clamps it', async () => {
+        await follow('?choice=diocesan&calendar=milano_it&rite=ambrosian');
+        await enterInBlankRow('carouselItemMemorials', 'S. Abbondio, vescovo', { day: 31, month: 1 });
+        const month = Array.from(document.querySelectorAll('#carouselItemMemorials form .litEventName'))
+            .find(input => input.value === 'S. Abbondio, vescovo').closest('.row').querySelector('.litEventMonth');
+        month.value = '4';
+        month.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        await click('saveDiocesanCalendar_btn');
+
+        const patch = writes.find(({ method }) => method === 'PATCH');
+        const added = patch.body.litcal.find(({ liturgical_event }) => liturgical_event.event_key === 'SAbbondio');
+        expect(added.liturgical_event).toMatchObject({ day: 30, month: 4 });
+    });
+
+    it('does not give a row\'s old translations to the celebration entered after it was cleared', async () => {
+        await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+        await enterInBlankRow('carouselItemMemorials', 'S. Abbondio, vescovo', { day: 2, month: 9 });
+        const name = Array.from(document.querySelectorAll('#carouselItemMemorials form .litEventName'))
+            .find(input => input.value === 'S. Abbondio, vescovo');
+        const latin = name.parentElement.querySelector('input[data-locale="la_VA"]');
+        expect(latin).not.toBeNull();
+        latin.value = 'Sancti Abundii, episcopi';
+        latin.dispatchEvent(new Event('change', { bubbles: true }));
+        name.value = '';
+        name.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        name.value = 'S. Fedele, martire';
+        name.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        expect(name.parentElement.querySelectorAll('input[data-locale="la_VA"]')).toHaveLength(1);
+        name.parentElement.querySelector('input[data-locale="la_VA"]').value = 'Sancti Fidelis, martyris';
+        await click('saveDiocesanCalendar_btn');
+
+        const { i18n } = writes.find(({ method }) => method === 'PATCH').body;
+        expect(i18n.la_VA.SFedele).toBe('Sancti Fidelis, martyris');
+        expect(i18n.la_VA).not.toHaveProperty('SAbbondio');
     });
 
     it('deletes on the Ambrosian path', async () => {
@@ -882,6 +991,20 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
             expect(rows[0].cells[0].textContent).toBe(PROTASE_IT);
             expect(container.querySelectorAll('input, select, textarea, button')).toHaveLength(0);
             expect(datedKeys().sort()).toEqual(['BeatoManfredoSettala', 'SanLuigiGuanella']);
+        });
+
+        it('labels the commons as the dated forms do', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+
+            const rows = [...document.querySelectorAll('#diocesanPropertyRows tbody tr')];
+            expect(rows[1].cells[2].textContent).toBe('Proprio');
+        });
+
+        it('words the patron help for the Ambrosian rite', async () => {
+            await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
+
+            const help = document.querySelector('#diocesanPatronCelebrations p.small.text-muted');
+            expect(help.textContent).toBe('Kept from the Ambrosian rite.');
         });
 
         it('hides the list for a calendar without setProperty rows', async () => {
