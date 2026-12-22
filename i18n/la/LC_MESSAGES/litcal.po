@@ -12,7 +12,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 13:57+0000\n"
 "PO-Revision-Date: 2026-12-22 17:04+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Latin <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/la/>\n"
 "Language: la\n"
@@ -2507,7 +2507,7 @@ msgid ""
 "already keeps, from a year on, or for some years only."
 msgstr ""
 "Dioecesis gradum, commune vel nomen celebrationis quam iam servat mutare "
-"potest, a quodam anno in antea, aut pro quibusdam annis tantum."
+"potest, a quodam anno deinceps, aut aliquot tantum annos."
 
 #. translators: button that adds a change to a celebration a diocesan calendar already has (its grade, common or name)
 #: includes/messages.php:358
@@ -2518,17 +2518,17 @@ msgstr "Mutationem adde"
 #: includes/messages.php:360
 #, php-format
 msgid "Remove this change to %1$s (%2$s)"
-msgstr "Hanc mutationem remove ad %1$s (%2$s)"
+msgstr "Remove hanc mutationem: %1$s (%2$s)"
 
 #. translators: error under the commons of a change to the common of a celebration a diocesan calendar already has
 #: includes/messages.php:366
 msgid "Choose at least one common."
-msgstr "Saltem unum communem elige."
+msgstr "Saltem unum commune elige."
 
 #. translators: error under a title of a change to the name of a celebration a diocesan calendar already has, when it is empty in a language of the calendar
 #: includes/messages.php:368
 msgid "Enter the name in this language."
-msgstr "Nomen in hac lingua adscribe."
+msgstr "Nomen hac lingua inscribe."
 
 #. translators: error under the start year of a change to a celebration a diocesan calendar already has, when another change to the same property of the same celebration covers some of the same years
 #: includes/messages.php:370
@@ -2536,7 +2536,8 @@ msgid ""
 "Another change to this property of the celebration covers some of these "
 "years."
 msgstr ""
-"Alia mutatio ad hanc proprietatem celebrationis partem horum annorum tegit."
+"Alia mutatio huius proprietatis celebrationis nonnullos ex his annis "
+"complectitur."
 
 #. translators: note under the disabled names of a change to the name of a celebration of a diocesan calendar, when the diocese also keeps the celebration as a patronal celebration or as a celebration of its own with a date, whose name is the one saved
 #: includes/messages.php:372
@@ -2545,15 +2546,15 @@ msgid ""
 "date of its own: the name given there is the one saved."
 msgstr ""
 "Dioecesis etiam hanc celebrationem tamquam celebrationem patronalem vel cum "
-"propria die servat: nomen ibi datum est quod servatur."
+"propria die servat: nomen ibi datum id est quod servatur."
 
 #. translators: error when saving a diocesan calendar whose changes to existing celebrations are invalid
 #: includes/messages.php:374
 msgid ""
 "Correct the changes to existing celebrations marked in red before saving."
 msgstr ""
-"Mutae correctiones ad celebrationes iam existentes, quas rubro signatas "
-"antequam salves, emenda."
+"Antequam servas, emenda mutationes celebrationum iam exsistentium rubro "
+"notatas."
 
 #. translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: which property (grade, common or name) is changed
 #: includes/messages.php:376
@@ -2576,8 +2577,8 @@ msgid ""
 "The celebrations of the Ambrosian rite could not be loaded: no change can be "
 "added now. Try again later."
 msgstr ""
-"Celebrationes ritus Ambrosiani intellegi non potuerunt: nulla mutatio nunc "
-"adici potest. Iterum postea conare."
+"Celebrationes ritus Ambrosiani legi non potuerunt: nulla mutatio nunc addi "
+"potest. Postea iterum conare."
 
 #. translators: heading for diocesan overrides section
 #: includes/messages.php:384
