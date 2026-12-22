@@ -12,8 +12,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 00:15+0000\n"
-"PO-Revision-Date: 2026-12-20 23:21+0000\n"
-"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
+"PO-Revision-Date: 2026-12-22 05:35+0000\n"
+"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Portuguese <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/pt/>\n"
 "Language: pt\n"
@@ -1924,6 +1924,8 @@ msgid ""
 "The save of calendar '%1$s' was not resumed: another calendar has been "
 "chosen since it was asked for."
 msgstr ""
+"A gravação do calendário '%1$s' não foi retomada: foi escolhido outro "
+"calendário desde que foi solicitado."
 
 #. translators: shown when a delete interrupted by a sign-in is not resumed, because another calendar was chosen meanwhile; %1$s is the calendar confirmed for deletion
 #: includes/messages.php:100
@@ -1932,6 +1934,8 @@ msgid ""
 "Calendar '%1$s' was not deleted: another calendar has been chosen since the "
 "deletion was confirmed."
 msgstr ""
+"O calendário '%1$s' não foi eliminado: foi escolhido outro calendário desde "
+"que a eliminação foi confirmada."
 
 #. translators: confirmation shown after saving a national calendar
 #: includes/messages.php:102
@@ -2441,16 +2445,12 @@ msgstr ""
 
 #. translators: warning when the "Designate patron" pop-up of an Ambrosian-rite diocesan calendar cannot load the celebrations of the Ambrosian rite
 #: includes/messages.php:329
-#, fuzzy
-#| msgid ""
-#| "The celebrations of the nation could not be loaded: only those of the "
-#| "General Roman Calendar are offered."
 msgid ""
 "The celebrations of the Ambrosian rite could not be loaded: no patron can be "
 "designated now. Try again later."
 msgstr ""
-"Não foi possível carregar as celebrações da nação: apenas as do Calendário "
-"Romano Geral estão disponíveis."
+"Não foi possível carregar as celebrações do rito ambrosiano: nenhum patrono "
+"pode ser designado agora. Tente novamente mais tarde."
 
 #. translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to a diocesan calendar
 #: includes/messages.php:331
@@ -2459,10 +2459,8 @@ msgstr "Escolha uma celebração do Calendário Romano Geral ou da nação"
 
 #. translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to an Ambrosian-rite diocesan calendar
 #: includes/messages.php:333
-#, fuzzy
-#| msgid "Choose a celebration from the list."
 msgid "Choose a celebration of the Ambrosian rite"
-msgstr "Escolha uma celebração na lista."
+msgstr "Escolha uma celebração do rito ambrosiano"
 
 #. translators: error under the input of the "Designate patron" pop-up of a diocesan calendar, when the value is not one of those offered
 #: includes/messages.php:335
@@ -2490,27 +2488,25 @@ msgstr ""
 
 #. translators: heading of the list of the changes a diocesan calendar makes to celebrations it already has (their grade, common or name)
 #: includes/messages.php:347
-#, fuzzy
-#| msgid "Loading the celebrations…"
 msgid "Changes to existing celebrations"
-msgstr "A carregar as celebrações…"
+msgstr "Alterações nas celebrações existentes"
 
 #. translators: note under the list of the changes a diocesan calendar makes to celebrations it already has
 #: includes/messages.php:349
 msgid "These changes cannot be edited here yet: they are saved as they are."
 msgstr ""
+"Estas alterações ainda não podem ser editadas aqui: elas ficam guardadas "
+"como estão."
 
 #. translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: which property (grade, common or name) is changed
 #: includes/messages.php:351
-#, fuzzy
-#| msgid "Proper"
 msgid "Property"
-msgstr "Próprio"
+msgstr "Propriedade"
 
 #. translators: column heading in the list of the changes a diocesan calendar makes to existing celebrations: what the property is changed to
 #: includes/messages.php:353
 msgid "Value"
-msgstr ""
+msgstr "Valor"
 
 #. translators: heading for diocesan overrides section
 #: includes/messages.php:355
