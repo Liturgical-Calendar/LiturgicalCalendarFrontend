@@ -323,6 +323,8 @@ $messages = [
     /** translators: error under the end year of a diocese's patronal celebration */
     'Patron until year invalid'                       => _('Leave empty, or enter a year after the start year, up to 9999.'),
     /** translators: error when a celebration of a diocesan calendar would take the same name as one of its patronal celebrations */
+    /** translators: shown when a name typed in an empty row of a saved diocesan calendar is a celebration the calendar already has */
+    'Event key already in calendar'                   => _('This celebration is already in the calendar of the diocese: change its existing row instead.'),
     'Event key is a patron celebration'               => _('This celebration is already one of the patronal celebrations of the diocese: give it a title there, or remove it from them first.'),
     /** translators: error when saving a diocesan calendar whose patronal celebrations have invalid years */
     'Patron rows invalid'                             => _('Correct the patronal celebrations marked in red before saving.'),

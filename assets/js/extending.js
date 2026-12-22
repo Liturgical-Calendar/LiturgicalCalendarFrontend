@@ -1503,13 +1503,7 @@ const deleteEventByKey = (row, targetInput) => {
         ? oldEventKeyEl.value
         : (targetInput.dataset.hasOwnProperty('valuewas') ? targetInput.dataset.valuewas : '');
     console.log('Deleting event with key: ' + oldEventKey);
-    // A key defined again for later years has an entry per period: only this row's goes.
-    const periods = CalendarData.litcal.filter(item => item.liturgical_event.event_key === oldEventKey);
-    const sinceYear = parseInt(row.querySelector('.litEventSinceYear')?.value);
-    const own = periods.length > 1 ? periods.find(item => item.metadata.since_year === sinceYear) : undefined;
-    CalendarData.litcal = own
-        ? CalendarData.litcal.filter(item => item !== own)
-        : CalendarData.litcal.filter(item => item.liturgical_event.event_key !== oldEventKey);
+    CalendarData.litcal = CalendarData.litcal.filter(item => item.liturgical_event.event_key !== oldEventKey);
     if (oldEventKeyEl) {
         oldEventKeyEl.value = '';
     } else {
@@ -1562,7 +1556,7 @@ const checkCalendarExists = () => {
  * @returns {?Object} The entry added to CalendarData.litcal, or null if none was
  */
 const createNewLiturgicalEvent = (row, card, newEventKey, eventName, targetInput) => {
-    if (refusePatronEventKey(newEventKey, targetInput)) {
+    if (refusePatronEventKey(newEventKey, targetInput) || refuseRepeatedKeyOnSavedCalendar(newEventKey, targetInput)) {
         return null;
     }
     const existingEvent = CalendarData.litcal.find(item => item.liturgical_event.event_key === newEventKey) ?? null;
@@ -1622,6 +1616,26 @@ const refusePatronEventKey = (eventKey, targetInput) => {
     targetInput.value = '';
     targetInput.classList.add('is-invalid');
     toastr['error'](Messages['Event key is a patron celebration'], Messages['Error']);
+    return true;
+};
+
+/**
+ * Refuses, in a diocesan calendar that already exists, a blank dated row whose event key is
+ * already one of its celebrations. Defining a celebration again for later years is offered only
+ * while the calendar is created: the form's handlers reach one entry per key, so a second period
+ * of a saved calendar would have its edits applied to the first.
+ *
+ * @param {string} eventKey - The key the dated row would take
+ * @param {HTMLInputElement} targetInput - The event name input element
+ * @returns {boolean} True if the key is refused
+ */
+const refuseRepeatedKeyOnSavedCalendar = (eventKey, targetInput) => {
+    if (choice !== 'diocesan' || findLitcalEntry(eventKey) === null || !checkCalendarExists()) {
+        return false;
+    }
+    targetInput.value = '';
+    targetInput.classList.add('is-invalid');
+    toastr['error'](Messages['Event key already in calendar'], Messages['Error']);
     return true;
 };
 

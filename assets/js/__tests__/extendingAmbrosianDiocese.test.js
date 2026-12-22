@@ -320,6 +320,7 @@ function installGlobals() {
         'Patronal celebrations':       'Patronal celebrations',
         'Patronal celebrations help':  'Kept from the General Roman Calendar or the nation.',
         'Patronal celebrations help ambrosian': 'Kept from the Ambrosian rite.',
+        'Event key already in calendar': 'This celebration is already in the calendar of the diocese.',
         'Add patronal celebration':    'Add patronal celebration',
         'Title in %1$s':               'Title in %1$s',
         'Add at least one liturgical event before saving': 'Add at least one liturgical event before saving.',
@@ -582,7 +583,7 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
         expect(rows[0].liturgical_event.grade).toBe(3);
     });
 
-    it('gives a confirmed continuation its section\'s grade, and leaves the earlier years as they were', async () => {
+    it('refuses a blank row that repeats a celebration of a saved calendar, also one with an until year', async () => {
         extraMilanoRows = [{
             liturgical_event: { event_key: 'SanCarloAcutis', name: 'S. Carlo Acutis', color: ['white'], grade: 6, common: ['Proper'], day: 12, month: 10 },
             metadata:         { since_year: 2020, until_year: 2024, form_rownum: 2 }
@@ -591,38 +592,16 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
         try {
             await follow('?choice=diocesan&calendar=milano_it&rite=ambrosian');
             await enterInBlankRow('carouselItemMemorials', 'San Carlo Acutis', { day: 12, month: 10 });
+            expect(confirmSpy).not.toHaveBeenCalled();
         } finally {
             confirmSpy.mockRestore();
         }
+        expect(toastr.error).toHaveBeenCalledWith(Messages['Event key already in calendar'], Messages['Error']);
         await click('saveDiocesanCalendar_btn');
 
         const patch = writes.find(({ method }) => method === 'PATCH');
         const rows = patch.body.litcal.filter(({ liturgical_event }) => liturgical_event.event_key === 'SanCarloAcutis');
-        expect(rows.map(({ liturgical_event, metadata }) => [liturgical_event.grade, metadata.since_year])).toEqual([[6, 2020], [3, 2025]]);
-    });
-
-    it('removes only the continuation when its row is cleared', async () => {
-        extraMilanoRows = [{
-            liturgical_event: { event_key: 'SanCarloAcutis', name: 'S. Carlo Acutis', color: ['white'], grade: 6, common: ['Proper'], day: 12, month: 10 },
-            metadata:         { since_year: 2020, until_year: 2024, form_rownum: 2 }
-        }];
-        const confirmSpy = vi.spyOn(globalThis, 'confirm').mockReturnValue(true);
-        try {
-            await follow('?choice=diocesan&calendar=milano_it&rite=ambrosian');
-            await enterInBlankRow('carouselItemMemorials', 'San Carlo Acutis', { day: 12, month: 10 });
-        } finally {
-            confirmSpy.mockRestore();
-        }
-        const continuation = Array.from(document.querySelectorAll('#carouselItemMemorials form .litEventName'))
-            .find(input => input.value === 'San Carlo Acutis');
-        continuation.value = '';
-        continuation.dispatchEvent(new Event('change', { bubbles: true }));
-        await settle();
-        await click('saveDiocesanCalendar_btn');
-
-        const patch = writes.find(({ method }) => method === 'PATCH');
-        const rows = patch.body.litcal.filter(({ liturgical_event }) => liturgical_event.event_key === 'SanCarloAcutis');
-        expect(rows.map(({ metadata }) => metadata.since_year)).toEqual([2020]);
+        expect(rows.map(({ liturgical_event, metadata }) => [liturgical_event.grade, metadata.since_year, metadata.until_year])).toEqual([[6, 2020, 2024]]);
     });
 
     it('deletes on the Ambrosian path', async () => {
