@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 13:57+0000\n"
-"PO-Revision-Date: 2026-12-22 23:27+0000\n"
+"PO-Revision-Date: 2026-12-23 00:50+0000\n"
 "Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Hungarian <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/hu/>\n"
@@ -1128,7 +1128,7 @@ msgstr "Egy szerzetesért"
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:140
 msgid "For a Nun"
-msgstr "Egy apácáért"
+msgstr "Egy szerzetesnőért"
 
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:142
@@ -1139,12 +1139,12 @@ msgstr "Szerzetesi"
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:144
 msgid "For Those Who Practiced Works of Mercy"
-msgstr "Azoknak, akik irgalmasságot gyakoroltak"
+msgstr "Az irgalmasság cselekedeteit gyakorlókért"
 
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:146
 msgid "For Educators"
-msgstr "Oktatóknak"
+msgstr "Nevelőkért"
 
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:148
@@ -1281,7 +1281,7 @@ msgstr "FŐÜNNEP"
 #. translators: liturgical rank. Keep lowercase
 #: src/LitGrade.php:123
 msgid "celebration with precedence over solemnities"
-msgstr "ünnep, amely elsőbbséget élvez a főünnepekkel szemben"
+msgstr "a főünnepek előtt elsőbbséget élvező ünneplés"
 
 #. translators: 1. BibleGet github url 2. Liturgical Calendar github url
 #: src/Utilities.php:117
