@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 13:57+0000\n"
-"PO-Revision-Date: 2026-12-23 03:01+0000\n"
+"PO-Revision-Date: 2026-12-23 03:39+0000\n"
 "Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Italian <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/it/>\n"
@@ -1056,17 +1056,17 @@ msgstr "per più martiri"
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:102
 msgid "For Missionary Martyrs"
-msgstr "per i martiri missionari"
+msgstr "per i missionari martiri"
 
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:104
 msgid "For One Missionary Martyr"
-msgstr "per un martire missionario"
+msgstr "per un missionario martire"
 
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:106
 msgid "For Several Missionary Martyrs"
-msgstr "per più martiri missionari"
+msgstr "per più missionari martiri"
 
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:108
@@ -1101,7 +1101,7 @@ msgstr "per più pastori"
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:120
 msgid "For Founders of a Church"
-msgstr "per i fondatori delle chiese"
+msgstr "per i fondatori di una Chiesa"
 
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:122
@@ -1182,7 +1182,7 @@ msgstr "Per rendere grazie a Dio per il dono della vita umana [USA]"
 #. translators: context = Masses and Prayers for Various Needs and Occasions
 #: src/LitCommon.php:153
 msgid "For the Preservation of Peace and Justice"
-msgstr "Per la preservazione della pace e della giustizia"
+msgstr "Per la pace e la giustizia"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi dedicationis ecclesiæ"
 #: src/LitCommon.php:228
