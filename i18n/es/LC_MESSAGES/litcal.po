@@ -12,7 +12,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 13:57+0000\n"
-"PO-Revision-Date: 2026-12-22 23:27+0000\n"
+"PO-Revision-Date: 2026-12-23 00:50+0000\n"
 "Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Spanish <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/es/>\n"
@@ -1079,7 +1079,7 @@ msgstr "Por una Santa Mártir"
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:112
 msgid "For a Pope"
-msgstr "Para un Papa"
+msgstr "Para un papa"
 
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:114
@@ -1089,17 +1089,17 @@ msgstr "Por un Obispo"
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:116
 msgid "For One Pastor"
-msgstr "Para Un Pastor"
+msgstr "Para un pastor"
 
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:118
 msgid "For Several Pastors"
-msgstr "Para Varios Pastores"
+msgstr "Para varios pastores"
 
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:120
 msgid "For Founders of a Church"
-msgstr "Para Fundadores de una Iglesia"
+msgstr "Para los fundadores de una Iglesia"
 
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:122
@@ -1261,7 +1261,7 @@ msgstr "; "
 #. translators: liturgical rank. Keep lowercase
 #: src/LitGrade.php:102 src/LitGrade.php:126
 msgid "weekday"
-msgstr "día de la semana"
+msgstr "feria"
 
 #. translators: liturgical rank. Keep Capitalized
 #. translators: liturgical grade 1 of 7. These eight labels form a strict precedence ladder; each must be rendered
