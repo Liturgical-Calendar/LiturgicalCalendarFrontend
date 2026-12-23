@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 13:57+0000\n"
-"PO-Revision-Date: 2026-12-22 17:03+0000\n"
+"PO-Revision-Date: 2026-12-23 00:50+0000\n"
 "Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: German <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/de/>\n"
@@ -1071,7 +1071,7 @@ msgstr "Für mehrere missionarische Märtyrer"
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:108
 msgid "For a Virgin Martyr"
-msgstr "Für eine jungfräuliche Märtyrerin"
+msgstr "Für eine Jungfrau und Märtyrerin"
 
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:110
@@ -1091,7 +1091,7 @@ msgstr "Für einen Bischof"
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:116
 msgid "For One Pastor"
-msgstr "Für einen Pastor"
+msgstr "Für einen Hirten"
 
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:118
@@ -1162,7 +1162,7 @@ msgstr "Für Ordensleute"
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:144
 msgid "For Those Who Practiced Works of Mercy"
-msgstr "Für diejenigen, die Werke der Barmherzigkeit praktizierten"
+msgstr "Für Heilige, die Werke der Barmherzigkeit übten"
 
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:146
