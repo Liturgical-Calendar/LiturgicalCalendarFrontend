@@ -481,10 +481,10 @@ const copyPresent = (target, source, properties) => {
 };
 
 /**
- * The properties of a row's link. The schema takes them on `setProperty` and `makePatron` rows only:
- * a `createNew` or `moveEvent` row records its act in `decree.url`.
+ * The property of a row's link. The national schema takes it on `setProperty` and `makePatron` rows only:
+ * a `createNew` or `moveEvent` row records its act in `decree.url`. `url_lang_map` belongs to wider regions alone.
  */
-const LINK_PROPERTIES = ['url', 'url_lang_map'];
+const LINK_PROPERTIES = ['url'];
 
 class LitCalMetadata {
     /**

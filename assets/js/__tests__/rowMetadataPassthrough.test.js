@@ -64,11 +64,11 @@ describe('the metadata of a saved row', () => {
         expect(saved.litcal.map(({ metadata }) => metadata)).toEqual(ROWS.map(({ metadata }) => metadata));
     });
 
-    it('keeps the url_lang_map of a row', () => {
-        const row = structuredClone(ROWS[1]);
+    it.each([['makePatron', ROWS[0]], ['setProperty', ROWS[1]]])('sends no url_lang_map on a %s row, which only a wider region takes', (action, loaded) => {
+        const row = structuredClone(loaded);
         row.metadata.url_lang_map = { NL: 'nl' };
 
-        expect(save([row]).litcal[0].metadata).toEqual(row.metadata);
+        expect(save([row]).litcal[0].metadata).toEqual(loaded.metadata);
     });
 
     it.each([['moveEvent', ROWS[3]], ['createNew', ROWS[4]]])('sends no url on a %s row, whose act is in decree.url', (action, loaded) => {
