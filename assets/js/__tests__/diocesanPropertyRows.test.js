@@ -78,6 +78,20 @@ const namesFor = (locale, key) => NAMES[locale]?.[key];
 
 describe('property lines', () => {
     describe('propertyLinesFromLoad', () => {
+        it('keeps the reason and decree of a grade row through to the saved row (API #1256)', () => {
+            const loaded = {
+                liturgical_event: { event_key: 'StBavo', grade: 6 },
+                metadata: {
+                    action: 'setProperty', property: 'grade', since_year: 1970, form_rownum: 0,
+                    reason: 'Raised for the diocese', decree: { authority: 'local_ordinary', date: '1970' }
+                }
+            };
+
+            const [saved] = propertyPayloadRows(propertyLinesFromLoad([loaded]), 0);
+
+            expect(saved).toEqual(loaded);
+        });
+
         it('keeps exactly the setProperty rows, in order, with every field but their names', () => {
             const lines = loadedLines();
 

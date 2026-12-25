@@ -34,7 +34,10 @@ const ROWS = [
     },
     {
         liturgical_event: { event_key: 'StThereseChildJesus', grade: 4 },
-        metadata: { action: 'setProperty', property: 'grade', since_year: 1997, reason: 'Raised in rank', decree: DECREE }
+        metadata: {
+            action: 'setProperty', property: 'grade', since_year: 1997,
+            url: 'https://example.org/grade', reason: 'Raised in rank', decree: DECREE
+        }
     },
     {
         liturgical_event: { event_key: 'StBoniface', day: 5, month: 6 },
@@ -42,7 +45,7 @@ const ROWS = [
     },
     {
         liturgical_event: { event_key: 'StBenedict', day: 12, month: 7 },
-        metadata: { action: 'moveEvent', since_year: 2016, decree: DECREE }
+        metadata: { action: 'moveEvent', since_year: 2016, reason: 'Moved by decree', decree: DECREE }
     },
     {
         liturgical_event: { event_key: 'StLidwina', day: 14, month: 4, color: ['white'], grade: 2, common: [] },
@@ -61,6 +64,13 @@ describe('the metadata of a saved row', () => {
         expect(saved.litcal.map(({ metadata }) => metadata)).toEqual(ROWS.map(({ metadata }) => metadata));
     });
 
+    it('keeps the url_lang_map of a row', () => {
+        const row = structuredClone(ROWS[1]);
+        row.metadata.url_lang_map = { NL: 'nl' };
+
+        expect(save([row]).litcal[0].metadata).toEqual(row.metadata);
+    });
+
     it('adds neither reason nor decree to a row without them', () => {
         const row = { liturgical_event: { event_key: 'StWillibrord', grade: 4 }, metadata: { action: 'makePatron', since_year: 1970 } };
 
@@ -68,9 +78,16 @@ describe('the metadata of a saved row', () => {
     });
 
     it('refuses a moveEvent row with neither missal nor decree', () => {
-        const row = { liturgical_event: { event_key: 'StBoniface', day: 5, month: 6 }, metadata: { action: 'moveEvent', since_year: 2004 } };
+        const row = { liturgical_event: { event_key: 'StBoniface', day: 5, month: 6 }, metadata: { action: 'moveEvent', since_year: 2004, reason: 'Moved' } };
 
-        expect(() => save([row])).toThrow('since_year and either missal or decree parameters are required');
+        expect(() => save([row])).toThrow('since_year, reason, and either missal or decree parameters are required');
+    });
+
+    it('refuses a moveEvent row without a reason', () => {
+        const row = structuredClone(ROWS[3]);
+        delete row.metadata.reason;
+
+        expect(() => save([row])).toThrow('since_year, reason, and either missal or decree parameters are required');
     });
 
     it('keeps reason and decree of a diocesan makePatron row', () => {
@@ -114,11 +131,11 @@ describe('a form row of a national or wider region calendar', () => {
         expect(metadata).toEqual({ action: 'makePatron', since_year: 1970 });
     });
 
-    it('sends neither the empty missal nor the empty reason of a moveEvent that rests on a decree', () => {
+    it('sends no empty missal for a moveEvent that rests on a decree', () => {
         const row = formRow('StBenedict');
         rememberRowMetadata(row, ROWS[3]);
 
-        const metadata = { action: 'moveEvent', since_year: 2016, missal: '', reason: '' };
+        const metadata = { action: 'moveEvent', since_year: 2016, missal: '', reason: 'Moved by decree' };
         saveRowMetadata(row, metadata);
 
         expect(metadata).toEqual(ROWS[3].metadata);
