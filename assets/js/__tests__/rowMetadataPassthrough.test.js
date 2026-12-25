@@ -71,6 +71,14 @@ describe('the metadata of a saved row', () => {
         expect(save([row]).litcal[0].metadata).toEqual(row.metadata);
     });
 
+    it.each([['moveEvent', ROWS[3]], ['createNew', ROWS[4]]])('sends no url on a %s row, whose act is in decree.url', (action, loaded) => {
+        const row = structuredClone(loaded);
+        row.metadata.url = 'https://example.org/typed';
+        row.metadata.url_lang_map = { NL: 'nl' };
+
+        expect(save([row]).litcal[0].metadata).toEqual(loaded.metadata);
+    });
+
     it('adds neither reason nor decree to a row without them', () => {
         const row = { liturgical_event: { event_key: 'StWillibrord', grade: 4 }, metadata: { action: 'makePatron', since_year: 1970 } };
 

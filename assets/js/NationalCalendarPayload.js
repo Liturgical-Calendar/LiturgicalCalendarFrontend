@@ -466,13 +466,33 @@ class LitCalMakePatronData extends LitCalEventData {
     }
 }
 
+/**
+ * Copies onto `target` each of the properties that `source` has.
+ * @param {Object} target - The object copied to
+ * @param {Object} source - The object copied from
+ * @param {string[]} properties - The properties to copy
+ */
+const copyPresent = (target, source, properties) => {
+    for (const property of properties) {
+        if (source.hasOwnProperty(property)) {
+            target[property] = source[property];
+        }
+    }
+};
+
+/**
+ * The properties of a row's link. The schema takes them on `setProperty` and `makePatron` rows only:
+ * a `createNew` or `moveEvent` row records its act in `decree.url`.
+ */
+const LINK_PROPERTIES = ['url', 'url_lang_map'];
+
 class LitCalMetadata {
     /**
      * Creates a new LitCalMetadata object.
      *
      * @param {number} [since_year=null] - The year from which the liturgical event is celebrated.
      * @param {number} [until_year=null] - The year until which the liturgical event is celebrated.
-     * @param {Object} [metadata={}] - The row's metadata, whose `url`, `url_lang_map`, `reason` and `decree` are kept when present.
+     * @param {Object} [metadata={}] - The row's metadata, whose `reason` and `decree` are kept when present.
      * @throws {Error} If the `since_year` parameter is not an integer, or if the `since_year` parameter is less than 1800, or if the `until_year` parameter is not an integer, or if the `until_year` parameter is less than or equal to the `since_year` parameter.
      * @returns {LitCalMetadata} A new LitCalMetadata object.
      */
@@ -497,12 +517,8 @@ class LitCalMetadata {
             }
             this.until_year  = until_year;
         }
-        // The row's link, why it is there and the act it rests on (API #1256): saved as loaded.
-        for (const property of ['url', 'url_lang_map', 'reason', 'decree']) {
-            if (metadata.hasOwnProperty(property)) {
-                this[property] = metadata[property];
-            }
-        }
+        // Why the row is there and the act it rests on (API #1256): saved as loaded.
+        copyPresent(this, metadata, ['reason', 'decree']);
     }
 }
 
@@ -543,6 +559,7 @@ class LitCalSetPropertyNameMetadata extends LitCalMetadata {
         super(metadata.since_year, metadata.until_year ?? null, metadata);
         this.action      = 'setProperty';
         this.property    = 'name';
+        copyPresent(this, metadata, LINK_PROPERTIES);
         Object.freeze(this);
     }
 }
@@ -562,6 +579,7 @@ class LitCalSetPropertyGradeMetadata extends LitCalMetadata {
         super(metadata.since_year, metadata.until_year ?? null, metadata);
         this.action      = 'setProperty';
         this.property    = 'grade';
+        copyPresent(this, metadata, LINK_PROPERTIES);
         Object.freeze(this);
     }
 }
@@ -580,6 +598,7 @@ class LitCalMakePatronMetadata extends LitCalMetadata {
         }
         super(metadata.since_year, metadata.until_year ?? null, metadata);
         this.action      = 'makePatron';
+        copyPresent(this, metadata, LINK_PROPERTIES);
         Object.freeze(this);
     }
 }
