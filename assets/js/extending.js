@@ -14,6 +14,7 @@ import {
 } from './FormControls.js';
 
 import { rememberNameKey, rowNameKey, saveNameKey } from './patronNameKey.js';
+import { rememberRowMetadata, saveRowMetadata } from './rowMetadata.js';
 
 
 import {
@@ -2560,6 +2561,10 @@ const initializeFormRowFields = (controlsRow, uniqid, el) => {
     if (FormControls.settings.missalFieldShow && metadata.hasOwnProperty('missal')) {
         const missalField = controlsRow.querySelector(`#onTheFly${uniqid}Missal`);
         if (missalField) missalField.value = metadata.missal;
+    } else if (FormControls.settings.missalFieldShow && metadata.hasOwnProperty('decree')) {
+        // A move that rests on a decree alone names no missal: the list must not default to its first.
+        const missalField = controlsRow.querySelector(`#onTheFly${uniqid}Missal`);
+        if (missalField) missalField.selectedIndex = -1;
     }
 
     // Initialize common multiselect
@@ -2610,6 +2615,7 @@ const processLitcalFormElement = (el) => {
         controlsRow.setAttribute('data-prop', el.metadata.property);
     }
     rememberNameKey(controlsRow, el);
+    rememberRowMetadata(controlsRow, el);
 
     addLocalizationInputs(controlsRow, currentUniqid, el.metadata);
     initializeColorMultiselectFromData(controlsRow, el.liturgical_event);
@@ -3994,6 +4000,8 @@ const buildLitcalDataFromRows = (payload) => {
                     }, {});
             }
         }
+
+        saveRowMetadata(row, rowData.metadata);
 
         payload.litcal.push(rowData);
     });
