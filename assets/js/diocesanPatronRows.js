@@ -31,6 +31,8 @@ export const isPatronRow = entry => entry?.metadata?.action === 'makePatron';
  * @property {number|null} since_year
  * @property {number|null} until_year
  * @property {string} [url]
+ * @property {string} [reason] - Saved as loaded: the editor has no control for it (API #1256).
+ * @property {Object} [decree] - Saved as loaded: the editor has no control for it (API #1256).
  * @property {Object<string, string>} titles - Only the locales whose title is known from the load or typed;
  *     a locale absent from it falls back to the cache.
  */
@@ -52,8 +54,10 @@ export const patronStateFromLoad = (patronRows, currentLocale) => patronRows.map
             ? { [currentLocale]: liturgical_event.name }
             : {}
     };
-    if (metadata.url !== undefined) {
-        row.url = metadata.url;
+    for (const property of ['url', 'reason', 'decree']) {
+        if (metadata[property] !== undefined) {
+            row[property] = metadata[property];
+        }
     }
     return row;
 });
@@ -141,8 +145,10 @@ export const patronPayloadRows = state => state.map((row, index) => {
     if (row.until_year !== null && row.until_year !== undefined) {
         metadata.until_year = row.until_year;
     }
-    if (row.url !== undefined) {
-        metadata.url = row.url;
+    for (const property of ['url', 'reason', 'decree']) {
+        if (row[property] !== undefined) {
+            metadata[property] = row[property];
+        }
     }
     return { liturgical_event: { event_key: row.event_key, grade: row.grade }, metadata };
 });

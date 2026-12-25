@@ -466,16 +466,37 @@ class LitCalMakePatronData extends LitCalEventData {
     }
 }
 
+/**
+ * Copies onto `target` each of the properties that `source` has.
+ * @param {Object} target - The object copied to
+ * @param {Object} source - The object copied from
+ * @param {string[]} properties - The properties to copy
+ */
+const copyPresent = (target, source, properties) => {
+    for (const property of properties) {
+        if (source.hasOwnProperty(property)) {
+            target[property] = source[property];
+        }
+    }
+};
+
+/**
+ * The property of a row's link. The national schema takes it on `setProperty` and `makePatron` rows only:
+ * a `createNew` or `moveEvent` row records its act in `decree.url`. `url_lang_map` belongs to wider regions alone.
+ */
+const LINK_PROPERTIES = ['url'];
+
 class LitCalMetadata {
     /**
      * Creates a new LitCalMetadata object.
      *
      * @param {number} [since_year=null] - The year from which the liturgical event is celebrated.
      * @param {number} [until_year=null] - The year until which the liturgical event is celebrated.
+     * @param {Object} [metadata={}] - The row's metadata, whose `reason` and `decree` are kept when present.
      * @throws {Error} If the `since_year` parameter is not an integer, or if the `since_year` parameter is less than 1800, or if the `until_year` parameter is not an integer, or if the `until_year` parameter is less than or equal to the `since_year` parameter.
      * @returns {LitCalMetadata} A new LitCalMetadata object.
      */
-    constructor( since_year = null, until_year = null ) {
+    constructor( since_year = null, until_year = null, metadata = {} ) {
         if ( null === since_year ) {
             throw new Error('since_year parameters is required');
         }
@@ -496,6 +517,8 @@ class LitCalMetadata {
             }
             this.until_year  = until_year;
         }
+        // Why the row is there and the act it rests on (API #1256): saved as loaded.
+        copyPresent(this, metadata, ['reason', 'decree']);
     }
 }
 
@@ -504,17 +527,19 @@ class LitCalMoveEventMetadata extends LitCalMetadata {
      * Creates a new LitCalMoveEventMetadata object.
      *
      * @param {Object} metadata - The object containing the properties of the metadata.
-     * @throws {Error} If the `metadata` object does not have the required `since_year`, `missal`, and `reason` properties.
+     * @throws {Error} If the `metadata` object does not have the required `since_year` and `reason` properties and a `missal` or `decree` property.
      * @returns {LitCalMoveEventMetadata} A new LitCalMoveEventMetadata object.
      */
     constructor( metadata ) {
-        if ( false === metadata.hasOwnProperty('since_year') || false === metadata.hasOwnProperty('missal') || false === metadata.hasOwnProperty('reason') ) {
-            throw new Error('since_year, missal, and reason parameters are required');
+        const hasSource = metadata.hasOwnProperty('missal') || metadata.hasOwnProperty('decree');
+        if ( false === metadata.hasOwnProperty('since_year') || false === metadata.hasOwnProperty('reason') || false === hasSource ) {
+            throw new Error('since_year, reason, and either missal or decree parameters are required');
         }
-        super(metadata.since_year, metadata.until_year ?? null);
+        super(metadata.since_year, metadata.until_year ?? null, metadata);
         this.action      = 'moveEvent';
-        this.missal      = metadata.missal;
-        this.reason      = metadata.reason;
+        if (metadata.hasOwnProperty('missal')) {
+            this.missal  = metadata.missal;
+        }
         Object.freeze(this);
     }
 }
@@ -531,9 +556,10 @@ class LitCalSetPropertyNameMetadata extends LitCalMetadata {
         if ( false === metadata.hasOwnProperty('since_year') || false === metadata.hasOwnProperty('property') || metadata.property !== 'name' ) {
             throw new Error('`metadata.since_year` and `metadata.property` parameters are required, and `metadata.property` must have a value of `name`');
         }
-        super(metadata.since_year, metadata.until_year ?? null);
+        super(metadata.since_year, metadata.until_year ?? null, metadata);
         this.action      = 'setProperty';
         this.property    = 'name';
+        copyPresent(this, metadata, LINK_PROPERTIES);
         Object.freeze(this);
     }
 }
@@ -550,9 +576,10 @@ class LitCalSetPropertyGradeMetadata extends LitCalMetadata {
         if ( false === metadata.hasOwnProperty('since_year') || false === metadata.hasOwnProperty('property') || metadata.property !== 'grade' ) {
             throw new Error('`metadata.since_year` and `metadata.property` parameters are required, and `metadata.property` must have a value of `grade`');
         }
-        super(metadata.since_year, metadata.until_year ?? null);
+        super(metadata.since_year, metadata.until_year ?? null, metadata);
         this.action      = 'setProperty';
         this.property    = 'grade';
+        copyPresent(this, metadata, LINK_PROPERTIES);
         Object.freeze(this);
     }
 }
@@ -569,11 +596,9 @@ class LitCalMakePatronMetadata extends LitCalMetadata {
         if ( false === metadata.hasOwnProperty('since_year') ) {
             throw new Error('`metadata.since_year` parameter is required');
         }
-        super(metadata.since_year, metadata.until_year ?? null);
+        super(metadata.since_year, metadata.until_year ?? null, metadata);
         this.action      = 'makePatron';
-        if (metadata.hasOwnProperty('url')) {
-            this.url = metadata.url;
-        }
+        copyPresent(this, metadata, LINK_PROPERTIES);
         Object.freeze(this);
     }
 }
@@ -633,7 +658,7 @@ const buildCreateNew = (litcalItem) => {
     }
     return {
         liturgical_event,
-        metadata: Object.freeze(new LitCalMetadata(litcalItem.metadata.since_year, litcalItem.metadata.until_year ?? null))
+        metadata: Object.freeze(new LitCalMetadata(litcalItem.metadata.since_year, litcalItem.metadata.until_year ?? null, litcalItem.metadata))
     };
 };
 
