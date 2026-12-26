@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-22 13:57+0000\n"
-"PO-Revision-Date: 2026-12-22 17:04+0000\n"
+"PO-Revision-Date: 2026-12-26 02:58+0000\n"
 "Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Latin <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/la/>\n"
@@ -980,7 +980,7 @@ msgstr "viridis"
 #. translators: liturgical color - purple/violet
 #: src/LitColor.php:39 includes/messages.php:124
 msgid "purple"
-msgstr "purpura"
+msgstr "violaceus"
 
 #. translators: context = liturgical color
 #. translators: liturgical color - white
@@ -998,13 +998,13 @@ msgstr "ruber"
 #. translators: liturgical color - rose/pink
 #: src/LitColor.php:48 includes/messages.php:126
 msgid "rose"
-msgstr "rosea"
+msgstr "rosaceus"
 
 #. translators: context = liturgical color (Ambrosian rite)
 #. translators: liturgical color - morello (dark red), Ambrosian rite
 #: src/LitColor.php:51 includes/messages.php:128
 msgid "morello"
-msgstr "morello"
+msgstr "violaceus"
 
 #. translators: context = liturgical color (Ambrosian rite)
 #. translators: liturgical color - black, Ambrosian rite
@@ -1074,7 +1074,7 @@ msgstr "pro pluribus pastoribus"
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:120
 msgid "For Founders of a Church"
-msgstr "pro fundatoribus ecclesiarum"
+msgstr "pro fundatoribus Ecclesiarum"
 
 #. translators: context = from the Common of nn: nn
 #: src/LitCommon.php:122
@@ -1155,7 +1155,7 @@ msgstr "Gratias Deo pro dono vitae humanae [USA]."
 #. translators: context = Masses and Prayers for Various Needs and Occasions
 #: src/LitCommon.php:153
 msgid "For the Preservation of Peace and Justice"
-msgstr "Pro conservanda pace et iustitia."
+msgstr "Pro pace et iustitia servanda"
 
 #. translators: the heading of a Common in the Roman Missal; Latin: "De Communi dedicationis ecclesiæ"
 #: src/LitCommon.php:228
@@ -2623,7 +2623,7 @@ msgstr "Dies festi obligati"
 #. translators: a holy day of obligation (Nativity of the Lord)
 #: includes/messages.php:404 temporale.php:67
 msgid "Christmas"
-msgstr "Nativitas"
+msgstr "Tempus Nativitatis"
 
 #. translators: a holy day of obligation
 #: includes/messages.php:406
@@ -5409,23 +5409,23 @@ msgstr "Omnia Tempora"
 
 #: temporale.php:66
 msgid "Advent"
-msgstr "Adventus"
+msgstr "Tempus Adventus"
 
 #: temporale.php:68
 msgid "Lent"
-msgstr "Quadragesima"
+msgstr "Tempus Quadragesimæ"
 
 #: temporale.php:69
 msgid "Easter Triduum"
-msgstr "Triduum Paschale"
+msgstr "Sacrum Triduum paschale"
 
 #: temporale.php:70
 msgid "Easter"
-msgstr "Pascha"
+msgstr "Tempus paschale"
 
 #: temporale.php:71
 msgid "Ordinary Time"
-msgstr "Tempus per Annum"
+msgstr "Tempus per annum"
 
 #: temporale.php:77
 msgid "All Grades"
@@ -5702,7 +5702,7 @@ msgstr "Acclamatio Evangelica"
 
 #: sanctorale.php:252
 msgid "Vigil Mass"
-msgstr "Missa vigiliae"
+msgstr "Missa in Vigilia"
 
 #: sanctorale.php:253
 msgid "Mass during the Night"
