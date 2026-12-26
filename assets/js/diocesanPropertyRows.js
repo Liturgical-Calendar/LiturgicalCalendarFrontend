@@ -14,6 +14,7 @@
  */
 
 import { escapeHtml } from './escapeHtml.js';
+import { DECREE_AUTHORITIES, DECREE_AUTHORITY_LABELS, DECREE_DATE_PATTERN, DECREE_PROTOCOL_PATTERN, decreeErrors, savedDecree } from './rowDecree.js';
 
 /**
  * Whether a `litcal` row of a diocesan calendar is a `setProperty` row.
@@ -36,7 +37,8 @@ export const PROPERTY_GRADES = [2, 3, 4, 6];
  * @typedef {Object} PropertyLine
  * @property {string} id - `p<n>` for a loaded row, `n<k>` for one added in the editor.
  * @property {Object} row - The schema-shaped `setProperty` row, without the name the API merges into it;
- *     fields the editor does not show (`url`, others) are kept as loaded.
+ *     fields the editor does not show (`url`, others) are kept as loaded. Its `metadata.reason` (shown on a grade
+ *     line) and `metadata.decree` (a draft, see rowDecree.js) are edited (API #1256).
  * @property {boolean} touched - Whether the editor changed it.
  * @property {boolean} added - Whether the editor added it.
  * @property {Object<string, string>|null} titles - A name line's titles typed or given when added, by locale;
@@ -117,6 +119,12 @@ const changedLine = (line, changes) => {
     } else if (changes.until_year !== undefined) {
         row.metadata.until_year = changes.until_year;
     }
+    if (Object.hasOwn(changes, 'reason')) {
+        row.metadata.reason = changes.reason;
+    }
+    if (changes.decree !== undefined) {
+        row.metadata.decree = { ...(row.metadata.decree ?? {}), ...changes.decree };
+    }
     return { ...line, row, touched: true, titles: changedTitles(line, property, changes.titles) };
 };
 
@@ -130,6 +138,8 @@ const changedLine = (line, changes) => {
  * @param {number|null} [changes.since_year]
  * @param {number|null} [changes.until_year] - null removes it: the change is open-ended.
  * @param {Object<string, string>} [changes.titles] - Merged into a name line's titles.
+ * @param {string} [changes.reason] - Why the change exists.
+ * @param {Object} [changes.decree] - Decree fields, merged into the line's decree draft.
  * @returns {PropertyLine[]}
  */
 export const updatePropertyLine = (lines, id, changes) => lines.map(line => line.id === id ? changedLine(line, changes) : line);
@@ -223,10 +233,29 @@ const editedLineErrors = (line, lines) => {
 };
 
 /**
- * What is invalid in a line, by field: `value`, `since_year`, `until_year`, `overlap`, and
- * `title:<locale>` for a name line's title in a locale. Only a line the editor added or changed is
- * checked, so a loaded line is saved as it was; but a name line needs a title in every selected
- * locale, even untouched, since a locale selected after the load has no name for it.
+ * The reason and decree of a line: what is invalid in them. The API refuses a change of grade without
+ * a reason, loaded or not, and a decree that names its authority alone (API #1256).
+ *
+ * @param {Object} row
+ * @returns {Object<string, string>}
+ */
+const reasonAndDecreeErrors = ({ metadata }) => {
+    const errors = {};
+    if (metadata.property === 'grade' && (typeof metadata.reason !== 'string' || metadata.reason.trim() === '')) {
+        errors.reason = 'Property reason required';
+    }
+    for (const [field, messageKey] of Object.entries(decreeErrors(metadata.decree))) {
+        errors[`decree_${field}`] = messageKey;
+    }
+    return errors;
+};
+
+/**
+ * What is invalid in a line, by field: `value`, `since_year`, `until_year`, `overlap`, `reason`,
+ * `decree_authority`, `decree_protocol`, `decree_date`, and `title:<locale>` for a name line's title
+ * in a locale. Only a line the editor added or changed has its value and years checked, so a loaded
+ * line is saved as it was; but a name line needs a title in every selected locale, even untouched,
+ * since a locale selected after the load has no name for it, and a grade line needs a reason.
  *
  * @param {PropertyLine} line
  * @param {PropertyLine[]} lines - All the lines, for the overlap check.
@@ -235,7 +264,7 @@ const editedLineErrors = (line, lines) => {
  * @returns {Object<string, string>} Message keys, by field; empty if the line is valid.
  */
 export const propertyLineErrors = (line, lines, locales, namesFor) => {
-    const errors = line.touched || line.added ? editedLineErrors(line, lines) : {};
+    const errors = { ...(line.touched || line.added ? editedLineErrors(line, lines) : {}), ...reasonAndDecreeErrors(line.row) };
     if (line.row.metadata.property === 'name') {
         for (const locale of locales) {
             const title = lineTitle(line, locale, namesFor);
@@ -248,7 +277,8 @@ export const propertyLineErrors = (line, lines, locales, namesFor) => {
 };
 
 /**
- * The saved `litcal` rows of the lines: copies of their rows, numbered from `firstRownum`.
+ * The saved `litcal` rows of the lines: copies of their rows, numbered from `firstRownum`, with
+ * their reason trimmed and their decree as saved (none without an authority).
  *
  * @param {PropertyLine[]} lines
  * @param {number} firstRownum - The `form_rownum` of the first row.
@@ -257,6 +287,18 @@ export const propertyLineErrors = (line, lines, locales, namesFor) => {
 export const propertyPayloadRows = (lines, firstRownum) => lines.map(({ row }, index) => {
     const copy = structuredClone(row);
     copy.metadata.form_rownum = firstRownum + index;
+    if (typeof copy.metadata.reason === 'string') {
+        copy.metadata.reason = copy.metadata.reason.trim();
+        if (copy.metadata.reason === '') {
+            delete copy.metadata.reason;
+        }
+    }
+    const decree = savedDecree(copy.metadata.decree);
+    if (decree === undefined) {
+        delete copy.metadata.decree;
+    } else {
+        copy.metadata.decree = decree;
+    }
     return copy;
 });
 
@@ -332,7 +374,7 @@ export const propertyErrorId = (lineId, field) => `diocesanProperty-${lineId}-${
  *
  * The lines are grouped by celebration, each named on its first line only. Each line shows the
  * property it changes, a control for its value (a grade list, a list of commons, or a title per
- * locale), its years, and a button to remove it.
+ * locale), its years, its reason (a grade line), the decree it rests on, and a button to remove it.
  *
  * @param {PropertyLine[]} lines
  * @param {Object} options
@@ -428,6 +470,36 @@ export const propertyEditorHtml = (lines, {
             + feedback(line, errors, 'until_year');
     };
 
+    // A grade line says why it exists; another line keeps the reason it was loaded with, if any.
+    const reasonControl = (line, errors) => {
+        if (line.row.metadata.property !== 'grade') {
+            return '';
+        }
+        const { cls, aria } = invalid(line, errors, 'reason');
+        return `<input type="text" class="form-control form-control-sm propertyField${cls}" data-field="reason"`
+            + ` aria-label="${e(`${propertyLabel(line)}, ${m('Row reason')}`)}" required value="${e(line.row.metadata.reason ?? '')}"${aria}>`
+            + feedback(line, errors, 'reason');
+    };
+    // The decree's inputs, each in its own block so that each has its own error.
+    const decreeControl = (line, errors) => {
+        const decree = line.row.metadata.decree ?? {};
+        const authority = (() => {
+            const { cls, aria } = invalid(line, errors, 'decree_authority');
+            const options = ['', ...DECREE_AUTHORITIES].map(value => `<option value="${e(value)}"${value === (decree.authority ?? '') ? ' selected' : ''}>`
+                + `${e(value === '' ? m('No decree') : m(DECREE_AUTHORITY_LABELS[value]))}</option>`).join('');
+            return `<div class="mb-1"><select class="form-select form-select-sm propertyField${cls}" data-field="decree_authority"`
+                + ` aria-label="${e(`${propertyLabel(line)}, ${m('Decree authority')}`)}"${aria}>${options}</select>`
+                + `${feedback(line, errors, 'decree_authority')}</div>`;
+        })();
+        const text = (field, label, pattern) => {
+            const { cls, aria } = invalid(line, errors, field);
+            return `<div class="mb-1"><input type="text" class="form-control form-control-sm propertyField${cls}" data-field="${field}"`
+                + ` aria-label="${e(`${propertyLabel(line)}, ${m(label)}`)}" pattern="${e(pattern)}"`
+                + ` value="${e(decree[field.replace(/^decree_/, '')] ?? '')}"${aria}>${feedback(line, errors, field)}</div>`;
+        };
+        return authority + text('decree_protocol', 'Decree protocol', DECREE_PROTOCOL_PATTERN) + text('decree_date', 'Decree date', DECREE_DATE_PATTERN);
+    };
+
     let previousKey = null;
     const rows = editorOrder(lines).map(line => {
         const errors = rowErrors(line);
@@ -440,6 +512,8 @@ export const propertyEditorHtml = (lines, {
             + `<td>${valueControl(line, errors)}</td>`
             + `<td>${sinceControl(line, errors)}</td>`
             + `<td>${untilControl(line, errors)}</td>`
+            + `<td>${reasonControl(line, errors)}</td>`
+            + `<td>${decreeControl(line, errors)}</td>`
             + '<td><button type="button" class="btn btn-sm btn-outline-danger" data-property-action="remove"'
             + ` aria-label="${e(m('Remove property change (property)').replace(/%([12])\$s/g, (_, n) => (n === '1' ? eventName(key) : propertyLabel(line))))}">`
             + '&times;</button></td>'
@@ -454,6 +528,8 @@ export const propertyEditorHtml = (lines, {
             + `<th scope="col">${e(m('Diocesan property value'))}</th>`
             + `<th scope="col">${e(m('Since'))}</th>`
             + `<th scope="col">${e(m('Until'))}</th>`
+            + `<th scope="col">${e(m('Row reason'))}<i class="fas fa-info-circle ms-2" title="${e(m('Row reason info'))}"></i></th>`
+            + `<th scope="col">${e(m('Decree'))}<i class="fas fa-info-circle ms-2" title="${e(m('Decree info'))}"></i></th>`
             + '<th scope="col"></th>'
             + `</tr></thead><tbody>${rows}</tbody></table></div>`;
     return `<h5 class="fw-bold text-primary">${e(m('Diocesan property changes'))}</h5>`

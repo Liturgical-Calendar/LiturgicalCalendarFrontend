@@ -140,15 +140,15 @@ const servedRows = () => [
     },
     {
         liturgical_event: { event_key: 'StMartinPope', grade: 3 },
-        metadata:         { action: 'makePatron', form_rownum: 2, since_year: 1973, until_year: 2023 }
+        metadata:         { action: 'makePatron', form_rownum: 2, since_year: 1973, until_year: 2023, reason: 'Patron of Rome.' }
     },
     {
         liturgical_event: { event_key: 'StsPeterPaulAp', grade: 6, name: PETER_IT },
-        metadata:         { action: 'makePatron', form_rownum: 1, since_year: 1970 }
+        metadata:         { action: 'makePatron', form_rownum: 1, since_year: 1970, reason: 'Patron of Rome.' }
     },
     {
         liturgical_event: { event_key: 'DedicationLateran', grade: 5 },
-        metadata:         { action: 'makePatron', form_rownum: 3, since_year: 1970 }
+        metadata:         { action: 'makePatron', form_rownum: 3, since_year: 1970, reason: 'Patron of Rome.' }
     },
     // After the Feast of the Lord, which used to stop the load before this row.
     {
@@ -308,7 +308,7 @@ const serveWrite = async request => {
 const serveOtherEnUS = () => (served.otherEnUSFails ? failed(500, 'Internal Server Error') : okJson({}));
 
 const serveOtherCalendar = () => okJson({
-    litcal:   [{ liturgical_event: { event_key: 'StMartinPope', grade: 3, name: 'San Martino, patrono' }, metadata: { action: 'makePatron', form_rownum: 0, since_year: 1970 } }],
+    litcal:   [{ liturgical_event: { event_key: 'StMartinPope', grade: 3, name: 'San Martino, patrono' }, metadata: { action: 'makePatron', form_rownum: 0, since_year: 1970, reason: 'Patron of Rome.' } }],
     metadata: { diocese_id: OTHER_ID, locales: ['it_IT', 'en_US'] }
 });
 
@@ -919,12 +919,18 @@ describe('extending.js — editing a diocese\'s patron rows (issue #702)', () =>
         typeInto(field('StsPeterPaulAp', 'grade'), '4');
         typeInto(field('StsPeterPaulAp', 'until_year'), '2040');
         typeInto(field('StsPeterPaulAp', 'title', 'en_US'), 'Saints Peter and Paul, patrons');
+        typeInto(field('StsPeterPaulAp', 'reason'), 'Principal patrons of Rome (source not yet traced).');
+        typeInto(field('StsPeterPaulAp', 'decree_authority'), 'local_ordinary');
+        typeInto(field('StsPeterPaulAp', 'decree_date'), '1970-06');
 
         const { method, body } = await save();
         expect(method).toBe('PATCH');
         expect(savedPatron(body, 'StsPeterPaulAp')).toEqual({
             liturgical_event: { event_key: 'StsPeterPaulAp', grade: 4 },
-            metadata:         { action: 'makePatron', since_year: 1970, form_rownum: 1, until_year: 2040 }
+            metadata:         {
+                action: 'makePatron', since_year: 1970, form_rownum: 1, until_year: 2040,
+                reason: 'Principal patrons of Rome (source not yet traced).', decree: { authority: 'local_ordinary', date: '1970-06' }
+            }
         });
         expect(body.i18n.en_US.StsPeterPaulAp).toBe('Saints Peter and Paul, patrons');
         expect(body.i18n.it_IT.StsPeterPaulAp).toBe(PETER_IT);
@@ -974,6 +980,32 @@ describe('extending.js — editing a diocese\'s patron rows (issue #702)', () =>
         expect(field('StsPeterPaulAp', 'since_year').classList.contains('is-invalid')).toBe(false);
         expect(field('StsPeterPaulAp', 'since_year').parentElement.querySelector('.invalid-feedback')).toBeNull();
         expect((await save()).method).toBe('PATCH');
+    });
+
+    it('refuses a save of a patron row without a reason, or with a decree of an authority alone, and marks them', async () => {
+        await loadRome();
+        toastr.error.mockClear();
+        typeInto(field('StsPeterPaulAp', 'reason'), ' ');
+        typeInto(field('StMartinPope', 'decree_authority'), 'dicastery');
+        leave(field('StsPeterPaulAp', 'reason'));
+        expect(field('StsPeterPaulAp', 'reason').classList.contains('is-invalid')).toBe(true);
+
+        const writesBefore = writes.length;
+        await save();
+        expect(writes).toHaveLength(writesBefore);
+        expect(toastr.error).toHaveBeenLastCalledWith(Messages['Patron rows invalid'], 'Error');
+        expect(field('StsPeterPaulAp', 'reason').classList.contains('is-invalid')).toBe(true);
+        expect(field('StMartinPope', 'decree_authority').classList.contains('is-invalid')).toBe(true);
+
+        typeInto(field('StsPeterPaulAp', 'reason'), 'Principal patrons of Rome.');
+        typeInto(field('StMartinPope', 'decree_protocol'), 'Prot. 1/73');
+        await save();
+        expect(writes).toHaveLength(writesBefore);
+        expect(field('StMartinPope', 'decree_protocol').classList.contains('is-invalid')).toBe(true);
+
+        typeInto(field('StMartinPope', 'decree_protocol'), '1/73');
+        const { body } = await save();
+        expect(savedPatron(body, 'StMartinPope').metadata.decree).toEqual({ authority: 'dicastery', protocol: '1/73' });
     });
 
     it('refuses a save while a year field holds text that is not a number, rather than drop the until year', async () => {
@@ -1211,6 +1243,11 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
         locale === undefined ? `[data-field="${name}"]` : `[data-field="${name}"][data-locale="${locale}"]`
     );
     const savedPatrons = body => body.litcal.filter(row => row.metadata.action === 'makePatron');
+    /** A patron row says why it exists, or it is not saved (API #1256). */
+    const giveReason = key => {
+        field(key, 'reason').value = 'Patron of the diocese.';
+        field(key, 'reason').dispatchEvent(new Event('input', { bubbles: true }));
+    };
 
     it('adds a patron celebration from the pop-up, at its catalog grade, from this year', async () => {
         await loadRome();
@@ -1237,12 +1274,14 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
         await addThroughPrompt('StJoseph');
         expect(field('StJoseph', 'grade').value).toBe('6');
 
+        giveReason('StAgnes');
+        giveReason('StJoseph');
         const { method, body } = await save();
         expect(method).toBe('PATCH');
         const patrons = savedPatrons(body);
         expect(patrons.at(-2)).toEqual({
             liturgical_event: { event_key: 'StAgnes', grade: 3 },
-            metadata:         { action: 'makePatron', since_year: THIS_YEAR, form_rownum: 3 }
+            metadata:         { action: 'makePatron', since_year: THIS_YEAR, form_rownum: 3, reason: 'Patron of the diocese.' }
         });
         expect(patrons.at(-1).metadata.form_rownum).toBe(patrons.length - 1);
     });
@@ -1289,11 +1328,12 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
         await chooseDiocese(OTHER_NAME);
 
         await addThroughPrompt('StAgnes');
+        giveReason('StAgnes');
         const { method, body } = await save();
         expect(method).toBe('PUT');
         expect(body.litcal).toEqual([{
             liturgical_event: { event_key: 'StAgnes', grade: 3 },
-            metadata:         { action: 'makePatron', since_year: THIS_YEAR, form_rownum: 0 }
+            metadata:         { action: 'makePatron', since_year: THIS_YEAR, form_rownum: 0, reason: 'Patron of the diocese.' }
         }]);
         expect(Object.keys(body.i18n).sort()).toEqual([...body.metadata.locales].sort());
         for (const names of Object.values(body.i18n)) {
@@ -1321,6 +1361,7 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
         expect(nameInput.classList.contains('is-invalid')).toBe(true);
         expect(toastr.error).toHaveBeenLastCalledWith(Messages['Event key is a patron celebration'], 'Error');
 
+        giveReason('StAgnes');
         const { method, body } = await save();
         expect(method).toBe('PUT');
         expect(body.litcal.map(row => row.liturgical_event.event_key)).toEqual(['StAgnes']);
@@ -1349,6 +1390,7 @@ describe('extending.js — adding a diocese\'s patron rows through the pop-up (i
         expect(nameInput.value).toBe('Local Feast');
         expect(nameInput.classList.contains('is-invalid')).toBe(false);
 
+        giveReason('StAgnes');
         const { body } = await save();
         expect(body.litcal.map(row => row.liturgical_event.event_key).sort()).toEqual(['LocalFeast', 'StAgnes']);
         expect(body.i18n[body.metadata.locales[0]].LocalFeast).toBe('Local Feast');

@@ -8,6 +8,7 @@ import {
     isPropertyRow, PROPERTY_GRADES, propertyLinesFromLoad, addPropertyLine, updatePropertyLine, removePropertyLine,
     propertyLineErrors, propertyPayloadRows, propertySaveNames, propertyKeys, propertyEditorHtml, propertyErrorId
 } from '../diocesanPropertyRows.js';
+import { withDecreeField } from '../rowDecree.js';
 
 /** Lugano's calendar as the API serves it in it_IT: two dated rows and five `setProperty` rows, named. */
 const luganoRows = () => [
@@ -15,9 +16,9 @@ const luganoRows = () => [
         liturgical_event: { event_key: 'BeatoManfredoSettala', name: 'B. Manfredo Settala, presbitero', color: ['white'], grade: 3, common: ['Proper'], day: 27, month: 1 },
         metadata:         { since_year: 2024, form_rownum: 0 }
     },
-    { liturgical_event: { event_key: 'StsProtaseGervase', name: 'Ss. Protaso e Gervaso, martiri', grade: 3 }, metadata: { action: 'setProperty', property: 'grade', since_year: 2024, form_rownum: 1 } },
+    { liturgical_event: { event_key: 'StsProtaseGervase', name: 'Ss. Protaso e Gervaso, martiri', grade: 3 }, metadata: { action: 'setProperty', property: 'grade', since_year: 2024, form_rownum: 1, reason: 'Kept as a memorial in the Ambrosian rite.' } },
     { liturgical_event: { event_key: 'StsProtaseGervase', name: 'Ss. Protaso e Gervaso, martiri', common: ['Proper'] }, metadata: { action: 'setProperty', property: 'common', since_year: 2024, form_rownum: 2 } },
-    { liturgical_event: { event_key: 'StFrancisOfAssisi', name: 'S. Francesco d\'Assisi', grade: 3 }, metadata: { action: 'setProperty', property: 'grade', since_year: 2024, form_rownum: 3 } },
+    { liturgical_event: { event_key: 'StFrancisOfAssisi', name: 'S. Francesco d\'Assisi', grade: 3 }, metadata: { action: 'setProperty', property: 'grade', since_year: 2024, form_rownum: 3, reason: 'Kept as a memorial in the Ambrosian rite.' } },
     { liturgical_event: { event_key: 'StFrancisOfAssisi', name: 'S. Francesco d\'Assisi', common: ['Proper'] }, metadata: { action: 'setProperty', property: 'common', since_year: 2024, form_rownum: 4 } },
     { liturgical_event: { event_key: 'StFrancisOfAssisi', name: 'S. Francesco d\'Assisi' }, metadata: { action: 'setProperty', property: 'name', since_year: 2024, url: 'https://example.org/d', form_rownum: 5 } },
     {
@@ -204,7 +205,8 @@ describe('property lines', () => {
         it('requires since_year of an added line', () => {
             const lines = addPropertyLine(loadedLines(), { event_key: 'StAmbrose', property: 'grade', value: 4 });
 
-            expect(errorsOf(lines, 'n0')).toEqual({ since_year: 'Property since year invalid' });
+            // And its reason: a change of grade says why it exists (API #1256).
+            expect(errorsOf(lines, 'n0')).toEqual({ since_year: 'Property since year invalid', reason: 'Property reason required' });
         });
 
         it('refuses a since_year out of range', () => {
@@ -232,7 +234,7 @@ describe('property lines', () => {
             const PG = 'StsProtaseGervase';
             const base = updatePropertyLine(loadedLines(), 'p0', { since_year: 1970 });
             const overlapping = updatePropertyLine(
-                addPropertyLine(base, { event_key: PG, property: 'grade', value: 4 }), 'n0', { since_year: 2000 }
+                addPropertyLine(base, { event_key: PG, property: 'grade', value: 4 }), 'n0', { since_year: 2000, reason: 'Raised to a feast.' }
             );
 
             expect(errorsOf(overlapping, 'n0')).toEqual({ overlap: 'Property change overlaps' });
@@ -564,5 +566,84 @@ describe('propertyEditorHtml', () => {
         expect(html).not.toContain('<i>');
         expect(content.querySelector('tr[data-line-id="p0"]').cells[0].textContent).toBe('<b>"Evil"</b>');
         expect(content.querySelector('tr[data-line-id="p4"] input[data-locale="it_IT"]').value).toBe('"><i>x</i>');
+    });
+});
+
+/** A change of grade says why it exists, and any change may name the decree it rests on (API #1256). */
+describe('the reason and decree of a property line', () => {
+    const LOCALES = ['it_IT', 'la_VA'];
+    const DECREE = { authority: 'local_ordinary', protocol: '7/2024', register_id: 'N2024-1' };
+    const errorsOf = (lines, id) => propertyLineErrors(lines.find(line => line.id === id), lines, LOCALES, namesFor);
+
+    it('refuses a grade line without a reason, even a loaded one', () => {
+        const lines = loadedLines();
+        delete lines[0].row.metadata.reason;
+
+        expect(errorsOf(lines, 'p0')).toEqual({ reason: 'Property reason required' });
+        expect(errorsOf(updatePropertyLine(loadedLines(), 'p2', { reason: ' ' }), 'p2')).toEqual({ reason: 'Property reason required' });
+    });
+
+    it('asks no reason of a common or name line', () => {
+        expect(errorsOf(loadedLines(), 'p1')).toEqual({});
+        expect(errorsOf(loadedLines(), 'p4')).toEqual({});
+    });
+
+    it('refuses a decree with an authority alone, or a protocol that starts with "Prot"', () => {
+        expect(errorsOf(updatePropertyLine(loadedLines(), 'p1', { decree: { authority: 'dicastery' } }), 'p1'))
+            .toEqual({ decree_authority: 'Decree reference required' });
+        expect(errorsOf(updatePropertyLine(loadedLines(), 'p1', { decree: { authority: 'dicastery', protocol: 'Prot. 7/24' } }), 'p1'))
+            .toEqual({ decree_protocol: 'Decree protocol invalid' });
+    });
+
+    it('merges a decree input into the line\'s decree', () => {
+        let lines = updatePropertyLine(loadedLines(), 'p0', { decree: withDecreeField(undefined, 'decree_authority', 'dicastery') });
+        lines = updatePropertyLine(lines, 'p0', { decree: withDecreeField(undefined, 'decree_date', '2024-05') });
+
+        expect(lines[0].row.metadata.decree).toEqual({ authority: 'dicastery', date: '2024-05' });
+        expect(lines[0].touched).toBe(true);
+    });
+
+    it('saves the reason and decree typed, keeping the loaded decree\'s other fields, and no decree without an authority', () => {
+        const loaded = luganoRows();
+        loaded[1].metadata.decree = DECREE;
+        let lines = propertyLinesFromLoad(loaded);
+        lines = updatePropertyLine(lines, 'p0', { reason: ' Raised to a feast. ', decree: { protocol: '', date: '2024' } });
+        lines = updatePropertyLine(lines, 'p2', { decree: { authority: '' , protocol: '1/24' } });
+
+        const rows = propertyPayloadRows(lines, 0);
+
+        expect(rows[0].metadata).toMatchObject({ reason: 'Raised to a feast.', decree: { authority: 'local_ordinary', date: '2024', register_id: 'N2024-1' } });
+        expect(rows[0].metadata.decree).not.toHaveProperty('protocol');
+        expect(rows[2].metadata).not.toHaveProperty('decree');
+    });
+
+    it('draws a required reason input on grade lines only, and the decree inputs on every line', () => {
+        const template = document.createElement('template');
+        template.innerHTML = propertyEditorHtml(loadedLines(), {
+            locales: LOCALES, eventName: key => key, messages: {}, commonOptionsHtml: () => '', namesFor
+        });
+        const line = id => template.content.querySelector(`tr[data-line-id="${id}"]`);
+
+        expect(line('p0').querySelector('[data-field="reason"]').required).toBe(true);
+        expect(line('p0').querySelector('[data-field="reason"]').value).toBe('Kept as a memorial in the Ambrosian rite.');
+        expect(line('p1').querySelector('[data-field="reason"]')).toBeNull();
+        for (const id of ['p0', 'p1', 'p4']) {
+            expect(Array.from(line(id).querySelector('select[data-field="decree_authority"]').options, ({ value }) => value))
+                .toEqual(['', 'dicastery', 'bishops_conference', 'local_ordinary']);
+            expect(line(id).querySelector('[data-field="decree_protocol"]')).not.toBeNull();
+            expect(line(id).querySelector('[data-field="decree_date"]')).not.toBeNull();
+        }
+    });
+
+    it('marks a missing reason', () => {
+        const lines = updatePropertyLine(loadedLines(), 'p0', { reason: '' });
+        const template = document.createElement('template');
+        template.innerHTML = propertyEditorHtml(lines, {
+            locales: LOCALES, eventName: key => key, messages: {}, commonOptionsHtml: () => '', namesFor
+        });
+        const reason = template.content.querySelector('tr[data-line-id="p0"] [data-field="reason"]');
+
+        expect(reason.classList.contains('is-invalid')).toBe(true);
+        expect(reason.getAttribute('aria-describedby')).toBe(propertyErrorId('p0', 'reason'));
     });
 });

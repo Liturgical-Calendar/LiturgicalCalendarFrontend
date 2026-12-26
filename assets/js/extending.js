@@ -15,6 +15,8 @@ import {
 
 import { rememberNameKey, rowNameKey, saveNameKey } from './patronNameKey.js';
 import { rememberRowMetadata, saveRowMetadata } from './rowMetadata.js';
+import { withDecreeField } from './rowDecree.js';
+import { clearRowProblems, findRowProblem, markRowProblem } from './formRowProblems.js';
 
 
 import {
@@ -2562,9 +2564,9 @@ const initializeFormRowFields = (controlsRow, uniqid, el) => {
         const missalField = controlsRow.querySelector(`#onTheFly${uniqid}Missal`);
         if (missalField) missalField.value = metadata.missal;
     } else if (FormControls.settings.missalFieldShow && metadata.hasOwnProperty('decree')) {
-        // A move that rests on a decree alone names no missal: the list must not default to its first.
+        // A move that rests on a decree alone names no missal: the list shows its empty option.
         const missalField = controlsRow.querySelector(`#onTheFly${uniqid}Missal`);
-        if (missalField) missalField.selectedIndex = -1;
+        if (missalField) missalField.value = '';
     }
 
     // Initialize common multiselect
@@ -4010,6 +4012,35 @@ const buildLitcalDataFromRows = (payload) => {
 };
 
 /**
+ * Whether the national or wider region form can be saved, checked before any request (API #1256). A whole-calendar
+ * save is refused for what the API would refuse in a row: a patronage or a change of grade without a reason, a
+ * decree with an authority alone or a protocol that starts with "Prot", a move with neither missal nor decree. A
+ * translation-only save is refused only for its editable fields. The control at fault is marked and focused, and
+ * the reason is shown.
+ *
+ * @param {boolean} structural - Whether the save sends the rows themselves, not only translations.
+ * @returns {boolean}
+ */
+const regionalFormRowsValid = (structural) => {
+    const form = document.querySelector('.regionalNationalDataForm');
+    if (form === null) {
+        return true;
+    }
+    clearRowProblems(form);
+    const found = findRowProblem(form, { structural });
+    if (found === null) {
+        return true;
+    }
+    const message = found.message === null ? (found.control?.validationMessage ?? '') : Messages[found.message];
+    if (found.control) {
+        markRowProblem(found.control, message);
+        found.control.focus();
+    }
+    toastr['error'](message, Messages['Error']);
+    return false;
+};
+
+/**
  * TODO: define payload classes for the various possible scenarios
  *
  * The following event handle is used to serialize the data from the wider region or national
@@ -4130,6 +4161,11 @@ const serializeRegionalNationalDataClicked = (ev) => {
     if (saveBlockedForMissingEvents(ev.target.dataset.category, document.querySelectorAll('.regionalNationalDataForm .row').length)) {
         refreshMissingEventsRule();
         toastr['error'](Messages['Add at least one liturgical event before saving'], Messages['Error']);
+        return;
+    }
+
+    // A wider region editor with translation rights only saves names, and cannot change the rows (#1256 review).
+    if (!regionalFormRowsValid(!(API.category === 'widerregion' && !editsWholeWiderRegion(CalendarEditRights, API.key)))) {
         return;
     }
 
@@ -5111,8 +5147,8 @@ const diocesanNamedElsewhere = () => new Set([...diocesanDatedEventKeys(), ...Di
 
 /**
  * A line's errors as the editor is drawn: those of diocesanPropertyLineErrors, but the missing
- * since year of a line just added and not changed yet, which the editor has not had a chance to
- * fill. It shows once the field is left (diocesanPropertyFieldLeft) or a save is refused.
+ * since year and reason of a line just added and not changed yet, which the editor has not had a
+ * chance to fill. It shows once the field is left (diocesanPropertyFieldLeft) or a save is refused.
  *
  * @param {import('./diocesanPropertyRows.js').PropertyLine} line
  * @returns {Object<string, string>}
@@ -5122,6 +5158,10 @@ const drawnPropertyLineErrors = (line) => {
     const sinceYear = line.row.metadata.since_year;
     if (line.added && !line.touched && (sinceYear === null || sinceYear === undefined)) {
         delete errors.since_year;
+    }
+    // Nor its reason, which the editor has not had a chance to give either.
+    if (line.added && !line.touched) {
+        delete errors.reason;
     }
     return errors;
 };
@@ -5314,6 +5354,12 @@ const propertyFieldChange = (el) => {
     }
     if (field === 'since_year' || field === 'until_year') {
         return { [field]: typedPropertyYear(el) };
+    }
+    if (field === 'reason') {
+        return { reason: el.value };
+    }
+    if (field?.startsWith('decree_')) {
+        return { decree: withDecreeField(undefined, field, el.value) };
     }
     if (field === 'value' && el instanceof HTMLSelectElement) {
         return { value: el.multiple ? Array.from(el.selectedOptions, ({ value }) => value) : Number(el.value) };
@@ -6663,14 +6709,20 @@ const diocesanPatronSaveRefused = () => {
 };
 
 /**
- * Shows a patron row's year errors on its two year inputs, as the editor would render them.
+ * The fields of a patron row whose errors the editor shows: its years, its reason and its decree (API #1256).
+ * @type {string[]}
+ */
+const PATRON_CHECKED_FIELDS = ['since_year', 'until_year', 'reason', 'decree_authority', 'decree_protocol', 'decree_date'];
+
+/**
+ * Shows a patron row's errors on its year, reason and decree inputs, as the editor would render them.
  *
  * @param {HTMLTableRowElement} tr
- * @param {{ since_year?: string, until_year?: string }} errors - Message keys, from patronRowErrors.
+ * @param {Object<string, string>} errors - Message keys, by field, from patronRowErrors.
  */
 const showPatronYearErrors = (tr, errors) => {
     const index = Array.from(tr.parentElement?.children ?? []).indexOf(tr);
-    for (const field of ['since_year', 'until_year']) {
+    for (const field of PATRON_CHECKED_FIELDS) {
         const input = tr.querySelector(`[data-field="${field}"]`);
         if (!input) {
             continue;
@@ -6713,6 +6765,11 @@ const diocesanPatronFieldInput = (ev) => {
     let changes;
     if (field === 'title') {
         changes = { titles: { [el.dataset.locale]: el.value } };
+    } else if (field === 'reason') {
+        changes = { reason: el.value };
+    } else if (field.startsWith('decree_')) {
+        const row = DiocesanPatronState.find(patronRow => patronRow.event_key === eventKey);
+        changes = { decree: withDecreeField(row?.decree, field, el.value) };
     } else if (['grade', 'since_year', 'until_year'].includes(field)) {
         const number = el.value === '' ? null : Number(el.value);
         changes = { [field]: Number.isNaN(number) ? null : number };
@@ -7779,7 +7836,7 @@ document.addEventListener('change', (ev) => {
 });
 
 document.addEventListener('focusout', (ev) => {
-    if (ev.target.closest?.('#diocesanPatronCelebrations') && /^(since|until)_year$/.test(ev.target.dataset?.field ?? '')) {
+    if (ev.target.closest?.('#diocesanPatronCelebrations') && /^(since_year|until_year|reason|decree_\w+)$/.test(ev.target.dataset?.field ?? '')) {
         diocesanPatronYearLeft(ev);
     }
     if (ev.target.closest?.('#diocesanPropertyRows [data-line-id] [data-field]')) {

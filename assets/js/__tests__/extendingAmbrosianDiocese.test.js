@@ -134,9 +134,9 @@ const luganoRows = () => [
         liturgical_event: { event_key: 'BeatoManfredoSettala', name: 'B. Manfredo Settala, presbitero', color: ['white'], grade: 3, common: ['Proper'], day: 27, month: 1 },
         metadata:         { since_year: 2024, form_rownum: 0 }
     },
-    { liturgical_event: { event_key: 'StsProtaseGervase', name: PROTASE_IT, grade: 3 }, metadata: { action: 'setProperty', property: 'grade', since_year: 2024, form_rownum: 1 } },
+    { liturgical_event: { event_key: 'StsProtaseGervase', name: PROTASE_IT, grade: 3 }, metadata: { action: 'setProperty', property: 'grade', since_year: 2024, form_rownum: 1, reason: 'Kept as a memorial in the Ambrosian rite.' } },
     { liturgical_event: { event_key: 'StsProtaseGervase', name: PROTASE_IT, common: ['Proper'] }, metadata: { action: 'setProperty', property: 'common', since_year: 2024, form_rownum: 2 } },
-    { liturgical_event: { event_key: 'StFrancisOfAssisi', name: FRANCIS_IT, grade: 3 }, metadata: { action: 'setProperty', property: 'grade', since_year: 2024, form_rownum: 3 } },
+    { liturgical_event: { event_key: 'StFrancisOfAssisi', name: FRANCIS_IT, grade: 3 }, metadata: { action: 'setProperty', property: 'grade', since_year: 2024, form_rownum: 3, reason: 'Kept as a memorial in the Ambrosian rite.' } },
     { liturgical_event: { event_key: 'StFrancisOfAssisi', name: FRANCIS_IT, common: ['Proper'] }, metadata: { action: 'setProperty', property: 'common', since_year: 2024, form_rownum: 4 } },
     { liturgical_event: { event_key: 'StFrancisOfAssisi', name: FRANCIS_IT }, metadata: { action: 'setProperty', property: 'name', since_year: 2024, form_rownum: 5 } },
     {
@@ -176,7 +176,7 @@ const BERGAMO_NAMES = {
 
 /** Bergamo's calendar as the API serves it in `locale`: every row named in it. */
 const bergamoRows = locale => [
-    { liturgical_event: { event_key: 'StsProtaseGervase', grade: 3 }, metadata: { action: 'setProperty', property: 'grade', since_year: 2024, form_rownum: 0 } },
+    { liturgical_event: { event_key: 'StsProtaseGervase', grade: 3 }, metadata: { action: 'setProperty', property: 'grade', since_year: 2024, form_rownum: 0, reason: 'Kept as a memorial in the Ambrosian rite.' } },
     { liturgical_event: { event_key: 'StsProtaseGervase', common: ['Proper'] }, metadata: { action: 'setProperty', property: 'common', since_year: 2024, form_rownum: 1 } },
     {
         liturgical_event: { event_key: 'SanGiovanniXXIII', color: ['white'], grade: 3, common: ['Proper'], day: 11, month: 10 },
@@ -1127,7 +1127,7 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
         it('keeps a field the editor does not show, such as url', async () => {
             extraLuganoRows = [{
                 liturgical_event: { event_key: 'StAmbrose', name: 'S. Ambrogio', grade: 6 },
-                metadata:         { action: 'setProperty', property: 'grade', since_year: 2024, url: 'https://example.org/decree', form_rownum: 7 }
+                metadata:         { action: 'setProperty', property: 'grade', since_year: 2024, url: 'https://example.org/decree', form_rownum: 7, reason: 'Patron of the archdiocese.' }
             }];
             await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
             await enter(field('StAmbrose', 'Grade', 'value'), '4');
@@ -1282,7 +1282,7 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
         it('numbers the setProperty rows after the patron rows', async () => {
             extraLuganoRows = [{
                 liturgical_event: { event_key: 'StAmbrose', grade: 6 },
-                metadata:         { action: 'makePatron', since_year: 2024, form_rownum: 7 }
+                metadata:         { action: 'makePatron', since_year: 2024, form_rownum: 7, reason: 'Patron of the diocese.' }
             }];
             await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
             await click('saveDiocesanCalendar_btn');
@@ -1407,7 +1407,7 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
             it.each([
                 ['a patronal celebration', 'StFrancisOfAssisi', {
                     liturgical_event: { event_key: 'StFrancisOfAssisi', grade: 3 },
-                    metadata:         { action: 'makePatron', since_year: 2024, form_rownum: 7 }
+                    metadata:         { action: 'makePatron', since_year: 2024, form_rownum: 7, reason: 'Patron of the diocese.' }
                 }],
                 ['a dated row', 'BeatoManfredoSettala', {
                     liturgical_event: { event_key: 'BeatoManfredoSettala', name: 'B. Manfredo Settala, presbitero' },
@@ -1446,7 +1446,7 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
             it('lets a name line\'s titles be edited once the patron row of its celebration is removed', async () => {
                 extraLuganoRows = [{
                     liturgical_event: { event_key: 'StFrancisOfAssisi', grade: 3 },
-                    metadata:         { action: 'makePatron', since_year: 2024, form_rownum: 7 }
+                    metadata:         { action: 'makePatron', since_year: 2024, form_rownum: 7, reason: 'Patron of the diocese.' }
                 }];
                 await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
                 expect(field('StFrancisOfAssisi', 'Name', 'title', 'it_IT').disabled).toBe(true);
@@ -1463,7 +1463,7 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
             it('shows and saves unchanged a patron row whose celebration also has property lines', async () => {
                 const patronRow = {
                     liturgical_event: { event_key: 'StFrancisOfAssisi', grade: 3 },
-                    metadata:         { action: 'makePatron', since_year: 2024, form_rownum: 7 }
+                    metadata:         { action: 'makePatron', since_year: 2024, form_rownum: 7, reason: 'Patron of the diocese.' }
                 };
                 extraLuganoRows = [patronRow];
                 await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
@@ -1517,7 +1517,7 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
             it('offers the Ambrosian catalog\'s celebrations but the diocese\'s dated and patron ones', async () => {
                 extraLuganoRows = [{
                     liturgical_event: { event_key: 'StAmbrose', grade: 6 },
-                    metadata:         { action: 'makePatron', since_year: 2024, form_rownum: 7 }
+                    metadata:         { action: 'makePatron', since_year: 2024, form_rownum: 7, reason: 'Patron of the diocese.' }
                 }];
                 const asked = eventsGetsEver.length;
                 await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
@@ -1558,12 +1558,22 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
                 expect(field('StCharlesBorromeo', 'Grade', 'since_year').classList.contains('is-invalid')).toBe(true);
 
                 await enter(field('StCharlesBorromeo', 'Grade', 'since_year'), '2025');
+                // A change of grade says why it exists (API #1256): refused without it.
+                await click('saveDiocesanCalendar_btn');
+                expect(patches()).toHaveLength(0);
+                expect(field('StCharlesBorromeo', 'Grade', 'reason').classList.contains('is-invalid')).toBe(true);
+                await enter(field('StCharlesBorromeo', 'Grade', 'reason'), 'Patron of Lugano (source not yet traced).');
+                await enter(field('StCharlesBorromeo', 'Grade', 'decree_authority'), 'local_ordinary');
+                await enter(field('StCharlesBorromeo', 'Grade', 'decree_protocol'), '12/25');
                 await click('saveDiocesanCalendar_btn');
                 expect(patches()).toHaveLength(1);
                 const sent = propertyRowsSent(patches()[0].body.litcal).filter(({ liturgical_event }) => liturgical_event.event_key === 'StCharlesBorromeo');
                 expect(sent).toEqual([{
                     liturgical_event: { event_key: 'StCharlesBorromeo', grade: 6 },
-                    metadata:         { action: 'setProperty', property: 'grade', since_year: 2025, form_rownum: 7 }
+                    metadata:         {
+                        action: 'setProperty', property: 'grade', since_year: 2025, form_rownum: 7,
+                        reason: 'Patron of Lugano (source not yet traced).', decree: { authority: 'local_ordinary', protocol: '12/25' }
+                    }
                 }]);
                 expect(patches()[0].body.i18n.it_IT.StCharlesBorromeo).toBe('S. Carlo Borromeo, vescovo');
             });
@@ -1641,6 +1651,7 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
                 }
                 await addChange('DedicationMilanCathedral', 'grade');
                 await enter(field('DedicationMilanCathedral', 'Grade', 'since_year'), '2025');
+                await enter(field('DedicationMilanCathedral', 'Grade', 'reason'), 'Dedication of the mother church of the rite.');
                 await click('saveDiocesanCalendar_btn');
 
                 expect(patches()).toHaveLength(1);
@@ -1811,7 +1822,7 @@ describe('extending.js — an Ambrosian diocese in the diocesan form', () => {
             // A patron row of a celebration the diocese's catalog lacks and the Ambrosian one has.
             extraLuganoRows = [{
                 liturgical_event: { event_key: 'StAmbrose', grade: 6 },
-                metadata:         { action: 'makePatron', since_year: 2024, form_rownum: 7 }
+                metadata:         { action: 'makePatron', since_year: 2024, form_rownum: 7, reason: 'Patron of the diocese.' }
             }];
             await follow('?choice=diocesan&calendar=lugano_ch&rite=ambrosian');
 

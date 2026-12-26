@@ -6,7 +6,7 @@
  * attribute, option or console message.
  */
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
-import { FormControls, RowAction, setFormSettings } from '../FormControls.js';
+import { FormControls, RowAction, setFormSettings, setFormSettingsForProperty } from '../FormControls.js';
 import { LiturgicalEvent } from '../LiturgicalEvent.js';
 
 const DEFAULT_SETTINGS = Object.freeze({ ...FormControls.settings });
@@ -38,6 +38,9 @@ beforeAll(() => {
         'Liturgical color': 'Liturgical color',
         EventKey:           'Event key',
         Reason:             'Reason',
+        'Row reason':       'Why',
+        'Row reason info':  'One English sentence on why the row exists.',
+        'Move reason info': 'The celebration the move makes room for.',
         Missal:             'Missal',
         'Decree URL':       'Decree URL',
         'Decree Langs':     'Decree Langs',
@@ -216,4 +219,74 @@ describe('FormControls.CreateDoctorRow', () => {
             });
         }
     }
+});
+
+/** The reason and decree of a national or wider region row (API #1256). */
+describe('the reason and decree controls of a regional row', () => {
+    const DECREE = { authority: 'bishops_conference', protocol: '291/15', date: '2015-03', url: 'https://example.org/d' };
+
+    const rowFor = (action, property = null, element = null) => {
+        applyPreset({ formAction: action });
+        if (property !== null) {
+            setFormSettingsForProperty(property);
+        }
+        return FormControls.CreateRegionalFormRow(element).controlsRow;
+    };
+
+    it.each([
+        [RowAction.MakePatron, null],
+        [RowAction.SetProperty, 'grade'],
+        [RowAction.MoveEvent, null]
+    ])('%s %s asks for a reason', (action, property) => {
+        const reason = rowFor(action, property).querySelector('.litEventReason');
+
+        expect(reason).not.toBeNull();
+        expect(reason.required).toBe(true);
+        expect(reason.closest('.form-group').querySelector('label i.fa-info-circle')?.title).toBeTruthy();
+    });
+
+    it.each([
+        [RowAction.SetProperty, 'name'],
+        [RowAction.CreateNew, null],
+        [RowAction.CreateNewFromExisting, null]
+    ])('%s %s has no reason field', (action, property) => {
+        expect(rowFor(action, property).querySelector('.litEventReason')).toBeNull();
+    });
+
+    it('tells a patron reason from the celebration a move makes room for', () => {
+        const patron = rowFor(RowAction.MakePatron).querySelector('.litEventReason').closest('.form-group');
+        const move = rowFor(RowAction.MoveEvent).querySelector('.litEventReason').closest('.form-group');
+
+        expect(patron.querySelector('i').title).toBe(Messages['Row reason info']);
+        expect(move.querySelector('i').title).toBe(Messages['Move reason info']);
+    });
+
+    it.each([RowAction.MakePatron, RowAction.SetProperty, RowAction.MoveEvent, RowAction.CreateNew, RowAction.CreateNewFromExisting])('%s has the decree inputs', action => {
+        const row = rowFor(action);
+        const authority = row.querySelector('select.litEventDecreeAuthority');
+
+        expect(Array.from(authority.options, ({ value }) => value)).toEqual(['', 'dicastery', 'bishops_conference', 'local_ordinary']);
+        expect(authority.value).toBe('');
+        expect(row.querySelector('input.litEventDecreeProtocol').pattern).toBeTruthy();
+        expect(row.querySelector('input.litEventDecreeDate').pattern).toBeTruthy();
+    });
+
+    it('fills the reason and decree a row was loaded with', () => {
+        const row = rowFor(RowAction.MakePatron, null, {
+            liturgical_event: { event_key: 'KnownSaint', grade: 4 },
+            metadata: { action: 'makePatron', since_year: 1970, reason: 'Patron of the nation', decree: DECREE }
+        });
+
+        expect(row.querySelector('.litEventReason').value).toBe('Patron of the nation');
+        expect(row.querySelector('.litEventDecreeAuthority').value).toBe('bishops_conference');
+        expect(row.querySelector('.litEventDecreeProtocol').value).toBe('291/15');
+        expect(row.querySelector('.litEventDecreeDate').value).toBe('2015-03');
+    });
+
+    it('offers a move no missal, for one that rests on a decree', () => {
+        const missal = rowFor(RowAction.MoveEvent).querySelector('.litEventMissal');
+
+        expect(missal.options[0].value).toBe('');
+        expect(Array.from(missal.options).slice(1).map(({ value }) => value)).toEqual(['EDITIO_TYPICA_2002', 'US_2011']);
+    });
 });
