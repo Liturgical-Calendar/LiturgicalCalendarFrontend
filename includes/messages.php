@@ -53,8 +53,8 @@ $messages = [
     'Decree authority info'                           => _('Who issued the decree this row rests on. Leave it empty when there is none.'),
     /** translators: first option of the list of decree authorities: the row rests on no decree */
     'No decree'                                       => _('No decree'),
-    /** translators: a decree authority */
-    'Decree authority dicastery'                      => _('Dicastery for Divine Worship'),
+    /** translators: a decree authority: the Holy See, through the Dicastery for Divine Worship or the Congregations before it */
+    'Decree authority dicastery'                      => _('Apostolic See (Dicastery for Divine Worship)'),
     /** translators: a decree authority */
     'Decree authority bishops_conference'             => _('Bishops\' Conference'),
     /** translators: a decree authority: the diocesan Bishop */
