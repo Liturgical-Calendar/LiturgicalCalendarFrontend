@@ -10,8 +10,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-26 04:30+0000\n"
-"PO-Revision-Date: 2026-12-22 17:04+0000\n"
-"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
+"PO-Revision-Date: 2026-12-26 05:02+0000\n"
+"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Polish <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/pl/>\n"
 "Language: pl\n"
@@ -1765,22 +1765,26 @@ msgstr "Powód."
 
 #. translators: tooltip of the reason of a calendar row (a patronage, a change of grade); the sentence itself is written in English, and "(source not yet traced)" must stay in English
 #: includes/messages.php:41
+#, fuzzy
 msgid ""
 "One sentence, in English, on why this row exists. End it with \"(source not "
 "yet traced)\" when no source is known."
 msgstr ""
+"Jedno zdanie po angielsku wyjaśniające, dlaczego ten wiersz istnieje. "
+"Zakończ je \"(source not yet traced)\" , gdy nie ma znanego źródła."
 
 #. translators: tooltip of the reason of a moved celebration
 #: includes/messages.php:43
 #, fuzzy
 #| msgid "No celebration in this month matches your search."
 msgid "The celebration this move makes room for."
-msgstr "Żadne święto w tym miesiącu nie pasuje do Twojego wyszukiwania."
+msgstr "To świętowanie, na które ten ruch robi miejsce."
 
 #. translators: first option of the missal list of a moved celebration, when the move rests on a decree
 #: includes/messages.php:45
+#, fuzzy
 msgid "None: the move rests on a decree"
-msgstr ""
+msgstr "Brak: posunięcie opiera się na dekrecie"
 
 #. translators: column heading, the decree a calendar row rests on
 #: includes/messages.php:47 admin-decrees.php:154
@@ -1789,65 +1793,72 @@ msgstr "Dekret"
 
 #. translators: tooltip of the column of the decree a calendar row rests on
 #: includes/messages.php:49
+#, fuzzy
 msgid ""
 "Who issued the decree the row rests on, and its protocol number or date. "
 "Leave the authority empty when there is none."
 msgstr ""
+"Kto wydał dekret, na którym opiera się ten wiersz, i jego numer protokołu "
+"lub data. Zostaw władzę pusto, gdy jej nie ma."
 
 #. translators: form field label, who issued the decree a calendar row rests on
 #: includes/messages.php:51
 #, fuzzy
 #| msgid "Decree date"
 msgid "Decree authority"
-msgstr "Data dekretu"
+msgstr "Władza dekretu"
 
 #. translators: tooltip of the authority of the decree a calendar row rests on
 #: includes/messages.php:53
+#, fuzzy
 msgid ""
 "Who issued the decree this row rests on. Leave it empty when there is none."
 msgstr ""
+"Kto wydał dekret, na którym opiera się ten wiersz. Zostaw pusto, gdy jej nie "
+"ma."
 
 #. translators: first option of the list of decree authorities: the row rests on no decree
 #: includes/messages.php:55
 #, fuzzy
 #| msgid "New Decree"
 msgid "No decree"
-msgstr "Nowy Dekret"
+msgstr "Brak dekretu"
 
 #. translators: a decree authority: the Holy See, through the Dicastery for Divine Worship or the Congregations before it
 #: includes/messages.php:57
 #, fuzzy
 #| msgid "Decrees of the Dicastery for Divine Worship"
 msgid "Apostolic See (Dicastery for Divine Worship)"
-msgstr "Dekrety Dykasterii do spraw Kultu Bożego"
+msgstr "Stolica Apostolska (Dykasteria ds. Kultu Bożego)"
 
 #. translators: a decree authority
 #: includes/messages.php:59
 #, fuzzy
 #| msgid "National calendars by Bishops Conferences"
 msgid "Bishops' Conference"
-msgstr "Kalendarze narodowe według Konferencji Episkopatów"
+msgstr "Konferencja Episkopatu"
 
 #. translators: a decree authority: the diocesan Bishop
 #: includes/messages.php:61
 #, fuzzy
 #| msgid "Diocesan group"
 msgid "Diocesan Bishop"
-msgstr "Grupa diecezjalna"
+msgstr "Biskup diecezjalny"
 
 #. translators: form field label, the protocol number of a decree
 #: includes/messages.php:63
 #, fuzzy
 #| msgid "Protocol"
 msgid "Protocol number"
-msgstr "Protokół"
+msgstr "Numer protokołu"
 
 #. translators: tooltip of the protocol number of a decree
 #: includes/messages.php:65
+#, fuzzy
 msgid ""
 "The protocol number as printed, without the \"Prot. N.\" before it, e.g. "
 "291/15."
-msgstr ""
+msgstr "Numer protokołu podany w druku, bez \"Prot. N.\" przed nim, np. 291/15."
 
 #. translators: form field label, the date of a decree
 #. translators: the date the decree was signed; label for a date field
@@ -1857,61 +1868,74 @@ msgstr "Data dekretu"
 
 #. translators: tooltip of the date of a decree
 #: includes/messages.php:69
+#, fuzzy
 msgid "YYYY, YYYY-MM or YYYY-MM-DD."
-msgstr ""
+msgstr "RRRR, RRRR-MM lub RRRR-MM-DD."
 
 #. translators: error when a protocol number or date is given for a decree without saying who issued it
 #: includes/messages.php:71
+#, fuzzy
 msgid "Choose who issued the decree, or empty its protocol number and date."
-msgstr ""
+msgstr "Wybierz, kto wydał dekret, albo wyczyść numer protokołu i datę."
 
 #. translators: error when a decree names who issued it and nothing else
 #: includes/messages.php:73
+#, fuzzy
 msgid "Give the protocol number or the date of the decree."
-msgstr ""
+msgstr "Podaj numer protokołu albo datę dekretu."
 
 #. translators: error when a decree's protocol number or date was loaded for the celebration the row named before its key was changed
 #: includes/messages.php:75
+#, fuzzy
 msgid ""
 "The reference of this decree was loaded for the celebration this row named "
 "before: give the protocol number or the date of the decree, or empty its "
 "authority."
 msgstr ""
+"Referencja tego dekretu została wczytana dla upamiętnienia, którego wiersz "
+"nazwany wcześniej dotyczy: podaj numer protokołu albo datę dekretu lub "
+"zostaw pusto jego władzę."
 
 #. translators: error when a decree's protocol number starts with "Prot"
 #: includes/messages.php:77
+#, fuzzy
 msgid "Enter the protocol number without the \"Prot.\" before it."
-msgstr ""
+msgstr "Wpisz numer protokołu bez \"Prot.\" przed nim."
 
 #. translators: error when a decree's date is not YYYY, YYYY-MM or YYYY-MM-DD
 #: includes/messages.php:79
+#, fuzzy
 msgid "Enter the date as YYYY, YYYY-MM or YYYY-MM-DD."
-msgstr ""
+msgstr "Wpisz datę w formacie RRRR, RRRR-MM lub RRRR-MM-DD."
 
 #. translators: error when a patronage, a change of grade or a move is saved without its reason
 #: includes/messages.php:81
 #, fuzzy
 #| msgid "Enter the name in this language."
 msgid "Enter the reason for this row."
-msgstr "Wpisz nazwę w tym języku."
+msgstr "Wprowadź powód tego wiersza."
 
 #. translators: error when a moved celebration names neither a missal nor a decree
 #: includes/messages.php:83
+#, fuzzy
 msgid ""
 "A move rests on a missal or a decree: choose a missal, or give the decree."
 msgstr ""
+"Posunięcie opiera się na mszy/Księdze liturgicznej (missal) albo na "
+"dekrecie: wybierz mszał, albo podaj dekret."
 
 #. translators: error under the reason of a diocese's patronal celebration
 #: includes/messages.php:85
+#, fuzzy
 msgid "Enter why this celebration is a patronal one."
-msgstr ""
+msgstr "Wpisz, dlaczego to upamiętnienie jest patronalne."
 
 #. translators: error under the reason of a change to the grade of a celebration a diocesan calendar already has
 #: includes/messages.php:87
 #, fuzzy
 #| msgid "Enter the name in this language."
 msgid "Enter why the grade is changed."
-msgstr "Wpisz nazwę w tym języku."
+msgstr "Podaj powód, dla którego zmieniono ocenę."
 
 #. translators: form field label for timezone selection
 #: includes/messages.php:89
