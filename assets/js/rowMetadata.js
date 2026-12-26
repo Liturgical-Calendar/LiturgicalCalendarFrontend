@@ -103,7 +103,12 @@ export const formRowProblem = row => {
     const draft = decreeDraft(row);
     const [decreeProblem] = Object.entries(decreeErrors(draft ?? undefined));
     if (decreeProblem !== undefined) {
-        return { field: decreeProblem[0], message: decreeProblem[1] };
+        // The reference may have been a field without an input, kept for the celebration the row was loaded with.
+        const loaded = loadedMetadata.get(row);
+        const stale = decreeProblem[1] === 'Decree reference required'
+            && loaded !== undefined && loadedFor(row) === undefined
+            && ['url', 'register_id', 'decree_id'].some(field => loaded.decree?.[field] !== undefined);
+        return { field: decreeProblem[0], message: stale ? 'Decree reference of another celebration' : decreeProblem[1] };
     }
     const reasonInput = row.querySelector('.litEventReason');
     if (reasonRequired(action, prop) && reasonInput !== null && reasonInput.value.trim() === '') {

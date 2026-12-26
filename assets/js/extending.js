@@ -16,6 +16,7 @@ import {
 import { rememberNameKey, rowNameKey, saveNameKey } from './patronNameKey.js';
 import { formRowProblem, rememberRowMetadata, saveRowMetadata } from './rowMetadata.js';
 import { withDecreeField } from './rowDecree.js';
+import { clearRowProblems, markRowProblem } from './formRowProblems.js';
 
 
 import {
@@ -4031,16 +4032,23 @@ const ROW_PROBLEM_CONTROLS = Object.freeze({
  * @returns {boolean}
  */
 const regionalFormRowsValid = () => {
-    document.querySelectorAll('.regionalNationalDataForm .litEvent.is-invalid').forEach(el => el.classList.remove('is-invalid'));
-    for (const row of document.querySelectorAll('.regionalNationalDataForm .row')) {
+    const form = document.querySelector('.regionalNationalDataForm');
+    if (form === null) {
+        return true;
+    }
+    clearRowProblems(form);
+    for (const row of form.querySelectorAll('.row')) {
         const problem = formRowProblem(row);
         const control = problem === null
             ? Array.from(row.querySelectorAll('input.litEvent, select.litEvent')).find(el => !el.disabled && el.checkValidity() === false)
             : row.querySelector(ROW_PROBLEM_CONTROLS[problem.field]);
         if (problem !== null || control !== undefined) {
-            control?.classList.add('is-invalid');
-            control?.focus();
-            toastr['error'](problem === null ? control.validationMessage : Messages[problem.message], Messages['Error']);
+            const message = problem === null ? control.validationMessage : Messages[problem.message];
+            if (control) {
+                markRowProblem(control, message);
+                control.focus();
+            }
+            toastr['error'](message, Messages['Error']);
             return false;
         }
     }

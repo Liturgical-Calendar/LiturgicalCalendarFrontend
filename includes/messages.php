@@ -71,6 +71,8 @@ $messages = [
     'Decree authority required'                       => _('Choose who issued the decree, or empty its protocol number and date.'),
     /** translators: error when a decree names who issued it and nothing else */
     'Decree reference required'                       => _('Give the protocol number or the date of the decree.'),
+    /** translators: error when a decree's protocol number or date was loaded for the celebration the row named before its key was changed */
+    'Decree reference of another celebration'         => _('The reference of this decree was loaded for the celebration this row named before: give the protocol number or the date of the decree, or empty its authority.'),
     /** translators: error when a decree's protocol number starts with "Prot" */
     'Decree protocol invalid'                         => _('Enter the protocol number without the "Prot." before it.'),
     /** translators: error when a decree's date is not YYYY, YYYY-MM or YYYY-MM-DD */

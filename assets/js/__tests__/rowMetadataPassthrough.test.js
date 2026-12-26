@@ -286,6 +286,14 @@ describe('the reason and decree typed in a national or wider region row', () => 
             expect(formRowProblem(row)).toBeNull();
         });
 
+        it('says the decree was loaded for another celebration when the row no longer names it', () => {
+            const row = formRow({ eventKey: 'StWillibrord', action: 'makePatron', reason: 'Patron', decree: { authority: 'dicastery' } });
+            rememberRowMetadata(row, ROWS[0]);
+            row.querySelector('.litEventEventKey').value = 'StBoniface';
+
+            expect(formRowProblem(row)).toEqual({ field: 'authority', message: 'Decree reference of another celebration' });
+        });
+
         it('refuses a protocol that starts with "Prot"', () => {
             const row = formRow({ eventKey: 'StWillibrord', action: 'makePatron', reason: 'Patron', decree: { authority: 'dicastery', protocol: 'Prot. N. 291/15' } });
 

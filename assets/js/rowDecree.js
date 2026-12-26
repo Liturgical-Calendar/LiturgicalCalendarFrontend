@@ -25,13 +25,19 @@ export const DECREE_INPUT_FIELDS = Object.freeze(['authority', 'protocol', 'date
 /** The fields of a decree that, beside its authority, say where to find it. */
 const DECREE_REFERENCES = Object.freeze(['protocol', 'date', 'url', 'register_id', 'decree_id']);
 
-/** A decree's date, as an HTML `pattern` (anchored by the browser): YYYY, YYYY-MM or YYYY-MM-DD. */
-export const DECREE_DATE_PATTERN = '[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?';
+/** A decree's date: YYYY, YYYY-MM or YYYY-MM-DD. */
+const DATE_FORMAT = '[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?';
 
-/** A decree's protocol, as an HTML `pattern`: the bare number, without the "Prot. N." before it. */
-export const DECREE_PROTOCOL_PATTERN = '(?![Pp][Rr][Oo][Tt]\\b)\\S.*';
+/**
+ * A decree's date, as an HTML `pattern` (anchored by the browser). The spaces around it are allowed, since the save
+ * trims them: the browser's check and decreeErrors() then take the same values.
+ */
+export const DECREE_DATE_PATTERN = `\\s*${DATE_FORMAT}\\s*`;
 
-const DATE = new RegExp(`^${DECREE_DATE_PATTERN}$`);
+/** A decree's protocol, as an HTML `pattern`: the bare number, without the "Prot. N." before it, spaces around it allowed. */
+export const DECREE_PROTOCOL_PATTERN = '\\s*(?![Pp][Rr][Oo][Tt]\\b)\\S.*';
+
+const DATE = new RegExp(`^${DATE_FORMAT}$`);
 const PROTOCOL = /^(?![Pp][Rr][Oo][Tt]\b)\S/;
 
 /**

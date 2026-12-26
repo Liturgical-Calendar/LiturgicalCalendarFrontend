@@ -76,6 +76,13 @@ describe('the HTML patterns', () => {
         expect(matches(DECREE_PROTOCOL_PATTERN, 'CD 199/81')).toBe(true);
         expect(matches(DECREE_PROTOCOL_PATTERN, 'Prot. 199/81')).toBe(false);
     });
+
+    it('accepts the spaces around a value, which the save trims, as the check before it does', () => {
+        expect(matches(DECREE_DATE_PATTERN, ' 2015-03 ')).toBe(true);
+        expect(matches(DECREE_PROTOCOL_PATTERN, ' 291/15 ')).toBe(true);
+        expect(matches(DECREE_PROTOCOL_PATTERN, ' Prot. 199/81')).toBe(false);
+        expect(decreeErrors({ authority: 'dicastery', protocol: ' 291/15 ', date: ' 2015-03 ' })).toEqual({});
+    });
 });
 
 describe('withDecreeField', () => {
