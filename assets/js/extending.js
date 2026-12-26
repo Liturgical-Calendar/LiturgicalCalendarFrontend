@@ -14,7 +14,7 @@ import {
 } from './FormControls.js';
 
 import { rememberNameKey, rowNameKey, saveNameKey } from './patronNameKey.js';
-import { rememberRowMetadata, saveRowMetadata } from './rowMetadata.js';
+import { formRowProblem, rememberRowMetadata, saveRowMetadata } from './rowMetadata.js';
 
 
 import {
@@ -2562,9 +2562,9 @@ const initializeFormRowFields = (controlsRow, uniqid, el) => {
         const missalField = controlsRow.querySelector(`#onTheFly${uniqid}Missal`);
         if (missalField) missalField.value = metadata.missal;
     } else if (FormControls.settings.missalFieldShow && metadata.hasOwnProperty('decree')) {
-        // A move that rests on a decree alone names no missal: the list must not default to its first.
+        // A move that rests on a decree alone names no missal: the list shows its empty option.
         const missalField = controlsRow.querySelector(`#onTheFly${uniqid}Missal`);
-        if (missalField) missalField.selectedIndex = -1;
+        if (missalField) missalField.value = '';
     }
 
     // Initialize common multiselect
@@ -4010,6 +4010,43 @@ const buildLitcalDataFromRows = (payload) => {
 };
 
 /**
+ * The control of a national or wider region form row that each field named by formRowProblem() is read from.
+ * @type {Object<string, string>}
+ */
+const ROW_PROBLEM_CONTROLS = Object.freeze({
+    authority: '.litEventDecreeAuthority',
+    protocol:  '.litEventDecreeProtocol',
+    date:      '.litEventDecreeDate',
+    missal:    '.litEventMissal',
+    reason:    '.litEventReason'
+});
+
+/**
+ * Whether every row of the national or wider region form can be saved, checked before any request: the API
+ * refuses a patronage or a change of grade without a reason, a decree with an authority alone or a protocol that
+ * starts with "Prot", and a move with neither missal nor decree (API #1256). The first row at fault has its field
+ * marked and focused, and the reason is shown.
+ *
+ * @returns {boolean}
+ */
+const regionalFormRowsValid = () => {
+    document.querySelectorAll('.regionalNationalDataForm .litEvent.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+    for (const row of document.querySelectorAll('.regionalNationalDataForm .row')) {
+        const problem = formRowProblem(row);
+        const control = problem === null
+            ? Array.from(row.querySelectorAll('input.litEvent, select.litEvent')).find(el => !el.disabled && el.checkValidity() === false)
+            : row.querySelector(ROW_PROBLEM_CONTROLS[problem.field]);
+        if (problem !== null || control !== undefined) {
+            control?.classList.add('is-invalid');
+            control?.focus();
+            toastr['error'](problem === null ? control.validationMessage : Messages[problem.message], Messages['Error']);
+            return false;
+        }
+    }
+    return true;
+};
+
+/**
  * TODO: define payload classes for the various possible scenarios
  *
  * The following event handle is used to serialize the data from the wider region or national
@@ -4130,6 +4167,10 @@ const serializeRegionalNationalDataClicked = (ev) => {
     if (saveBlockedForMissingEvents(ev.target.dataset.category, document.querySelectorAll('.regionalNationalDataForm .row').length)) {
         refreshMissingEventsRule();
         toastr['error'](Messages['Add at least one liturgical event before saving'], Messages['Error']);
+        return;
+    }
+
+    if (!regionalFormRowsValid()) {
         return;
     }
 

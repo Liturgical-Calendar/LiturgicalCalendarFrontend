@@ -6,6 +6,13 @@ import {
     escapeHtml
 } from './templates.js';
 
+import {
+    DECREE_AUTHORITIES,
+    DECREE_AUTHORITY_LABELS,
+    DECREE_DATE_PATTERN,
+    DECREE_PROTOCOL_PATTERN
+} from './rowDecree.js';
+
 
 /**
  * An enumeration of the months of the year.
@@ -183,14 +190,14 @@ const integerProperties = Object.freeze([ 'day', 'month', 'grade', 'since_year',
  * The properties of the `LitCal` object that are expected to be present in the JSON payload of each action.
  * @readonly
  * @type {Object<RowAction, string[]>}
- * @property {[ 'event_key', 'name', 'color', 'grade', 'day', 'month' ]} [RowAction.MakePatron] - The properties to expect in the JSON payload for the "makePatron" action.
- * @property {[ 'event_key', 'name', 'grade', 'day', 'month' ]} [RowAction.SetProperty] - The properties to expect in the JSON payload for the "setProperty" action.
+ * @property {[ 'event_key', 'name', 'grade', 'reason' ]} [RowAction.MakePatron] - The properties to expect in the JSON payload for the "makePatron" action.
+ * @property {[ 'event_key', 'name', 'grade', 'reason' ]} [RowAction.SetProperty] - The properties to expect in the JSON payload for the "setProperty" action; `reason` only for a change of grade, which has the field.
  * @property {[ 'event_key', 'name', 'day', 'month', 'missal', 'reason' ]} [RowAction.MoveEvent] - The properties to expect in the JSON payload for the "moveEvent" action.
  * @property {[ 'event_key', 'name', 'color', 'grade', 'day', 'month', 'strtotime', 'common' ]} [RowAction.CreateNew] - The properties to expect in the JSON payload for the "createNew" action.
  */
 const payloadProperties = Object.freeze({
-    [RowAction.MakePatron]:  Object.freeze([ 'event_key', 'name', 'grade' ]),
-    [RowAction.SetProperty]: Object.freeze([ 'event_key', 'name', 'grade' ]),
+    [RowAction.MakePatron]:  Object.freeze([ 'event_key', 'name', 'grade', 'reason' ]),
+    [RowAction.SetProperty]: Object.freeze([ 'event_key', 'name', 'grade', 'reason' ]),
     [RowAction.MoveEvent]:   Object.freeze([ 'event_key', 'day', 'month', 'missal', 'reason' ]),
     [RowAction.CreateNew]:   Object.freeze([ 'event_key', 'name', 'color', 'grade', 'day', 'month', 'strtotime', 'common' ]) //'readings' is only expected for createNew when common includes 'Proper'
 });
@@ -242,7 +249,7 @@ class FormControls {
      * @property {Boolean} eventKeyField - whether the form field for the event_key of the liturgical event is shown and editable or hidden (seems to make more sense to hide than set readonly)
      * @property {Boolean} decreeUrlFieldShow - whether the form field for the url of the decree on which the liturgical event is based is shown
      * @property {Boolean} decreeLangMapFieldShow - whether the form field for the language map of the decree on which the liturgical event is based is shown
-     * @property {Boolean} reasonFieldShow - whether the form field for the reason for which the liturgical event is being moved is shown
+     * @property {Boolean} reasonFieldShow - whether the form field for the row's reason is shown: why a patronage or a change of grade exists, or the celebration a move makes room for
      * @property {Boolean} readingsFieldShow - whether the form field for the readings of the liturgical event is shown
      * @property {Boolean} missalFieldShow - whether the form field for the missal on which the liturgical event is based is shown
      * @property {Boolean} strtotimeFieldShow - whether the form field for the relative date of the liturgical event (in PHP strtotime format) is shown
@@ -993,12 +1000,16 @@ const createRegionalReadingsGroup = liturgical_event => {
  */
 const createRegionalReasonGroup = liturgical_event => {
     const reasonFormGroup = createFormGroup('form-group col-sm-6');
-    reasonFormGroup.appendChild(createFieldLabel('Reason', Messages[ "Reason" ]));
+    // A move's reason is the celebration it makes room for; any other row's, why the row exists (API #1256).
+    reasonFormGroup.appendChild(FormControls.action === RowAction.MoveEvent
+        ? createFieldLabelWithInfo('Reason', Messages[ "Reason" ], Messages[ "Move reason info" ])
+        : createFieldLabelWithInfo('Reason', Messages[ "Row reason" ], Messages[ "Row reason info" ]));
 
     const reasonInput = document.createElement('input');
     reasonInput.type = 'text';
     reasonInput.className = 'form-control litEvent litEventReason';
     reasonInput.id = `onTheFly${FormControls.uniqid}Reason`;
+    reasonInput.required = true;
     reasonInput.value = liturgical_event?.reason || '';
     reasonFormGroup.appendChild(reasonInput);
     return reasonFormGroup;
@@ -1015,6 +1026,12 @@ const createRegionalMissalGroup = () => {
     const missalSelect = document.createElement('select');
     missalSelect.className = 'form-select litEvent litEventMissal';
     missalSelect.id = `onTheFly${FormControls.uniqid}Missal`;
+
+    // No missal: the move rests on a decree.
+    const noMissalOption = document.createElement('option');
+    noMissalOption.value = '';
+    noMissalOption.innerText = Messages[ "No missal" ] ?? '';
+    missalSelect.appendChild(noMissalOption);
 
     FormControls.missals.forEach(({missal_id,name}) => {
         const missalOption = document.createElement('option');
@@ -1082,6 +1099,49 @@ const createRegionalDecreeLangsGroup = liturgical_event => {
 };
 
 /**
+ * Decree form groups: who issued the decree the row rests on, its protocol number and its date. An empty authority
+ * is no decree; the decree's fields without an input are kept by rowMetadata.js.
+ * @param {object|undefined} liturgical_event
+ * @returns {HTMLDivElement[]}
+ */
+const createRegionalDecreeGroups = liturgical_event => {
+    const decree = liturgical_event?.decree ?? {};
+
+    const authorityFormGroup = createFormGroup('form-group col-sm-2');
+    authorityFormGroup.appendChild(createFieldLabelWithInfo('DecreeAuthority', Messages[ "Decree authority" ], Messages[ "Decree authority info" ]));
+    const authoritySelect = document.createElement('select');
+    authoritySelect.className = 'form-select litEvent litEventDecreeAuthority';
+    authoritySelect.id = `onTheFly${FormControls.uniqid}DecreeAuthority`;
+    ['', ...DECREE_AUTHORITIES].forEach(authority => {
+        const option = document.createElement('option');
+        option.value = authority;
+        option.innerText = authority === '' ? (Messages[ "No decree" ] ?? '') : (Messages[ DECREE_AUTHORITY_LABELS[authority] ] ?? authority);
+        authoritySelect.appendChild(option);
+    });
+    authoritySelect.value = DECREE_AUTHORITIES.includes(decree.authority) ? decree.authority : '';
+    authorityFormGroup.appendChild(authoritySelect);
+
+    const textGroup = (idSuffix, className, label, info, pattern, value) => {
+        const formGroup = createFormGroup('form-group col-sm-2');
+        formGroup.appendChild(createFieldLabelWithInfo(idSuffix, label, info));
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = `form-control litEvent ${className}`;
+        input.id = `onTheFly${FormControls.uniqid}${idSuffix}`;
+        input.pattern = pattern;
+        input.value = typeof value === 'string' ? value : '';
+        formGroup.appendChild(input);
+        return formGroup;
+    };
+
+    return [
+        authorityFormGroup,
+        textGroup('DecreeProtocol', 'litEventDecreeProtocol', Messages[ "Decree protocol" ], Messages[ "Decree protocol info" ], DECREE_PROTOCOL_PATTERN, decree.protocol),
+        textGroup('DecreeDate', 'litEventDecreeDate', Messages[ "Decree date" ], Messages[ "Decree date info" ], DECREE_DATE_PATTERN, decree.date)
+    ];
+};
+
+/**
  * The form groups of a regional form row, in display order, each with the setting that shows it.
  * @type {ReadonlyArray<{show: function(Object): boolean, build: function(object|undefined): (Node|Node[])}>}
  */
@@ -1098,7 +1158,8 @@ const REGIONAL_CONTROL_GROUPS = Object.freeze([
     { show: settings => settings.reasonFieldShow, build: createRegionalReasonGroup },
     { show: settings => settings.missalFieldShow, build: createRegionalMissalGroup },
     { show: settings => settings.decreeUrlFieldShow, build: createRegionalDecreeUrlGroup },
-    { show: settings => settings.decreeLangMapFieldShow, build: createRegionalDecreeLangsGroup }
+    { show: settings => settings.decreeLangMapFieldShow, build: createRegionalDecreeLangsGroup },
+    { show: ALWAYS,                               build: createRegionalDecreeGroups }
 ]);
 
 /**
@@ -1370,7 +1431,7 @@ const setFormSettings = action => {
             FormControls.settings.untilYearField  = true;
             FormControls.settings.colorField      = false;
             FormControls.settings.missalFieldShow     = false;
-            FormControls.settings.reasonFieldShow     = false;
+            FormControls.settings.reasonFieldShow     = true;
             FormControls.settings.readingsFieldShow   = false;
             FormControls.title  =  Messages[ RowActionTitle[RowAction.MakePatron] ];
             FormControls.action = RowAction.MakePatron;
@@ -1457,12 +1518,15 @@ const setFormSettingsForProperty = property => {
         case 'name':
             FormControls.settings.nameField      = true;
             FormControls.settings.gradeFieldShow = false;
+            FormControls.settings.reasonFieldShow = false;
             FormControls.title = Messages[ RowActionTitle[RowAction.SetNameProperty] ];
             break;
         case 'grade':
             FormControls.settings.nameField      = false;
             FormControls.settings.gradeFieldShow = true;
             FormControls.settings.gradeField     = true;
+            // A change of grade says why it exists (API #1256).
+            FormControls.settings.reasonFieldShow = true;
             FormControls.title = Messages[ RowActionTitle[RowAction.SetGradeProperty] ];
             break;
     }

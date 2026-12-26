@@ -35,6 +35,54 @@ $messages = [
     'Missal'                                          => _('Missal'),
     /** translators: form field label for move event reason */
     'Reason'                                          => _('Reason (in favor of liturgical event)'),
+    /** translators: form field label for why a calendar row (a patronage, a change of grade) exists */
+    'Row reason'                                      => _('Reason'),
+    /** translators: tooltip of the reason of a calendar row (a patronage, a change of grade); the sentence itself is written in English, and "(source not yet traced)" must stay in English */
+    'Row reason info'                                 => _('One sentence, in English, on why this row exists. End it with "(source not yet traced)" when no source is known.'),
+    /** translators: tooltip of the reason of a moved celebration */
+    'Move reason info'                                => _('The celebration this move makes room for.'),
+    /** translators: first option of the missal list of a moved celebration, when the move rests on a decree */
+    'No missal'                                       => _('None: the move rests on a decree'),
+    /** translators: column heading, the decree a calendar row rests on */
+    'Decree'                                          => _('Decree'),
+    /** translators: tooltip of the column of the decree a calendar row rests on */
+    'Decree info'                                     => _('Who issued the decree the row rests on, and its protocol number or date. Leave the authority empty when there is none.'),
+    /** translators: form field label, who issued the decree a calendar row rests on */
+    'Decree authority'                                => _('Decree authority'),
+    /** translators: tooltip of the authority of the decree a calendar row rests on */
+    'Decree authority info'                           => _('Who issued the decree this row rests on. Leave it empty when there is none.'),
+    /** translators: first option of the list of decree authorities: the row rests on no decree */
+    'No decree'                                       => _('No decree'),
+    /** translators: a decree authority */
+    'Decree authority dicastery'                      => _('Dicastery for Divine Worship'),
+    /** translators: a decree authority */
+    'Decree authority bishops_conference'             => _('Bishops\' Conference'),
+    /** translators: a decree authority: the diocesan Bishop */
+    'Decree authority local_ordinary'                 => _('Diocesan Bishop'),
+    /** translators: form field label, the protocol number of a decree */
+    'Decree protocol'                                 => _('Protocol number'),
+    /** translators: tooltip of the protocol number of a decree */
+    'Decree protocol info'                            => _('The protocol number as printed, without the "Prot. N." before it, e.g. 291/15.'),
+    /** translators: form field label, the date of a decree */
+    'Decree date'                                     => _('Decree date'),
+    /** translators: tooltip of the date of a decree */
+    'Decree date info'                                => _('YYYY, YYYY-MM or YYYY-MM-DD.'),
+    /** translators: error when a protocol number or date is given for a decree without saying who issued it */
+    'Decree authority required'                       => _('Choose who issued the decree, or empty its protocol number and date.'),
+    /** translators: error when a decree names who issued it and nothing else */
+    'Decree reference required'                       => _('Give the protocol number or the date of the decree.'),
+    /** translators: error when a decree's protocol number starts with "Prot" */
+    'Decree protocol invalid'                         => _('Enter the protocol number without the "Prot." before it.'),
+    /** translators: error when a decree's date is not YYYY, YYYY-MM or YYYY-MM-DD */
+    'Decree date invalid'                             => _('Enter the date as YYYY, YYYY-MM or YYYY-MM-DD.'),
+    /** translators: error when a patronage, a change of grade or a move is saved without its reason */
+    'Reason required'                                 => _('Enter the reason for this row.'),
+    /** translators: error when a moved celebration names neither a missal nor a decree */
+    'Move missal or decree required'                  => _('A move rests on a missal or a decree: choose a missal, or give the decree.'),
+    /** translators: error under the reason of a diocese's patronal celebration */
+    'Patron reason required'                          => _('Enter why this celebration is a patronal one.'),
+    /** translators: error under the reason of a change to the grade of a celebration a diocesan calendar already has */
+    'Property reason required'                        => _('Enter why the grade is changed.'),
     /** translators: form field label for timezone selection */
     'Timezone'                                        => _('Timezone'),
     /** translators: form field label for selecting JSON file in admin */

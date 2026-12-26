@@ -7,7 +7,8 @@ import { describe, it, expect } from 'vitest';
 
 import { NationalCalendarPayload } from '../NationalCalendarPayload.js';
 import { patronStateFromLoad, patronPayloadRows } from '../diocesanPatronRows.js';
-import { rememberRowMetadata, saveRowMetadata } from '../rowMetadata.js';
+import { rememberRowMetadata, saveRowMetadata, formRowProblem } from '../rowMetadata.js';
+import { payloadProperties, metadataProperties } from '../FormControls.js';
 
 const SETTINGS = {
     epiphany: 'JAN6',
@@ -158,5 +159,153 @@ describe('a form row of a national or wider region calendar', () => {
 
         expect(metadata).not.toHaveProperty('reason');
         expect(metadata.decree).toEqual(DECREE);
+    });
+});
+
+/** The reason and decree inputs of a national or wider region row (API #1256). */
+describe('the reason and decree typed in a national or wider region row', () => {
+    const formRow = ({ eventKey, action, property, reason, decree, missal }) => {
+        const row = document.createElement('div');
+        row.dataset.action = action;
+        if (property !== undefined) {
+            row.dataset.prop = property;
+        }
+        row.innerHTML = `<input class="litEventEventKey" value="${eventKey}">`
+            + (reason === undefined ? '' : '<input class="litEventReason">')
+            + (missal === undefined ? '' : `<select class="litEventMissal"><option value=""></option><option value="EDITIO_TYPICA_TERTIA_2002"></option></select>`)
+            + '<select class="litEventDecreeAuthority"><option value=""></option><option value="dicastery"></option>'
+            + '<option value="bishops_conference"></option><option value="local_ordinary"></option></select>'
+            + '<input class="litEventDecreeProtocol"><input class="litEventDecreeDate">';
+        if (reason !== undefined) {
+            row.querySelector('.litEventReason').value = reason;
+        }
+        if (missal !== undefined) {
+            row.querySelector('.litEventMissal').value = missal;
+        }
+        row.querySelector('.litEventDecreeAuthority').value = decree?.authority ?? '';
+        row.querySelector('.litEventDecreeProtocol').value = decree?.protocol ?? '';
+        row.querySelector('.litEventDecreeDate').value = decree?.date ?? '';
+        return row;
+    };
+
+    it.each([
+        ['makePatron', undefined],
+        ['setProperty', 'grade'],
+        ['moveEvent', undefined]
+    ])('reads the reason of a %s %s row into its metadata', (action, property) => {
+        const row = formRow({ eventKey: 'StWillibrord', action, property, reason: '  Patron of the Netherlands. ' });
+        const metadata = { action, since_year: 1970 };
+
+        saveRowMetadata(row, metadata);
+
+        expect(metadata.reason).toBe('Patron of the Netherlands.');
+    });
+
+    it.each([['makePatron'], ['setProperty'], ['moveEvent']])('has the form read the reason of a %s row', action => {
+        expect(payloadProperties[action]).toContain('reason');
+        expect(metadataProperties).toContain('reason');
+    });
+
+    it('builds the decree from its inputs, leaving out the empty ones', () => {
+        const row = formRow({ eventKey: 'StWillibrord', action: 'makePatron', reason: 'Patron', decree: { authority: 'dicastery', protocol: '291/15' } });
+        const metadata = { action: 'makePatron', since_year: 1970 };
+
+        saveRowMetadata(row, metadata);
+
+        expect(metadata.decree).toEqual({ authority: 'dicastery', protocol: '291/15' });
+    });
+
+    it('keeps the loaded decree\'s fields that have no input, while the inputs win', () => {
+        const row = formRow({ eventKey: 'StWillibrord', action: 'makePatron', reason: 'Patron', decree: { authority: 'local_ordinary', date: '2016' } });
+        rememberRowMetadata(row, ROWS[0]);
+        const metadata = { action: 'makePatron', since_year: 1970 };
+
+        saveRowMetadata(row, metadata);
+
+        expect(metadata.decree).toEqual({ url: DECREE.url, register_id: DECREE.register_id, decree_id: DECREE.decree_id, authority: 'local_ordinary', date: '2016' });
+    });
+
+    it('sends no decree once its authority is emptied', () => {
+        const row = formRow({ eventKey: 'StWillibrord', action: 'makePatron', reason: 'Patron', decree: { protocol: '291/15' } });
+        rememberRowMetadata(row, ROWS[0]);
+        const metadata = { action: 'makePatron', since_year: 1970 };
+
+        saveRowMetadata(row, metadata);
+
+        expect(metadata).not.toHaveProperty('decree');
+    });
+
+    it('drops the loaded decree\'s other fields once the row names another event', () => {
+        const row = formRow({ eventKey: 'StBoniface', action: 'makePatron', reason: 'Patron', decree: { authority: 'dicastery', protocol: '1/16' } });
+        rememberRowMetadata(row, ROWS[0]);
+        const metadata = { action: 'makePatron', since_year: 1970 };
+
+        saveRowMetadata(row, metadata);
+
+        expect(metadata.decree).toEqual({ authority: 'dicastery', protocol: '1/16' });
+    });
+
+    it('keeps the loaded reason of a row that has no reason field', () => {
+        const row = formRow({ eventKey: 'StLidwina', action: 'createNew', decree: DECREE });
+        rememberRowMetadata(row, ROWS[4]);
+        const metadata = { action: 'createNew', since_year: 1970 };
+
+        saveRowMetadata(row, metadata);
+
+        expect(metadata).toEqual(ROWS[4].metadata);
+    });
+
+    it('saves a move that rests on a decree without a missal', () => {
+        const row = formRow({ eventKey: 'StBenedict', action: 'moveEvent', reason: 'Moved by decree', missal: '', decree: { authority: 'dicastery', protocol: '291/15' } });
+        const metadata = { action: 'moveEvent', since_year: 2016, missal: '' };
+
+        saveRowMetadata(row, metadata);
+
+        expect(metadata).toEqual({ action: 'moveEvent', since_year: 2016, reason: 'Moved by decree', decree: { authority: 'dicastery', protocol: '291/15' } });
+        expect(save([{ liturgical_event: { event_key: 'StBenedict', day: 12, month: 7 }, metadata }]).litcal[0].metadata).toEqual(metadata);
+    });
+
+    describe('formRowProblem', () => {
+        it('finds nothing in a valid row', () => {
+            expect(formRowProblem(formRow({ eventKey: 'StWillibrord', action: 'makePatron', reason: 'Patron' }))).toBeNull();
+            expect(formRowProblem(formRow({
+                eventKey: 'StBenedict', action: 'moveEvent', reason: 'Moved', missal: '', decree: { authority: 'dicastery', date: '2016-02' }
+            }))).toBeNull();
+        });
+
+        it('refuses an authority with nothing else', () => {
+            const row = formRow({ eventKey: 'StBoniface', action: 'makePatron', reason: 'Patron', decree: { authority: 'dicastery' } });
+
+            expect(formRowProblem(row)).toEqual({ field: 'authority', message: 'Decree reference required' });
+        });
+
+        it('takes a kept url as the decree\'s reference', () => {
+            const row = formRow({ eventKey: 'StWillibrord', action: 'makePatron', reason: 'Patron', decree: { authority: 'dicastery' } });
+            rememberRowMetadata(row, ROWS[0]);
+
+            expect(formRowProblem(row)).toBeNull();
+        });
+
+        it('refuses a protocol that starts with "Prot"', () => {
+            const row = formRow({ eventKey: 'StWillibrord', action: 'makePatron', reason: 'Patron', decree: { authority: 'dicastery', protocol: 'Prot. N. 291/15' } });
+
+            expect(formRowProblem(row)).toEqual({ field: 'protocol', message: 'Decree protocol invalid' });
+        });
+
+        it('refuses a move with neither missal nor decree', () => {
+            const row = formRow({ eventKey: 'StBenedict', action: 'moveEvent', reason: 'Moved', missal: '' });
+
+            expect(formRowProblem(row)).toEqual({ field: 'missal', message: 'Move missal or decree required' });
+        });
+
+        it.each([['makePatron', undefined], ['setProperty', 'grade'], ['moveEvent', undefined]])('refuses a %s %s row without a reason', (action, property) => {
+            const row = formRow({ eventKey: 'StBenedict', action, property, reason: ' ', missal: 'EDITIO_TYPICA_TERTIA_2002' });
+
+            expect(formRowProblem(row)).toEqual({ field: 'reason', message: 'Reason required' });
+        });
+
+        it('asks no reason of a change of name', () => {
+            expect(formRowProblem(formRow({ eventKey: 'StWillibrord', action: 'setProperty', property: 'name' }))).toBeNull();
+        });
     });
 });
