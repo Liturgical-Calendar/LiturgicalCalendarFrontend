@@ -4,7 +4,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 
-import { markRowProblem, clearRowProblems } from '../formRowProblems.js';
+import { markRowProblem, clearRowProblems, findRowProblem } from '../formRowProblems.js';
 
 describe('the problem of a refused row', () => {
     let form;
@@ -49,5 +49,40 @@ describe('the problem of a refused row', () => {
         expect(form.querySelectorAll('.invalid-feedback')).toHaveLength(1);
         expect(document.getElementById('onTheFly3DecreeAuthority-problem')?.textContent).toBe('Second.');
         expect(control.getAttribute('aria-describedby')?.split(' ')).toEqual(['hint3', 'onTheFly3DecreeAuthority-problem']);
+    });
+});
+
+describe('the row a save refuses', () => {
+    const form = (reasonDisabled) => {
+        document.body.innerHTML = '<form class="regionalNationalDataForm"><div class="row" data-action="makePatron">'
+            + '<input class="litEventEventKey" value="StWillibrord">'
+            + `<input class="litEvent litEventReason" id="onTheFly1Reason" required${reasonDisabled ? ' disabled' : ''}>`
+            + '<select class="litEvent litEventDecreeAuthority" id="onTheFly1DecreeAuthority"' + (reasonDisabled ? ' disabled' : '') + '><option value=""></option></select>'
+            + '<input class="litEvent litEventDecreeProtocol" id="onTheFly1DecreeProtocol"><input class="litEvent litEventDecreeDate" id="onTheFly1DecreeDate">'
+            + '<input class="litEvent litEventName" id="onTheFly1Name" required>'
+            + '</div></form>';
+        document.querySelector('#onTheFly1Name').value = 'Sint Willibrord';
+        return document.querySelector('form');
+    };
+
+    it('is the first one the API would refuse, on a whole-calendar save', () => {
+        const found = findRowProblem(form(false), { structural: true });
+
+        expect(found?.control.id).toBe('onTheFly1Reason');
+        expect(found?.message).toBe('Reason required');
+    });
+
+    it('is none on a translation-only save, whose locked fields the editor cannot fill', () => {
+        expect(findRowProblem(form(true), { structural: false })).toBeNull();
+    });
+
+    it('is still an editable field the browser refuses, on a translation-only save', () => {
+        const f = form(true);
+        f.querySelector('#onTheFly1Name').value = '';
+
+        const found = findRowProblem(f, { structural: false });
+
+        expect(found?.control.id).toBe('onTheFly1Name');
+        expect(found?.message).toBeNull();
     });
 });

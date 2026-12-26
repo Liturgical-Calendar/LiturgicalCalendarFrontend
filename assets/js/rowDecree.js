@@ -29,15 +29,32 @@ const DECREE_REFERENCES = Object.freeze(['protocol', 'date', 'url', 'register_id
 const DATE_FORMAT = '[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?';
 
 /**
- * A decree's date, as an HTML `pattern` (anchored by the browser). The spaces around it are allowed, since the save
- * trims them: the browser's check and decreeErrors() then take the same values.
+ * A decree's date, as an HTML `pattern` (anchored by the browser). The spaces around it, or spaces only, are allowed,
+ * since the save trims them (and leaves out a field that is then empty): the browser's check and decreeErrors() then
+ * take the same values. Whether the day is in its month, the pattern cannot say: decreeErrors() checks it.
  */
-export const DECREE_DATE_PATTERN = `\\s*${DATE_FORMAT}\\s*`;
+export const DECREE_DATE_PATTERN = `\\s*(${DATE_FORMAT})?\\s*`;
 
-/** A decree's protocol, as an HTML `pattern`: the bare number, without the "Prot. N." before it, spaces around it allowed. */
-export const DECREE_PROTOCOL_PATTERN = '\\s*(?![Pp][Rr][Oo][Tt]\\b)\\S.*';
+/**
+ * A decree's protocol, as an HTML `pattern`: the bare number, without the "Prot. N." before it. Spaces around it, or
+ * spaces only, are allowed, since the save trims them (and leaves out a field that is then empty).
+ */
+export const DECREE_PROTOCOL_PATTERN = '\\s*((?![Pp][Rr][Oo][Tt]\\b)\\S.*)?';
 
 const DATE = new RegExp(`^${DATE_FORMAT}$`);
+
+/**
+ * @param {string} date - A date that matches DATE_FORMAT
+ * @returns {boolean} Whether its day, if it has one, is a day of its month.
+ */
+const isCalendarDate = date => {
+    const [year, month, day] = date.split('-').map(Number);
+    if (day === undefined) {
+        return true;
+    }
+    const value = new Date(Date.UTC(year, month - 1, day));
+    return value.getUTCMonth() === month - 1 && value.getUTCDate() === day;
+};
 const PROTOCOL = /^(?![Pp][Rr][Oo][Tt]\b)\S/;
 
 /**
@@ -83,7 +100,7 @@ export const decreeErrors = draft => {
     if (Object.hasOwn(decree, 'protocol') && !PROTOCOL.test(decree.protocol)) {
         errors.protocol = 'Decree protocol invalid';
     }
-    if (Object.hasOwn(decree, 'date') && !DATE.test(decree.date)) {
+    if (Object.hasOwn(decree, 'date') && !(DATE.test(decree.date) && isCalendarDate(decree.date))) {
         errors.date = 'Decree date invalid';
     }
     return errors;

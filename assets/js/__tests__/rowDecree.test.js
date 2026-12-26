@@ -58,6 +58,14 @@ describe('decreeErrors', () => {
         expect(decreeErrors({ authority: 'dicastery', date })).toEqual({ date: 'Decree date invalid' });
     });
 
+    it.each(['2015-02-30', '2015-04-31', '2015-02-29'])('refuses the day that is not in its month, %j', date => {
+        expect(decreeErrors({ authority: 'dicastery', date })).toEqual({ date: 'Decree date invalid' });
+    });
+
+    it('takes 29 February in a leap year', () => {
+        expect(decreeErrors({ authority: 'dicastery', date: '2016-02-29' })).toEqual({});
+    });
+
     it.each(['2015', '2015-03', '2015-03-31'])('takes the date %j', date => {
         expect(decreeErrors({ authority: 'dicastery', date })).toEqual({});
     });
@@ -82,6 +90,14 @@ describe('the HTML patterns', () => {
         expect(matches(DECREE_PROTOCOL_PATTERN, ' 291/15 ')).toBe(true);
         expect(matches(DECREE_PROTOCOL_PATTERN, ' Prot. 199/81')).toBe(false);
         expect(decreeErrors({ authority: 'dicastery', protocol: ' 291/15 ', date: ' 2015-03 ' })).toEqual({});
+    });
+
+    it('accept a field of spaces only, which the save leaves out, and still refuse what is not a value', () => {
+        expect(matches(DECREE_PROTOCOL_PATTERN, '   ')).toBe(true);
+        expect(matches(DECREE_DATE_PATTERN, '   ')).toBe(true);
+        expect(decreeErrors({ authority: 'dicastery', date: '2015', protocol: ' ' })).toEqual({});
+        expect(matches(DECREE_DATE_PATTERN, ' 2015-3 ')).toBe(false);
+        expect(matches(DECREE_PROTOCOL_PATTERN, '  prot 1/15')).toBe(false);
     });
 });
 

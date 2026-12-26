@@ -6,6 +6,47 @@
  * @module formRowProblems
  */
 
+import { formRowProblem } from './rowMetadata.js';
+
+/**
+ * The control of a form row that each field named by formRowProblem() is read from.
+ * @type {Object<string, string>}
+ */
+const ROW_PROBLEM_CONTROLS = Object.freeze({
+    authority: '.litEventDecreeAuthority',
+    protocol:  '.litEventDecreeProtocol',
+    date:      '.litEventDecreeDate',
+    missal:    '.litEventMissal',
+    reason:    '.litEventReason'
+});
+
+/**
+ * The first row of the national or wider region form that a save would be refused for, and the control at fault.
+ *
+ * A whole-calendar save checks what the API refuses in a row (formRowProblem). A translation-only save sends only
+ * names, and the editor cannot change the rest, which is disabled: it checks only the fields that can be edited, as
+ * the browser validates them.
+ *
+ * @param {ParentNode} form
+ * @param {{structural: boolean}} options - Whether the save sends the rows themselves.
+ * @returns {{control: (HTMLElement|null), message: (string|null)}|null} The control at fault and the message key of
+ *     the refusal, or a null message when the browser's own validation message applies; null when the save may go.
+ */
+export const findRowProblem = (form, { structural }) => {
+    for (const row of form.querySelectorAll('.row')) {
+        const problem = structural ? formRowProblem(row) : null;
+        if (problem !== null) {
+            return { control: row.querySelector(ROW_PROBLEM_CONTROLS[problem.field]), message: problem.message };
+        }
+        const control = Array.from(row.querySelectorAll('input.litEvent, select.litEvent'))
+            .find(el => !el.disabled && el.checkValidity() === false);
+        if (control !== undefined) {
+            return { control, message: null };
+        }
+    }
+    return null;
+};
+
 /** The suffix of the id of a control's problem message. */
 const PROBLEM_ID_SUFFIX = '-problem';
 

@@ -14,9 +14,9 @@ import {
 } from './FormControls.js';
 
 import { rememberNameKey, rowNameKey, saveNameKey } from './patronNameKey.js';
-import { formRowProblem, rememberRowMetadata, saveRowMetadata } from './rowMetadata.js';
+import { rememberRowMetadata, saveRowMetadata } from './rowMetadata.js';
 import { withDecreeField } from './rowDecree.js';
-import { clearRowProblems, markRowProblem } from './formRowProblems.js';
+import { clearRowProblems, findRowProblem, markRowProblem } from './formRowProblems.js';
 
 
 import {
@@ -4012,47 +4012,32 @@ const buildLitcalDataFromRows = (payload) => {
 };
 
 /**
- * The control of a national or wider region form row that each field named by formRowProblem() is read from.
- * @type {Object<string, string>}
- */
-const ROW_PROBLEM_CONTROLS = Object.freeze({
-    authority: '.litEventDecreeAuthority',
-    protocol:  '.litEventDecreeProtocol',
-    date:      '.litEventDecreeDate',
-    missal:    '.litEventMissal',
-    reason:    '.litEventReason'
-});
-
-/**
- * Whether every row of the national or wider region form can be saved, checked before any request: the API
- * refuses a patronage or a change of grade without a reason, a decree with an authority alone or a protocol that
- * starts with "Prot", and a move with neither missal nor decree (API #1256). The first row at fault has its field
- * marked and focused, and the reason is shown.
+ * Whether the national or wider region form can be saved, checked before any request (API #1256). A whole-calendar
+ * save is refused for what the API would refuse in a row: a patronage or a change of grade without a reason, a
+ * decree with an authority alone or a protocol that starts with "Prot", a move with neither missal nor decree. A
+ * translation-only save is refused only for its editable fields. The control at fault is marked and focused, and
+ * the reason is shown.
  *
+ * @param {boolean} structural - Whether the save sends the rows themselves, not only translations.
  * @returns {boolean}
  */
-const regionalFormRowsValid = () => {
+const regionalFormRowsValid = (structural) => {
     const form = document.querySelector('.regionalNationalDataForm');
     if (form === null) {
         return true;
     }
     clearRowProblems(form);
-    for (const row of form.querySelectorAll('.row')) {
-        const problem = formRowProblem(row);
-        const control = problem === null
-            ? Array.from(row.querySelectorAll('input.litEvent, select.litEvent')).find(el => !el.disabled && el.checkValidity() === false)
-            : row.querySelector(ROW_PROBLEM_CONTROLS[problem.field]);
-        if (problem !== null || control !== undefined) {
-            const message = problem === null ? control.validationMessage : Messages[problem.message];
-            if (control) {
-                markRowProblem(control, message);
-                control.focus();
-            }
-            toastr['error'](message, Messages['Error']);
-            return false;
-        }
+    const found = findRowProblem(form, { structural });
+    if (found === null) {
+        return true;
     }
-    return true;
+    const message = found.message === null ? (found.control?.validationMessage ?? '') : Messages[found.message];
+    if (found.control) {
+        markRowProblem(found.control, message);
+        found.control.focus();
+    }
+    toastr['error'](message, Messages['Error']);
+    return false;
 };
 
 /**
@@ -4179,7 +4164,8 @@ const serializeRegionalNationalDataClicked = (ev) => {
         return;
     }
 
-    if (!regionalFormRowsValid()) {
+    // A wider region editor with translation rights only saves names, and cannot change the rows (#1256 review).
+    if (!regionalFormRowsValid(!(API.category === 'widerregion' && !editsWholeWiderRegion(CalendarEditRights, API.key)))) {
         return;
     }
 
