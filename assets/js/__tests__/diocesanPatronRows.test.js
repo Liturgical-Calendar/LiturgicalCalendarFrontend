@@ -8,6 +8,7 @@ import {
     isPatronRow, addPatronTitles, patronEditorHtml, patronStateFromLoad, titleOf, addPatron, clampGrade,
     updatePatron, removePatron, patronRowErrors, patronPayloadRows, patronCandidates, patronErrorId, PATRON_GRADES, PATRON_GRADE_GUIDANCE_ID
 } from '../diocesanPatronRows.js';
+import { withDecreeField } from '../rowDecree.js';
 
 const patron = (event_key, grade, extra = {}, metadata = {}) => ({
     liturgical_event: { event_key, grade, ...extra },
@@ -100,7 +101,7 @@ describe('addPatron / updatePatron / removePatron', () => {
 });
 
 describe('patronRowErrors', () => {
-    const row = y => ({ event_key: 'K', grade: 3, titles: {}, ...y });
+    const row = y => ({ event_key: 'K', grade: 3, titles: {}, reason: 'Patron', ...y });
     it.each([
         [{ since_year: null, until_year: null }, { since_year: 'Patron since year invalid' }],
         [{ since_year: 1969, until_year: null }, { since_year: 'Patron since year invalid' }],
@@ -276,5 +277,69 @@ describe('patronEditorHtml', () => {
         expect(div.querySelector('input[data-locale="it_IT"]').value).toBe('<b>"x"</b>');
         expect(div.querySelector('tbody tr').dataset.eventKey).toBe('X"<i>');
         expect(div.querySelector('tbody td').querySelector('i')).toBeNull();
+    });
+});
+
+/** A patron row says why it exists, and may name the decree it rests on (API #1256). */
+describe('the reason and decree of a patron row', () => {
+    const DECREE = { authority: 'local_ordinary', protocol: '12/2020', url: 'https://example.org/decree', register_id: 'N2020-1' };
+    const row = (extra = {}) => ({ event_key: 'StBavo', grade: 6, since_year: 1970, until_year: null, titles: {}, reason: 'Patron of the diocese.', ...extra });
+    const messages = { 'Calendar not loaded in this language': 'Not loaded', 'Title in %1$s': 'Title in %1$s', 'Decree authority dicastery': 'Dicastery' };
+    const render = state => {
+        const div = document.createElement('div');
+        div.innerHTML = patronEditorHtml(state, {
+            locales: ['nl_NL'], unloadedLocales: new Set(), cachedFor: () => undefined, catalogName: () => undefined,
+            messages, localeName: locale => locale
+        });
+        return div;
+    };
+
+    it('refuses a row without a reason', () => {
+        expect(patronRowErrors(row({ reason: '  ' }))).toEqual({ reason: 'Patron reason required' });
+        expect(patronRowErrors(row({ reason: undefined }))).toEqual({ reason: 'Patron reason required' });
+    });
+
+    it('refuses a decree with an authority alone, or a protocol that starts with "Prot"', () => {
+        expect(patronRowErrors(row({ decree: { authority: 'dicastery', protocol: '' } }))).toEqual({ decree_authority: 'Decree reference required' });
+        expect(patronRowErrors(row({ decree: { authority: 'dicastery', protocol: 'Prot. 1/20' } }))).toEqual({ decree_protocol: 'Decree protocol invalid' });
+        expect(patronRowErrors(row({ decree: { authority: 'dicastery', date: '2020-1' } }))).toEqual({ decree_date: 'Decree date invalid' });
+    });
+
+    it('saves the reason and the decree typed, keeping the loaded decree\'s other fields', () => {
+        const [loaded] = patronStateFromLoad([patron('StBavo', 6, {}, { reason: 'Patron', decree: DECREE })], 'nl_NL');
+        const state = updatePatron([loaded], 'StBavo', { reason: ' Principal patron of Haarlem. ', decree: withDecreeField(loaded.decree, 'decree_protocol', '') });
+
+        expect(patronPayloadRows(state)[0].metadata).toEqual({
+            action: 'makePatron', since_year: 1973, form_rownum: 0, reason: 'Principal patron of Haarlem.',
+            decree: { authority: 'local_ordinary', url: DECREE.url, register_id: DECREE.register_id }
+        });
+    });
+
+    it('saves no decree once its authority is emptied', () => {
+        const state = [row({ decree: { ...DECREE, authority: '' } })];
+
+        expect(patronPayloadRows(state)[0].metadata).not.toHaveProperty('decree');
+    });
+
+    it('has a required reason input and the decree inputs, filled from the row', () => {
+        const div = render([row({ decree: DECREE })]);
+        const reason = div.querySelector('[data-field="reason"]');
+        const authority = div.querySelector('select[data-field="decree_authority"]');
+
+        expect(reason.required).toBe(true);
+        expect(reason.value).toBe('Patron of the diocese.');
+        expect(Array.from(authority.options, ({ value }) => value)).toEqual(['', 'dicastery', 'bishops_conference', 'local_ordinary']);
+        expect(authority.value).toBe('local_ordinary');
+        expect(authority.options[1].textContent).toBe('Dicastery');
+        expect(div.querySelector('[data-field="decree_protocol"]').value).toBe('12/2020');
+        expect(div.querySelector('[data-field="decree_date"]').value).toBe('');
+        expect(div.querySelector('[data-field="decree_date"]').getAttribute('pattern')).toBeTruthy();
+    });
+
+    it('marks a missing reason', () => {
+        const reason = render([row({ reason: '' })]).querySelector('[data-field="reason"]');
+
+        expect(reason.classList.contains('is-invalid')).toBe(true);
+        expect(reason.getAttribute('aria-describedby')).toBe(patronErrorId(0, 'reason'));
     });
 });

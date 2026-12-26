@@ -15,6 +15,7 @@ import {
 
 import { rememberNameKey, rowNameKey, saveNameKey } from './patronNameKey.js';
 import { formRowProblem, rememberRowMetadata, saveRowMetadata } from './rowMetadata.js';
+import { withDecreeField } from './rowDecree.js';
 
 
 import {
@@ -5152,8 +5153,8 @@ const diocesanNamedElsewhere = () => new Set([...diocesanDatedEventKeys(), ...Di
 
 /**
  * A line's errors as the editor is drawn: those of diocesanPropertyLineErrors, but the missing
- * since year of a line just added and not changed yet, which the editor has not had a chance to
- * fill. It shows once the field is left (diocesanPropertyFieldLeft) or a save is refused.
+ * since year and reason of a line just added and not changed yet, which the editor has not had a
+ * chance to fill. It shows once the field is left (diocesanPropertyFieldLeft) or a save is refused.
  *
  * @param {import('./diocesanPropertyRows.js').PropertyLine} line
  * @returns {Object<string, string>}
@@ -5163,6 +5164,10 @@ const drawnPropertyLineErrors = (line) => {
     const sinceYear = line.row.metadata.since_year;
     if (line.added && !line.touched && (sinceYear === null || sinceYear === undefined)) {
         delete errors.since_year;
+    }
+    // Nor its reason, which the editor has not had a chance to give either.
+    if (line.added && !line.touched) {
+        delete errors.reason;
     }
     return errors;
 };
@@ -5355,6 +5360,12 @@ const propertyFieldChange = (el) => {
     }
     if (field === 'since_year' || field === 'until_year') {
         return { [field]: typedPropertyYear(el) };
+    }
+    if (field === 'reason') {
+        return { reason: el.value };
+    }
+    if (field?.startsWith('decree_')) {
+        return { decree: withDecreeField(undefined, field, el.value) };
     }
     if (field === 'value' && el instanceof HTMLSelectElement) {
         return { value: el.multiple ? Array.from(el.selectedOptions, ({ value }) => value) : Number(el.value) };
@@ -6704,14 +6715,20 @@ const diocesanPatronSaveRefused = () => {
 };
 
 /**
- * Shows a patron row's year errors on its two year inputs, as the editor would render them.
+ * The fields of a patron row whose errors the editor shows: its years, its reason and its decree (API #1256).
+ * @type {string[]}
+ */
+const PATRON_CHECKED_FIELDS = ['since_year', 'until_year', 'reason', 'decree_authority', 'decree_protocol', 'decree_date'];
+
+/**
+ * Shows a patron row's errors on its year, reason and decree inputs, as the editor would render them.
  *
  * @param {HTMLTableRowElement} tr
- * @param {{ since_year?: string, until_year?: string }} errors - Message keys, from patronRowErrors.
+ * @param {Object<string, string>} errors - Message keys, by field, from patronRowErrors.
  */
 const showPatronYearErrors = (tr, errors) => {
     const index = Array.from(tr.parentElement?.children ?? []).indexOf(tr);
-    for (const field of ['since_year', 'until_year']) {
+    for (const field of PATRON_CHECKED_FIELDS) {
         const input = tr.querySelector(`[data-field="${field}"]`);
         if (!input) {
             continue;
@@ -6754,6 +6771,11 @@ const diocesanPatronFieldInput = (ev) => {
     let changes;
     if (field === 'title') {
         changes = { titles: { [el.dataset.locale]: el.value } };
+    } else if (field === 'reason') {
+        changes = { reason: el.value };
+    } else if (field.startsWith('decree_')) {
+        const row = DiocesanPatronState.find(patronRow => patronRow.event_key === eventKey);
+        changes = { decree: withDecreeField(row?.decree, field, el.value) };
     } else if (['grade', 'since_year', 'until_year'].includes(field)) {
         const number = el.value === '' ? null : Number(el.value);
         changes = { [field]: Number.isNaN(number) ? null : number };
@@ -7820,7 +7842,7 @@ document.addEventListener('change', (ev) => {
 });
 
 document.addEventListener('focusout', (ev) => {
-    if (ev.target.closest?.('#diocesanPatronCelebrations') && /^(since|until)_year$/.test(ev.target.dataset?.field ?? '')) {
+    if (ev.target.closest?.('#diocesanPatronCelebrations') && /^(since_year|until_year|reason|decree_\w+)$/.test(ev.target.dataset?.field ?? '')) {
         diocesanPatronYearLeft(ev);
     }
     if (ev.target.closest?.('#diocesanPropertyRows [data-line-id] [data-field]')) {

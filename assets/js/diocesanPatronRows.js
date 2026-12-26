@@ -15,6 +15,7 @@
  */
 
 import { escapeHtml } from './escapeHtml.js';
+import { DECREE_AUTHORITIES, DECREE_AUTHORITY_LABELS, DECREE_DATE_PATTERN, DECREE_PROTOCOL_PATTERN, decreeErrors, savedDecree } from './rowDecree.js';
 
 /**
  * Whether a `litcal` row of a diocesan calendar is a patron row.
@@ -31,8 +32,9 @@ export const isPatronRow = entry => entry?.metadata?.action === 'makePatron';
  * @property {number|null} since_year
  * @property {number|null} until_year
  * @property {string} [url]
- * @property {string} [reason] - Saved as loaded: the editor has no control for it (API #1256).
- * @property {Object} [decree] - Saved as loaded: the editor has no control for it (API #1256).
+ * @property {string} [reason] - Why the row exists, required by the API (#1256).
+ * @property {Object} [decree] - The decree the row rests on, as a draft (see rowDecree.js): its authority, protocol
+ *     and date have inputs, its other fields are kept as loaded; without an authority it is no decree.
  * @property {Object<string, string>} titles - Only the locales whose title is known from the load or typed;
  *     a locale absent from it falls back to the cache.
  */
@@ -119,10 +121,17 @@ export const removePatron = (state, eventKey) => state.filter(row => row.event_k
 
 /**
  * @param {PatronRow} row
- * @returns {{ since_year?: string, until_year?: string }} Message keys of what is invalid.
+ * @returns {{ since_year?: string, until_year?: string, reason?: string, decree_authority?: string, decree_protocol?: string,
+ *     decree_date?: string }} Message keys of what is invalid.
  */
 export const patronRowErrors = row => {
     const errors = {};
+    if (typeof row.reason !== 'string' || row.reason.trim() === '') {
+        errors.reason = 'Patron reason required';
+    }
+    for (const [field, messageKey] of Object.entries(decreeErrors(row.decree))) {
+        errors[`decree_${field}`] = messageKey;
+    }
     const validYear = y => Number.isInteger(y) && y >= 1970 && y <= 9999;
     if (!validYear(row.since_year)) {
         errors.since_year = 'Patron since year invalid';
@@ -145,10 +154,15 @@ export const patronPayloadRows = state => state.map((row, index) => {
     if (row.until_year !== null && row.until_year !== undefined) {
         metadata.until_year = row.until_year;
     }
-    for (const property of ['url', 'reason', 'decree']) {
-        if (row[property] !== undefined) {
-            metadata[property] = row[property];
-        }
+    if (row.url !== undefined) {
+        metadata.url = row.url;
+    }
+    if (typeof row.reason === 'string' && row.reason.trim() !== '') {
+        metadata.reason = row.reason.trim();
+    }
+    const decree = savedDecree(row.decree);
+    if (decree !== undefined) {
+        metadata.decree = decree;
     }
     return { liturgical_event: { event_key: row.event_key, grade: row.grade }, metadata };
 });
@@ -191,10 +205,10 @@ export const addPatronTitles = (i18n, state, locales, cachedFor) => {
 };
 
 /**
- * The id of the error under a year field of the patron editor, by the row's position.
+ * The id of the error under a field of the patron editor, by the row's position.
  *
  * @param {number} index - The row's position in the editor
- * @param {'since_year'|'until_year'} field
+ * @param {'since_year'|'until_year'|'reason'|'decree_authority'|'decree_protocol'|'decree_date'} field
  * @returns {string}
  */
 export const patronErrorId = (index, field) => `diocesanPatron${index}-${field}-error`;
@@ -203,7 +217,7 @@ export const patronErrorId = (index, field) => `diocesanPatron${index}-${field}-
  * The editable list of a diocese's patron rows.
  *
  * Each row names its celebration by the catalog's name, else its event key, and edits its grade,
- * years and one title per selected locale. A locale whose calendar is not loaded has its title
+ * years, one title per selected locale, its reason and the decree it rests on. A locale whose calendar is not loaded has its title
  * input disabled and empty.
  *
  * @param {PatronRow[]} state
@@ -235,6 +249,24 @@ export const patronEditorHtml = (state, {
         const grades = [...new Set([...PATRON_GRADES, grade, loaded])].filter(Number.isInteger).sort((a, b) => a - b);
         return grades.map(g => `<option value="${e(g)}"${g === grade ? ' selected' : ''}>${e(messages.GradeNames?.[g] ?? String(g))}</option>`).join('');
     };
+    // The decree's inputs, stacked in one cell, each with its own error.
+    const decreeInputs = (row, errors, index) => {
+        const decree = row.decree ?? {};
+        const authorities = ['', ...DECREE_AUTHORITIES].map(authority => `<option value="${e(authority)}"`
+            + `${authority === (decree.authority ?? '') ? ' selected' : ''}>`
+            + `${e(authority === '' ? (messages['No decree'] ?? '') : (messages[DECREE_AUTHORITY_LABELS[authority]] ?? authority))}</option>`).join('');
+        const text = (field, value, pattern) => '<div class="mb-1">'
+            + `<input type="text" class="form-control form-control-sm patronField${invalid(errors, field)}" data-field="${field}"`
+            + ` aria-label="${e(messages[field === 'decree_protocol' ? 'Decree protocol' : 'Decree date'] ?? field)}"`
+            + ` pattern="${e(pattern)}" value="${e(value ?? '')}"${invalidAria(errors, field, index)}>`
+            + `${feedback(errors, field, index)}</div>`;
+        return '<div class="mb-1">'
+            + `<select class="form-select form-select-sm patronField${invalid(errors, 'decree_authority')}" data-field="decree_authority"`
+            + ` aria-label="${e(messages['Decree authority'] ?? 'decree_authority')}"${invalidAria(errors, 'decree_authority', index)}>`
+            + `${authorities}</select>${feedback(errors, 'decree_authority', index)}</div>`
+            + text('decree_protocol', decree.protocol, DECREE_PROTOCOL_PATTERN)
+            + text('decree_date', decree.date, DECREE_DATE_PATTERN);
+    };
     const rows = state.map((row, index) => {
         const errors = rowErrors(row);
         const key = e(row.event_key);
@@ -258,6 +290,9 @@ export const patronEditorHtml = (state, {
             + ` min="1970" max="9999" step="1" value="${e(row.until_year ?? '')}"${invalidAria(errors, 'until_year', index)}>`
             + `${feedback(errors, 'until_year', index)}</td>`
             + titles
+            + `<td><input type="text" class="form-control form-control-sm patronField${invalid(errors, 'reason')}" data-field="reason"`
+            + ` aria-label="${e(messages['Row reason'] ?? 'reason')}" required value="${e(row.reason ?? '')}"${invalidAria(errors, 'reason', index)}>${feedback(errors, 'reason', index)}</td>`
+            + `<td>${decreeInputs(row, errors, index)}</td>`
             + '<td><button type="button" class="btn btn-sm btn-outline-danger removePatronRow"'
             + ` aria-label="${e(messages['Remove patronal celebration'])}">&times;</button></td>`
             + '</tr>';
@@ -282,7 +317,10 @@ export const patronEditorHtml = (state, {
             + `<th scope="col">${e(messages.Grade)}</th>`
             + `<th scope="col">${e(messages.Since)}</th>`
             + `<th scope="col">${e(messages.Until)}</th>`
-            + `${titleHeads}<th scope="col"></th>`
+            + titleHeads
+            + `<th scope="col">${e(messages['Row reason'] ?? '')}<i class="fas fa-info-circle ms-2" title="${e(messages['Row reason info'] ?? '')}"></i></th>`
+            + `<th scope="col">${e(messages.Decree ?? '')}<i class="fas fa-info-circle ms-2" title="${e(messages['Decree info'] ?? '')}"></i></th>`
+            + '<th scope="col"></th>'
             + `</tr></thead><tbody>${rows}</tbody></table></div>`;
     return `<h5 class="fw-bold text-primary">${e(messages['Patronal celebrations'])}</h5>`
         + `<p class="small text-muted">${e(messages['Patronal celebrations help'])}</p>`
