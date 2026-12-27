@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-26 04:30+0000\n"
-"PO-Revision-Date: 2026-12-26 06:52+0000\n"
+"PO-Revision-Date: 2026-12-27 01:37+0000\n"
 "Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Italian <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/it/>\n"
@@ -35,8 +35,8 @@ msgid ""
 "National and Diocesan calendars can be requested on the %2$s and %3$s paths "
 "respectively."
 msgstr ""
-"Il percorso base %1$s restituisce eventi liturgici per il Calendario Romano "
-"Generale. I calendari nazionali e diocesani possono essere richiesti "
+"Il percorso base %1$s restituisce gli eventi liturgici del Calendario Romano "
+"generale. I calendari nazionali e diocesani possono essere richiesti "
 "rispettivamente sui percorsi %2$s e %3$s."
 
 #. translators: 1. /{YEAR}
@@ -47,8 +47,8 @@ msgid ""
 "parameter. When not specified, the API will default to the current year."
 msgstr ""
 "Ciascuno di questi percorsi può essere ulteriormente specificato con un "
-"parametro di percorso %1$s. Quando non specificato, l'API predefinirà l'anno "
-"corrente."
+"parametro di percorso %1$s. Se non è specificato, l'API userà per "
+"impostazione predefinita l'anno corrente."
 
 #. translators: 1. /calendar/nation/{NATION}, 2. /calendar/diocese/{DIOCESE}
 #: index.php:22
@@ -112,8 +112,8 @@ msgid ""
 "When not specified, the API will default to the current year. Try "
 "specifically setting the year by changing the value here."
 msgstr ""
-"Quando non specificato, l'API predefinirà l'anno corrente. Prova a impostare "
-"specificamente l'anno cambiando il valore qui."
+"Se non è specificato, l'API userà per impostazione predefinita l'anno "
+"corrente. Prova a impostare un anno specifico cambiando il valore qui."
 
 #. translators: %s = '/calendar'
 #: index.php:62
@@ -134,7 +134,7 @@ msgstr "Parametri di richiesta disponibili su tutti i percorsi %1$s"
 #: admin-permissions.php:421 admin-tests.php:154 admin-tests.php:360
 #: permission-requests.php:291 sanctorale.php:195
 msgid "General Roman Calendar"
-msgstr "Calendario Romano Generale"
+msgstr "Calendario Romano generale"
 
 #: index.php:85 layout/header.php:19 layout/header.php:248 admin-decrees.php:43
 #: admin-permissions.php:40 admin-tests.php:48 permission-requests.php:36
@@ -143,13 +143,13 @@ msgstr "Calendario Romano Generale"
 #: change-requests.php:38 developer-dashboard.php:38 temporale.php:25
 #: sanctorale.php:61 user-profile.php:24
 msgid "Catholic Liturgical Calendar"
-msgstr "Calendario Liturgico Cattolico"
+msgstr "Calendario liturgico cattolico"
 
 #. translators: 1. /calendar
 #: index.php:95
 #, php-format
 msgid "API %1$s endpoint"
-msgstr "Percorso API %1$s"
+msgstr "Endpoint API %1$s"
 
 #: index.php:104
 msgid "Path builder"
@@ -186,9 +186,9 @@ msgid ""
 "to 25 years from the current year."
 msgstr ""
 "Per verificare che i dati liturgici prodotti dall'API siano corretti, c'è "
-"un'interfaccia di Test Unitario che può avviare dei test predefiniti sulle "
-"risposte JSON prodotte dall'API partendo dall'anno 1970 fino a 25 anni nel "
-"futuro rispetto all'anno corrente."
+"un'interfaccia di test unitari che può eseguire dei test predefiniti sulle "
+"risposte JSON prodotte dall'API, a partire dall'anno 1970 fino a 25 anni "
+"dopo l'anno corrente."
 
 #: index.php:154
 #, php-format
@@ -207,7 +207,7 @@ msgstr ""
 
 #: index.php:167
 msgid "Translation Tool"
-msgstr "Strumento per la Traduzione"
+msgstr "Strumento di traduzione"
 
 #: index.php:173 index.php:176
 msgid "Translations status"
@@ -248,7 +248,7 @@ msgstr ""
 "gregoriano) al 9999 (massima data calcolabile in PHP a 64 bit), utilizzando "
 "un adattamento PHP dell'algoritmo di Meeus/Jones/Butcher per la Pasqua "
 "gregoriana (osservata dalla Chiesa cattolica romana) e dell'algoritmo di "
-"Meeus per la Pasqua giuliana (osservata dalle chiese ortodosse)."
+"Meeus per la Pasqua giuliana (osservata dalle Chiese ortodosse)."
 
 #: index.php:216
 msgid "Dates of Easter API endpoint"
@@ -260,15 +260,15 @@ msgid ""
 "case, since the API returns a UNIX timestamp for each date of Easter, "
 "localizations can be done in a client application just as well."
 msgstr ""
-"I dati possono essere richiesti in quasi tutte le lingue. Comunque, visto "
-"che l'API restituisce un timestamp UNIX per ogni data della Pasqua, le "
-"localizzazioni possono essere fatte anche dall'applicazione cliente."
+"I dati possono essere richiesti in quasi tutte le lingue. In ogni caso, "
+"poiché l'API restituisce un timestamp UNIX per ogni data di Pasqua, la "
+"localizzazione può essere fatta altrettanto bene in un'applicazione client."
 
 #. translators: notification title
 #. translators: notification title for successful operations
 #: usage.php:11 includes/login-modal.php:406 includes/messages.php:101
 msgid "Success"
-msgstr "Successo"
+msgstr "Operazione riuscita"
 
 #. translators: notification title
 #. translators: notification title for failed operations
@@ -321,12 +321,12 @@ msgstr "Esempi"
 #. translators: main page heading for the API usage examples page
 #: usage.php:48
 msgid "Example usage of the API"
-msgstr "Esempi di Utilizzo"
+msgstr "Esempi di utilizzo dell'API"
 
 #. translators: accordion section header - examples of web-based calendar displays
 #: usage.php:57 layout/header.php:340
 msgid "Web calendar"
-msgstr "Calendario HTML"
+msgstr "Calendario web"
 
 #. translators: description of PHP example - explains it uses a specific npm/composer package
 #: usage.php:72
@@ -354,7 +354,7 @@ msgstr ""
 #. translators: button text to view the JavaScript code example
 #: usage.php:93
 msgid "View JavaScript Example"
-msgstr "Visualizza l'esempio in Javascript"
+msgstr "Visualizza l'esempio in JavaScript"
 
 #. translators: card header for FullCalendar example
 #: usage.php:103 sanctorale.php:97 sanctorale.php:283
@@ -399,7 +399,7 @@ msgstr "Clicca sul link sopra per copiarlo negli appunti."
 #: usage.php:193
 #, php-format
 msgid "Navigate to %s."
-msgstr "Naviga a %s."
+msgstr "Vai su %s."
 
 #. translators: instruction step for Google Calendar - describes UI location
 #: usage.php:195
@@ -407,14 +407,14 @@ msgid ""
 "At the bottom left corner of the screen, next to Other calendars, click on "
 "the + icon to add a new calendar, and choose <i><b>From URL</b></i>."
 msgstr ""
-"In fondo a sinistra alla finestra, accanto ad Altri calendari, clicca "
-"sull'icona + per aggiungere un nuovo calendario, e scegli <i><b>Da URL</b></"
-"i>."
+"In basso a sinistra nella schermata, accanto ad Altri calendari, clicca "
+"sull'icona + per aggiungere un nuovo calendario e scegli <i><b>Da URL</b></i>"
+"."
 
 #. translators: instruction step - pasting the copied URL
 #: usage.php:197 usage.php:217 usage.php:260
 msgid "Paste in the URL that you copied earlier."
-msgstr "Incolla l'URL che hai copiato da sopra poc'anzi."
+msgstr "Incolla l'URL che hai copiato poco fa."
 
 #. translators: explanation of what happens after subscribing
 #: usage.php:199 usage.php:219 usage.php:239 usage.php:266
@@ -422,13 +422,13 @@ msgid ""
 "Once subscribed, your calendar will be populated with the events from the "
 "subscription URL."
 msgstr ""
-"Una volta effettuata la sottoscrizione, il tuo calendario verrà popolato con "
-"gli eventi dall'URL di sottoscrizione."
+"Una volta effettuata la sottoscrizione, il tuo calendario si riempirà con "
+"gli eventi dell'URL di sottoscrizione."
 
 #. translators: info about Google Calendar's polling frequency
 #: usage.php:201 usage.php:241
 msgid "Google Calendar will poll the calendar URL every 8 hours."
-msgstr "Google Calendar sonderà l'URL del calendario una volta ogni 8 ore."
+msgstr "Google Calendar controllerà l'URL del calendario ogni 8 ore."
 
 #. translators: explanation about automatic updates via subscription
 #: usage.php:203 usage.php:223 usage.php:243 usage.php:274
@@ -456,8 +456,8 @@ msgid ""
 "for the same Gmail account on the Google Calendar app on a smartphone."
 msgstr ""
 "Una volta aggiunto il calendario dalla versione desktop di Google Calendar, "
-"sarà poi disponibile per lo stesso account Gmail sull'app android di Google "
-"Calendar."
+"sarà disponibile per lo stesso account Gmail anche nell'app Google Calendar "
+"dello smartphone."
 
 #. translators: instruction step for iPhone - describes Settings menu path
 #: usage.php:215
@@ -465,8 +465,8 @@ msgid ""
 "Go to <i><b>Phone Settings → Accounts → Add account → Other → Add Calendar</"
 "b></i>."
 msgstr ""
-"Vai a <i><b>Impostazioni Telefono → Account → Aggiungi account → Altro → "
-"Aggiungi Calendario</b></i>."
+"Vai su <i><b>Impostazioni del telefono → Account → Aggiungi account → Altro "
+"→ Aggiungi calendario</b></i>."
 
 #. translators: info about iPhone Calendar's polling frequency settings location
 #: usage.php:221
@@ -474,9 +474,9 @@ msgid ""
 "The iPhone Calendar app will poll the calendar URL based on the settings at "
 "<i><b>Phone Settings → Accounts → Fetch New Data → Fetch</b></i>."
 msgstr ""
-"L'app Calendario dell'iPhone sonderà l'URL del calendario sottoscritto in "
-"base alle impostazioni a <i><b>Impostazioni del Telefono → Account → "
-"Acquisisci nuovi dati → Acquisisci</b></i>."
+"L'app Calendario dell'iPhone controllerà l'URL del calendario in base alle "
+"impostazioni in <i><b>Impostazioni del telefono → Account → Scarica nuovi "
+"dati → Scarica</b></i>."
 
 #. translators: instruction for Android - %s is a link to the Google Calendar tab; prerequisite step
 #: usage.php:231
@@ -485,8 +485,8 @@ msgid ""
 "If you have not yet added the calendar subscription from the desktop version "
 "of Google Calendar, please do so now (see %s)."
 msgstr ""
-"Se non hai ancora aggiunto il calendario da sottoscrivere attraverso la "
-"versione desktop di Google Calendar, si prega farlo ora (vedi %s)."
+"Se non hai ancora aggiunto la sottoscrizione al calendario dalla versione "
+"desktop di Google Calendar, fallo ora (vedi %s)."
 
 #. translators: instruction step for Android
 #: usage.php:233
@@ -499,13 +499,13 @@ msgid ""
 "Go to <i><b>Settings</b></i>, then under the account which you used for the "
 "Desktop version, click on the Calendar subscription name."
 msgstr ""
-"Vai a <i><b>Impostazioni</b></i>, poi sotto l'account che hai usato per la "
-"versione Desktop, clicca sul nome del calendario sottoscritto."
+"Vai su <i><b>Impostazioni</b></i>, poi, sotto l'account che hai usato per la "
+"versione desktop, tocca il nome del calendario sottoscritto."
 
 #. translators: instruction step for Android - enabling sync
 #: usage.php:237
 msgid "Make sure <i><b>Synchronization</b></i> is turned on."
-msgstr "Assicùrati che <i><b>Sincronizzazione</b></i> sia attivata."
+msgstr "Assicurati che <i><b>Sincronizzazione</b></i> sia attivata."
 
 #. translators: note about which Outlook version was tested
 #: usage.php:252
@@ -516,8 +516,8 @@ msgstr "testato con Outlook 2013"
 #: usage.php:256
 msgid "At the bottom of the screen, switch from Email view to Calendar view."
 msgstr ""
-"In fondo alla finestra, cambia da visualizzazione Posta a visualizzazione "
-"Calendario."
+"In basso nella finestra, passa dalla visualizzazione Posta alla "
+"visualizzazione Calendario."
 
 #. translators: instruction step for Outlook - describes ribbon menu navigation
 #: usage.php:258
@@ -525,8 +525,8 @@ msgid ""
 "On the ribbon of the Home menu item, click on <i><b>Open calendar → From the "
 "internet</b></i>."
 msgstr ""
-"Sulla barra multifunzione nella sezione Home, clicca su <i><b>Apri "
-"calendario → Dall'internet</b></i>."
+"Sulla barra multifunzione della scheda Home, clicca su <i><b>Apri calendario "
+"→ Da Internet</b></i>."
 
 #. translators: instruction step for Outlook - checkbox option for polling interval
 #: usage.php:262
@@ -534,15 +534,14 @@ msgid ""
 "On the following screen, check the checkbox along the lines of \"Poll this "
 "calendar in the interval suggested by the creator\"."
 msgstr ""
-"Nella schermata successiva, spunta la casella di controllo dove c'è scritto "
-"qualcosa tipo \"Sonda questo calendario nell'intervallo suggerito dal "
-"creatore\"."
+"Nella schermata successiva, seleziona la casella con una dicitura simile a "
+"\"Aggiorna questo calendario con l'intervallo suggerito dal creatore\"."
 
 #. translators: info about Outlook Calendar's polling frequency
 #: usage.php:264
 msgid "Outlook Calendar should now poll the calendar URL once a day."
 msgstr ""
-"Outlook Calendar dovrebbe ora sondare l'URL del calendario una volta al "
+"Outlook Calendar dovrebbe ora controllare l'URL del calendario una volta al "
 "giorno."
 
 #. translators: instruction for Outlook - ensuring calendar is in correct folder for internet subscription
@@ -553,10 +552,10 @@ msgid ""
 "calendars folder, so as to ensure that it is treated as a subscription "
 "internet calendar."
 msgstr ""
-"Assicùrati che il Calendario venga creato nella cartella Altri calendari; se "
-"te lo ritrovi nella cartella Calendari personali, trascinalo alla cartella "
-"Altri calendari, in modo che venga trattato come calendario sottoscritto e "
-"non come calendario locale."
+"Assicurati che il calendario venga creato nella cartella Altri calendari; se "
+"lo trovi nella cartella Calendari personali, trascinalo nella cartella Altri "
+"calendari, in modo che venga trattato come calendario Internet sottoscritto "
+"e non come calendario locale."
 
 #. translators: instruction for Outlook - how to manually refresh data
 #: usage.php:270
@@ -591,8 +590,7 @@ msgstr "Interfaccia di esempio"
 #. translators: description of Easter date calculation range - 1583 is when Gregorian calendar started
 #: usage.php:310
 msgid "Example display of the date of Easter from 1583 to 9999"
-msgstr ""
-"Esempio di Presentazione grafica della data della Pasqua dal 1583 al 9999"
+msgstr "Esempio di presentazione grafica della data di Pasqua dal 1583 al 9999"
 
 #. translators: button text to go to Easter date calculator
 #: usage.php:314
@@ -602,7 +600,7 @@ msgstr "Calcolare le date di Pasqua"
 #. translators: accordion section header - daily liturgy information and apps
 #: usage.php:327 layout/header.php:352
 msgid "Liturgy of the Day"
-msgstr "Liturgia del Giorno"
+msgstr "Liturgia del giorno"
 
 #. translators: card header - Amazon Alexa flash briefing skill
 #: usage.php:339
@@ -645,7 +643,7 @@ msgstr "Skill interattiva per Alexa"
 #. translators: status indicator for features not yet available
 #: usage.php:379 usage.php:393
 msgid "In development"
-msgstr "Sotto sviluppo"
+msgstr "In sviluppo"
 
 #. translators: card header - Google Assistant voice application
 #: usage.php:387
@@ -663,9 +661,7 @@ msgstr "Liturgia di un qualsiasi giorno"
 msgid ""
 "For example, you can find the liturgy of the day from the day of your "
 "baptism."
-msgstr ""
-"Per esempio, puoi cercare la liturgia del giorno dal giorno del tuo "
-"battesimo."
+msgstr "Per esempio, puoi trovare la liturgia del giorno del tuo battesimo."
 
 #: easter.php:63
 msgid "Date of Easter from 1583 to 9999"
@@ -684,20 +680,20 @@ msgid ""
 "Easter Day Calculation in PHP (Years in which Julian and Gregorian easter "
 "coincide are marked in yellow)"
 msgstr ""
-"Calcolo del giorno della Pasqua utilizzando PHP (Anni nei quali la pasqua "
-"gregoriana e quella giuliana coincidono sono evidenziati in giallo)"
+"Calcolo del giorno di Pasqua in PHP (gli anni in cui la Pasqua gregoriana e "
+"quella giuliana coincidono sono evidenziati in giallo)"
 
 #: easter.php:110
 msgid "Gregorian Easter"
-msgstr "Pasqua Gregoriana"
+msgstr "Pasqua gregoriana"
 
 #: easter.php:111
 msgid "Julian Easter"
-msgstr "Pasqua Giuliana"
+msgstr "Pasqua giuliana"
 
 #: easter.php:112
 msgid "Julian Easter in Gregorian Calendar"
-msgstr "Pasqua Giuliana nel Calendario Gregoriano"
+msgstr "Pasqua giuliana nel calendario gregoriano"
 
 #: easter.php:133
 msgid "The last coinciding Easter will be:"
@@ -718,7 +714,7 @@ msgstr "Calendario Liturgico - Chi siamo"
 
 #: examples.php:7
 msgid "Liturgical Calendar as an HTML table produced by Javascript"
-msgstr "Calendario Liturgico come tabella HTML prodotta da Javascript"
+msgstr "Calendario liturgico come tabella HTML prodotta da JavaScript"
 
 #: examples.php:9
 msgid "Calendar Options"
@@ -735,9 +731,8 @@ msgid ""
 "the data for the General Roman Calendar into the language for that nation or "
 "diocese."
 msgstr ""
-"Il primo passo nella creazione di un calendario nazionale o diocesano, è "
-"quello di tradurre i dati del Calendario Romano Generale nella lingua "
-"propria del calendario nazionale o diocesano."
+"Il primo passo per creare un calendario nazionale o diocesano è tradurre i "
+"dati del Calendario Romano generale nella lingua di quella nazione o diocesi."
 
 #: translations.php:9
 #, php-format
@@ -755,11 +750,11 @@ msgid ""
 "server."
 msgstr ""
 "Se desideri contribuire alle traduzioni dei dati liturgici per la tua "
-"regione, sentiti libero di creare un account sul server di traduzione."
+"regione, non esitare a creare un account sul server di traduzione."
 
 #: translations.php:16
 msgid "Specifically, the components which require translation are:"
-msgstr "Specificamente, i componenti che richiedono traduzione sono:"
+msgstr "Nello specifico, i componenti che richiedono la traduzione sono:"
 
 #. translators: 1 = name of the translation component ("API strings"),
 #. 2 = names of the categories, 3 = name of a category ("Calendar messages")
@@ -776,14 +771,14 @@ msgid ""
 "information for understanding where the results of the current calculation "
 "came from."
 msgstr ""
-"Altre traduzioni richieste per i dati del Calendario Liturgico si trovano "
+"Altre traduzioni necessarie per i dati del calendario liturgico si trovano "
 "nel componente di traduzione %1$s. Dopo aver scelto la lingua in cui "
-"tradurre questo componente, troverai tag che categorizzano le stringhe per "
-"la traduzione nella sezione \"Stato della stringa\". Le categorie richieste "
-"per completare i dati del Calendario Liturgico sono: %2$s. Il tag / "
-"categoria %3$s sono i messaggi che spiegano come è stato calcolato il "
-"calendario per un dato anno; sebbene non essenziali per i dati del "
-"Calendario, sono informazioni utili per comprendere da dove provengono i "
+"tradurre questo componente, troverai nella sezione \"Stato della stringa\" "
+"dei tag che classificano le stringhe da tradurre. Le categorie necessarie "
+"per completare i dati del calendario liturgico sono: %2$s. Il tag / la "
+"categoria %3$s raccoglie i messaggi che spiegano come è stato calcolato il "
+"calendario per un dato anno; pur non essendo essenziali per i dati del "
+"calendario, sono informazioni utili per capire da dove provengono i "
 "risultati del calcolo attuale."
 
 #: translations.php:49
@@ -792,8 +787,8 @@ msgid ""
 "If translating liturgical calendar data for a European country, you will "
 "also want to translate the %1$s component."
 msgstr ""
-"Se traduci i dati del calendario liturgico per un paese europeo, vorrai "
-"anche tradurre il componente %1$s."
+"Se traduci i dati del calendario liturgico per un paese europeo, dovrai "
+"tradurre anche il componente %1$s."
 
 #: translations.php:54
 msgid ""
@@ -837,8 +832,8 @@ msgid ""
 "decrees of the Episcopal Conference of the Region."
 msgstr ""
 "I calendari nazionali e le relative traduzioni devono essere definiti "
-"utilizzando i dati della traduzione del Messale Romano usato nella Regione o "
-"comunque dai decreti della Conferenza Episcopale della Regione."
+"utilizzando i dati della traduzione del Messale Romano in uso nella regione "
+"o comunque dai decreti della Conferenza Episcopale della regione."
 
 #: translations.php:59
 msgid ""
@@ -857,7 +852,7 @@ msgid ""
 msgstr ""
 "Se il traduttore non è un esperto in scienze liturgiche o non ha un ruolo in "
 "un ufficio diocesano per la liturgia e il culto, le traduzioni richiederanno "
-"una revisione da parte di un esperto liturgico prima di essere incorporate "
+"una revisione da parte di un esperto di liturgia prima di essere incorporate "
 "in questo progetto."
 
 #: translations.php:67
@@ -910,7 +905,7 @@ msgstr "Richieste dall’inizio"
 #, php-format
 msgid "Our own websites made %1$s requests and calendar subscriptions %2$s."
 msgstr ""
-"I nostri siti web hanno effettuato %1$s richieste e abbonamenti al "
+"I nostri siti web hanno effettuato %1$s richieste, gli abbonamenti al "
 "calendario %2$s."
 
 #. translators: chart legend and table column - requests from other people's websites and applications
@@ -973,7 +968,7 @@ msgid ""
 "no website and no application is named."
 msgstr ""
 "Questi dati derivano dalle richieste effettuate all’API. Sono solo totali: "
-"non viene indicato alcun sito web e nessuna app."
+"non viene indicato alcun sito web né alcuna applicazione."
 
 #. translators: heading of the card with the table of requests per year
 #: statistics.php:83
@@ -1276,7 +1271,7 @@ msgstr "Commemorazione"
 #. translators: liturgical rank. Keep Capitalized
 #: src/LitGrade.php:108 sanctorale.php:276
 msgid "Optional memorial"
-msgstr "memoria facoltativa"
+msgstr "Memoria facoltativa"
 
 #. translators: liturgical rank. Keep Capitalized
 #. translators: liturgical grade 3 of 7. These eight labels form a strict precedence ladder; each must be rendered
@@ -1335,7 +1330,7 @@ msgid ""
 "Full stack web developer based in Eaton, IN (USA), contributed to the "
 "generation of the Open API documentation"
 msgstr ""
-"Sviluppatore web full stack con base a Eaton, IN (USA), ha contribuito alla "
+"Sviluppatore web full stack con sede a Eaton, IN (USA), ha contribuito alla "
 "creazione della documentazione Open API"
 
 #: src/Utilities.php:140
@@ -1353,7 +1348,7 @@ msgid ""
 "ConfessIt app, contributed to the structuring of the JSON responses of the "
 "Liturgical Calendar API"
 msgstr ""
-"Ingegnere software senior presso Strava, basato a Denver, CO (USA), autore "
+"Ingegnere software senior presso Strava, con sede a Denver, CO (USA), autore "
 "dell'app ConfessIt, ha contribuito alla strutturazione delle risposte JSON "
 "dell'API del Calendario Liturgico"
 
@@ -1362,7 +1357,7 @@ msgid ""
 "Software Engineer based in Toronto (Canada), contributor to Salt + Light "
 "Television, contributed information about the dioceses of Latin rite"
 msgstr ""
-"Ingegnere Software con sede a Toronto (Canada), collaboratore di Salt + "
+"Ingegnere software con sede a Toronto (Canada), collaboratore di Salt + "
 "Light Television, ha contribuito con informazioni sulle diocesi di rito "
 "latino"
 
@@ -1379,8 +1374,8 @@ msgid ""
 "Software Engineer based in Columbus, OH (USA), Founding Software Engineer at "
 "Truthly, former FOCUS missionary, contributed lectionary data"
 msgstr ""
-"Ingegnere Software con base a Columbus, OH (USA), Ingegnere Software "
-"Fondatore di Truthly, ex missionario FOCUS, ha contribuito con i dati del "
+"Ingegnere software con sede a Columbus, OH (USA), ingegnere software "
+"fondatore di Truthly, ex missionario FOCUS, ha contribuito con i dati del "
 "lezionario"
 
 #: src/Utilities.php:281
@@ -1441,7 +1436,7 @@ msgstr "Mobile"
 #. translators: form field label for liturgical color selection
 #: src/FormControls.php:194 includes/messages.php:25
 msgid "Liturgical color"
-msgstr "Colore Liturgico"
+msgstr "Colore liturgico"
 
 #. translators: form field label - first year a liturgical event takes effect
 #: src/FormControls.php:203 includes/messages.php:27
@@ -1451,7 +1446,7 @@ msgstr "Dall'anno"
 #. translators: form field label - last year a liturgical event is observed
 #: src/FormControls.php:210 includes/messages.php:29
 msgid "Until"
-msgstr "All'anno"
+msgstr "Fino all'anno"
 
 #. translators: column heading, or the name of a property of a celebration, its common or proper texts
 #: src/FormControls.php:310 includes/messages.php:402 admin-decrees.php:501
@@ -1492,12 +1487,12 @@ msgstr "Visualizza profilo"
 
 #: layout/header.php:122 includes/login-modal.php:12 user-profile.php:261
 msgid "Logout"
-msgstr "Disconnetti"
+msgstr "Esci"
 
 #: layout/header.php:128 includes/login-modal.php:56
 #: includes/login-modal.php:421
 msgid "Login"
-msgstr "Effettua l'accesso"
+msgstr "Accedi"
 
 #: layout/header.php:144
 msgid "API"
@@ -1535,7 +1530,7 @@ msgstr "Amministrazione"
 
 #: layout/header.php:263
 msgid "Dashboard"
-msgstr "Cruscotto"
+msgstr "Dashboard"
 
 #: layout/header.php:287 includes/admin-blocks.php:19 admin-permissions.php:425
 #: permission-requests.php:295 temporale.php:24 temporale.php:37
@@ -1545,7 +1540,7 @@ msgstr "Temporale"
 #: layout/header.php:291 includes/admin-blocks.php:32 sanctorale.php:60
 #: sanctorale.php:72
 msgid "Sanctorale"
-msgstr "Sanctorale"
+msgstr "Santorale"
 
 #: layout/header.php:295 includes/admin-blocks.php:44
 #: includes/admin-decrees-card.php:22 admin-decrees.php:42 admin-decrees.php:54
@@ -1555,12 +1550,12 @@ msgstr "Decreti"
 #. translators: first, linked item of the breadcrumb above a particular calendar form; points back to the navigator hub
 #: layout/header.php:300 includes/messages.php:627
 msgid "Particular Calendars"
-msgstr "Calendari Particolari"
+msgstr "Calendari particolari"
 
 #: layout/header.php:310 includes/admin-tests-card.php:18 admin-tests.php:47
 #: admin-tests.php:59
 msgid "Test Definitions"
-msgstr "Definizioni del test"
+msgstr "Definizioni dei test"
 
 #: layout/header.php:317
 msgid "Back to Website"
@@ -1576,7 +1571,7 @@ msgstr "Documentazione"
 
 #: layout/header.php:336
 msgid "Examples of Usage"
-msgstr "Esempi di Utilizzo"
+msgstr "Esempi di utilizzo"
 
 #: layout/footer.php:94
 msgid "No pending requests"
@@ -1624,24 +1619,24 @@ msgstr "Inizia"
 
 #: layout/footer.php:108
 msgid "Your change request was approved"
-msgstr "La tua richiesta di modifica è stata approvata."
+msgstr "La tua richiesta di modifica è stata approvata"
 
 #: layout/footer.php:109
 msgid "Your change request was rejected"
-msgstr "La tua richiesta di modifica è stata respinta."
+msgstr "La tua richiesta di modifica è stata respinta"
 
 #: layout/footer.php:110
 msgid "Your change request was published"
-msgstr "La tua richiesta di modifica è stata pubblicata."
+msgstr "La tua richiesta di modifica è stata pubblicata"
 
 #: layout/footer.php:111
 msgid "Your change request was closed without merging"
-msgstr "La tua richiesta di modifica è stata chiusa senza fusione."
+msgstr "La tua richiesta di modifica è stata chiusa senza essere unita"
 
 #: layout/footer.php:112
 #, php-format
 msgid "Pull request #%1$d"
-msgstr "Richiesta di pull #%1$d"
+msgstr "Pull request #%1$d"
 
 #: layout/footer.php:114
 #, php-format
@@ -1658,7 +1653,7 @@ msgstr "Estendi sessione"
 
 #: includes/login-modal.php:27
 msgid "Administrator Login"
-msgstr "Accesso Amministratore"
+msgstr "Accesso amministratore"
 
 #: includes/login-modal.php:33 user-profile.php:77
 msgid "Username"
@@ -1707,7 +1702,7 @@ msgstr "Problema di connessione"
 
 #: includes/login-modal.php:352
 msgid "Please enter both username and password"
-msgstr "Si prega di inserire sia il nome utente che la password"
+msgstr "Inserisci sia nome utente che password"
 
 #: includes/login-modal.php:360
 msgid "Logging in..."
@@ -1719,7 +1714,7 @@ msgstr "Accesso effettuato con successo"
 
 #: includes/login-modal.php:416
 msgid "Login failed. Please check your credentials."
-msgstr "Accesso non riuscito. Controlla le tue credenziali."
+msgstr "Accesso fallito. Controlla le tue credenziali."
 
 #: includes/login-modal.php:582 includes/login-modal.php:587
 #, php-format
@@ -1742,11 +1737,11 @@ msgstr "Sessione estesa"
 
 #: includes/login-modal.php:678
 msgid "Failed to extend session. Please login again."
-msgstr "Estensione della sessione fallita. Effettua di nuovo il login."
+msgstr "Impossibile estendere la sessione. Effettua nuovamente l'accesso."
 
 #: includes/login-modal.php:742
 msgid "Your session has expired. Please login again."
-msgstr "La tua sessione è scaduta. Effettua di nuovo il login."
+msgstr "La tua sessione è scaduta. Accedi di nuovo."
 
 #: includes/login-modal.php:743
 msgid "Session Expired"
@@ -1761,7 +1756,7 @@ msgstr "Chiave dell'evento"
 #. translators: form field label for decree URL
 #: includes/messages.php:31
 msgid "Decree URL"
-msgstr "URL del Decreto"
+msgstr "URL del decreto"
 
 #. translators: form field label for decree language mappings
 #: includes/messages.php:33
@@ -1984,10 +1979,10 @@ msgid ""
 "are not complete. A national calendar can only be created in an officially "
 "supported locale."
 msgstr ""
-"\"%s\" non è ancora una localizzazione ufficialmente supportata: le "
-"traduzioni del Calendario Romano Generale, dei Decreti e del lezionario in "
-"questa lingua non sono complete. Un calendario nazionale può essere creato "
-"solo in una localizzazione ufficialmente supportata."
+"\"%s\" non è ancora una lingua supportata ufficialmente: le traduzioni del "
+"Calendario Romano generale, dei decreti e del Lezionario in questa lingua "
+"non sono complete. Un calendario nazionale può essere creato solo in una "
+"lingua supportata ufficialmente."
 
 #. translators: shown when a new national calendar declares locales that cannot be used yet. %s is a comma-separated list of locale codes (e.g. "br_FR, oc_FR")
 #: includes/messages.php:122
@@ -1998,9 +1993,9 @@ msgid ""
 "complete, so a new national calendar cannot declare them. Deselect them to "
 "save the calendar."
 msgstr ""
-"Non ancora ufficialmente supportato: %s. Le traduzioni del Calendario Romano "
-"Generale, dei Decreti e del lezionario in queste lingue non sono complete, "
-"quindi un nuovo calendario nazionale non può dichiararli. Deselezionali per "
+"Non ancora supportate ufficialmente: %s. Le traduzioni del Calendario Romano "
+"generale, dei decreti e del Lezionario in queste lingue non sono complete, "
+"quindi un nuovo calendario nazionale non può dichiararle. Deselezionale per "
 "salvare il calendario."
 
 #. translators: link to the page explaining how to contribute translations
@@ -2020,7 +2015,7 @@ msgid ""
 "yet. Consider completing the translations before creating a new calendar."
 msgstr ""
 "Più della metà dei nomi degli eventi non è ancora stata tradotta in questa "
-"localizzazione. Pensa a completare le traduzioni prima di creare un nuovo "
+"lingua. Valuta di completare le traduzioni prima di creare un nuovo "
 "calendario."
 
 #. translators: %s is the change request batch id. The changes were queued for review, not saved
@@ -2031,8 +2026,8 @@ msgid ""
 "Your changes were submitted for review as batch %s. Nothing has been saved "
 "yet."
 msgstr ""
-"Le tue modifiche sono state inviate per revisione come batch %s. Niente è "
-"stato salvato finora."
+"Le tue modifiche sono state inviate per la revisione come batch %s. Non è "
+"ancora stato salvato nulla."
 
 #. translators: %s is the change request batch id. The changes were approved but are not published yet
 #: includes/messages.php:138 admin-decrees.php:662 admin-tests.php:352
@@ -2053,8 +2048,8 @@ msgid ""
 "Earlier pending submissions were folded into this one and no longer appear "
 "in your queue: %s"
 msgstr ""
-"Le sottomissioni pendenti precedenti sono state unite a questa e non "
-"compaiono più nella tua coda: %s"
+"Gli invii precedenti in attesa sono stati uniti a questo e non compaiono più "
+"nella tua coda: %s"
 
 #. translators: %s is the unrecognized outcome value the server sent
 #: includes/messages.php:142 admin-decrees.php:665 admin-tests.php:354
@@ -2077,7 +2072,7 @@ msgstr "Il calendario '%s' è stato eliminato con successo"
 #: includes/messages.php:146
 #, php-format
 msgid "Diocesan Calendar '%s' was deleted successfully"
-msgstr "Calendario diocesano '%s' è stato eliminato con successo"
+msgstr "Il calendario diocesano '%s' è stato eliminato con successo"
 
 #. translators: shown when a save interrupted by a sign-in is not resumed, because another calendar was chosen meanwhile (what was saved before the interruption is reported separately); %1$s is the calendar the save was made for
 #: includes/messages.php:148
@@ -2102,14 +2097,14 @@ msgstr ""
 #. translators: confirmation shown after saving a national calendar
 #: includes/messages.php:152
 msgid "National Calendar was created or updated successfully"
-msgstr "Il calendario nazionale è stato creato o aggiornato con successo."
+msgstr "Il calendario nazionale è stato creato o aggiornato con successo"
 
 #. translators: confirmation shown after saving a wider region calendar
 #: includes/messages.php:154
 msgid "Wider Region Calendar was created or updated successfully"
 msgstr ""
 "Il calendario della regione più ampia è stato creato o aggiornato con "
-"successo."
+"successo"
 
 #. translators: %s = comma-separated locales, e.g. "en_CA, fr_CA". Shown to a national calendar editor viewing a wider region
 #: includes/messages.php:156
@@ -2174,22 +2169,22 @@ msgstr "Sposta evento liturgico"
 #. translators: button text for adding a solemnity in diocesan calendar
 #: includes/messages.php:202
 msgid "Other Solemnity"
-msgstr "Altra Solennità"
+msgstr "Altra solennità"
 
 #. translators: button text for adding a feast in diocesan calendar
 #: includes/messages.php:204
 msgid "Other Feast"
-msgstr "Altra Festa"
+msgstr "Altra festa"
 
 #. translators: button text for adding a memorial in diocesan calendar
 #: includes/messages.php:206
 msgid "Other Memorial"
-msgstr "Altra Memoria"
+msgstr "Altra memoria"
 
 #. translators: button text for adding an optional memorial in diocesan calendar
 #: includes/messages.php:208
 msgid "Other Optional Memorial"
-msgstr "Altra Memoria Facoltativa"
+msgstr "Altra memoria facoltativa"
 
 #. translators: button description for designating patron action
 #: includes/messages.php:214
@@ -2229,7 +2224,7 @@ msgstr "Rimuovi dati esistenti"
 #. translators: button label for setting a property
 #: includes/messages.php:234
 msgid "Set Property"
-msgstr "Imposta Proprietà"
+msgstr "Imposta proprietà"
 
 #. translators: button label for moving a liturgical event
 #: includes/messages.php:236
@@ -2239,7 +2234,7 @@ msgstr "Sposta evento liturgico"
 #. translators: button label for creating a liturgical event
 #: includes/messages.php:238
 msgid "Create Liturgical Event"
-msgstr "Crea Evento Liturgico"
+msgstr "Crea evento liturgico"
 
 #. translators: button label for creating event from existing
 #: includes/messages.php:240
@@ -2264,12 +2259,12 @@ msgstr "Aggiungi edizione in lingua del Messale Romano"
 #. translators: link text for reading a decree document
 #: includes/messages.php:248
 msgid "Read the Decree"
-msgstr "Leggi il Decreto"
+msgstr "Leggi il decreto"
 
 #. translators: button label for adding a column in admin table
 #: includes/messages.php:250
 msgid "Add Column"
-msgstr "Aggiungi Colonna"
+msgstr "Aggiungi colonna"
 
 #. translators: button label for saving data in admin
 #: includes/messages.php:252
@@ -2279,17 +2274,17 @@ msgstr "Salva dati"
 #. translators: button title for adding a decree
 #: includes/messages.php:254
 msgid "Add Decree"
-msgstr "Aggiungi Decreto"
+msgstr "Aggiungi decreto"
 
 #. translators: page title for particular calendars
 #: includes/messages.php:260
 msgid "General Roman Calendar - Particular Calendars"
-msgstr "Calendario Romano Generale - Calendari Particolari"
+msgstr "Calendario Romano generale - Calendari particolari"
 
 #. translators: page title for decrees
 #: includes/messages.php:262
 msgid "General Roman Calendar - Decrees"
-msgstr "Calendario Romano Generale - Decreti"
+msgstr "Calendario Romano generale - Decreti"
 
 #. translators: page title for admin tools
 #: includes/messages.php:264
@@ -2299,22 +2294,22 @@ msgstr "Strumenti di amministrazione"
 #. translators: main heading for particular calendars page
 #: includes/messages.php:270
 msgid "Define Particular Calendars based on the General Roman Calendar"
-msgstr "Definire calendari particolari basati sul Calendario Romano Generale"
+msgstr "Definire calendari particolari basati sul Calendario Romano generale"
 
 #. translators: main heading for particular calendars page
 #: includes/messages.php:272
 msgid "Particular Calendars - Define Wider Region events"
-msgstr "Calendari Particolari - Definire eventi per una regione più ampia"
+msgstr "Calendari particolari - Definire eventi per una regione più ampia"
 
 #. translators: main heading for particular calendars page
 #: includes/messages.php:274
 msgid "Particular Calendars - Define a National Calendar"
-msgstr "Calendari Particolari - Definire un calendario nazionale"
+msgstr "Calendari particolari - Definire un calendario nazionale"
 
 #. translators: main heading for particular calendars page
 #: includes/messages.php:276
 msgid "Particular Calendars - Define a Diocesan Calendar"
-msgstr "Calendari Particolari - Definire un calendario diocesano"
+msgstr "Calendari particolari - Definire un calendario diocesano"
 
 #. translators: main heading for decrees page
 #: includes/messages.php:278
@@ -2322,7 +2317,7 @@ msgid ""
 "Refine the General Roman Calendar with Decrees of the Dicastery for Divine "
 "Worship and the Discipline of the Sacraments"
 msgstr ""
-"Raffina il Calendario Romano Generale con i Decreti del Dicastero per il "
+"Affina il Calendario Romano generale con i decreti del Dicastero per il "
 "Culto Divino e la Disciplina dei Sacramenti"
 
 #. translators: main heading for admin page
@@ -2339,9 +2334,9 @@ msgid ""
 "or removing or changing liturgical events, or instructing on how to handle "
 "any possible coincidences between mandatory celebrations."
 msgstr ""
-"Il Calendario Liturgico si basa sia sui Messali Romani pubblicati che sui "
-"Decreti del Dicastero per il Culto Divino e la Disciplina dei Sacramenti. "
-"Questi Decreti possono affinare i dati dei Messali Romani, aggiungendo, "
+"Il Calendario Liturgico si basa sia sui Messali Romani pubblicati sia sui "
+"decreti del Dicastero per il Culto Divino e la Disciplina dei Sacramenti. "
+"Questi decreti possono affinare i dati dei Messali Romani, aggiungendo, "
 "rimuovendo o modificando eventi liturgici, o fornendo istruzioni su come "
 "gestire eventuali coincidenze tra celebrazioni obbligatorie."
 
@@ -2352,8 +2347,8 @@ msgid ""
 "endpoint of the API, while data for <b>Decrees</b> is handled by the <code>/"
 "decrees</code> endpoint of the API."
 msgstr ""
-"I dati per <b>Messali Romani</b> sono gestiti dall'endpoint <code>/missals</"
-"code> dell'API, mentre i dati per <b>Decreti</b> sono gestiti dall'endpoint "
+"I dati dei <b>Messali Romani</b> sono gestiti dall'endpoint <code>/missals</"
+"code> dell'API, mentre i dati dei <b>decreti</b> sono gestiti dall'endpoint "
 "<code>/decrees</code> dell'API."
 
 #. translators: explanation about hierarchy of particular calendars
@@ -2363,8 +2358,8 @@ msgid ""
 "Calendars</b>, which are established to meet the liturgical needs of a "
 "specific territory."
 msgstr ""
-"Il <b>Calendario Romano Generale</b> serve da base per i <b>Calendari "
-"Particolari</b>, che sono istituiti per soddisfare le esigenze liturgiche di "
+"Il <b>Calendario Romano generale</b> serve da base per i <b>calendari "
+"particolari</b>, che sono istituiti per soddisfare le esigenze liturgiche di "
 "un territorio specifico."
 
 #. translators: explanation about hierarchy of particular calendars
@@ -2391,9 +2386,9 @@ msgid ""
 "National calendars within that jurisdiction."
 msgstr ""
 "Il primo passo in questo processo è assicurarsi che il <b>Calendario Romano "
-"Generale</b> sia disponibile nella lingua locale (vedi %s). Quando più "
-"nazioni condividono celebrazioni liturgiche comuni—come il patrono di una "
-"<b>regione più ampia</b> (ad es., un continente)—questi eventi dovrebbero "
+"generale</b> sia disponibile nella lingua locale (vedi %s). Quando più "
+"nazioni condividono celebrazioni liturgiche comuni—come il patrono di una <b>"
+"regione più ampia</b> (ad es., un continente)—questi eventi dovrebbero "
 "essere definiti a livello regionale. I dati della regione più ampia vengono "
 "quindi automaticamente integrati in tutti i calendari nazionali all'interno "
 "di quella giurisdizione."
@@ -2405,9 +2400,9 @@ msgid ""
 "example to print out one single yearly calendar with the data for all the "
 "dioceses in the group, the group can be defined or set here."
 msgstr ""
-"Se un gruppo di diocesi decide di mettere in comune i dati del Calendario "
-"Liturgico, per esempio per stampare un singolo calendario annuale con i dati "
-"di tutte le diocesi nel gruppo, tale gruppo può essere definito o impostato "
+"Se un gruppo di diocesi decide di mettere in comune i dati del calendario "
+"liturgico, per esempio per stampare un unico calendario annuale con i dati "
+"di tutte le diocesi del gruppo, tale gruppo può essere definito o impostato "
 "qui."
 
 #. translators: label for wider region calendar name field
@@ -2420,7 +2415,7 @@ msgstr "Regione più ampia"
 #. translators: suffix appended to a prospective wider region's option label in the datalist
 #: includes/messages.php:308
 msgid "not yet created"
-msgstr "non ancora creato."
+msgstr "non ancora creata"
 
 #. translators: error toast when a link from the particular calendars navigator names a calendar the form cannot open
 #: includes/messages.php:310
@@ -2433,7 +2428,7 @@ msgid ""
 "A wider region id is one or more lowercase words (a–z) joined by hyphens, "
 "e.g. german-language-area."
 msgstr ""
-"Un ID di regione più ampia è una o più parole minuscole (a-z) unite da "
+"Un ID di regione più ampia è una o più parole minuscole (a–z) unite da "
 "trattini, ad es. german-language-area."
 
 #. translators: heading of the wider region's label fields, one per language of the region
@@ -2459,7 +2454,7 @@ msgstr "Suggerito da UN M.49 / CLDR"
 #: includes/messages.php:320
 msgid "Only an editor of the whole wider region can change its names."
 msgstr ""
-"Solo un editore dell'intera regione più ampia può modificare i suoi nomi."
+"Solo chi può modificare l'intera regione più ampia può cambiarne i nomi."
 
 #. translators: label of the list of wider regions a national calendar inherits from
 #: includes/messages.php:322
@@ -2471,12 +2466,12 @@ msgstr "Regioni più ampie"
 #: admin-permissions.php:413 admin-tests.php:157 admin-tests.php:361
 #: permission-requests.php:279
 msgid "National Calendar"
-msgstr "Calendario Nazionale"
+msgstr "Calendario nazionale"
 
 #. translators: label for diocesan calendar dependency
 #: includes/messages.php:326
 msgid "Depends on national calendar"
-msgstr "Dipende da calendario nazionale"
+msgstr "Dipende dal calendario nazionale"
 
 #. translators: label for diocese name field
 #: includes/messages.php:328
@@ -2486,7 +2481,7 @@ msgstr "Diocesi"
 #. translators: label for diocesan group field
 #: includes/messages.php:330
 msgid "Diocesan group"
-msgstr "Gruppo di Diocesi"
+msgstr "Gruppo di diocesi"
 
 #. translators: label for locales selection
 #: includes/messages.php:332
@@ -2521,7 +2516,7 @@ msgstr "Definire un calendario diocesano"
 #. translators: section heading for national calendar settings
 #: includes/messages.php:348
 msgid "National calendar settings"
-msgstr "Impostazioni del Calendario Nazionale"
+msgstr "Impostazioni del calendario nazionale"
 
 #. translators: heading of the list of the celebrations a diocese keeps as its patrons
 #: includes/messages.php:350
@@ -2535,7 +2530,7 @@ msgid ""
 "nation at a grade of its own, and may give them a title of its own in each "
 "language. Leave a title empty to keep the celebration's usual name."
 msgstr ""
-"La diocesi mantiene queste celebrazioni del Calendario Romano Generale o "
+"La diocesi mantiene queste celebrazioni del Calendario Romano generale o "
 "della nazione con un grado proprio, e può dar loro un titolo proprio in "
 "ciascuna lingua. Lascia vuoto un titolo per mantenere il nome abituale della "
 "celebrazione."
@@ -2625,7 +2620,7 @@ msgid ""
 "The diocese already changes the grade, common or name of this celebration: "
 "change them there, or remove those changes first."
 msgstr ""
-"La diocesi modifica già il grado, il comune o il nome di questa "
+"La diocesi modifica già il grado, il Comune o il nome di questa "
 "celebrazione: modificali lì, oppure rimuovi prima queste modifiche."
 
 #. translators: error when saving a diocesan calendar whose patronal celebrations have invalid years
@@ -2641,7 +2636,7 @@ msgid ""
 "General Roman Calendar are offered."
 msgstr ""
 "Non è stato possibile caricare le celebrazioni della nazione: sono "
-"disponibili solo quelle del Calendario Romano Generale."
+"disponibili solo quelle del Calendario Romano generale."
 
 #. translators: warning when the "Designate patron" pop-up of an Ambrosian-rite diocesan calendar cannot load the celebrations of the Ambrosian rite
 #: includes/messages.php:386
@@ -2655,7 +2650,7 @@ msgstr ""
 #. translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to a diocesan calendar
 #: includes/messages.php:388
 msgid "Choose a celebration of the General Roman Calendar or of the nation"
-msgstr "Scegli una celebrazione del Calendario Romano Generale o della nazione"
+msgstr "Scegli una celebrazione del Calendario Romano generale o della nazione"
 
 #. translators: label of the input of the "Designate patron" pop-up, when it adds a patronal celebration to an Ambrosian-rite diocesan calendar
 #: includes/messages.php:390
@@ -2697,7 +2692,7 @@ msgid ""
 "The diocese may change the grade, the common or the name of a celebration it "
 "already keeps, from a year on, or for some years only."
 msgstr ""
-"La diocesi può cambiare il grado, il comune o il nome di una celebrazione "
+"La diocesi può cambiare il grado, il Comune o il nome di una celebrazione "
 "che già conserva: da un anno in poi, oppure solo per alcuni anni."
 
 #. translators: button that adds a change to a celebration a diocesan calendar already has (its grade, common or name)
@@ -2714,7 +2709,7 @@ msgstr "Rimuovi questa modifica per %1$s (%2$s)"
 #. translators: error under the commons of a change to the common of a celebration a diocesan calendar already has
 #: includes/messages.php:416
 msgid "Choose at least one common."
-msgstr "Scegli almeno uno tra i comuni."
+msgstr "Scegli almeno un Comune."
 
 #. translators: error under a title of a change to the name of a celebration a diocesan calendar already has, when it is empty in a language of the calendar
 #: includes/messages.php:418
@@ -2784,7 +2779,7 @@ msgstr "EPIFANIA"
 #. translators: option for Epiphany on January 6
 #: includes/messages.php:442
 msgid "January 6"
-msgstr "6 Gennaio"
+msgstr "6 gennaio"
 
 #. translators: option for Epiphany on Sunday
 #: includes/messages.php:444
@@ -2834,7 +2829,7 @@ msgstr "Corpus Domini"
 #. translators: a holy day of obligation (Solemnity of Mary, Mother of God, January 1)
 #: includes/messages.php:462
 msgid "Mary, Mother of God"
-msgstr "Maria, Madre di Dio"
+msgstr "Maria Santissima Madre di Dio"
 
 #. translators: a holy day of obligation
 #: includes/messages.php:464
@@ -2854,7 +2849,7 @@ msgstr "San Giuseppe"
 #. translators: a holy day of obligation
 #: includes/messages.php:470
 msgid "Sts. Peter and Paul, Apostles"
-msgstr "Santi Pietro e Paolo, Apostoli"
+msgstr "Santi Pietro e Paolo, apostoli"
 
 #. translators: a holy day of obligation
 #: includes/messages.php:472
@@ -2884,30 +2879,30 @@ msgstr "Memorie facoltative"
 #. translators: subtitle for defining solemnities
 #: includes/messages.php:490
 msgid "Define the Solemnities"
-msgstr "Definisci le Solennità"
+msgstr "Definisci le solennità"
 
 #. translators: subtitle for defining feasts
 #: includes/messages.php:492
 msgid "Define the Feasts"
-msgstr "Definisci le Feste"
+msgstr "Definisci le feste"
 
 #. translators: subtitle for defining memorials
 #: includes/messages.php:494
 msgid "Define the Memorials"
-msgstr "Definisci le Memorie"
+msgstr "Definisci le memorie"
 
 #. translators: subtitle for defining optional memorials
 #: includes/messages.php:496
 msgid "Define the Optional Memorials"
-msgstr "Definisci le Memorie Facoltative"
+msgstr "Definisci le memorie facoltative"
 
 #. translators: row title for principal patron solemnity
 #: includes/messages.php:502
 msgid ""
 "Principal Patron(s) of the Place, Diocese, Region, Province or Territory"
 msgstr ""
-"Principale/i Patrono/i del Luogo, la Diocesi, la Regione, la Provincia o il "
-"Territorio"
+"Patrono/i principale/i del luogo, della diocesi, della regione, della "
+"provincia o del territorio"
 
 #. translators: row title for dedication of cathedral
 #: includes/messages.php:504
@@ -2918,15 +2913,16 @@ msgstr "Dedicazione della Cattedrale"
 #: includes/messages.php:506
 msgid "Patron(s) of the Place, Diocese, Region, Province or Territory"
 msgstr ""
-"Patrono/i del Luogo, la Diocesi, la Regione, la Provincia o il Territorio"
+"Patrono/i del luogo, della diocesi, della regione, della provincia o del "
+"territorio"
 
 #. translators: row title for secondary patron memorial
 #: includes/messages.php:508
 msgid ""
 "Secondary Patron(s) of the Place, Diocese, Region, Province or Territory"
 msgstr ""
-"Patrono/i Secondario/i del Luogo, la Diocesi, la Regione, la Provincia o il "
-"Territorio"
+"Patrono/i secondario/i del luogo, della diocesi, della regione, della "
+"provincia o del territorio"
 
 #. translators: row title for local saints optional memorial
 #: includes/messages.php:510
@@ -2934,28 +2930,28 @@ msgid ""
 "Saints whose veneration is local to the Place, Diocese, Region, Province or "
 "Territory"
 msgstr ""
-"Santi la cui venerazione è locale al Luogo, la Diocesi, la Regione, la "
-"Provincia o il Territorio"
+"Santi la cui venerazione è propria del luogo, della diocesi, della regione, "
+"della provincia o del territorio"
 
 #. translators: button to save wider region calendar data
 #: includes/messages.php:516
 msgid "Save Wider Region Calendar Data"
-msgstr "Salva Dati Calendario della Regione più ampia"
+msgstr "Salva i dati del calendario della regione più ampia"
 
 #. translators: button to save national calendar data
 #: includes/messages.php:518
 msgid "Save National Calendar Data"
-msgstr "Salva i Dati del Calendario Nazionale"
+msgstr "Salva i dati del calendario nazionale"
 
 #. translators: button to save diocesan calendar data
 #: includes/messages.php:520
 msgid "Save Diocesan Calendar Data"
-msgstr "Salva Dati Calendario Diocesano"
+msgstr "Salva i dati del calendario diocesano"
 
 #. translators: modal title for changing name or grade
 #: includes/messages.php:526
 msgid "Change the name or grade of an existing liturgical event"
-msgstr "Modifica il nome o grado di un evento liturgico esistente"
+msgstr "Modifica il nome o il grado di un evento liturgico esistente"
 
 #. translators: modal title for moving event
 #: includes/messages.php:528
@@ -2975,7 +2971,7 @@ msgstr "Scegli dalle edizioni in lingua del Messale Romano note all'API"
 #. translators: modal title for deleting a diocesan calendar
 #: includes/messages.php:534
 msgid "Delete diocesan calendar"
-msgstr "Rimuovi calendario diocesano"
+msgstr "Elimina calendario diocesano"
 
 #. translators: validation error when field is empty
 #: includes/messages.php:540
@@ -2989,9 +2985,9 @@ msgid ""
 "value in the list, or contact the curator of the API to have the Missal "
 "added to known language edition Missals."
 msgstr ""
-"Questo Messale non è noto all'API del Calendario Liturgico. Si prega "
-"scegliere da un valore nella lista, oppure contattare il curatore dell'API "
-"in modo che il Messale venga aggiunto alle edizioni in lingua note."
+"Questo Messale non è noto all'API del Calendario Liturgico. Scegli un valore "
+"dalla lista oppure contatta il curatore dell'API perché il Messale venga "
+"aggiunto alle edizioni in lingua note."
 
 #. translators: warning message when deleting a calendar
 #: includes/messages.php:548
@@ -3000,9 +2996,9 @@ msgid ""
 "calendar and the corresponding index entries will be removed and no longer "
 "available in the client applications."
 msgstr ""
-"Se scegli di rimuovere questo calendario, gli eventi liturgici definiti nel "
-"calendario e l'elemento corrispondente nell'indice dei calendari verrà "
-"rimosso e non sarà più disponibile nelle applicazioni cliente."
+"Se scegli di eliminare questo calendario, gli eventi liturgici definiti per "
+"il calendario e le voci corrispondenti nell'indice verranno rimossi e non "
+"saranno più disponibili nelle applicazioni client."
 
 #. translators: tooltip explaining the first step in defining a national calendar
 #: includes/messages.php:554
@@ -3029,7 +3025,7 @@ msgid ""
 "calendars on the Thursday after Pentecost."
 msgstr ""
 "Nel 2012, Papa Benedetto XVI ha concesso alle Conferenze Episcopali la "
-"facoltà di inserire la Festa di Gesù Cristo Sommo ed Eterno Sacerdote nei "
+"facoltà di inserire la festa di Gesù Cristo Sommo ed Eterno Sacerdote nei "
 "propri calendari liturgici, il giovedì dopo la Pentecoste."
 
 #. translators: tooltip explaining published Roman Missals selection
@@ -3043,7 +3039,7 @@ msgid ""
 msgstr ""
 "se i dati del Proprio dei Santi di un dato Messale per questa nazione sono "
 "già stati incorporati nel motore principale di LitCal, puoi scegliere il "
-"Messale da questo elenco per associarlo a questo Calendario Nazionale (se il "
+"Messale da questo elenco per associarlo a questo calendario nazionale (se il "
 "Messale non è nell'elenco, non è stato incorporato nel motore LitCal)"
 
 #. translators: tooltip explaining wider region association
@@ -3053,8 +3049,8 @@ msgid ""
 "The wider regions whose data this national calendar inherits. Only the wider "
 "regions that list this nation are offered."
 msgstr ""
-"Le regioni più ampie i cui dati questo calendario nazionale eredita. Solo le "
-"regioni più ampie che elencano questa nazione sono offerte."
+"Le regioni più ampie da cui questo calendario nazionale eredita i dati. Sono "
+"proposte solo le regioni più ampie che includono questa nazione."
 
 #. translators: screen reader text for previous button
 #: includes/messages.php:569 temporale.php:173
@@ -3128,7 +3124,7 @@ msgstr "Richiedi l'accesso"
 #: includes/messages.php:599
 msgid "No national Missal data: the national calendar alone defines it"
 msgstr ""
-"Nessun dato sul Missale nazionale: è il calendario nazionale a definirlo."
+"Nessun dato del Messale nazionale: è solo il calendario nazionale a definirlo"
 
 #. translators: why a diocese's Create button is disabled
 #: includes/messages.php:601
@@ -3144,7 +3140,7 @@ msgstr "Nazioni in nessuna regione più ampia"
 #. translators: label beside a diocese whose calendar follows the Ambrosian rite
 #: includes/messages.php:605 includes/messages.php:607
 msgid "Ambrosian rite"
-msgstr "rito ambrosiano"
+msgstr "Rito ambrosiano"
 
 #. translators: error shown under a nation when its list of dioceses could not be fetched
 #: includes/messages.php:609
@@ -3160,7 +3156,7 @@ msgstr "Riprova"
 #. translators: "My calendars" view of a user who holds no rights on any calendar
 #: includes/messages.php:613
 msgid "You have no particular calendars yet"
-msgstr "Non hai ancora calendari particolari."
+msgstr "Non hai ancora calendari particolari"
 
 #. translators: button of the empty "My calendars" view, switching to "Show all"
 #: includes/messages.php:615
@@ -3177,12 +3173,12 @@ msgstr "Diocesi di %1$s"
 #: includes/messages.php:619 admin-decrees.php:650 admin-locales.php:112
 #: admin-statistics.php:140 sanctorale.php:193
 msgid "Loading…"
-msgstr "Caricamento in corso…"
+msgstr "Caricamento…"
 
 #. translators: shown when no calendar name matches the navigator's text filter
 #: includes/messages.php:621
 msgid "No calendars match the filter"
-msgstr "Nessun calendario corrisponde al filtro."
+msgstr "Nessun calendario corrisponde al filtro"
 
 #: includes/admin-blocks.php:20
 msgid "Proprium de Tempore - temporal cycle events"
@@ -3190,7 +3186,7 @@ msgstr "Proprium de Tempore - eventi del ciclo temporale"
 
 #: includes/admin-blocks.php:33
 msgid "Proprium de Sanctis - Missal editions, by rite"
-msgstr "Proprium de Sanctis - Edizioni del Messale, per rito"
+msgstr "Proprium de Sanctis - edizioni del Messale, per rito"
 
 #: includes/admin-blocks.php:45
 msgid "Congregation for Divine Worship decrees"
@@ -3232,7 +3228,7 @@ msgstr "Gestisci"
 
 #: includes/admin-tests-card.php:20
 msgid "Manage liturgical accuracy tests"
-msgstr "Gestisci test di accuratezza liturgica"
+msgstr "Gestisci i test di accuratezza liturgica"
 
 #: includes/change-request-i18n.php:20 admin-decrees.php:157
 #: admin-decrees.php:621 admin-permissions.php:240 admin-permissions.php:272
@@ -3271,7 +3267,7 @@ msgstr "File"
 #: includes/change-request-i18n.php:29 includes/change-request-i18n.php:35
 #: permission-requests.php:246 admin-changes.php:71
 msgid "Submitted"
-msgstr "Inviato"
+msgstr "Inviata"
 
 #: includes/change-request-i18n.php:30
 msgid "Publication"
@@ -3279,7 +3275,7 @@ msgstr "Pubblicazione"
 
 #: includes/change-request-i18n.php:31
 msgid "Pull request"
-msgstr "Richiesta di pull"
+msgstr "Pull request"
 
 #: includes/change-request-i18n.php:32 change-requests.php:93
 msgid "Proposed changes"
@@ -3290,25 +3286,25 @@ msgstr "Modifiche proposte"
 #: admin-applications.php:52 admin-applications.php:139 admin-changes.php:72
 #: developer-dashboard.php:330
 msgid "Approved"
-msgstr "Approvato"
+msgstr "Approvata"
 
 #: includes/change-request-i18n.php:37 admin-permissions.php:185
 #: admin-permissions.php:511 permission-requests.php:318
 #: admin-applications.php:53 admin-applications.php:140 admin-changes.php:73
 #: developer-dashboard.php:331
 msgid "Rejected"
-msgstr "Rifiutato"
+msgstr "Rifiutata"
 
 #: includes/change-request-i18n.php:38 admin-changes.php:74
 msgid "Withdrawn"
-msgstr "Ritirato"
+msgstr "Ritirata"
 
 #: includes/change-request-i18n.php:43
 msgid ""
 "Approved by a reviewer; its pull request was later closed without merging."
 msgstr ""
-"Approvata da un revisore; la sua richiesta di pull è stata poi chiusa senza "
-"fusione."
+"Approvata da un revisore; la sua pull request è stata poi chiusa senza "
+"essere unita."
 
 #: includes/change-request-i18n.php:52
 msgid "National calendar"
@@ -3324,23 +3320,23 @@ msgstr "Regione più ampia"
 
 #: includes/change-request-i18n.php:55
 msgid "Rite calendar"
-msgstr "Calendario del Rito"
+msgstr "Calendario del rito"
 
 #: includes/change-request-i18n.php:57
 msgid "National calendar test"
-msgstr "Test calendario nazionale"
+msgstr "Test del calendario nazionale"
 
 #: includes/change-request-i18n.php:58
 msgid "Diocesan calendar test"
-msgstr "Test calendario diocesano"
+msgstr "Test del calendario diocesano"
 
 #: includes/change-request-i18n.php:59
 msgid "General Roman Calendar test"
-msgstr "Test del Calendario Romano Generale"
+msgstr "Test del Calendario Romano generale"
 
 #: includes/change-request-i18n.php:60
 msgid "Rite calendar test"
-msgstr "Test del calendario liturgico del rito"
+msgstr "Test del calendario del rito"
 
 #: includes/change-request-i18n.php:64
 msgid "Added"
@@ -3364,15 +3360,15 @@ msgstr "In attesa di pubblicazione"
 
 #: includes/change-request-i18n.php:72
 msgid "Pull request open"
-msgstr "Richiesta di pull aperta"
+msgstr "Pull request aperta"
 
 #: includes/change-request-i18n.php:73
 msgid "Merged"
-msgstr "Fusionato"
+msgstr "Unito"
 
 #: includes/change-request-i18n.php:74
 msgid "Closed without merging"
-msgstr "Chiuso senza fusione"
+msgstr "Chiuso senza essere unito"
 
 #: includes/change-request-i18n.php:78
 msgid "Could not load what this change request proposes."
@@ -3393,7 +3389,7 @@ msgid ""
 "currently on disk)."
 msgstr ""
 "Questo file è troppo grande per essere confrontato nel browser (%1$s "
-"proposto, %2$s attualmente sul disco)."
+"proposto, %2$s attualmente su disco)."
 
 #: includes/change-request-i18n.php:82
 #, php-format
@@ -3405,8 +3401,8 @@ msgstr "@@ %1$d righe non modificate nascoste @@"
 msgid ""
 "File contents were not requested. Proposed: %1$s; currently on disk: %2$s."
 msgstr ""
-"I contenuti del file non sono stati richiesti. Proposto: %1$s; attualmente "
-"su disco: %2$s."
+"Il contenuto del file non è stato richiesto. Proposto: %1$s; attualmente su "
+"disco: %2$s."
 
 #: includes/change-request-i18n.php:84
 #, php-format
@@ -3422,14 +3418,14 @@ msgid ""
 "Read and decide the source data changes proposed for the calendars you "
 "administer"
 msgstr ""
-"Leggi e decidi le modifiche ai dati sorgente proposte per i calendari che "
-"gestisci"
+"Leggi le modifiche ai dati di origine proposte per i calendari che "
+"amministri e decidi in merito"
 
 #: includes/admin-changes-card.php:33 admin-permissions.php:499
 #: admin-applications.php:133 admin-dashboard.php:136 admin-dashboard.php:209
 #: admin-changes.php:141
 msgid "Review"
-msgstr "Recensione"
+msgstr "Esamina"
 
 #: includes/admin-status-board.php:63 admin-permissions.php:131
 #: admin-permissions.php:160 admin-tests.php:89 admin-users.php:56
@@ -3443,7 +3439,7 @@ msgstr "Crea, modifica ed elimina decreti del Dicastero per il Culto Divino."
 
 #: admin-decrees.php:71 admin-decrees.php:670
 msgid "New Decree"
-msgstr "Nuovo Decreto"
+msgstr "Nuovo decreto"
 
 #: admin-decrees.php:77
 msgid "Manage permissions"
@@ -3484,7 +3480,7 @@ msgstr "Crea nuovo evento"
 #. never an academic doctorate, and not "manufacture"
 #: admin-decrees.php:128 admin-decrees.php:196
 msgid "Make Doctor of the Church"
-msgstr "Designa Dottore della Chiesa"
+msgstr "Proclama Dottore della Chiesa"
 
 #: admin-decrees.php:131 admin-decrees.php:199
 msgid "Set property: name"
@@ -3496,7 +3492,7 @@ msgstr "Imposta proprietà: grado"
 
 #: admin-decrees.php:140
 msgid "Clear"
-msgstr "Pulisci"
+msgstr "Azzera"
 
 #: admin-decrees.php:189
 msgid "Action"
@@ -3504,7 +3500,7 @@ msgstr "Azione"
 
 #: admin-decrees.php:213
 msgid "Decree ID"
-msgstr "ID Decreto"
+msgstr "ID del decreto"
 
 #: admin-decrees.php:217
 msgid "generated automatically from the event key and action"
@@ -3543,8 +3539,8 @@ msgid ""
 "Use %s in the URL above where the language code appears; each row maps a "
 "language to its Vatican URL code."
 msgstr ""
-"Usa %s nell'URL sopra dove appare il codice lingua; ogni riga mappa una "
-"lingua al suo codice URL del Vaticano."
+"Usa %s nell'URL sopra dove compare il codice lingua; ogni riga associa una "
+"lingua al relativo codice URL del Vaticano."
 
 #: admin-decrees.php:301
 msgid "Add language code"
@@ -3559,8 +3555,9 @@ msgid ""
 "For a language whose document does not follow the pattern above — a "
 "different path or filename, not just a different code. Give the full URL."
 msgstr ""
-"Per una lingua il cui documento non segue il modello sopra – un percorso o "
-"un nome file diverso, non solo un codice differente. Fornisci l'URL completo."
+"Per una lingua il cui documento non segue il modello indicato sopra — un "
+"percorso o un nome file diverso, non solo un codice differente. Fornisci "
+"l'URL completo."
 
 #: admin-decrees.php:318
 msgid "Add URL override"
@@ -3640,11 +3637,11 @@ msgstr "Traduzioni (i18n)"
 
 #: admin-decrees.php:563
 msgid "Name in base locale"
-msgstr "Nome nella localizzazione di base"
+msgstr "Nome nella lingua di base"
 
 #: admin-decrees.php:568
 msgid "Base locale — cannot be removed"
-msgstr "Localizzazione di base — non può essere rimossa"
+msgstr "Lingua di base — non può essere rimossa"
 
 #: admin-decrees.php:575
 msgid "Add translation"
@@ -3652,11 +3649,11 @@ msgstr "Aggiungi traduzione"
 
 #: admin-decrees.php:582 admin-decrees.php:669 sanctorale.php:198
 msgid "Lectionary readings"
-msgstr "Letture del lezionario"
+msgstr "Letture del Lezionario"
 
 #: admin-decrees.php:594
 msgid "Add readings for locale"
-msgstr "Aggiungi letture per lingua locale"
+msgstr "Aggiungi letture per la lingua"
 
 #: admin-decrees.php:605 admin-tests.php:272 developer-dashboard.php:349
 #: sanctorale.php:172 sanctorale.php:321
@@ -3665,7 +3662,7 @@ msgstr "Salva"
 
 #: admin-decrees.php:618
 msgid "Delete Decree"
-msgstr "Elimina Decreto"
+msgstr "Elimina decreto"
 
 #: admin-decrees.php:632 admin-decrees.php:712 admin-tests.php:326
 #: admin-tests.php:358 developer-dashboard.php:275 developer-dashboard.php:296
@@ -3679,7 +3676,7 @@ msgstr "Non hai i permessi per visualizzare l'amministrazione dei decreti."
 
 #: admin-decrees.php:652
 msgid "Could not load decrees from the API."
-msgstr "Impossibile caricare decreti dall'API."
+msgstr "Impossibile caricare i decreti dall'API."
 
 #: admin-decrees.php:653
 msgid "No decrees found."
@@ -3706,11 +3703,11 @@ msgstr "Decreto eliminato."
 
 #: admin-decrees.php:671
 msgid "Edit Decree"
-msgstr "Modifica Decreto"
+msgstr "Modifica decreto"
 
 #: admin-decrees.php:672
 msgid "Select locale"
-msgstr "Seleziona lingua locale"
+msgstr "Seleziona lingua"
 
 #: admin-decrees.php:673 permission-requests.php:251
 msgid "Remove"
@@ -3733,7 +3730,7 @@ msgid ""
 "Feast and below take the ferial readings: first reading, responsorial psalm, "
 "gospel acclamation and gospel."
 msgstr ""
-"La Festa e i gradi inferiori usano le letture feriali: prima lettura, salmo "
+"La festa e i gradi inferiori usano le letture feriali: prima lettura, salmo "
 "responsoriale, acclamazione al Vangelo e Vangelo."
 
 #: admin-decrees.php:683
@@ -3741,7 +3738,7 @@ msgid ""
 "Feast of the Lord and above take the festive readings, which also require a "
 "second reading."
 msgstr ""
-"La Festa del Signore e i gradi superiori usano le letture festive, che "
+"La festa del Signore e i gradi superiori usano le letture festive, che "
 "richiedono anche una seconda lettura."
 
 #: admin-decrees.php:686
@@ -3754,11 +3751,11 @@ msgstr "Vangelo"
 
 #: admin-decrees.php:688
 msgid "No readings defined for this locale yet"
-msgstr "Nessuna lettura definita per questa lingua locale"
+msgstr "Nessuna lettura ancora definita per questa lingua"
 
 #: admin-decrees.php:689
 msgid "Vatican URL code (e.g. ge, sp, po)"
-msgstr "Codice URL Vaticano (es. ge, sp, po)"
+msgstr "Codice URL del Vaticano (es. ge, sp, po)"
 
 #: admin-decrees.php:690
 msgid "Full URL for this language"
@@ -3783,12 +3780,12 @@ msgid ""
 "Duplicate language code \"%s\" in the source URL languages — each language "
 "may appear only once"
 msgstr ""
-"Codice lingua duplicato \"%s\" nelle lingue dell'URL sorgente — ogni lingua "
-"può apparire solo una volta"
+"Codice lingua duplicato \"%s\" nelle lingue dell'URL della fonte — ogni "
+"lingua può apparire solo una volta"
 
 #: admin-decrees.php:697
 msgid "Please fix the following errors before saving:"
-msgstr "Per favore correggi gli errori prima di salvare:"
+msgstr "Correggi i seguenti errori prima di salvare:"
 
 #. translators: %s is the date the period starts on, e.g. "6 November 2026"
 #: admin-decrees.php:698 admin-statistics.php:142
@@ -3815,7 +3812,7 @@ msgstr "Non hai il permesso di eseguire questa azione."
 #: admin-decrees.php:703
 msgid "Not in the General Roman Calendar — a new event will be created."
 msgstr ""
-"Non presente nel Calendario Romano Generale — verrà creato un nuovo evento."
+"Non presente nel Calendario Romano generale — verrà creato un nuovo evento."
 
 #: admin-decrees.php:705
 #, php-format
@@ -3823,20 +3820,20 @@ msgid ""
 "Already in the General Roman Calendar as \"%s\" — choose a different event "
 "key."
 msgstr ""
-"Già presente nel Calendario Romano Generale come \"%s\" — scegli un'altra "
+"Già presente nel Calendario Romano generale come \"%s\" — scegli un'altra "
 "chiave evento."
 
 #: admin-decrees.php:706
 msgid ""
 "Not in the General Roman Calendar — this decree will not match any event."
 msgstr ""
-"Non presente nel Calendario Romano Generale — questo decreto non "
+"Non presente nel Calendario Romano generale — questo decreto non "
 "corrisponderà ad alcun evento."
 
 #: admin-decrees.php:708
 #, php-format
 msgid "Matches \"%s\" in the General Roman Calendar."
-msgstr "Corrisponde a \"%s\" nel Calendario Romano Generale."
+msgstr "Corrisponde a \"%s\" nel Calendario Romano generale."
 
 #: admin-decrees.php:710
 msgid "No decrees match the current search and filters."
@@ -3851,7 +3848,7 @@ msgstr "(errore)"
 #. by one rank before
 #: admin-decrees.php:719
 msgid "Higher Solemnity"
-msgstr "Solennità Maggiore"
+msgstr "Solennità maggiore"
 
 #. translators: liturgical grade 6 of 7. These eight labels form a strict precedence ladder; each must be rendered
 #. distinctly and none may reuse another rank's word. Machine translation has shifted this whole ladder
@@ -3879,18 +3876,18 @@ msgstr "Festa"
 #. by one rank before
 #: admin-decrees.php:749
 msgid "Optional Memorial"
-msgstr "Memoria Facoltativa"
+msgstr "Memoria facoltativa"
 
 #. translators: liturgical grade 0 of 7. These eight labels form a strict precedence ladder; each must be rendered
 #. distinctly and none may reuse another rank's word. Machine translation has shifted this whole ladder
 #. by one rank before
 #: admin-decrees.php:761 sanctorale.php:274
 msgid "Weekday"
-msgstr "Feriale"
+msgstr "Feria"
 
 #: admin-permissions.php:39 admin-permissions.php:51
 msgid "Permissions Management"
-msgstr "Gestione Permessi"
+msgstr "Gestione permessi"
 
 #: admin-permissions.php:55
 msgid ""
@@ -3898,7 +3895,7 @@ msgid ""
 "access to specific calendars and test definitions."
 msgstr ""
 "Gestisci permessi dettagliati per le risorse del calendario. Concedi o "
-"revoca l'accesso utente a specifici calendari e definizioni di test."
+"revoca agli utenti l'accesso a calendari e definizioni di test specifici."
 
 #: admin-permissions.php:64 temporale.php:51
 msgid "Filters"
@@ -3915,7 +3912,7 @@ msgstr "Filtra per ID utente..."
 
 #: admin-permissions.php:76 admin-permissions.php:407 admin-permissions.php:484
 msgid "Object Type"
-msgstr "Tipo di Oggetto"
+msgstr "Tipo di oggetto"
 
 #: admin-permissions.php:79 admin-permissions.php:105
 msgid "All"
@@ -3924,36 +3921,36 @@ msgstr "Tutti"
 #: admin-permissions.php:84 admin-permissions.php:320 admin-permissions.php:417
 #: permission-requests.php:285
 msgid "Rite Calendar"
-msgstr "Calendario del Rito"
+msgstr "Calendario del rito"
 
 #: admin-permissions.php:85 admin-permissions.php:321 admin-permissions.php:418
 #: permission-requests.php:286
 msgid "Rite Calendar Tests"
-msgstr "Test del Calendario del Rito"
+msgstr "Test del calendario del rito"
 
 #: admin-permissions.php:87 admin-permissions.php:462 admin-permissions.php:493
 #: permission-requests.php:290
 msgid "General Roman Calendar Tests"
-msgstr "Test del Calendario Romano Generale"
+msgstr "Test del Calendario Romano generale"
 
 #: admin-permissions.php:89 admin-permissions.php:323 admin-permissions.php:414
 #: admin-tests.php:160 admin-tests.php:362 permission-requests.php:280
 msgid "Diocesan Calendar"
-msgstr "Calendario Diocesano"
+msgstr "Calendario diocesano"
 
 #: admin-permissions.php:91 admin-permissions.php:325 admin-permissions.php:460
 #: admin-permissions.php:491 permission-requests.php:283
 msgid "National Calendar Tests"
-msgstr "Test dei Calendari Nazionali"
+msgstr "Test dei calendari nazionali"
 
 #: admin-permissions.php:92 admin-permissions.php:326 admin-permissions.php:461
 #: admin-permissions.php:492 permission-requests.php:284
 msgid "Diocesan Calendar Tests"
-msgstr "Test dei Calendari Diocesani"
+msgstr "Test dei calendari diocesani"
 
 #: admin-permissions.php:96 admin-permissions.php:408 admin-permissions.php:485
 msgid "Object ID"
-msgstr "ID Oggetto"
+msgstr "ID oggetto"
 
 #: admin-permissions.php:99
 msgid "Filter by object ID..."
@@ -3973,7 +3970,7 @@ msgstr "Visualizzatore"
 #: admin-permissions.php:109 admin-permissions.php:306
 #: admin-permissions.php:465 permission-requests.php:313
 msgid "Editor"
-msgstr "Editore"
+msgstr "Redattore"
 
 #: admin-permissions.php:110 admin-permissions.php:307
 #: admin-permissions.php:466 permission-requests.php:314
@@ -3983,16 +3980,16 @@ msgstr "Amministratore"
 
 #: admin-permissions.php:116
 msgid "Apply Filters"
-msgstr "Applica Filtri"
+msgstr "Applica filtri"
 
 #: admin-permissions.php:119
 msgid "Clear Filters"
-msgstr "Rimuovi Filtri"
+msgstr "Rimuovi filtri"
 
 #: admin-permissions.php:128 admin-permissions.php:292
 #: admin-permissions.php:344
 msgid "Grant Permission"
-msgstr "Concedi Permesso"
+msgstr "Concedi permesso"
 
 #: admin-permissions.php:139
 msgid "Permission Tuples"
@@ -4001,7 +3998,7 @@ msgstr "Tuple di permessi"
 #: admin-permissions.php:155 permission-requests.php:35
 #: permission-requests.php:48
 msgid "Access Requests"
-msgstr "Richieste di Accesso"
+msgstr "Richieste di accesso"
 
 #: admin-permissions.php:171 admin-permissions.php:509
 #: permission-requests.php:316 admin-applications.php:51
@@ -4013,11 +4010,11 @@ msgstr "In sospeso"
 #: permission-requests.php:319 admin-applications.php:54
 #: admin-applications.php:141 developer-dashboard.php:332
 msgid "Revoked"
-msgstr "Revocato"
+msgstr "Revocata"
 
 #: admin-permissions.php:238
 msgid "Review Access Request"
-msgstr "Rivedi Richiesta di Accesso"
+msgstr "Esamina richiesta di accesso"
 
 #: admin-permissions.php:249 admin-applications.php:81
 msgid "Notes"
@@ -4048,12 +4045,12 @@ msgstr "Revoca"
 #: admin-permissions.php:281 admin-applications.php:60 admin-users.php:92
 #: admin-changes.php:80 change-requests.php:82
 msgid "Back to Dashboard"
-msgstr "Torna alla Dashboard"
+msgstr "Torna alla dashboard"
 
 #: admin-permissions.php:298 admin-users.php:215 admin-users.php:292
 #: user-profile.php:113
 msgid "User ID"
-msgstr "ID Utente"
+msgstr "ID utente"
 
 #: admin-permissions.php:300
 msgid "Enter user ID..."
@@ -4084,15 +4081,15 @@ msgstr "Seleziona l'ID del calendario..."
 
 #: admin-permissions.php:357 admin-permissions.php:370
 msgid "Revoke Permission"
-msgstr "Revoca autorizzazione"
+msgstr "Revoca permesso"
 
 #: admin-permissions.php:389
 msgid "No permissions found."
-msgstr "Nessuna autorizzazione trovata."
+msgstr "Nessun permesso trovato."
 
 #: admin-permissions.php:390
 msgid "Failed to load permissions. Please try again later."
-msgstr "Caricamento autorizzazioni fallito. Riprova più tardi."
+msgstr "Impossibile caricare i permessi. Riprova più tardi."
 
 #: admin-permissions.php:391
 msgid "Permission granted successfully."
@@ -4104,11 +4101,11 @@ msgstr "Permesso revocato con successo."
 
 #: admin-permissions.php:393
 msgid "Failed to grant permission. Please try again."
-msgstr "Concessione permesso fallita. Riprova."
+msgstr "Impossibile concedere il permesso. Riprova."
 
 #: admin-permissions.php:394
 msgid "Failed to revoke permission. Please try again."
-msgstr "Revoca permesso fallita. Riprova."
+msgstr "Impossibile revocare il permesso. Riprova."
 
 #: admin-permissions.php:395
 msgid "Granting..."
@@ -4132,31 +4129,31 @@ msgstr "Soggetto"
 
 #: admin-permissions.php:416 admin-tests.php:138 permission-requests.php:282
 msgid "Test Definition"
-msgstr "Definizione Test"
+msgstr "Definizione di test"
 
 #: admin-permissions.php:423 permission-requests.php:293
 msgid "Roman Rite"
-msgstr "Rito Romano"
+msgstr "Rito romano"
 
 #: admin-permissions.php:424 permission-requests.php:294 sanctorale.php:318
 msgid "Ambrosian Rite"
-msgstr "Rito Ambrosiano"
+msgstr "Rito ambrosiano"
 
 #: admin-permissions.php:426 permission-requests.php:297
 msgid "Sanctorale — Editio Typica 1970"
-msgstr "Sanctorale — Editio Typica 1970"
+msgstr "Santorale — Editio Typica 1970"
 
 #: admin-permissions.php:427 permission-requests.php:299
 msgid "Sanctorale — Editio Typica 2002"
-msgstr "Sanctorale — Editio Typica 2002"
+msgstr "Santorale — Editio Typica 2002"
 
 #: admin-permissions.php:428 permission-requests.php:301
 msgid "Sanctorale — Editio Typica 2008"
-msgstr "Sanctorale — Editio Typica 2008"
+msgstr "Santorale — Editio Typica 2008"
 
 #: admin-permissions.php:429 permission-requests.php:303
 msgid "Sanctorale — Editio Typica 2024"
-msgstr "Sanctorale — Editio Typica 2024"
+msgstr "Santorale — Editio Typica 2024"
 
 #: admin-permissions.php:430 permission-requests.php:305
 msgid "Decrees of the Dicastery for Divine Worship"
@@ -4164,7 +4161,7 @@ msgstr "Decreti del Dicastero per il Culto Divino"
 
 #: admin-permissions.php:431 permission-requests.php:306
 msgid "Supported locales"
-msgstr "Locali supportati"
+msgstr "Lingue supportate"
 
 #: admin-permissions.php:432
 msgid "Enter object ID..."
@@ -4215,7 +4212,7 @@ msgstr "Seleziona una diocesi..."
 
 #: admin-permissions.php:453 permission-requests.php:271
 msgid "Existing diocesan calendars"
-msgstr "Calendari diocesani esistenti."
+msgstr "Calendari diocesani esistenti"
 
 #: admin-permissions.php:455 permission-requests.php:273
 msgid "New diocesan calendars (not yet created)"
@@ -4226,8 +4223,8 @@ msgid ""
 "The dioceses without a calendar yet could not be loaded; only existing "
 "calendars are listed."
 msgstr ""
-"Le diocesi senza calendario non sono state caricate; solo i calendari "
-"esistenti sono elencati."
+"Non è stato possibile caricare le diocesi ancora prive di calendario; sono "
+"elencati solo i calendari esistenti."
 
 #: admin-permissions.php:468
 msgid "All fields are required."
@@ -4239,7 +4236,7 @@ msgstr "Nessuna richiesta trovata."
 
 #: admin-permissions.php:473
 msgid "No pending access requests. All caught up!"
-msgstr "Nessuna richiesta di accesso in sospeso. Sei a posto!"
+msgstr "Nessuna richiesta di accesso in sospeso. Tutto in ordine!"
 
 #: admin-permissions.php:474
 msgid "Failed to load access requests. Please try again later."
@@ -4264,7 +4261,7 @@ msgstr "Accesso revocato con successo."
 
 #: admin-permissions.php:479 admin-applications.php:124
 msgid "Failed to process request. Please try again."
-msgstr "Elaborazione della richiesta fallita. Riprova."
+msgstr "Impossibile elaborare la richiesta. Riprova."
 
 #: admin-permissions.php:482 permission-requests.php:241
 msgid "Role"
@@ -4290,7 +4287,7 @@ msgstr "Data"
 
 #: admin-permissions.php:500 admin-applications.php:135
 msgid "Reviewed At"
-msgstr "Recensito il"
+msgstr "Data di revisione"
 
 #: admin-permissions.php:501 permission-requests.php:245
 #: admin-applications.php:136
@@ -4300,17 +4297,17 @@ msgstr "Note di revisione"
 #: admin-permissions.php:505 permission-requests.php:84
 #: permission-requests.php:308 admin-users.php:145
 msgid "Calendar Editor"
-msgstr "Editore del calendario"
+msgstr "Redattore di calendari"
 
 #: admin-permissions.php:506 permission-requests.php:89
 #: permission-requests.php:309 admin-users.php:146
 msgid "Accuracy Test Editor"
-msgstr "Editore del test di precisione"
+msgstr "Redattore dei test di accuratezza"
 
 #: admin-tests.php:64
 msgid "Create, edit, and delete liturgical accuracy test definitions."
 msgstr ""
-"Crea, modifica e elimina le definizioni di test per la correttezza liturgica."
+"Crea, modifica ed elimina le definizioni dei test di accuratezza liturgica."
 
 #: admin-tests.php:76
 msgid "Filter by name"
@@ -4328,7 +4325,7 @@ msgstr "USA, id diocesi, ..."
 #. result, not a scientific experiment or an examination
 #: admin-tests.php:95
 msgid "New Test"
-msgstr "Nuovo Test"
+msgstr "Nuovo test"
 
 #. translators: accuracy-test definitions checking the calendar produces the expected results, not scientific experiments
 #. or examinations
@@ -4343,7 +4340,7 @@ msgstr "Evento"
 #: admin-tests.php:120 admin-tests.php:150 developer-dashboard.php:192
 #: developer-dashboard.php:299
 msgid "Scope"
-msgstr "Scopo"
+msgstr "Ambito"
 
 #: admin-tests.php:121 temporale.php:138
 msgid "Type"
@@ -4371,11 +4368,11 @@ msgstr "Data esatta"
 
 #: admin-tests.php:201
 msgid "Exact since year"
-msgstr "Esatto dall'anno"
+msgstr "Data esatta dall'anno"
 
 #: admin-tests.php:206
 msgid "Exact until year"
-msgstr "Esatto fino all'anno"
+msgstr "Data esatta fino all'anno"
 
 #: admin-tests.php:222
 msgid "Year range"
@@ -4396,7 +4393,7 @@ msgstr "cade di domenica"
 #. throughout
 #: admin-tests.php:244
 msgid "pivot year"
-msgstr "anno pivot"
+msgstr "anno soglia"
 
 #. translators: year-grid legend: the test asserts the liturgical event does NOT occur in that year
 #: admin-tests.php:248
@@ -4431,7 +4428,7 @@ msgstr "Nessun test trovato."
 
 #: admin-tests.php:344
 msgid "Failed to load tests. Please try again later."
-msgstr "Caricamento test fallito. Riprova più tardi."
+msgstr "Impossibile caricare i test. Riprova più tardi."
 
 #: admin-tests.php:345
 msgid "Test created successfully."
@@ -4464,12 +4461,12 @@ msgstr "Compila tutti i campi obbligatori."
 
 #: admin-tests.php:365
 msgid "A test with that name already exists."
-msgstr "Un test con quel nome esiste già."
+msgstr "Esiste già un test con questo nome."
 
 #. translators: action label for the same boundary year; use the same term as the "pivot year" legend chip
 #: admin-tests.php:368
 msgid "set pivot year"
-msgstr "imposta anno pivot"
+msgstr "imposta anno soglia"
 
 #. translators: an assertion is one expected-result check for a single year of the test
 #: admin-tests.php:372
@@ -4512,11 +4509,11 @@ msgstr ""
 
 #: permission-requests.php:63
 msgid "Your Access Requests"
-msgstr "Le tue Richieste di Accesso"
+msgstr "Le tue richieste di accesso"
 
 #: permission-requests.php:77
 msgid "Request Access"
-msgstr "Richiedi Accesso"
+msgstr "Richiedi l'accesso"
 
 #: permission-requests.php:85
 msgid "Edit national and diocesan calendar data."
@@ -4531,9 +4528,9 @@ msgid ""
 "API consumer. Request access to all resources you may need — individual API "
 "keys can be scoped further at generation time."
 msgstr ""
-"Consumatore di API. Richiedi l'accesso a tutte le risorse di cui potresti "
-"avere bisogno — le singole chiavi API possono essere ulteriormente definite "
-"al momento della generazione."
+"Utilizzatore delle API. Richiedi l'accesso a tutte le risorse di cui "
+"potresti avere bisogno — le singole chiavi API possono essere ulteriormente "
+"limitate al momento della generazione."
 
 #: permission-requests.php:103
 msgid "Select a Role"
@@ -4559,7 +4556,7 @@ msgstr ""
 
 #: permission-requests.php:164
 msgid "Please describe why you need this access..."
-msgstr "Per favore descrivi perché hai bisogno di questo accesso..."
+msgstr "Descrivi perché hai bisogno di questo accesso..."
 
 #: permission-requests.php:171
 msgid ""
@@ -4595,7 +4592,7 @@ msgstr "La tua richiesta di accesso è stata inviata con successo."
 
 #: permission-requests.php:219
 msgid "Failed to submit request. Please try again."
-msgstr "Impossibile inviare la richiesta. Per favore prova di nuovo."
+msgstr "Impossibile inviare la richiesta. Riprova."
 
 #: permission-requests.php:220
 msgid "Submitting..."
@@ -4611,28 +4608,27 @@ msgstr "Motivo del rifiuto"
 
 #: permission-requests.php:224
 msgid "Please select a role."
-msgstr "Per favore seleziona un ruolo."
+msgstr "Seleziona un ruolo."
 
 #: permission-requests.php:225
 msgid ""
 "Each permission row must have a calendar scope, calendar ID, and relation "
 "filled in."
 msgstr ""
-"Ogni riga di permesso deve avere un ambito di calendario, un ID calendario e "
-"una relazione compilati."
+"In ogni riga di permesso vanno compilati l'ambito del calendario, l'ID del "
+"calendario e la relazione."
 
 #: permission-requests.php:226
 #, php-format
 msgid "You have reached the maximum of %1$d permissions per request."
-msgstr "Hai raggiunto il massimo di %1$d autorizzazioni per richiesta."
+msgstr "Hai raggiunto il massimo di %1$d permessi per richiesta."
 
 #: permission-requests.php:227
 #, php-format
 msgid ""
 "This request had more than %1$d permissions; only the first %2$d are shown."
 msgstr ""
-"Questa richiesta aveva più di %1$d autorizzazioni; solo le prime %2$d sono "
-"mostrate."
+"Questa richiesta aveva più di %1$d permessi; sono mostrati solo i primi %2$d."
 
 #: permission-requests.php:228
 msgid "Unknown error"
@@ -4644,7 +4640,7 @@ msgstr "Hai già questo accesso (o superiore)."
 
 #: permission-requests.php:230
 msgid "Already covered by another permission in this request."
-msgstr "È già coperto da un'altra autorizzazione in questa richiesta."
+msgstr "Già coperto da un altro permesso in questa richiesta."
 
 #: permission-requests.php:231
 msgid "Not needed."
@@ -4659,8 +4655,8 @@ msgid ""
 "You already have, or have already requested, all of these permissions. "
 "Nothing was submitted."
 msgstr ""
-"Hai già tutti questi permessi, oppure ne hai già richiesti tutti. Non è "
-"stato inviato nulla."
+"Hai già tutti questi permessi, o li hai già richiesti. Non è stato inviato "
+"nulla."
 
 #: permission-requests.php:234
 msgid ""
@@ -4674,13 +4670,12 @@ msgid ""
 "want to work on."
 msgstr ""
 "L'accesso in sola lettura non può più essere richiesto: l'accesso in lettura "
-"è incluso nel ruolo. Le righe degli utenti con ruolo Visualizzatore sono "
-"state rimosse; richiedi i permessi di editor o di amministratore sui "
-"calendari su cui vuoi lavorare."
+"è incluso nel ruolo. Le righe di sola lettura sono state rimosse; richiedi "
+"l'accesso come redattore o amministratore sui calendari su cui vuoi lavorare."
 
 #: permission-requests.php:247
 msgid "Reviewed"
-msgstr "Esaminato"
+msgstr "Esaminata"
 
 #: admin-applications.php:33 admin-applications.php:45
 msgid "Application Management"
@@ -4696,15 +4691,15 @@ msgstr "Nessuna applicazione trovata."
 
 #: admin-applications.php:118
 msgid "No pending applications. All caught up!"
-msgstr "Nessuna applicazione in sospeso. Sei a posto!"
+msgstr "Nessuna applicazione in sospeso. Tutto in ordine!"
 
 #: admin-applications.php:119
 msgid "Failed to load applications. Please try again later."
-msgstr "Caricamento delle applicazioni fallito. Per favore riprova più tardi."
+msgstr "Impossibile caricare le applicazioni. Riprova più tardi."
 
 #: admin-applications.php:121
 msgid "Application approved successfully."
-msgstr "Approvazione dell'applicazione avvenuta con successo."
+msgstr "Applicazione approvata con successo."
 
 #: admin-applications.php:122
 msgid "Application rejected."
@@ -4725,11 +4720,11 @@ msgstr "Sito web"
 
 #: admin-applications.php:134
 msgid "Reviewed By"
-msgstr "Revisionato Da"
+msgstr "Revisore"
 
 #: admin-applications.php:143
 msgid "Requested Scope"
-msgstr "Ambito Richiesto"
+msgstr "Ambito richiesto"
 
 #: admin-applications.php:144 developer-dashboard.php:141
 #: developer-dashboard.php:194 developer-dashboard.php:342
@@ -4739,19 +4734,19 @@ msgstr "Sola lettura"
 #: admin-applications.php:145 developer-dashboard.php:148
 #: developer-dashboard.php:343
 msgid "Read & Write"
-msgstr "Lettura e Scrittura"
+msgstr "Lettura e scrittura"
 
 #: admin-dashboard.php:39 admin-dashboard.php:51 user-profile.php:252
 msgid "Admin Dashboard"
-msgstr "Dashboard Amministrazione"
+msgstr "Dashboard di amministrazione"
 
 #: admin-dashboard.php:55
 msgid ""
 "Manage liturgical calendar data, Roman Missal information, and regional "
 "calendars."
 msgstr ""
-"Gestisci i dati del calendario liturgico, informazioni sul Messale Romano e "
-"calendari regionali."
+"Gestisci i dati del calendario liturgico, le informazioni sul Messale Romano "
+"e i calendari regionali."
 
 #: admin-dashboard.php:65 admin-dashboard.php:168 admin-dashboard.php:184
 #: admin-dashboard.php:194
@@ -4768,29 +4763,28 @@ msgstr "Visualizza utenti e gestisci i loro ruoli"
 
 #: admin-dashboard.php:94
 msgid "Review and approve developer applications"
-msgstr "Revisiona e approva le applicazioni degli sviluppatori"
+msgstr "Esamina e approva le applicazioni degli sviluppatori"
 
 #: admin-dashboard.php:112
 msgid "Manage fine-grained resource permissions"
-msgstr "Gestisci permessi delle risorse dettagliati"
+msgstr "Gestisci i permessi dettagliati delle risorse"
 
 #: admin-dashboard.php:130 admin-locales.php:38 admin-locales.php:50
 msgid "Supported Locales"
-msgstr "Locali supportati"
+msgstr "Lingue supportate"
 
 #: admin-dashboard.php:132
 msgid ""
 "See which locales are officially supported, and whether a candidate has "
 "everything it needs"
 msgstr ""
-"Scopri quali locali sono ufficialmente supportati e se un candidato ha tutto "
-"ciò di cui ha bisogno"
+"Scopri quali lingue sono ufficialmente supportate e se una candidata ha "
+"tutto ciò che le serve"
 
 #: admin-dashboard.php:150
 msgid ""
 "See how many websites and applications use the API, and how much they use it"
-msgstr ""
-"Scopri quante aziende, siti web e applicazioni usano l'API e quanto la usano"
+msgstr "Scopri quanti siti web e applicazioni usano l'API e quanto la usano"
 
 #: admin-dashboard.php:203
 msgid "Access Requests to Review"
@@ -4798,8 +4792,7 @@ msgstr "Richieste di accesso da esaminare"
 
 #: admin-dashboard.php:205
 msgid "Review and approve access requests for the resources you administer"
-msgstr ""
-"Esamina e approva le richieste di accesso per le risorse che amministri"
+msgstr "Esamina e approva le richieste di accesso per le risorse che amministri"
 
 #: admin-dashboard.php:221
 msgid "Your Contributions"
@@ -4815,8 +4808,8 @@ msgid ""
 "Track the source data changes you have proposed, read what became of them, "
 "and withdraw one that is still awaiting review"
 msgstr ""
-"Tieni traccia delle modifiche ai dati di origine che hai proposto, leggi "
-"cosa ne è successo e ritira una di esse che è ancora in attesa di revisione."
+"Tieni traccia delle modifiche ai dati di origine che hai proposto, scopri "
+"che esito hanno avuto e ritira quelle ancora in attesa di revisione"
 
 #: admin-users.php:33 admin-users.php:45
 msgid "Users Management"
@@ -4884,7 +4877,7 @@ msgstr "Sei sicuro di voler revocare il ruolo"
 
 #: admin-users.php:338
 msgid "from user"
-msgstr "dall'utente"
+msgstr "all'utente"
 
 #: admin-users.php:377
 msgid "Role revoked successfully."
@@ -4901,23 +4894,23 @@ msgid ""
 "Promoting a locale therefore tightens enforcement, and may only be done once "
 "every check below passes."
 msgstr ""
-"Una localizzazione ufficialmente supportata garantisce dati completi. La "
-"mancanza di dati per una localizzazione viene trattata come errore, mentre "
-"una localizzazione fuori dall'elenco degrada silenziosamente. Promuovere una "
-"localizzazione, quindi, rafforza l'applicazione delle regole e può essere "
-"fatto solo una volta che tutti i controlli qui sotto siano superati."
+"Una lingua ufficialmente supportata garantisce dati completi. La mancanza di "
+"dati per una di esse viene trattata come errore, mentre una lingua fuori "
+"dall'elenco degrada senza segnalazioni. Promuovere una lingua, quindi, rende "
+"i controlli più severi, e lo si può fare solo quando tutti i controlli qui "
+"sotto risultano superati."
 
 #: admin-locales.php:66
 msgid "Candidate locales"
-msgstr "Localizzazioni candidate"
+msgstr "Lingue candidate"
 
 #: admin-locales.php:76
 msgid "Locale"
-msgstr "Localizzazione"
+msgstr "Lingua"
 
 #: admin-locales.php:78
 msgid "Readiness"
-msgstr "Prontezza"
+msgstr "Idoneità"
 
 #: admin-locales.php:107
 msgid "Official"
@@ -4925,15 +4918,15 @@ msgstr "Ufficiale"
 
 #: admin-locales.php:108
 msgid "Candidate"
-msgstr "Candidato"
+msgstr "Candidata"
 
 #: admin-locales.php:109
 msgid "Ready"
-msgstr "Pronto"
+msgstr "Pronta"
 
 #: admin-locales.php:110
 msgid "Not ready"
-msgstr "Non pronto"
+msgstr "Non pronta"
 
 #: admin-locales.php:111
 msgid "View checks"
@@ -4968,13 +4961,13 @@ msgstr "Declassa"
 #: admin-locales.php:120
 #, php-format
 msgid "Locale %s is now officially supported."
-msgstr "Locale %s è ora ufficialmente supportato."
+msgstr "La lingua %s è ora ufficialmente supportata."
 
 #. translators: %s is a locale tag such as "fr_FR"
 #: admin-locales.php:122
 #, php-format
 msgid "Locale %s is no longer officially supported."
-msgstr "Locale %s non è più ufficialmente supportato."
+msgstr "La lingua %s non è più ufficialmente supportata."
 
 #. translators: %s is the error reported by the API
 #: admin-locales.php:124
@@ -4987,7 +4980,7 @@ msgid ""
 "This locale is not ready to be promoted. Open “View checks” to see what is "
 "missing."
 msgstr ""
-"Questa lingua non è pronta per essere promossa. Apri “Visualizza controlli” "
+"Questa lingua non è pronta per essere promossa. Apri «Visualizza controlli» "
 "per vedere cosa manca."
 
 #: admin-locales.php:126
@@ -4995,16 +4988,16 @@ msgid ""
 "This is the only officially supported locale, and the list may not be "
 "emptied. Promote a replacement first."
 msgstr ""
-"Questo è l'unico locale ufficialmente supportato e la lista non può essere "
-"svuotata. Promuovi prima una sostituzione."
+"Questa è l'unica lingua ufficialmente supportata e l'elenco non può essere "
+"svuotato. Promuovi prima un'altra lingua al suo posto."
 
 #: admin-locales.php:129
 msgid "Curation is unavailable."
-msgstr "La curatela non è disponibile."
+msgstr "La gestione dell'elenco non è disponibile."
 
 #: admin-locales.php:130
 msgid "Changes here are not durable."
-msgstr "Le modifiche qui non sono durature."
+msgstr "Le modifiche qui non sono permanenti."
 
 #: admin-locales.php:131
 msgid "Changes here are reviewed."
@@ -5012,7 +5005,7 @@ msgstr "Le modifiche qui vengono revisionate."
 
 #: admin-changes.php:45 admin-changes.php:58
 msgid "Change Request Review"
-msgstr "Revisione della richiesta di modifica."
+msgstr "Revisione della richiesta di modifica"
 
 #: admin-changes.php:64
 msgid ""
@@ -5021,16 +5014,16 @@ msgid ""
 "read what it proposes before deciding."
 msgstr ""
 "Rivedi le modifiche ai dati di origine proposte per i calendari che "
-"gestisci. L'approvazione di una richiesta di modifica è l'unico controllo "
+"amministri. L'approvazione di una richiesta di modifica è l'unico controllo "
 "umano prima della pubblicazione, quindi leggi cosa propone prima di decidere."
 
 #: admin-changes.php:94
 msgid "Review Change Request"
-msgstr "Rivedi la richiesta di modifica."
+msgstr "Rivedi la richiesta di modifica"
 
 #: admin-changes.php:107
 msgid "Reason for rejection"
-msgstr "Motivo del rifiuto."
+msgstr "Motivo del rifiuto"
 
 #: admin-changes.php:113
 msgid "The submitter will be shown this reason."
@@ -5051,8 +5044,7 @@ msgstr "Decisione del revisore"
 #: admin-changes.php:144
 msgid "No change requests are waiting for review. All caught up!"
 msgstr ""
-"Non ci sono richieste di modifica in attesa di revisione. Hai già finito "
-"tutto!"
+"Non ci sono richieste di modifica in attesa di revisione. Tutto in ordine!"
 
 #: admin-changes.php:145
 msgid "No change requests found."
@@ -5069,12 +5061,11 @@ msgstr "Richiesta di modifica approvata."
 
 #: admin-changes.php:149
 msgid "Change request rejected."
-msgstr "Richiesta di modifica rifiutata."
+msgstr "Richiesta di modifica respinta."
 
 #: admin-changes.php:150
 msgid "Failed to process this change request. Please try again."
-msgstr ""
-"Impossibile elaborare questa richiesta di modifica. Per favore riprova."
+msgstr "Impossibile elaborare questa richiesta di modifica. Per favore riprova."
 
 #: admin-changes.php:151
 msgid ""
@@ -5089,9 +5080,9 @@ msgid ""
 "client key each component sends, and the applications that use it, with "
 "their requests."
 msgstr ""
-"Siti web che usano l’API tramite i componenti del browser, con registrazione "
-"della chiave client che ogni componente invia, e le applicazioni che la "
-"usano, insieme alle loro richieste."
+"I siti web che usano l'API tramite i componenti per browser, rilevati dalla "
+"chiave client che ogni componente invia, e le applicazioni che la usano, con "
+"le relative richieste."
 
 #: admin-statistics.php:56
 msgid "Last 7 days"
@@ -5123,11 +5114,11 @@ msgstr "Versioni"
 
 #: admin-statistics.php:83
 msgid "Active"
-msgstr "Attivo"
+msgstr "Attivi"
 
 #: admin-statistics.php:84
 msgid "New"
-msgstr "Nuovo"
+msgstr "Nuovi"
 
 #: admin-statistics.php:85 admin-statistics.php:110
 msgid "Requests"
@@ -5143,7 +5134,7 @@ msgid ""
 "rows can add up to more than the total."
 msgstr ""
 "Un sito web che usa diversi componenti viene conteggiato per ciascuno di "
-"essi, quindi le righe possono sommare più del totale."
+"essi, quindi la somma delle righe può superare il totale."
 
 #: admin-statistics.php:95
 msgid ""
@@ -5151,8 +5142,8 @@ msgid ""
 "website is active only under the component of the last key it used."
 msgstr ""
 "I conteggi delle richieste vengono raccolti solo quando l’API ha Redis. "
-"Senza, un sito web è attivo solo nel componente dell’ultima chiave che ha "
-"usato."
+"Senza Redis, un sito web risulta attivo solo nel componente dell’ultima "
+"chiave che ha usato."
 
 #: admin-statistics.php:109
 msgid "Owner"
@@ -5164,15 +5155,15 @@ msgstr "Ultimo utilizzo"
 
 #: admin-statistics.php:130
 msgid "Active in the period"
-msgstr "Attivo nel periodo"
+msgstr "Attivi nel periodo"
 
 #: admin-statistics.php:131
 msgid "New in the period"
-msgstr "Nuovo nel periodo"
+msgstr "Nuovi nel periodo"
 
 #: admin-statistics.php:132
 msgid "Blocked"
-msgstr "Bloccato"
+msgstr "Bloccati"
 
 #: admin-statistics.php:133
 msgid "Website requests in the period"
@@ -5216,10 +5207,9 @@ msgid ""
 "change requests and reviewed before they are published. This is every change "
 "request you have submitted, and what became of it."
 msgstr ""
-"Le modifiche del calendario per cui non sei tu l'amministratore sono "
-"registrate come richieste di modifica e revisionate prima della "
-"pubblicazione. Queste sono tutte le richieste che hai inviato e cosa ne è "
-"successo."
+"Le modifiche ai calendari di cui non sei amministratore vengono registrate "
+"come richieste di modifica e revisionate prima di essere pubblicate. Qui "
+"trovi tutte le richieste di modifica che hai inviato e il loro esito."
 
 #: change-requests.php:116
 msgid "You have not submitted any change requests yet."
@@ -5233,7 +5223,7 @@ msgstr ""
 
 #: change-requests.php:119
 msgid "Withdraw"
-msgstr "Ritirare"
+msgstr "Ritira"
 
 #: change-requests.php:120
 msgid ""
@@ -5261,7 +5251,7 @@ msgstr ""
 
 #: developer-dashboard.php:37 developer-dashboard.php:50 user-profile.php:257
 msgid "Developer Dashboard"
-msgstr "Dashboard Sviluppatore"
+msgstr "Dashboard per sviluppatori"
 
 #: developer-dashboard.php:54
 msgid ""
@@ -5305,12 +5295,12 @@ msgstr "Gli abbonamenti al calendario non hanno bisogno di una chiave."
 
 #: developer-dashboard.php:84
 msgid "My Applications"
-msgstr "Le Mie Applicazioni"
+msgstr "Le mie applicazioni"
 
 #: developer-dashboard.php:87 developer-dashboard.php:108
 #: developer-dashboard.php:323
 msgid "New Application"
-msgstr "Nuova Applicazione"
+msgstr "Nuova applicazione"
 
 #: developer-dashboard.php:96
 msgid "Loading applications..."
@@ -5318,7 +5308,7 @@ msgstr "Caricamento applicazioni..."
 
 #: developer-dashboard.php:117
 msgid "Application Name"
-msgstr "Nome dell'Applicazione"
+msgstr "Nome dell'applicazione"
 
 #: developer-dashboard.php:121
 msgid "A descriptive name for your application."
@@ -5330,7 +5320,7 @@ msgstr "Descrizione facoltativa di cosa fa la tua applicazione."
 
 #: developer-dashboard.php:129
 msgid "Website URL"
-msgstr "URL del Sito Web"
+msgstr "URL del sito web"
 
 #: developer-dashboard.php:131
 msgid "Optional URL to your application or project."
@@ -5338,7 +5328,7 @@ msgstr "URL facoltativo della tua applicazione o progetto."
 
 #: developer-dashboard.php:135 developer-dashboard.php:341
 msgid "Access Scope"
-msgstr "Ambito di Accesso"
+msgstr "Ambito di accesso"
 
 #: developer-dashboard.php:142 developer-dashboard.php:344
 msgid "Can only read calendar data"
@@ -5358,15 +5348,15 @@ msgstr ""
 
 #: developer-dashboard.php:178
 msgid "Generate API Key"
-msgstr "Genera Chiave API"
+msgstr "Genera chiave API"
 
 #: developer-dashboard.php:186
 msgid "Key Name"
-msgstr "Nome della Chiave"
+msgstr "Nome della chiave"
 
 #: developer-dashboard.php:188
 msgid "e.g., Production, Development"
-msgstr "es., Produzione, Sviluppo"
+msgstr "es. Produzione, Sviluppo"
 
 #: developer-dashboard.php:189
 msgid "Optional name to identify this key."
@@ -5374,7 +5364,7 @@ msgstr "Nome facoltativo per identificare questa chiave."
 
 #: developer-dashboard.php:195
 msgid "Read and Write"
-msgstr "Leggi e scrivi"
+msgstr "Lettura e scrittura"
 
 #: developer-dashboard.php:198
 msgid ""
@@ -5459,7 +5449,7 @@ msgstr "Ruota"
 
 #: developer-dashboard.php:300
 msgid "Rate Limit"
-msgstr "Limite di velocità"
+msgstr "Limite di richieste"
 
 #: developer-dashboard.php:301
 msgid "Expires"
@@ -5471,7 +5461,7 @@ msgstr "Ultimo utilizzo"
 
 #: developer-dashboard.php:304
 msgid "Never used"
-msgstr "Mai utilizzato"
+msgstr "Mai utilizzata"
 
 #: developer-dashboard.php:306
 msgid "keys"
@@ -5487,7 +5477,7 @@ msgid ""
 "Are you sure you want to delete the application \"%1$s\"? This will also "
 "revoke all associated API keys."
 msgstr ""
-"Sei sicuro di voler eliminare l'applicazione \"%1$s\"? Questo revocherà "
+"Sei sicuro di voler eliminare l'applicazione \"%1$s\"? Verranno revocate "
 "anche tutte le chiavi API associate."
 
 #: developer-dashboard.php:309
@@ -5500,19 +5490,19 @@ msgstr ""
 
 #: developer-dashboard.php:310
 msgid "Failed to load applications. Please try again."
-msgstr "Caricamento applicazioni non riuscito. Per favore riprova."
+msgstr "Impossibile caricare le applicazioni. Riprova."
 
 #: developer-dashboard.php:311
 msgid "Failed to save application. Please try again."
-msgstr "Salvataggio applicazione non riuscito. Per favore riprova."
+msgstr "Impossibile salvare l'applicazione. Riprova."
 
 #: developer-dashboard.php:312
 msgid "Failed to delete. Please try again."
-msgstr "Eliminazione non riuscita. Per favore riprova."
+msgstr "Impossibile eliminare. Riprova."
 
 #: developer-dashboard.php:313
 msgid "Failed to generate API key. Please try again."
-msgstr "Generazione chiave API non riuscita. Per favore riprova."
+msgstr "Impossibile generare la chiave API. Riprova."
 
 #: developer-dashboard.php:315
 msgid "Application updated successfully."
@@ -5536,11 +5526,11 @@ msgstr "Chiave API ruotata correttamente."
 
 #: developer-dashboard.php:320
 msgid "Read"
-msgstr "Leggi"
+msgstr "Lettura"
 
 #: developer-dashboard.php:321
 msgid "Write"
-msgstr "Scrivi"
+msgstr "Scrittura"
 
 #: developer-dashboard.php:322
 msgid "requests/hour"
@@ -5548,15 +5538,15 @@ msgstr "richieste/ora"
 
 #: developer-dashboard.php:324
 msgid "Edit Application"
-msgstr "Modifica Applicazione"
+msgstr "Modifica applicazione"
 
 #: developer-dashboard.php:326
 msgid "View Keys"
-msgstr "Visualizza Chiavi"
+msgstr "Visualizza chiavi"
 
 #: developer-dashboard.php:327
 msgid "Hide Keys"
-msgstr "Nascondi Chiavi"
+msgstr "Nascondi chiavi"
 
 #: developer-dashboard.php:333
 msgid "Awaiting admin approval"
@@ -5564,11 +5554,11 @@ msgstr "In attesa di approvazione dell'amministratore"
 
 #: developer-dashboard.php:334
 msgid "Rejection Notes"
-msgstr "Note di Rifiuto"
+msgstr "Note di rifiuto"
 
 #: developer-dashboard.php:335
 msgid "Resubmit for Review"
-msgstr "Ripresenta per Revisione"
+msgstr "Ripresenta per la revisione"
 
 #: developer-dashboard.php:336
 msgid "API keys can only be generated for approved applications."
@@ -5579,24 +5569,24 @@ msgstr ""
 msgid ""
 "This application has been revoked. Contact an administrator for assistance."
 msgstr ""
-"Questa applicazione è stata revocata. Contattare un amministratore per "
+"Questa applicazione è stata revocata. Contatta un amministratore per "
 "assistenza."
 
 #: developer-dashboard.php:338
 msgid "Application resubmitted for review."
-msgstr "Applicazione ripresentata per revisione."
+msgstr "Applicazione ripresentata per la revisione."
 
 #: developer-dashboard.php:339
 msgid "Failed to resubmit application. Please try again."
-msgstr "Impossibile ripresentare l'applicazione. Si prega di riprovare."
+msgstr "Impossibile ripresentare l'applicazione. Riprova."
 
 #: developer-dashboard.php:346
 msgid ""
 "This application has read-only access. Only read-scope API keys can be "
 "generated."
 msgstr ""
-"Questa applicazione ha accesso in sola lettura. Solo le chiavi API con "
-"autorizzazioni di lettura possono essere generate."
+"Questa applicazione ha accesso in sola lettura. Puoi generare solo chiavi "
+"API con ambito di sola lettura."
 
 #: temporale.php:42
 msgid ""
@@ -5640,11 +5630,11 @@ msgstr "Tempo Ordinario"
 
 #: temporale.php:77
 msgid "All Grades"
-msgstr "Tutti i Gradi"
+msgstr "Tutti i gradi"
 
 #: temporale.php:78
 msgid "Higher Solemnity (7)"
-msgstr "Solennità Maggiore (7)"
+msgstr "Solennità maggiore (7)"
 
 #: temporale.php:79
 msgid "Solemnity (6)"
@@ -5664,7 +5654,7 @@ msgstr "Memoria (3)"
 
 #: temporale.php:83
 msgid "Optional Memorial (2)"
-msgstr "Memoria Facoltativa (2)"
+msgstr "Memoria facoltativa (2)"
 
 #: temporale.php:84
 msgid "Commemoration (1)"
@@ -5672,23 +5662,23 @@ msgstr "Commemorazione (1)"
 
 #: temporale.php:85
 msgid "Weekday (0)"
-msgstr "Feriale (0)"
+msgstr "Feria (0)"
 
 #: temporale.php:89
 msgid "Lectionary Category"
-msgstr "Categoria Lezionario"
+msgstr "Categoria del Lezionario"
 
 #: temporale.php:91
 msgid "All Categories"
-msgstr "Tutte le Categorie"
+msgstr "Tutte le categorie"
 
 #: temporale.php:92
 msgid "Dominicale et Festivum"
-msgstr "Domenicale e Festivo"
+msgstr "Domenicale e festivo"
 
 #: temporale.php:93
 msgid "Feriale per Annum"
-msgstr "Feriale per Annum"
+msgstr "Feriale Tempo Ordinario"
 
 #: temporale.php:94
 msgid "Feriale Tempus Adventus"
@@ -5720,7 +5710,7 @@ msgstr "Cerca per nome o chiave..."
 
 #: temporale.php:118
 msgid "Temporale Events"
-msgstr "Eventi Temporali"
+msgstr "Eventi del temporale"
 
 #: temporale.php:123
 msgid "Export JSON"
@@ -5736,11 +5726,11 @@ msgstr "Colore"
 
 #: temporale.php:162
 msgid "Event Details"
-msgstr "Dettagli dell'Evento"
+msgstr "Dettagli dell'evento"
 
 #: temporale.php:169
 msgid "Event navigation"
-msgstr "Navigazione Evento"
+msgstr "Navigazione tra gli eventi"
 
 #: temporale.php:170
 msgid "First"
@@ -5757,9 +5747,9 @@ msgid ""
 "that apply to the calendar you choose, and shows which one each celebration "
 "comes from."
 msgstr ""
-"Ogni Messale Romano contribuisce solo a ciò che aggiunge: l'edizione del "
-"2008 definisce tre celebrazioni, non un intero sanctorale. Questa pagina "
-"mostra le edizioni che si applicano al calendario che scegli e da quale "
+"Ogni Messale Romano apporta solo ciò che aggiunge: l'edizione del 2008 "
+"definisce tre celebrazioni, non un intero santorale. Questa pagina compone "
+"le edizioni che si applicano al calendario che scegli e mostra da quale "
 "edizione proviene ciascuna celebrazione."
 
 #: sanctorale.php:90
@@ -5784,7 +5774,7 @@ msgstr "Da"
 
 #: sanctorale.php:111
 msgid "Show only what one edition contributes."
-msgstr "Mostra solo ciò che contribuisce una singola edizione."
+msgstr "Mostra solo ciò che apporta una singola edizione."
 
 #: sanctorale.php:114
 msgid "Search all months"
@@ -5796,7 +5786,9 @@ msgstr "Nome o chiave dell'evento…"
 
 #: sanctorale.php:117
 msgid "Matches across every month, and moves you to one that has a result."
-msgstr "Corrispondenze in tutti i mesi e ti portano a uno che ha un risultato."
+msgstr ""
+"Trova corrispondenze in tutti i mesi e ti porta a un mese con almeno un "
+"risultato."
 
 #: sanctorale.php:130 sanctorale.php:324
 msgid "New celebration"
@@ -5804,7 +5796,7 @@ msgstr "Nuova celebrazione"
 
 #: sanctorale.php:197
 msgid "Names by locale"
-msgstr "Nome per lingua"
+msgstr "Nomi per lingua"
 
 #: sanctorale.php:199
 msgid "Readings structure"
@@ -5819,7 +5811,7 @@ msgid ""
 "No readings are curated for this celebration yet. Fill in what you know; "
 "blank citations are not saved."
 msgstr ""
-"Non ci sono letture curate per questa celebrazione al momento. Compila ciò "
+"Per questa celebrazione non sono ancora state inserite letture. Compila ciò "
 "che sai; le citazioni vuote non vengono salvate."
 
 #: sanctorale.php:209
@@ -5844,7 +5836,7 @@ msgstr "Letture di Natale"
 
 #: sanctorale.php:214
 msgid "Readings with Evening Mass"
-msgstr "Letture con la Messa serale"
+msgstr "Letture con la Messa vespertina"
 
 #: sanctorale.php:215
 msgid "Readings with Multiple Schemas"
@@ -5852,19 +5844,19 @@ msgstr "Letture con più schemi"
 
 #: sanctorale.php:216
 msgid "Readings from liturgical Commons"
-msgstr "Letture da Liturgical Commons"
+msgstr "Letture dai Comuni"
 
 #: sanctorale.php:217
 msgid "Seasonal Readings"
-msgstr "Letture stagionali"
+msgstr "Letture secondo il tempo liturgico"
 
 #: sanctorale.php:218
 msgid "Readings with a Vigil Mass"
-msgstr "Letture con la Messa di Veglia"
+msgstr "Letture con la Messa vespertina nella vigilia"
 
 #: sanctorale.php:219
 msgid "Christmas Readings with a Vigil Mass"
-msgstr "Letture di Natale con la Messa di Veglia"
+msgstr "Letture di Natale con la Messa vespertina nella vigilia"
 
 #: sanctorale.php:227
 msgid "Gospel at the Procession"
@@ -5872,7 +5864,7 @@ msgstr "Vangelo durante la processione"
 
 #: sanctorale.php:228
 msgid "First Reading"
-msgstr "Prima Lettura"
+msgstr "Prima lettura"
 
 #: sanctorale.php:229 sanctorale.php:231 sanctorale.php:233 sanctorale.php:235
 #: sanctorale.php:237 sanctorale.php:239 sanctorale.php:241 sanctorale.php:243
@@ -5881,27 +5873,27 @@ msgstr "Salmo responsoriale"
 
 #: sanctorale.php:230
 msgid "Second Reading"
-msgstr "Seconda Lettura"
+msgstr "Seconda lettura"
 
 #: sanctorale.php:232
 msgid "Third Reading"
-msgstr "Terza Lettura"
+msgstr "Terza lettura"
 
 #: sanctorale.php:234
 msgid "Fourth Reading"
-msgstr "Quarta Lettura"
+msgstr "Quarta lettura"
 
 #: sanctorale.php:236
 msgid "Fifth Reading"
-msgstr "Quinta Lettura"
+msgstr "Quinta lettura"
 
 #: sanctorale.php:238
 msgid "Sixth Reading"
-msgstr "Sesta Lettura"
+msgstr "Sesta lettura"
 
 #: sanctorale.php:240
 msgid "Seventh Reading"
-msgstr "Settima Lettura"
+msgstr "Settima lettura"
 
 #: sanctorale.php:242
 msgid "Epistle"
@@ -5917,19 +5909,19 @@ msgstr "Messa vespertina nella vigilia"
 
 #: sanctorale.php:253
 msgid "Mass during the Night"
-msgstr "Messa durante la Notte"
+msgstr "Messa della notte"
 
 #: sanctorale.php:254
 msgid "Mass at Dawn"
-msgstr "Messa all'alba"
+msgstr "Messa dell'aurora"
 
 #: sanctorale.php:255
 msgid "Mass during the Day"
-msgstr "Messa durante il giorno"
+msgstr "Messa del giorno"
 
 #: sanctorale.php:256
 msgid "Evening Mass"
-msgstr "Messa serale"
+msgstr "Messa vespertina"
 
 #: sanctorale.php:257
 msgid "Schema I"
@@ -5953,7 +5945,7 @@ msgstr "Fuori dal Tempo pasquale"
 
 #: sanctorale.php:267
 msgid "Displays as"
-msgstr "Visualizza come"
+msgstr "Appare come"
 
 #: sanctorale.php:270
 msgid "no rank shown"
@@ -5961,7 +5953,7 @@ msgstr "nessun grado mostrato"
 
 #: sanctorale.php:281
 msgid "Higher solemnity"
-msgstr "Solennità superiore"
+msgstr "Solennità maggiore"
 
 #: sanctorale.php:284
 msgid "Colour"
@@ -5982,7 +5974,7 @@ msgstr "Tutte le edizioni"
 #: sanctorale.php:289
 msgid "This Missal redefines a celebration an earlier one already had."
 msgstr ""
-"Questo Messale ridefinisce una celebrazione che ne aveva già una precedente."
+"Questo Messale ridefinisce una celebrazione già presente in uno precedente."
 
 #: sanctorale.php:290
 #, php-format
@@ -5994,24 +5986,24 @@ msgid ""
 "A later edition redeclares this celebration; the calendar uses that entry, "
 "not this one."
 msgstr ""
-"Un'edizione successiva ridefinisce questa celebrazione; il calendario usa "
+"Un'edizione successiva ripropone questa celebrazione; il calendario usa "
 "quella voce, non questa."
 
 #: sanctorale.php:296
 msgid "Redeclared by"
-msgstr "Ribadito da"
+msgstr "Riproposta da"
 
 #: sanctorale.php:298
 msgid ""
 "Takes the celebration universal at the same rank; the earlier particular "
 "entry is now redundant."
 msgstr ""
-"Prende la celebrazione universale nello stesso rango; l'ingresso precedente "
-"è ora ridondante."
+"Rende universale la celebrazione con lo stesso grado; la voce particolare "
+"precedente è ora superflua."
 
 #: sanctorale.php:301
 msgid "Redeclares the celebration without changing anything."
-msgstr "Riafferma la celebrazione senza cambiare nulla."
+msgstr "Ripropone la celebrazione senza cambiare nulla."
 
 #: sanctorale.php:304
 msgid "no override"
@@ -6031,7 +6023,7 @@ msgstr "mancante"
 
 #: sanctorale.php:310
 msgid "Nothing here."
-msgstr "Niente qui."
+msgstr "Qui non c'è nulla."
 
 #: sanctorale.php:311
 msgid "No celebration in this month matches your search."
@@ -6039,11 +6031,11 @@ msgstr "Nessuna celebrazione in questo mese corrisponde alla tua ricerca."
 
 #: sanctorale.php:312
 msgid "No sanctorale lectionary is defined for this rite."
-msgstr "Nessun lezionario sanctorale è definito per questo rito."
+msgstr "Per questo rito non è definito alcun lezionario del santorale."
 
 #: sanctorale.php:315
 msgid "No readings are curated for this celebration yet."
-msgstr "Nessuna lettura è ancora curata per questa celebrazione."
+msgstr "Per questa celebrazione non sono ancora state inserite letture."
 
 #: sanctorale.php:316
 msgid "Could not load the names for this celebration."
@@ -6056,7 +6048,7 @@ msgstr "Impossibile caricare le letture per questa celebrazione."
 #: sanctorale.php:319
 msgid "No Missal is published for this combination of rite and calendar."
 msgstr ""
-"Nessun Messale è pubblicato per questa combinazione di rito e calendario."
+"Per questa combinazione di rito e calendario non è pubblicato alcun Messale."
 
 #: sanctorale.php:325
 msgid "Add to Missal"
@@ -6070,7 +6062,7 @@ msgid ""
 msgstr ""
 "Inizia con una lettera maiuscola, poi lettere e cifre (StIsidoreFarmer). È "
 "consentito un numero finale (StPaul_2) o _vigil, così come un prefisso "
-"minuscolo di due parole. Non può essere rinominato."
+"minuscolo di due parole. Non si può rinominare."
 
 #: sanctorale.php:336
 msgid "Enter a day between 1 and 31."
@@ -6095,9 +6087,8 @@ msgid ""
 "Delete %1$s from %2$s? Its name and readings go with it, and any earlier "
 "edition that already defined it takes over."
 msgstr ""
-"Elimina %1$s da %2$s? Il suo nome e le sue letture lo accompagnano, e "
-"qualsiasi edizione precedente che l'aveva già definito ne prende il "
-"controllo."
+"Eliminare %1$s da %2$s? Ne verranno eliminati anche il nome e le letture, e "
+"subentrerà l'eventuale definizione di un'edizione precedente."
 
 #: sanctorale.php:348
 msgid ""
@@ -6118,7 +6109,7 @@ msgid ""
 "Inherited from a different lectionary source; edit it there, not from this "
 "Missal."
 msgstr ""
-"Ereditato da una fonte di lezionario diversa; modificala lì, non da questo "
+"Ereditato da un'altra fonte del lezionario: va modificato lì, non da questo "
 "Messale."
 
 #: sanctorale.php:360
@@ -6133,7 +6124,7 @@ msgstr "Predefinito (dal grado)"
 
 #: sanctorale.php:362
 msgid "Show no rank"
-msgstr "Mostra nessun rango"
+msgstr "Non mostrare il grado"
 
 #: sanctorale.php:363
 msgid "Custom text…"
@@ -6141,7 +6132,7 @@ msgstr "Testo personalizzato…"
 
 #: sanctorale.php:364
 msgid "Nothing has changed."
-msgstr "Nulla è cambiato."
+msgstr "Non è cambiato nulla."
 
 #: sanctorale.php:365
 msgid "Saved."
@@ -6167,14 +6158,13 @@ msgstr "Non hai il permesso di modificare questo Messale."
 
 #: sanctorale.php:371
 msgid "This clashes with another Missal"
-msgstr "Questo entra in conflitto con un altro Messale."
+msgstr "Questo entra in conflitto con un altro Messale"
 
 #. translators: %s is the change request batch id
 #: sanctorale.php:377
 #, php-format
 msgid "Queued for review as batch %s. Nothing has been written yet."
-msgstr ""
-"In attesa di revisione come lotto %s. Non è stato ancora scritto nulla."
+msgstr "In attesa di revisione come lotto %s. Non è stato ancora scritto nulla."
 
 #. translators: %s is the change request batch id
 #: sanctorale.php:379
@@ -6186,7 +6176,7 @@ msgstr "Approvato come lotto %s, in attesa di pubblicazione."
 #: sanctorale.php:381
 #, php-format
 msgid "Earlier batches folded in: %s."
-msgstr "I lotti precedenti si sono integrati: %s."
+msgstr "Lotti precedenti incorporati: %s."
 
 #. translators: %s is the unrecognized disposition value
 #: sanctorale.php:383
@@ -6194,14 +6184,14 @@ msgstr "I lotti precedenti si sono integrati: %s."
 msgid ""
 "The server reported an unrecognized outcome (%s); nothing local was changed."
 msgstr ""
-"Il server ha riportato un esito non riconosciuto (%s); Nessuna modifica "
-"locale è stata apportata."
+"Il server ha riportato un esito non riconosciuto (%s); non è stata apportata "
+"alcuna modifica locale."
 
 #. translators: %s is the error reported by the API
 #: sanctorale.php:385
 #, php-format
 msgid "Could not load the sanctorale: %s"
-msgstr "Impossibile caricare il sanctorale: %s"
+msgstr "Impossibile caricare il santorale: %s"
 
 #. translators: %s is the event_key a #event= link named
 #. Reported rather than left silent: the link may be stale, mistyped, or
@@ -6213,15 +6203,15 @@ msgstr "%s non è nella selezione corrente."
 
 #: user-profile.php:23 user-profile.php:35
 msgid "User Profile"
-msgstr "Profilo Utente"
+msgstr "Profilo utente"
 
 #: user-profile.php:43
 msgid "Account Information"
-msgstr "Informazioni Account"
+msgstr "Informazioni sull'account"
 
 #: user-profile.php:52
 msgid "Full Name"
-msgstr "Nome Completo"
+msgstr "Nome completo"
 
 #: user-profile.php:61
 msgid "Given / Family Name"
@@ -6274,8 +6264,8 @@ msgstr ""
 #: user-profile.php:165
 msgid "No roles assigned yet. Request a role to access additional features."
 msgstr ""
-"Nessun ruolo assegnato ancora. Richiedi un ruolo per accedere a funzionalità "
-"aggiuntive."
+"Non hai ancora alcun ruolo assegnato. Richiedi un ruolo per accedere a "
+"funzionalità aggiuntive."
 
 #: user-profile.php:196
 msgid "Session Information"
@@ -6283,7 +6273,7 @@ msgstr "Informazioni sulla sessione"
 
 #: user-profile.php:205
 msgid "Session Expires"
-msgstr "Sessione scade"
+msgstr "Scadenza della sessione"
 
 #: user-profile.php:217
 msgid "Time Remaining"
@@ -6321,7 +6311,7 @@ msgid ""
 "\"Refresh session\" button to update your status."
 msgstr ""
 "Email di verifica inviata. Dopo aver cliccato sul link di verifica, usa il "
-"pulsante \"Aggiorna sessione\" per aggiornare il tuo stato."
+"pulsante «Aggiorna sessione» per aggiornare il tuo stato."
 
 #: user-profile.php:373
 msgid "Failed to send verification email. Please try again."
