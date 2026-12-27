@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d336ac57f54dae3224e2f431a3a43f42",
+    "content-hash": "ee6a01c3e6c29139f181eed7f5aec518",
     "packages": [
         {
             "name": "firebase/php-jwt",
@@ -476,16 +476,16 @@
         },
         {
             "name": "liturgical-calendar/components",
-            "version": "v4.3.0",
+            "version": "v4.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Liturgical-Calendar/liturgy-components-php.git",
-                "reference": "f000e38596a07619efb327cbe92bd46d93de2398"
+                "reference": "b1d4decfacc95978b9d7462587f91a8883a9fd92"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Liturgical-Calendar/liturgy-components-php/zipball/f000e38596a07619efb327cbe92bd46d93de2398",
-                "reference": "f000e38596a07619efb327cbe92bd46d93de2398",
+                "url": "https://api.github.com/repos/Liturgical-Calendar/liturgy-components-php/zipball/b1d4decfacc95978b9d7462587f91a8883a9fd92",
+                "reference": "b1d4decfacc95978b9d7462587f91a8883a9fd92",
                 "shasum": ""
             },
             "require": {
@@ -537,9 +537,9 @@
             "description": "Reusable frontend components for the Liturgical Calendar API",
             "support": {
                 "issues": "https://github.com/Liturgical-Calendar/liturgy-components-php/issues",
-                "source": "https://github.com/Liturgical-Calendar/liturgy-components-php/tree/v4.3.0"
+                "source": "https://github.com/Liturgical-Calendar/liturgy-components-php/tree/v4.5.0"
             },
-            "time": "2026-12-18T06:47:11+00:00"
+            "time": "2026-12-27T15:11:50+00:00"
         },
         {
             "name": "monolog/monolog",

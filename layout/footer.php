@@ -129,7 +129,7 @@ const SourceDataRepoUrl = <?php echo json_encode($notificationsRepoUrl); ?>;
 $isDevelopment   = ( $_ENV['APP_ENV'] ?? 'production' ) === 'development';
 $componentsJsUrl = $isDevelopment
     ? './assets/components-js/index.js'
-    : 'https://cdn.jsdelivr.net/npm/@liturgical-calendar/components-js@2.12.0/+esm';
+    : 'https://cdn.jsdelivr.net/npm/@liturgical-calendar/components-js@2.13.0/+esm';
 
 $componentsJsImportMap = <<<SCRIPT
 <script type="importmap">
