@@ -11,7 +11,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-28 07:10+0000\n"
-"PO-Revision-Date: 2026-12-28 07:09+0000\n"
+"PO-Revision-Date: 2026-12-28 15:51+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Slovak <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/sk/>\n"
@@ -2784,65 +2784,76 @@ msgstr "POVINNÉ SVIATKY"
 
 #. translators: label for the setting that keeps the Assumption on its date or moves it to the Sunday after
 #: includes/messages.php:458
+#, fuzzy
 msgid "ASSUMPTION"
-msgstr ""
+msgstr "DOMnienka"
 
 #. translators: label for the setting that keeps All Saints on its date or moves it to the Sunday after
 #: includes/messages.php:460
+#, fuzzy
 msgid "ALL SAINTS"
-msgstr ""
+msgstr "VŠETCI SVÄTÍ"
 
 #. translators: option for the Assumption or All Saints: kept on its own date
 #: includes/messages.php:462
 #, fuzzy
 #| msgid "Base date"
 msgid "On its date"
-msgstr "Základný dátum"
+msgstr "V ten deň"
 
 #. translators: option for the Assumption or All Saints: kept on the Sunday after its date, unless the date is a Sunday
 #: includes/messages.php:464
+#, fuzzy
 msgid "On the Sunday after"
-msgstr ""
+msgstr "V nedeľu po"
 
 #. translators: label for the setting that says where a national calendar moves its proper solemnity when it falls on a Sunday of Advent, Lent or Easter
 #: includes/messages.php:466
+#, fuzzy
 msgid "PROPER SOLEMNITY ON A SUNDAY"
-msgstr ""
+msgstr "NÁLEŽITÁ SLÁVNOSŤ, KTORÁ PRIPADÁ NA Nedeľu"
 
 #. translators: option for a proper solemnity that falls on a Sunday of Advent, Lent or Easter
 #: includes/messages.php:468
+#, fuzzy
 msgid "To the Monday after"
-msgstr ""
+msgstr "V pondelok po"
 
 #. translators: option for a proper solemnity that falls on a Sunday of Advent, Lent or Easter
 #: includes/messages.php:470
+#, fuzzy
 msgid "To the Saturday before"
-msgstr ""
+msgstr "V sobotu pred"
 
 #. translators: label for the setting that gives the day of Holy Week on which the Chrism Mass is celebrated
 #: includes/messages.php:472
+#, fuzzy
 msgid "CHRISM MASS"
-msgstr ""
+msgstr "MISA KRIZmy"
 
 #. translators: a day of Holy Week, option for the Chrism Mass
 #: includes/messages.php:474
+#, fuzzy
 msgid "Holy Thursday"
-msgstr ""
+msgstr "Zelený štvrtok"
 
 #. translators: a day of Holy Week, option for the Chrism Mass
 #: includes/messages.php:476
+#, fuzzy
 msgid "Holy Wednesday"
-msgstr ""
+msgstr "Svätá streda"
 
 #. translators: a day of Holy Week, option for the Chrism Mass
 #: includes/messages.php:478
+#, fuzzy
 msgid "Holy Tuesday"
-msgstr ""
+msgstr "Svätý utorok"
 
 #. translators: a day of Holy Week, option for the Chrism Mass
 #: includes/messages.php:480
+#, fuzzy
 msgid "Holy Monday"
-msgstr ""
+msgstr "Svätý pondelok"
 
 #. translators: a holy day of obligation (Nativity of the Lord)
 #: includes/messages.php:482 temporale.php:67
@@ -3050,29 +3061,44 @@ msgstr "Najprv vyber národný kalendár, aby si videl dostupné diecézy."
 
 #. translators: tooltip explaining the setting for a proper solemnity that falls on a Sunday
 #: includes/messages.php:586
+#, fuzzy
 msgid ""
 "Where this calendar moves a solemnity proper to it that falls on a Sunday of "
 "Advent, Lent or Easter, other than Palm Sunday and Easter Sunday (General "
 "Norms for the Liturgical Year and the Calendar, n. 5). Left empty, the "
 "calendar does not set it."
 msgstr ""
+"Ak tento kalendár presúva slávnosť, ktorá mu vlastná, keď pripadá na nedeľu "
+"adventu, pôstu alebo Veľkej noci, okrem Kvetnej nedele a Nedele Veľkej noci "
+"(Všeobecné normy liturgického roka a kalendára, č. 5). Ak je ponechané "
+"prázdne, kalendár ju nenastaví."
 
 #. translators: tooltip explaining the Chrism Mass setting
 #: includes/messages.php:588
+#, fuzzy
 msgid ""
 "The Roman Missal places the Chrism Mass on Holy Thursday. Where it is hard "
 "for the clergy and people to gather with the bishop on that day, it may be "
 "celebrated on an earlier day of Holy Week, beside that day's own Mass. Left "
 "empty, it is Holy Thursday."
 msgstr ""
+"Rímsky misál ustanovuje slávenie Misy krizm na Zelený štvrtok. Ak je v daný "
+"deň ťažké, aby sa k biskupovi zišli kňazi a ľud, možno ju sláviť v skorší "
+"deň Veľkého týždňa popri vlastnej omši toho dňa. Ak je ponechané prázdne, "
+"platí Zelený štvrtok."
 
 #: includes/messages.php:589
+#, fuzzy
 msgid ""
 "The Roman Missal places the Chrism Mass on Holy Thursday. Where it is hard "
 "for the clergy and people to gather with the bishop on that day, it may be "
 "celebrated on an earlier day of Holy Week, beside that day's own Mass. Left "
 "empty, the diocese keeps the day of the national calendar."
 msgstr ""
+"Rímsky misál ustanovuje slávenie Misy krizm na Zelený štvrtok. Ak je v daný "
+"deň ťažké, aby sa k biskupovi zišli kňazi a ľud, možno ju sláviť v skorší "
+"deň Veľkého týždňa popri vlastnej omši toho dňa. Ak je ponechané prázdne, "
+"diecéza ponechá deň podľa národného kalendára."
 
 #. translators: tooltip explaining the Eternal High Priest feast
 #: includes/messages.php:591
