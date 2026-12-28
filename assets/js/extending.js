@@ -2661,9 +2661,11 @@ const processLitcalFormElement = (el) => {
 /**
  * @description Updates the regional/national calendar data for the given category and key
  * @param {Object} data
- * @returns {void}
+ * @param {() => boolean} [isStale] - True once a later load owns the form: the translations
+ *     this load is still fetching then touch neither the cache, the inputs nor Save.
+ * @returns {Promise<void>}
  */
-const updateRegionalCalendarForm = (data) => {
+const updateRegionalCalendarForm = (data, isStale = () => false) => {
     console.log( `successfully retrieved the data file for the ${API.category} ${API.key}` );
     API.method = 'PATCH';
     console.log(data);
@@ -2743,44 +2745,55 @@ const updateRegionalCalendarForm = (data) => {
     let translationsLoaded = Promise.resolve();
     if (document.querySelector('.calendarLocales').selectedOptions.length > 1) {
         translationsIncomplete = true;
+        // Choosing the calendar enabled Save; it waits for the other locales' inputs.
+        document.querySelector('.serializeRegionalNationalData')?.setAttribute('disabled', 'disabled');
+        // The path this load fetches: API.path follows whichever calendar is chosen next.
+        const path = API.path;
         const currentLocalization = document.querySelector('.currentLocalizationChoices').value;
         const otherLocalizations = Array.from(document.querySelector('.calendarLocales').selectedOptions)
                                     .filter(({ value }) => value !== currentLocalization)
                                     .map(({ value }) => value);
         console.log('otherLocalizations:', otherLocalizations);
-        if (DataLoader.lastRequestPath !== API.path) {
+        if (DataLoader.lastRequestPath !== path) {
             translationsLoaded = mapWithConcurrency(
                 otherLocalizations,
                 TRANSLATION_FETCH_CONCURRENCY,
-                localization => fetchLocalization(API.path, localization)
+                localization => fetchLocalization(path, localization)
             )
             .then(data => {
+                if (isStale()) {
+                    return;
+                }
                 toastr["success"](`Calendar translation data retrieved successfully for calendar ${API.key} and locales ${otherLocalizations.join(', ')}`, Messages['Success']);
-                if (false === TranslationData.has(API.path)) {
-                    TranslationData.set(API.path, new Map());
+                if (false === TranslationData.has(path)) {
+                    TranslationData.set(path, new Map());
                 }
                 data.forEach((localizationData, i) => {
-                    TranslationData.get(API.path).set(otherLocalizations[i], localizationData);
+                    TranslationData.get(path).set(otherLocalizations[i], localizationData);
                 });
                 console.log('TranslationData:', TranslationData);
                 refreshOtherLocalizationInputs(otherLocalizations);
-                DataLoader.lastRequestPath = API.path;
+                DataLoader.lastRequestPath = path;
                 DataLoader.lastRequestLocale = currentLocalization;
             });
         } else {
             // We are requesting the same calendar, just with a different locale
             // We don't need to reload ALL i18n data, just the data for the last locale, if we haven't already
-            if (DataLoader.allLocalesLoaded.hasOwnProperty(API.path)) {
+            if (DataLoader.allLocalesLoaded.hasOwnProperty(path)) {
                 refreshOtherLocalizationInputs(otherLocalizations);
             } else {
-                translationsLoaded = fetchLocalization(API.path, DataLoader.lastRequestLocale).then(localizationData => {
-                    if (false === TranslationData.has(API.path)) {
-                        TranslationData.set(API.path, new Map());
+                const lastRequestLocale = DataLoader.lastRequestLocale;
+                translationsLoaded = fetchLocalization(path, lastRequestLocale).then(localizationData => {
+                    if (isStale()) {
+                        return;
                     }
-                    TranslationData.get(API.path).set(DataLoader.lastRequestLocale, localizationData);
+                    if (false === TranslationData.has(path)) {
+                        TranslationData.set(path, new Map());
+                    }
+                    TranslationData.get(path).set(lastRequestLocale, localizationData);
                     console.log('TranslationData:', TranslationData);
                     refreshOtherLocalizationInputs(otherLocalizations);
-                    DataLoader.allLocalesLoaded[API.path] = true;
+                    DataLoader.allLocalesLoaded[path] = true;
                 });
             }
         }
@@ -2798,11 +2811,18 @@ const updateRegionalCalendarForm = (data) => {
     // propagated because the caller's `.catch()` interprets failures as data-fetch
     // failures (inspecting `error.status` for the create-new-calendar case) and would
     // mis-handle a translation error.
+    // A later load owns Save and the form: a superseded one leaves both as that load sets them.
     return translationsLoaded.then(() => {
+        if (isStale()) {
+            return;
+        }
         translationsIncomplete = false;
         enableSerializeButton();
         applyWiderRegionEditRights();
     }).catch(error => {
+        if (isStale()) {
+            return;
+        }
         translationsIncomplete = true;
         document.querySelector('.serializeRegionalNationalData')?.setAttribute('disabled', 'disabled');
         applyWiderRegionEditRights();
@@ -2879,7 +2899,7 @@ const fetchRegionalCalendarData = (headers, loadSeq) => {
 
                 return Promise.reject(response);
             }
-        }).then(data => (data === null || isStale() ? undefined : updateRegionalCalendarForm(data))).catch(error => {
+        }).then(data => (data === null || isStale() ? undefined : updateRegionalCalendarForm(data, isStale))).catch(error => {
             if (isStale()) {
                 return;
             }
@@ -3337,6 +3357,12 @@ const regionalNationalCalendarNameChanged = (ev) => {
             document.querySelector('#nationalCalendarLocales').disabled = true;
             document.querySelector('#currentLocalizationNational').disabled = true;
         }
+
+        // A load still pending belongs to the calendar cleared: it neither fills the form nor
+        // hides the overlay, so it is hidden here.
+        ++RegionalLoadSeq;
+        translationsIncomplete = false;
+        document.querySelector('#overlay').classList.add('hidden');
 
         // Clear API state so downstream auth/UI logic treats this as "no calendar selected"
         // Use API.clear() to bypass Proxy validation which rejects empty strings

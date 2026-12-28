@@ -38,15 +38,19 @@ const FIXTURE_HTML = `
     <button type="button" class="serializeRegionalNationalData" disabled>Save</button>
 `;
 
-const calendarOf = (nation, chrismMass) => ({
+const calendarOf = (nation, chrismMass, locales = ['en_US']) => ({
     litcal:   [],
     settings: { epiphany: 'JAN6', ascension: 'THURSDAY', corpus_christi: 'THURSDAY', chrism_mass: chrismMass },
-    metadata: { nation, locales: ['en_US'], wider_region: '', missals: [] },
+    metadata: { nation, locales, wider_region: '', missals: [] },
     i18n:     {}
 });
 
 /** The answer to the first nation's GET, held until the test releases it. */
 let releaseUS;
+/** Answers held until the test releases them, by a part of their URL. */
+let held;
+/** The nations' declared locales; a second one makes the form load its translations. */
+let localesOf;
 
 function installGlobals() {
     document.body.innerHTML = FIXTURE_HTML;
@@ -62,7 +66,7 @@ function installGlobals() {
     globalThis.Messages = {
         LOCALE: 'en_US', LOCALE_WITH_REGION: 'en_US',
         AvailableLocales: { en: 'English' },
-        AvailableLocalesWithRegion: { en_US: 'English (United States)' },
+        AvailableLocalesWithRegion: { en_US: 'English (United States)', es_US: 'Spanish (United States)', en_CA: 'English (Canada)', fr_CA: 'French (Canada)' },
         CountriesWithCatholicDioceses: { US: 'United States', CA: 'Canada' },
         DiocesesList: [],
         Success: 'Success', Error: 'Error', Warning: 'Warning'
@@ -83,11 +87,25 @@ function installGlobals() {
     globalThis.fetch = vi.fn(async (input) => {
         const request = input instanceof Request ? input : new Request(input);
         const ok = (body) => ({ ok: true, status: 200, json: async () => body });
-        if (request.url.includes('/data/nation/US')) {
-            return new Promise(resolve => { releaseUS = () => resolve(ok(calendarOf('US', 'HOLY_MONDAY'))); });
+        const url = new URL(request.url).pathname;
+        const answer = () => {
+            if (url.endsWith('/data/nation/US')) {
+                return ok(calendarOf('US', 'HOLY_MONDAY', localesOf.US));
+            }
+            if (url.endsWith('/data/nation/CA')) {
+                return ok(calendarOf('CA', 'HOLY_TUESDAY', localesOf.CA));
+            }
+            return ok(url.includes('/events') ? { litcal_events: [] } : {});
+        };
+        const key = Object.keys(held).find(part => url.endsWith(part));
+        if (key !== undefined) {
+            return new Promise(resolve => { held[key] = () => resolve(answer()); });
         }
-        if (request.url.includes('/data/nation/CA')) {
-            return ok(calendarOf('CA', 'HOLY_TUESDAY'));
+        if (url.endsWith('/data/nation/US')) {
+            return new Promise(resolve => { releaseUS = () => resolve(answer()); });
+        }
+        if (url.endsWith('/data/nation/CA') || url.includes('/data/nation/')) {
+            return answer();
         }
         return ok(request.url.includes('/events') ? { litcal_events: [] } : {});
     });
@@ -112,6 +130,8 @@ describe('extending.js — a late national load', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
+        held = {};
+        localesOf = { US: ['en_US'], CA: ['en_US'] };
         installGlobals();
     });
 
@@ -122,5 +142,33 @@ describe('extending.js — a late national load', () => {
         releaseUS();
         await settleAll();
         expect(document.getElementById('nationalCalendarSettingChrismMass').value).toBe('HOLY_TUESDAY');
+    });
+
+    it('does not fill the form once the selection is cleared', async () => {
+        await chooseNation('US');
+        await chooseNation('');
+        expect(document.getElementById('overlay').classList.contains('hidden')).toBe(true);
+        releaseUS();
+        await settleAll();
+        expect(document.getElementById('nationalCalendarSettingChrismMass').value).toBe('');
+        expect(document.querySelector('.serializeRegionalNationalData').hasAttribute('disabled')).toBe(true);
+    });
+
+    it("does not offer Save for the nation chosen since when a translation answers late", async () => {
+        localesOf = { US: ['en_US', 'es_US'], CA: ['en_CA', 'fr_CA'] };
+        held = { '/data/nation/US/es_US': null, '/data/nation/CA/fr_CA': null };
+        await chooseNation('US');
+        releaseUS();
+        await settleAll();
+        await chooseNation('CA');
+        const save = document.querySelector('.serializeRegionalNationalData');
+        expect(save.hasAttribute('disabled')).toBe(true);
+        held['/data/nation/US/es_US']();
+        await settleAll();
+        // Canada's French is still loading: its save would lack that locale.
+        expect(save.hasAttribute('disabled')).toBe(true);
+        held['/data/nation/CA/fr_CA']();
+        await settleAll();
+        expect(save.hasAttribute('disabled')).toBe(false);
     });
 });
