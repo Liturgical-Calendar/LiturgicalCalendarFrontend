@@ -13,7 +13,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-28 07:10+0000\n"
 "PO-Revision-Date: 2026-12-28 15:50+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: French <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/fr/>\n"
 "Language: fr\n"
@@ -1804,21 +1804,18 @@ msgstr "La célébration à laquelle ce déplacement fait place."
 
 #. translators: form field label, the celebration a moved celebration makes room for, chosen by its event key
 #: includes/messages.php:45
-#, fuzzy
-#| msgid "Name or event key…"
 msgid "Makes room for (event key)"
-msgstr "Fait de la place pour (clé d’événement)"
+msgstr "Fait place à (clé de l'événement)"
 
 #. translators: tooltip of the event key of the celebration a moved celebration makes room for
 #: includes/messages.php:47
-#, fuzzy
 msgid ""
 "The event key of the celebration this move makes room for. Leave it empty "
 "when the move makes room for no single celebration."
 msgstr ""
-"La clé d’événement de la célébration que cette action permet d’accueillir. "
-"Laissez-la vide lorsque cette action ne permet d’accueillir aucune "
-"célébration distincte."
+"La clé de l'événement de la célébration à laquelle ce déplacement fait "
+"place. Laisse-la vide quand le déplacement ne fait place à aucune "
+"célébration précise."
 
 #. translators: first option of the missal list of a moved celebration, when the move rests on a decree
 #: includes/messages.php:49
@@ -2842,76 +2839,63 @@ msgstr "Jours de précepte"
 
 #. translators: label for the setting that keeps the Assumption on its date or moves it to the Sunday after
 #: includes/messages.php:458
-#, fuzzy
 msgid "ASSUMPTION"
 msgstr "ASSOMPTION"
 
 #. translators: label for the setting that keeps All Saints on its date or moves it to the Sunday after
 #: includes/messages.php:460
-#, fuzzy
 msgid "ALL SAINTS"
 msgstr "TOUS LES SAINTS"
 
 #. translators: option for the Assumption or All Saints: kept on its own date
 #: includes/messages.php:462
-#, fuzzy
-#| msgid "Base date"
 msgid "On its date"
-msgstr "Le jour même"
+msgstr "À sa date"
 
 #. translators: option for the Assumption or All Saints: kept on the Sunday after its date, unless the date is a Sunday
 #: includes/messages.php:464
-#, fuzzy
 msgid "On the Sunday after"
-msgstr "Le dimanche après"
+msgstr "Le dimanche suivant"
 
 #. translators: label for the setting that says where a national calendar moves its proper solemnity when it falls on a Sunday of Advent, Lent or Easter
 #: includes/messages.php:466
-#, fuzzy
 msgid "PROPER SOLEMNITY ON A SUNDAY"
-msgstr "SOLEMNITÉ APPROPRIÉE UN DIMANCHE"
+msgstr "SOLENNITÉ PROPRE UN DIMANCHE"
 
 #. translators: option for a proper solemnity that falls on a Sunday of Advent, Lent or Easter
 #: includes/messages.php:468
-#, fuzzy
 msgid "To the Monday after"
-msgstr "Au lundi après"
+msgstr "Au lundi suivant"
 
 #. translators: option for a proper solemnity that falls on a Sunday of Advent, Lent or Easter
 #: includes/messages.php:470
-#, fuzzy
 msgid "To the Saturday before"
-msgstr "Au samedi avant"
+msgstr "Au samedi précédent"
 
 #. translators: label for the setting that gives the day of Holy Week on which the Chrism Mass is celebrated
 #: includes/messages.php:472
-#, fuzzy
 msgid "CHRISM MASS"
-msgstr "MESSE CHRISMAL"
+msgstr "MESSE CHRISMALE"
 
 #. translators: a day of Holy Week, option for the Chrism Mass
 #: includes/messages.php:474
-#, fuzzy
 msgid "Holy Thursday"
-msgstr "Jeudi saint"
+msgstr "Jeudi Saint"
 
 #. translators: a day of Holy Week, option for the Chrism Mass
 #: includes/messages.php:476
-#, fuzzy
 msgid "Holy Wednesday"
-msgstr "Mercredi saint"
+msgstr "Mercredi de la Semaine Sainte"
 
 #. translators: a day of Holy Week, option for the Chrism Mass
 #: includes/messages.php:478
-#, fuzzy
 msgid "Holy Tuesday"
-msgstr "Mardi saint"
+msgstr "Mardi de la Semaine Sainte"
 
 #. translators: a day of Holy Week, option for the Chrism Mass
 #: includes/messages.php:480
-#, fuzzy
 msgid "Holy Monday"
-msgstr "Lundi saint"
+msgstr "Lundi de la Semaine Sainte"
 
 #. translators: a holy day of obligation (Nativity of the Lord)
 #: includes/messages.php:482 temporale.php:67
@@ -3127,45 +3111,44 @@ msgstr ""
 
 #. translators: tooltip explaining the setting for a proper solemnity that falls on a Sunday
 #: includes/messages.php:586
-#, fuzzy
 msgid ""
 "Where this calendar moves a solemnity proper to it that falls on a Sunday of "
 "Advent, Lent or Easter, other than Palm Sunday and Easter Sunday (General "
 "Norms for the Liturgical Year and the Calendar, n. 5). Left empty, the "
 "calendar does not set it."
 msgstr ""
-"Quand ce calendrier déplace une solennité qui lui est propre et qui tombe un "
-"dimanche de l’Avent, du Carême ou de Pâques, à l’exception du dimanche des "
-"Rameaux et du dimanche de Pâques (Normes générales pour l’année liturgique "
-"et le calendrier, n. 5). Laissez vide : le calendrier ne la définit pas."
+"Où ce calendrier déplace une solennité qui lui est propre lorsqu'elle tombe "
+"un dimanche de l'Avent, du Carême ou du temps pascal, sauf le dimanche des "
+"Rameaux et le dimanche de Pâques (Normes universelles de l'année liturgique "
+"et du calendrier, n. 5). Si tu laisses le champ vide, le calendrier ne le "
+"fixe pas."
 
 #. translators: tooltip explaining the Chrism Mass setting
 #: includes/messages.php:588
-#, fuzzy
 msgid ""
 "The Roman Missal places the Chrism Mass on Holy Thursday. Where it is hard "
 "for the clergy and people to gather with the bishop on that day, it may be "
 "celebrated on an earlier day of Holy Week, beside that day's own Mass. Left "
 "empty, it is Holy Thursday."
 msgstr ""
-"Le Missel romain place la messe chrismale au Jeudi saint. Lorsque, ce jour-"
-"là, il est difficile au clergé et au peuple de se rassembler avec l’évêque, "
-"elle peut être célébrée un jour plus tôt de la Semaine sainte, à côté de la "
-"messe qui est propre à ce jour. Laissez vide : c’est le Jeudi saint."
+"Le Missel romain place la messe chrismale le Jeudi Saint. Là où il est "
+"difficile au clergé et au peuple de se rassembler ce jour-là autour de "
+"l'évêque, elle peut être célébrée un jour antérieur de la Semaine Sainte, à "
+"côté de la messe propre à ce jour. Si tu laisses le champ vide, c'est le "
+"Jeudi Saint."
 
 #: includes/messages.php:589
-#, fuzzy
 msgid ""
 "The Roman Missal places the Chrism Mass on Holy Thursday. Where it is hard "
 "for the clergy and people to gather with the bishop on that day, it may be "
 "celebrated on an earlier day of Holy Week, beside that day's own Mass. Left "
 "empty, the diocese keeps the day of the national calendar."
 msgstr ""
-"Le Missel romain place la messe chrismale au Jeudi saint. Lorsque, ce jour-"
-"là, il est difficile au clergé et au peuple de se rassembler avec l’évêque, "
-"elle peut être célébrée un jour plus tôt de la Semaine sainte, à côté de la "
-"messe qui est propre à ce jour. Laissez vide : le diocèse conserve le jour "
-"du calendrier national."
+"Le Missel romain place la messe chrismale le Jeudi Saint. Là où il est "
+"difficile au clergé et au peuple de se rassembler ce jour-là autour de "
+"l'évêque, elle peut être célébrée un jour antérieur de la Semaine Sainte, à "
+"côté de la messe propre à ce jour. Si tu laisses le champ vide, le diocèse "
+"garde le jour du calendrier national."
 
 #. translators: tooltip explaining the Eternal High Priest feast
 #: includes/messages.php:591
