@@ -39,7 +39,7 @@ import {
     describeWriteOutcome
 } from './writeDisposition.js';
 
-import { holydaysOfObligationSetting } from './Settings.js';
+import { holydaysOfObligationSetting, settingsToSave } from './Settings.js';
 import { emptyTranslations } from './calendarTranslations.js';
 import {
     isPatronRow, addPatron, addPatronTitles, patronCandidates, patronEditorHtml, patronStateFromLoad, updatePatron, removePatron,
@@ -88,6 +88,32 @@ const TRANSLATION_FETCH_CONCURRENCY = 4;
 let translationsIncomplete = false;
 
 /**
+ * Counts the loads of the national or wider-region form, as DiocesanLoadSeq does for the diocesan
+ * one: a delete's clean-up clears the form only if no later load, even of the same calendar, owns it.
+ */
+let RegionalLoadSeq = 0;
+
+/**
+ * The load whose calendar the form now holds. Until the current load gets there, the form still
+ * shows the calendar chosen before, while API.path already names the new one: Save stays disabled.
+ */
+let RegionalReadyLoad = -1;
+
+/** True once the current load has filled the form, or prepared it for a new calendar. */
+const regionalFormReady = () => RegionalReadyLoad === RegionalLoadSeq;
+
+/**
+ * Marks the form as holding the current load's calendar, and enables Save for a user who may save.
+ * @param {boolean} [authGated=true] - Enable Save only for an authenticated user.
+ */
+const markRegionalFormReady = (authGated = true) => {
+    RegionalReadyLoad = RegionalLoadSeq;
+    if (!authGated || (typeof Auth !== 'undefined' && Auth.isAuthenticated())) {
+        enableSerializeButton();
+    }
+};
+
+/**
  * The selected locales of a national calendar being created whose language is not
  * officially supported yet (see nationalCalendarLocales.js). Save stays disabled
  * while there are any: the calendar would declare languages it cannot be created in.
@@ -100,7 +126,7 @@ let unofficialLocalesSelected = [];
  * or a new national calendar declares a locale that is not officially supported.
  */
 const enableSerializeButton = () => {
-    if (translationsIncomplete || unofficialLocalesSelected.length > 0 || regionalSaveBlockedForMissingEvents()) return;
+    if (!regionalFormReady() || translationsIncomplete || unofficialLocalesSelected.length > 0 || regionalSaveBlockedForMissingEvents()) return;
     document.querySelector('.serializeRegionalNationalData')?.removeAttribute('disabled');
 };
 
@@ -236,6 +262,39 @@ const defaultWiderRegionsForNewNation = () => {
  * @type {?Object<string, boolean>}
  */
 let storedHolydaysOfObligation = null;
+
+/**
+ * The national form's fields for the optional settings, by setting: empty means the API's default.
+ * @type {Object<string, string>}
+ */
+const NATIONAL_OPTIONAL_SETTING_FIELDS = Object.freeze({
+    assumption:                 '#nationalCalendarSettingAssumption',
+    all_saints:                 '#nationalCalendarSettingAllSaints',
+    impeded_solemnity_transfer: '#nationalCalendarSettingImpededSolemnityTransfer',
+    chrism_mass:                '#nationalCalendarSettingChrismMass'
+});
+
+/**
+ * The diocesan form's fields for the overrides of the national settings, by setting: empty means
+ * the diocese follows the nation.
+ * @type {Object<string, string>}
+ */
+const DIOCESAN_SETTING_FIELDS = Object.freeze({
+    epiphany:       '#diocesanCalendarOverrideEpiphany',
+    ascension:      '#diocesanCalendarOverrideAscension',
+    corpus_christi: '#diocesanCalendarOverrideCorpusChristi',
+    assumption:     '#diocesanCalendarOverrideAssumption',
+    all_saints:     '#diocesanCalendarOverrideAllSaints',
+    chrism_mass:    '#diocesanCalendarOverrideChrismMass'
+});
+
+/**
+ * The loaded national calendar's stored `settings`, or null when no calendar is loaded.
+ * The save sends them back with the form's values over them, so a setting the form has
+ * no field for is kept rather than deleted.
+ * @type {?Object<string, *>}
+ */
+let storedNationalSettings = null;
 
 /**
  * @typedef {Object} RowData
@@ -1474,6 +1533,7 @@ const domContentLoadedCallback = () => {
     // before the form is actually reset, hence the deferred refresh.
     document.querySelector('#nationalCalendarSettingsForm')?.addEventListener('reset', () => {
         storedHolydaysOfObligation = null;
+        storedNationalSettings = null;
         setTimeout(() => {
             $('#nationalCalendarSettingHolydays').multiselect('refresh');
             $('#associatedWiderRegions').multiselect('refresh');
@@ -2627,9 +2687,11 @@ const processLitcalFormElement = (el) => {
 /**
  * @description Updates the regional/national calendar data for the given category and key
  * @param {Object} data
- * @returns {void}
+ * @param {() => boolean} [isStale] - True once a later load owns the form: the translations
+ *     this load is still fetching then touch neither the cache, the inputs nor Save.
+ * @returns {Promise<void>}
  */
-const updateRegionalCalendarForm = (data) => {
+const updateRegionalCalendarForm = (data, isStale = () => false) => {
     console.log( `successfully retrieved the data file for the ${API.category} ${API.key}` );
     API.method = 'PATCH';
     console.log(data);
@@ -2659,10 +2721,14 @@ const updateRegionalCalendarForm = (data) => {
             document.querySelector('#nationalCalendarSettingEpiphany').value = settings.epiphany;
             document.querySelector('#nationalCalendarSettingAscension').value = settings.ascension;
             document.querySelector('#nationalCalendarSettingCorpusChristi').value = settings.corpus_christi;
+            for (const [setting, selector] of Object.entries(NATIONAL_OPTIONAL_SETTING_FIELDS)) {
+                document.querySelector(selector).value = settings[setting] ?? '';
+            }
 
             // Absent means the API's default, every holy day observed; a stored map
             // marks each one observed unless it says `false`.
             storedHolydaysOfObligation = settings.holydays_of_obligation ?? null;
+            storedNationalSettings = { ...settings };
             const holydaysSelect = document.querySelector('#nationalCalendarSettingHolydays');
             Array.from(holydaysSelect.options).forEach(option => {
                 option.selected = storedHolydaysOfObligation?.[option.value] !== false;
@@ -2705,44 +2771,55 @@ const updateRegionalCalendarForm = (data) => {
     let translationsLoaded = Promise.resolve();
     if (document.querySelector('.calendarLocales').selectedOptions.length > 1) {
         translationsIncomplete = true;
+        // Choosing the calendar enabled Save; it waits for the other locales' inputs.
+        document.querySelector('.serializeRegionalNationalData')?.setAttribute('disabled', 'disabled');
+        // The path this load fetches: API.path follows whichever calendar is chosen next.
+        const path = API.path;
         const currentLocalization = document.querySelector('.currentLocalizationChoices').value;
         const otherLocalizations = Array.from(document.querySelector('.calendarLocales').selectedOptions)
                                     .filter(({ value }) => value !== currentLocalization)
                                     .map(({ value }) => value);
         console.log('otherLocalizations:', otherLocalizations);
-        if (DataLoader.lastRequestPath !== API.path) {
+        if (DataLoader.lastRequestPath !== path) {
             translationsLoaded = mapWithConcurrency(
                 otherLocalizations,
                 TRANSLATION_FETCH_CONCURRENCY,
-                localization => fetchLocalization(API.path, localization)
+                localization => fetchLocalization(path, localization)
             )
             .then(data => {
+                if (isStale()) {
+                    return;
+                }
                 toastr["success"](`Calendar translation data retrieved successfully for calendar ${API.key} and locales ${otherLocalizations.join(', ')}`, Messages['Success']);
-                if (false === TranslationData.has(API.path)) {
-                    TranslationData.set(API.path, new Map());
+                if (false === TranslationData.has(path)) {
+                    TranslationData.set(path, new Map());
                 }
                 data.forEach((localizationData, i) => {
-                    TranslationData.get(API.path).set(otherLocalizations[i], localizationData);
+                    TranslationData.get(path).set(otherLocalizations[i], localizationData);
                 });
                 console.log('TranslationData:', TranslationData);
                 refreshOtherLocalizationInputs(otherLocalizations);
-                DataLoader.lastRequestPath = API.path;
+                DataLoader.lastRequestPath = path;
                 DataLoader.lastRequestLocale = currentLocalization;
             });
         } else {
             // We are requesting the same calendar, just with a different locale
             // We don't need to reload ALL i18n data, just the data for the last locale, if we haven't already
-            if (DataLoader.allLocalesLoaded.hasOwnProperty(API.path)) {
+            if (DataLoader.allLocalesLoaded.hasOwnProperty(path)) {
                 refreshOtherLocalizationInputs(otherLocalizations);
             } else {
-                translationsLoaded = fetchLocalization(API.path, DataLoader.lastRequestLocale).then(localizationData => {
-                    if (false === TranslationData.has(API.path)) {
-                        TranslationData.set(API.path, new Map());
+                const lastRequestLocale = DataLoader.lastRequestLocale;
+                translationsLoaded = fetchLocalization(path, lastRequestLocale).then(localizationData => {
+                    if (isStale()) {
+                        return;
                     }
-                    TranslationData.get(API.path).set(DataLoader.lastRequestLocale, localizationData);
+                    if (false === TranslationData.has(path)) {
+                        TranslationData.set(path, new Map());
+                    }
+                    TranslationData.get(path).set(lastRequestLocale, localizationData);
                     console.log('TranslationData:', TranslationData);
                     refreshOtherLocalizationInputs(otherLocalizations);
-                    DataLoader.allLocalesLoaded[API.path] = true;
+                    DataLoader.allLocalesLoaded[path] = true;
                 });
             }
         }
@@ -2760,11 +2837,19 @@ const updateRegionalCalendarForm = (data) => {
     // propagated because the caller's `.catch()` interprets failures as data-fetch
     // failures (inspecting `error.status` for the create-new-calendar case) and would
     // mis-handle a translation error.
+    // A later load owns Save and the form: a superseded one leaves both as that load sets them.
     return translationsLoaded.then(() => {
+        if (isStale()) {
+            return;
+        }
         translationsIncomplete = false;
-        enableSerializeButton();
+        // Enabled for anyone, as before: the save itself asks a signed-out user to sign in.
+        markRegionalFormReady(false);
         applyWiderRegionEditRights();
     }).catch(error => {
+        if (isStale()) {
+            return;
+        }
         translationsIncomplete = true;
         document.querySelector('.serializeRegionalNationalData')?.setAttribute('disabled', 'disabled');
         applyWiderRegionEditRights();
@@ -2780,7 +2865,14 @@ const updateRegionalCalendarForm = (data) => {
  * @returns {Promise<Object>} - The fetched data as a JSON object.
  * @throws Will throw an error if the request fails.
  */
-const fetchRegionalCalendarData = (headers) => {
+const fetchRegionalCalendarData = (headers, loadSeq) => {
+    // A later load owns the form: this one neither fills it nor clears it, nor hides the overlay
+    // that load put up. Otherwise a late answer would fill the form, and the stored settings
+    // that a save merges, with the calendar chosen before.
+    const isStale = () => loadSeq !== RegionalLoadSeq;
+    if (isStale()) {
+        return;
+    }
     // Only fetch data for calendars that already exist
     let calendarExists;
     console.log(`fetchRegionCalendarData: API.category: <${API.category}>, API.key: <${API.key}>`);
@@ -2799,6 +2891,9 @@ const fetchRegionalCalendarData = (headers) => {
             headers
         });
         fetch(request).then(response => {
+            if (isStale()) {
+                return null;
+            }
             if (response.ok) {
                 document.querySelector('#removeExistingCalendarDataBtn').disabled = false;
                 document.querySelector('body').insertAdjacentHTML('beforeend', removeCalendarModal(`${API.category}/${API.key}`, Messages));
@@ -2831,7 +2926,10 @@ const fetchRegionalCalendarData = (headers) => {
 
                 return Promise.reject(response);
             }
-        }).then(updateRegionalCalendarForm).catch(error => {
+        }).then(data => (data === null || isStale() ? undefined : updateRegionalCalendarForm(data, isStale))).catch(error => {
+            if (isStale()) {
+                return;
+            }
             // This should never be the case, since we are already checking if `calendarExists` before fetching
             if (404 === error.status || 400 === error.status) {
                 console.log('%c No calendar data was found, we must be creating a new calendar. Setting API.method to PUT. ', 'background: #fbff00ff; color: #000000ff; font-weight: bold; padding: 2px 1px;');
@@ -2854,6 +2952,7 @@ const fetchRegionalCalendarData = (headers) => {
                     }
                 }
                 document.querySelector('.regionalNationalDataForm').innerHTML = '';
+                markRegionalFormReady();
             } else {
                 console.error(error);
                 // Whatever was on the page belongs to the previous region, not API.key.
@@ -2874,7 +2973,9 @@ const fetchRegionalCalendarData = (headers) => {
             // two paths that never reached updateRegionalCalendarForm()'s own
             // per-branch hides: a cached `allLocalesLoaded` calendar, and the
             // 404 create-a-new-calendar case handled in the `.catch()` above.
-            document.querySelector('#overlay').classList.add('hidden');
+            if (!isStale()) {
+                document.querySelector('#overlay').classList.add('hidden');
+            }
         });
     } else {
         console.log(`%c No calendar found on path ${API.path} with key ${API.key}, we must be creating a new calendar. Setting API.method to PUT. `, 'background: #fbff00ff; color: #000000ff; font-weight: bold; padding: 2px 1px;');
@@ -2895,6 +2996,7 @@ const fetchRegionalCalendarData = (headers) => {
             }
         }
         document.querySelector('.regionalNationalDataForm').innerHTML = '';
+        markRegionalFormReady();
         document.querySelector('#overlay').classList.add('hidden');
     }
 }
@@ -3140,14 +3242,10 @@ const processEventsResponse = (json, eventsUrlForCategory) => {
  *
  * @returns {void}
  */
-/**
- * Counts the loads of the national or wider-region form, as DiocesanLoadSeq does for the diocesan
- * one: a delete's clean-up clears the form only if no later load, even of the same calendar, owns it.
- */
-let RegionalLoadSeq = 0;
-
 const fetchEventsAndCalendarData = () => {
-    RegionalLoadSeq++;
+    const loadSeq = ++RegionalLoadSeq;
+    // The form holds the calendar chosen before until this load fills it: no save meanwhile.
+    document.querySelector('.serializeRegionalNationalData')?.setAttribute('disabled', 'disabled');
     // A new calendar starts with nothing pending; its own load sets this again.
     translationsIncomplete = false;
     unofficialLocalesSelected = [];
@@ -3196,7 +3294,7 @@ const fetchEventsAndCalendarData = () => {
     // Non-auth controls (.actionPromptButton) for all users, but respecting input validity
     if (typeof Auth !== 'undefined' && Auth.isAuthenticated()) {
         document.querySelectorAll('.litcalActionButton').forEach(btn => btn.disabled = false);
-        enableSerializeButton();
+        // Save waits for this load: see markRegionalFormReady().
         if (API.category === 'widerregion') {
             document.querySelector('#widerRegionLocales').disabled = false;
             $('#widerRegionLocales').multiselect('enable');
@@ -3233,12 +3331,13 @@ const fetchEventsAndCalendarData = () => {
 
         fetch(new Request(withClientKey(eventsUrlForCategory), { method: 'GET', headers: eventsHeaders }))
             .then(response => response.ok ? response.json() : Promise.reject(response))
-            .then(json => processEventsResponse(json, eventsUrlForCategory))
+            // A later selection owns the catalog shown, and the locale it would be cached under.
+            .then(json => (loadSeq === RegionalLoadSeq ? processEventsResponse(json, eventsUrlForCategory) : undefined))
             .catch(error => console.error(error))
-            .finally(() => fetchRegionalCalendarData(headers));
+            .finally(() => fetchRegionalCalendarData(headers, loadSeq));
     } else {
         console.log(`Events already available for locale ${API.locale}, proceeding to fetch calendar data...`);
-        fetchRegionalCalendarData(headers);
+        fetchRegionalCalendarData(headers, loadSeq);
     }
 }
 
@@ -3284,6 +3383,12 @@ const regionalNationalCalendarNameChanged = (ev) => {
             document.querySelector('#nationalCalendarLocales').disabled = true;
             document.querySelector('#currentLocalizationNational').disabled = true;
         }
+
+        // A load still pending belongs to the calendar cleared: it neither fills the form nor
+        // hides the overlay, so it is hidden here.
+        ++RegionalLoadSeq;
+        translationsIncomplete = false;
+        document.querySelector('#overlay').classList.add('hidden');
 
         // Clear API state so downstream auth/UI logic treats this as "no calendar selected"
         // Use API.clear() to bypass Proxy validation which rejects empty strings
@@ -3770,6 +3875,8 @@ const deleteCalendarConfirmClicked = () => {
             document.querySelector('#removeCalendarDataPrompt')?.remove();
             document.querySelector('.regionalNationalCalendarName').value = '';
             document.querySelector('.regionalNationalDataForm').innerHTML = '';
+            // The emptied form holds no calendar: Save waits for the next load.
+            ++RegionalLoadSeq;
             // Clear API state so auth:login handler doesn't act on deleted calendar
             API.clear();
         }, Messages['Calendar deleted'].replace('%s', confirmedId)
@@ -3807,13 +3914,16 @@ const buildNationalCalendarPayload = () => {
 
     return {
         litcal: [],
-        settings: {
+        settings: settingsToSave(storedNationalSettings, {
             epiphany: document.querySelector('#nationalCalendarSettingEpiphany').value,
             ascension: document.querySelector('#nationalCalendarSettingAscension').value,
             corpus_christi: document.querySelector('#nationalCalendarSettingCorpusChristi').value,
             eternal_high_priest: document.querySelector('#nationalCalendarSettingHighPriest').checked,
-            ...(holydays !== undefined ? { holydays_of_obligation: holydays } : {})
-        },
+            holydays_of_obligation: holydays,
+            ...Object.fromEntries(Object.entries(NATIONAL_OPTIONAL_SETTING_FIELDS).map(
+                ([setting, selector]) => [setting, document.querySelector(selector).value]
+            ))
+        }),
         metadata: {
             nation: API.key,
             wider_regions: widerRegions,
@@ -4141,6 +4251,12 @@ const regionalFormRowsValid = (structural) => {
  *          - metadata.url_lang_map
 */
 const serializeRegionalNationalDataClicked = (ev) => {
+    // The form may still show the calendar chosen before API.path's: only the current load's is saved.
+    if (!regionalFormReady()) {
+        console.warn('serializeRegionalNationalDataClicked: the calendar chosen has not loaded yet; nothing saved.');
+        return;
+    }
+
     // Check authentication before allowing write operations
     if (!requireAuth(() => serializeRegionalNationalDataClicked(ev))) {
         return;
@@ -4699,6 +4815,8 @@ const fetchLocalization = (path, localization) => fetchWithRetry(withClientKey(`
 const forgetDeletedDiocese = (requestPath) => {
     CalendarData = { litcal: [], i18n: {} };
     resetDiocesanCarouselForms();
+    // Nor are its overrides of the national settings kept: a save would write them back.
+    document.querySelector('#diocesanOverridesForm').reset();
     resetOtherLocalizationInputs();
     TranslationData.delete(requestPath);
     forgetDiocesanCalendarMetadata(API.key, API.rite);
@@ -4791,16 +4909,9 @@ const loadDiocesanCalendarData = () => {
         CalendarData = data;
         CalendarData.i18n = {};
         DiocesanLoadedLocale = requestLocale;
-        if (data.hasOwnProperty('settings')) {
-            if (data.settings.hasOwnProperty('epiphany')) {
-                document.getElementById('diocesanCalendarOverrideEpiphany').value = data.settings.epiphany;
-            }
-            if (data.settings.hasOwnProperty('ascension')) {
-                document.getElementById('diocesanCalendarOverrideAscension').value = data.settings.ascension;
-            }
-            if (data.settings.hasOwnProperty('corpus_christi')) {
-                document.getElementById('diocesanCalendarOverrideCorpusChristi').value = data.settings.corpus_christi;
-            }
+        // Every field, so that none keeps a value the stored calendar does not have
+        for (const [setting, selector] of Object.entries(DIOCESAN_SETTING_FIELDS)) {
+            document.querySelector(selector).value = data.settings?.[setting] ?? '';
         }
         fillDiocesanFormWithData(data, requestLocale);
         refreshMissingEventsRule();
@@ -6844,19 +6955,6 @@ const patronYearErrors = (row) => {
     return errors;
 };
 
-/**
- * @function diocesanOvveridesDefined
- * @description Returns true if at least one of the overrides for epiphany, ascension, or corpus christi have been set, false otherwise.
- * @returns {boolean}
- */
-const diocesanOvveridesDefined = () => {
-    return (
-        document.querySelector('#diocesanCalendarOverrideEpiphany').value !== ''
-        || document.querySelector('#diocesanCalendarOverrideAscension').value !== ''
-        || document.querySelector('#diocesanCalendarOverrideCorpusChristi').value !== ''
-    );
-}
-
 
 /**
  * Enable or disable nation-dependent inputs on the diocesan calendar form.
@@ -7083,6 +7181,8 @@ const diocesanCalendarDioceseNameChanged = (ev) => {
         form.querySelectorAll('.litEventColor').forEach(el => $(el).multiselect('deselectAll', false).multiselect('select', 'white'));
         form.querySelectorAll('.litEventName').forEach(el => el.setAttribute('data-valuewas', ''));
     });
+    // Nor does the diocese chosen before leave its overrides of the national settings
+    document.querySelector('#diocesanOverridesForm').reset();
     const forms = document.querySelectorAll('form');
     forms.forEach(form => form.classList.remove('was-validated'));
     const selectedOption = findDioceseOption(currentVal);
@@ -7297,26 +7397,14 @@ const diocesanSaveRefused = () => {
 };
 
 /**
- * The diocese's overrides of the national settings for Epiphany, Ascension and Corpus Christi,
- * only those set.
+ * The value of each of the diocese's overrides of the national settings the form offers,
+ * `''` where none is chosen.
  *
- * @returns {{ epiphany?: string, ascension?: string, corpus_christi?: string }}
+ * @returns {Object<string, string>}
  */
-const diocesanSettingsOverrides = () => {
-    const fields = {
-        epiphany:       '#diocesanCalendarOverrideEpiphany',
-        ascension:      '#diocesanCalendarOverrideAscension',
-        corpus_christi: '#diocesanCalendarOverrideCorpusChristi'
-    };
-    const settings = {};
-    for (const [setting, selector] of Object.entries(fields)) {
-        const value = document.querySelector(selector).value;
-        if (value !== '') {
-            settings[setting] = value;
-        }
-    }
-    return settings;
-};
+const diocesanSettingsFields = () => Object.fromEntries(
+    Object.entries(DIOCESAN_SETTING_FIELDS).map(([setting, selector]) => [setting, document.querySelector(selector).value])
+);
 
 /**
  * Validates the inputs of every filled row of the diocesan forms, telling the user of each
@@ -7505,10 +7593,14 @@ const saveDiocesanCalendar_btnClicked = () => {
         return obj;
     }, {});;
 
-    // If the diocesan calendar overrides the national calendar settings for Epiphany, Ascension and Corpus Christi,
-    // then we add these `settings` to the payload
-    if ( diocesanOvveridesDefined() ) {
-        saveObj.payload.settings = diocesanSettingsOverrides();
+    // The diocese's overrides of the national settings, if it has any. A stored one the form
+    // has no field for is sent back, since the API writes the settings as given.
+    // With none left, the loaded settings copied into the payload are dropped too.
+    const diocesanSettings = settingsToSave(CalendarData.settings ?? null, diocesanSettingsFields());
+    if (Object.keys(diocesanSettings).length > 0) {
+        saveObj.payload.settings = diocesanSettings;
+    } else {
+        delete saveObj.payload.settings;
     }
 
     const formsValid = diocesanFormsValid();
