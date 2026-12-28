@@ -11,7 +11,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-28 07:10+0000\n"
 "PO-Revision-Date: 2026-12-28 15:51+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Hungarian <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/hu/>\n"
 "Language: hu\n"
@@ -1775,20 +1775,17 @@ msgstr "Az ünnep, amelynek ez az áthelyezés helyet ad."
 
 #. translators: form field label, the celebration a moved celebration makes room for, chosen by its event key
 #: includes/messages.php:45
-#, fuzzy
-#| msgid "Name or event key…"
 msgid "Makes room for (event key)"
-msgstr "Helyet csinál (eseménykulcsnak)"
+msgstr "Helyet ad (eseménykulcs)"
 
 #. translators: tooltip of the event key of the celebration a moved celebration makes room for
 #: includes/messages.php:47
-#, fuzzy
 msgid ""
 "The event key of the celebration this move makes room for. Leave it empty "
 "when the move makes room for no single celebration."
 msgstr ""
-"Az esemény kulcsa annak az ünnepségnek, amelyet ez a lépés felszabadít helye "
-"miatt. Hagyd üresen, ha a lépés nem helyez el egyetlen külön ünnepséget."
+"Annak az ünnepnek az eseménykulcsa, amelynek ez az áthelyezés helyet ad. "
+"Hagyd üresen, ha az áthelyezés egyetlen konkrét ünnepnek sem ad helyet."
 
 #. translators: first option of the missal list of a moved celebration, when the move rests on a decree
 #: includes/messages.php:49
@@ -2801,76 +2798,63 @@ msgstr "Kötelező ünnepnapok"
 
 #. translators: label for the setting that keeps the Assumption on its date or moves it to the Sunday after
 #: includes/messages.php:458
-#, fuzzy
 msgid "ASSUMPTION"
-msgstr "FELTEVÉS"
+msgstr "SZŰZ MÁRIA MENNYBEVÉTELE"
 
 #. translators: label for the setting that keeps All Saints on its date or moves it to the Sunday after
 #: includes/messages.php:460
-#, fuzzy
 msgid "ALL SAINTS"
-msgstr "AZ ÖSSZES SZE NTEK"
+msgstr "MINDENSZENTEK"
 
 #. translators: option for the Assumption or All Saints: kept on its own date
 #: includes/messages.php:462
-#, fuzzy
-#| msgid "Base date"
 msgid "On its date"
-msgstr "Az esedékesség napján"
+msgstr "A saját napján"
 
 #. translators: option for the Assumption or All Saints: kept on the Sunday after its date, unless the date is a Sunday
 #: includes/messages.php:464
-#, fuzzy
 msgid "On the Sunday after"
-msgstr "A következő vasárnap után"
+msgstr "A következő vasárnapon"
 
 #. translators: label for the setting that says where a national calendar moves its proper solemnity when it falls on a Sunday of Advent, Lent or Easter
 #: includes/messages.php:466
-#, fuzzy
 msgid "PROPER SOLEMNITY ON A SUNDAY"
-msgstr "VASÁRNAPI SAJÁT JOGÚ FŐÜNNEP"
+msgstr "VASÁRNAPRA ESŐ SAJÁT FŐÜNNEP"
 
 #. translators: option for a proper solemnity that falls on a Sunday of Advent, Lent or Easter
 #: includes/messages.php:468
-#, fuzzy
 msgid "To the Monday after"
-msgstr "A hétfő után"
+msgstr "A következő hétfőre"
 
 #. translators: option for a proper solemnity that falls on a Sunday of Advent, Lent or Easter
 #: includes/messages.php:470
-#, fuzzy
 msgid "To the Saturday before"
-msgstr "A szombat előtt"
+msgstr "Az előző szombatra"
 
 #. translators: label for the setting that gives the day of Holy Week on which the Chrism Mass is celebrated
 #: includes/messages.php:472
-#, fuzzy
 msgid "CHRISM MASS"
-msgstr "KRIZMAMISE"
+msgstr "KRIZMASZENTELÉSI SZENTMISE"
 
 #. translators: a day of Holy Week, option for the Chrism Mass
 #: includes/messages.php:474
-#, fuzzy
 msgid "Holy Thursday"
-msgstr "Nagycsütörtök"
+msgstr "Szent csütörtök"
 
 #. translators: a day of Holy Week, option for the Chrism Mass
 #: includes/messages.php:476
-#, fuzzy
 msgid "Holy Wednesday"
-msgstr "Nagy szerda"
+msgstr "Szent szerda"
 
 #. translators: a day of Holy Week, option for the Chrism Mass
 #: includes/messages.php:478
-#, fuzzy
 msgid "Holy Tuesday"
-msgstr "Nagy kedd"
+msgstr "Szent kedd"
 
 #. translators: a day of Holy Week, option for the Chrism Mass
 #: includes/messages.php:480
-#, fuzzy
 msgid "Holy Monday"
-msgstr "Nagyhétfő"
+msgstr "Szent hétfő"
 
 #. translators: a holy day of obligation (Nativity of the Lord)
 #: includes/messages.php:482 temporale.php:67
@@ -3081,44 +3065,41 @@ msgstr ""
 
 #. translators: tooltip explaining the setting for a proper solemnity that falls on a Sunday
 #: includes/messages.php:586
-#, fuzzy
 msgid ""
 "Where this calendar moves a solemnity proper to it that falls on a Sunday of "
 "Advent, Lent or Easter, other than Palm Sunday and Easter Sunday (General "
 "Norms for the Liturgical Year and the Calendar, n. 5). Left empty, the "
 "calendar does not set it."
 msgstr ""
-"Itt az a beállítás, amely szerint ez a naptár a Hivatásszerű ünnepet, amely "
-"Advent, Nagyböjt vagy Húsvét vasárnapjára esik, áthelyezi (kivéve a "
-"Virágvasárnapot és a Húsvétvasárnapot) (A liturgikus év rendje és a naptár "
-"általános normái, 5. sz.). Ha üresen hagyod, a naptár nem állítja be."
+"Hová helyezi át ez a naptár a saját főünnepét, ha az advent, a nagyböjt vagy "
+"a húsvéti idő egyik vasárnapjára esik, kivéve virágvasárnapot és "
+"húsvétvasárnapot (Az egyházi év és a naptár általános szabályai, 5. pont). "
+"Ha üresen hagyod, a naptár nem állítja be."
 
 #. translators: tooltip explaining the Chrism Mass setting
 #: includes/messages.php:588
-#, fuzzy
 msgid ""
 "The Roman Missal places the Chrism Mass on Holy Thursday. Where it is hard "
 "for the clergy and people to gather with the bishop on that day, it may be "
 "celebrated on an earlier day of Holy Week, beside that day's own Mass. Left "
 "empty, it is Holy Thursday."
 msgstr ""
-"A Római Misekönyv a Krizmaszentmisét Nagycsütörtökre teszi. Ha ezen a napon "
-"nehéz a klerikusoknak és a népnek összegyűlni a püspökkel, korábbi napon is "
-"meg lehet tartani a Nagyhét során, a nap saját miséje mellett. Ha üresen "
-"hagyod, Nagycsütörtök marad az időpont."
+"A Római Misekönyv a krizmaszentelési szentmisét Szent csütörtökre teszi. "
+"Ahol a papságnak és a népnek nehéz azon a napon a püspökkel összegyűlnie, a "
+"nagyhét egy korábbi napján is megünnepelhető, az adott nap saját miséje "
+"mellett. Ha üresen hagyod, Szent csütörtök marad."
 
 #: includes/messages.php:589
-#, fuzzy
 msgid ""
 "The Roman Missal places the Chrism Mass on Holy Thursday. Where it is hard "
 "for the clergy and people to gather with the bishop on that day, it may be "
 "celebrated on an earlier day of Holy Week, beside that day's own Mass. Left "
 "empty, the diocese keeps the day of the national calendar."
 msgstr ""
-"A Római Misekönyv a Krizmaszentmisét Nagycsütörtökre teszi. Ha ezen a napon "
-"nehéz a klerikusoknak és a népnek összegyűlni a püspökkel, korábbi napon is "
-"meg lehet tartani a Nagyhét során, a nap saját miséje mellett. Ha üresen "
-"hagyod, a egyházmegye a nemzeti naptár napját tartja meg."
+"A Római Misekönyv a krizmaszentelési szentmisét Szent csütörtökre teszi. "
+"Ahol a papságnak és a népnek nehéz azon a napon a püspökkel összegyűlnie, a "
+"nagyhét egy korábbi napján is megünnepelhető, az adott nap saját miséje "
+"mellett. Ha üresen hagyod, az egyházmegye a nemzeti naptár napját tartja meg."
 
 #. translators: tooltip explaining the Eternal High Priest feast
 #: includes/messages.php:591
