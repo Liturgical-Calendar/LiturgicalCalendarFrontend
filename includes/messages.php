@@ -41,6 +41,10 @@ $messages = [
     'Row reason info'                                 => _('One sentence, in English, on why this row exists. End it with "(source not yet traced)" when no source is known.'),
     /** translators: tooltip of the reason of a moved celebration */
     'Move reason info'                                => _('The celebration this move makes room for.'),
+    /** translators: form field label, the celebration a moved celebration makes room for, chosen by its event key */
+    'Makes room for'                                  => _('Makes room for (event key)'),
+    /** translators: tooltip of the event key of the celebration a moved celebration makes room for */
+    'Makes room for info'                             => _('The event key of the celebration this move makes room for. Leave it empty when the move makes room for no single celebration.'),
     /** translators: first option of the missal list of a moved celebration, when the move rests on a decree */
     'No missal'                                       => _('None: the move rests on a decree'),
     /** translators: column heading, the decree a calendar row rests on */

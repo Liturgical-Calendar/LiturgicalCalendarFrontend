@@ -540,6 +540,8 @@ class LitCalMoveEventMetadata extends LitCalMetadata {
         if (metadata.hasOwnProperty('missal')) {
             this.missal  = metadata.missal;
         }
+        // The key of the celebration the move makes room for (API #1312).
+        copyPresent(this, metadata, ['makes_room_for']);
         Object.freeze(this);
     }
 }

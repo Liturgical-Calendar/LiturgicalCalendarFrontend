@@ -41,6 +41,8 @@ beforeAll(() => {
         'Row reason':       'Why',
         'Row reason info':  'One English sentence on why the row exists.',
         'Move reason info': 'The celebration the move makes room for.',
+        'Makes room for':   'Makes room for',
+        'Makes room for info': 'The event key of the celebration the move makes room for.',
         Missal:             'Missal',
         'Decree URL':       'Decree URL',
         'Decree Langs':     'Decree Langs',
@@ -251,6 +253,28 @@ describe('the reason and decree controls of a regional row', () => {
         [RowAction.CreateNewFromExisting, null]
     ])('%s %s has no reason field', (action, property) => {
         expect(rowFor(action, property).querySelector('.litEventReason')).toBeNull();
+    });
+
+    it('asks a move for the key of the celebration it makes room for, from the list of events', () => {
+        const element = {
+            liturgical_event: { event_key: 'KnownSaint', day: 16, month: 2 },
+            metadata: { action: 'moveEvent', since_year: 2016, missal: 'EDITIO_TYPICA_2002', reason: 'Saint Other', makes_room_for: 'OtherSaint' }
+        };
+        const input = rowFor(RowAction.MoveEvent, null, element).querySelector('.litEventMakesRoomFor');
+
+        expect(input).not.toBeNull();
+        expect(input.getAttribute('list')).toBe('existingLiturgicalEventsList');
+        expect(input.required).toBe(false);
+        expect(input.value).toBe('OtherSaint');
+        expect(input.closest('.form-group').querySelector('label i.fa-info-circle')?.title).toBe(Messages['Makes room for info']);
+    });
+
+    it.each([
+        [RowAction.MakePatron, null],
+        [RowAction.SetProperty, 'grade'],
+        [RowAction.CreateNew, null]
+    ])('%s %s has no field for the celebration a move makes room for', (action, property) => {
+        expect(rowFor(action, property).querySelector('.litEventMakesRoomFor')).toBeNull();
     });
 
     it('tells a patron reason from the celebration a move makes room for', () => {

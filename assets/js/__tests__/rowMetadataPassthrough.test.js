@@ -42,7 +42,10 @@ const ROWS = [
     },
     {
         liturgical_event: { event_key: 'StBoniface', day: 5, month: 6 },
-        metadata: { action: 'moveEvent', since_year: 2004, missal: 'EDITIO_TYPICA_TERTIA_2002', reason: 'Moved', decree: DECREE }
+        metadata: {
+            action: 'moveEvent', since_year: 2004, missal: 'EDITIO_TYPICA_TERTIA_2002', reason: 'Moved', decree: DECREE,
+            makes_room_for: 'StLidwina'
+        }
     },
     {
         liturgical_event: { event_key: 'StBenedict', day: 12, month: 7 },
@@ -315,5 +318,60 @@ describe('the reason and decree typed in a national or wider region row', () => 
         it('asks no reason of a change of name', () => {
             expect(formRowProblem(formRow({ eventKey: 'StWillibrord', action: 'setProperty', property: 'name' }))).toBeNull();
         });
+    });
+});
+
+/** A move names the key of the celebration it makes room for in `makes_room_for` (API #1312). */
+describe('the celebration a national move makes room for', () => {
+    const formRow = (eventKey, makesRoomFor) => {
+        const row = document.createElement('div');
+        row.innerHTML = `<input class="litEventEventKey" value="${eventKey}">`
+            + (makesRoomFor === undefined ? '' : '<input class="litEventMakesRoomFor">');
+        if (makesRoomFor !== undefined) {
+            row.querySelector('.litEventMakesRoomFor').value = makesRoomFor;
+        }
+        return row;
+    };
+    const base = () => ({ action: 'moveEvent', since_year: 2004, missal: 'EDITIO_TYPICA_TERTIA_2002', reason: 'Moved' });
+
+    it('keeps the key a row without its field was loaded with', () => {
+        const row = formRow('StBoniface');
+        rememberRowMetadata(row, ROWS[2]);
+
+        const metadata = base();
+        saveRowMetadata(row, metadata);
+
+        expect(metadata.makes_room_for).toBe('StLidwina');
+    });
+
+    it('saves the key typed in its field', () => {
+        const row = formRow('StBoniface', '  StWillibrord ');
+        rememberRowMetadata(row, ROWS[2]);
+
+        const metadata = base();
+        saveRowMetadata(row, metadata);
+
+        expect(metadata.makes_room_for).toBe('StWillibrord');
+    });
+
+    it('sends none when its field is cleared', () => {
+        const row = formRow('StBoniface', '');
+        rememberRowMetadata(row, ROWS[2]);
+
+        const metadata = base();
+        saveRowMetadata(row, metadata);
+
+        expect(metadata).not.toHaveProperty('makes_room_for');
+    });
+
+    it('gives the key back only while the row names the same event', () => {
+        const row = formRow('StBoniface');
+        rememberRowMetadata(row, ROWS[2]);
+        row.querySelector('.litEventEventKey').value = 'StBenedict';
+
+        const metadata = base();
+        saveRowMetadata(row, metadata);
+
+        expect(metadata).not.toHaveProperty('makes_room_for');
     });
 });

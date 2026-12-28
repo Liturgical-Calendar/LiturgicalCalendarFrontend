@@ -994,6 +994,25 @@ const createRegionalReadingsGroup = liturgical_event => {
 };
 
 /**
+ * The form group of the key of the celebration a move makes room for (API #1312), chosen from the events of the calendar.
+ * @param {object|undefined} liturgical_event
+ * @returns {HTMLDivElement}
+ */
+const createRegionalMakesRoomForGroup = liturgical_event => {
+    const formGroup = createFormGroup('form-group col-sm-6');
+    formGroup.appendChild(createFieldLabelWithInfo('MakesRoomFor', Messages[ "Makes room for" ], Messages[ "Makes room for info" ]));
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'form-control litEvent litEventMakesRoomFor';
+    input.id = `onTheFly${FormControls.uniqid}MakesRoomFor`;
+    input.setAttribute('list', 'existingLiturgicalEventsList');
+    input.value = liturgical_event?.makes_room_for || '';
+    formGroup.appendChild(input);
+    return formGroup;
+};
+
+/**
  * Reason form group.
  * @param {object|undefined} liturgical_event
  * @returns {HTMLDivElement}
@@ -1156,6 +1175,7 @@ const REGIONAL_CONTROL_GROUPS = Object.freeze([
     { show: settings => settings.commonFieldShow, build: () => createTemplatedGroup(Messages.commonsTemplate, 6) },
     { show: settings => settings.readingsFieldShow, build: createRegionalReadingsGroup },
     { show: settings => settings.reasonFieldShow, build: createRegionalReasonGroup },
+    { show: () => FormControls.action === RowAction.MoveEvent, build: createRegionalMakesRoomForGroup },
     { show: settings => settings.missalFieldShow, build: createRegionalMissalGroup },
     { show: settings => settings.decreeUrlFieldShow, build: createRegionalDecreeUrlGroup },
     { show: settings => settings.decreeLangMapFieldShow, build: createRegionalDecreeLangsGroup },

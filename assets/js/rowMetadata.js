@@ -1,13 +1,13 @@
 /**
- * A calendar row's `metadata.reason` and `metadata.decree` (API #1256), as a national or wider region row's form
- * gives them. The form has a reason field on a `makePatron` row, a change of grade and a `moveEvent`, and decree
+ * A calendar row's `metadata.reason` and `metadata.decree` (API #1256), and a move's `metadata.makes_room_for` (API
+ * #1312), as a national or wider region row's form gives them. The form has a reason field on a `makePatron` row, a change of grade and a `moveEvent`, and decree
  * inputs (authority, protocol, date) on every row: what it types wins. The rest is kept for the form row between a
  * load and a save: the reason of a row without a reason field, and the decree's fields that have no input.
  */
 
 import { DECREE_INPUT_FIELDS, decreeErrors, reasonRequired, savedDecree } from './rowDecree.js';
 
-/** @type {WeakMap<HTMLElement, {eventKey: string, reason: (string|undefined), decree: (Object|undefined)}>} */
+/** @type {WeakMap<HTMLElement, {eventKey: string, reason: (string|undefined), decree: (Object|undefined), makesRoomFor: (string|undefined)}>} */
 const loadedMetadata = new WeakMap();
 
 /** The class of each decree input of a form row, by the decree field it gives. */
@@ -24,15 +24,15 @@ const DECREE_INPUT_CLASSES = Object.freeze({
  * @param {Object} el - The litcal element with liturgical_event and metadata
  */
 export const rememberRowMetadata = (controlsRow, el) => {
-    const { reason, decree } = el.metadata;
-    loadedMetadata.set(controlsRow, { eventKey: el.liturgical_event.event_key, reason, decree });
+    const { reason, decree, makes_room_for: makesRoomFor } = el.metadata;
+    loadedMetadata.set(controlsRow, { eventKey: el.liturgical_event.event_key, reason, decree, makesRoomFor });
 };
 
 /**
  * What a row was loaded with, while it still names the same event.
  *
  * @param {HTMLElement} row
- * @returns {{reason: (string|undefined), decree: (Object|undefined)}|undefined}
+ * @returns {{reason: (string|undefined), decree: (Object|undefined), makesRoomFor: (string|undefined)}|undefined}
  */
 const loadedFor = row => {
     const loaded = loadedMetadata.get(row);
@@ -83,7 +83,15 @@ export const saveRowMetadata = (row, metadata) => {
         delete metadata.decree;
     }
 
-    for (const field of ['missal', 'reason']) {
+    // The key of the celebration a move makes room for (API #1312): its field wins, as the reason's does.
+    const makesRoomForInput = row.querySelector('.litEventMakesRoomFor');
+    if (makesRoomForInput !== null) {
+        metadata.makes_room_for = makesRoomForInput.value.trim();
+    } else if (loaded?.makesRoomFor !== undefined && false === Object.hasOwn(metadata, 'makes_room_for')) {
+        metadata.makes_room_for = loaded.makesRoomFor;
+    }
+
+    for (const field of ['missal', 'reason', 'makes_room_for']) {
         if (metadata[field] === '') {
             delete metadata[field];
         }
