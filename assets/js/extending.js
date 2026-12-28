@@ -4832,12 +4832,9 @@ const loadDiocesanCalendarData = () => {
         CalendarData = data;
         CalendarData.i18n = {};
         DiocesanLoadedLocale = requestLocale;
-        if (data.hasOwnProperty('settings')) {
-            for (const [setting, selector] of Object.entries(DIOCESAN_SETTING_FIELDS)) {
-                if (data.settings.hasOwnProperty(setting)) {
-                    document.querySelector(selector).value = data.settings[setting];
-                }
-            }
+        // Every field, so that none keeps a value the stored calendar does not have
+        for (const [setting, selector] of Object.entries(DIOCESAN_SETTING_FIELDS)) {
+            document.querySelector(selector).value = data.settings?.[setting] ?? '';
         }
         fillDiocesanFormWithData(data, requestLocale);
         refreshMissingEventsRule();
@@ -7107,6 +7104,8 @@ const diocesanCalendarDioceseNameChanged = (ev) => {
         form.querySelectorAll('.litEventColor').forEach(el => $(el).multiselect('deselectAll', false).multiselect('select', 'white'));
         form.querySelectorAll('.litEventName').forEach(el => el.setAttribute('data-valuewas', ''));
     });
+    // Nor does the diocese chosen before leave its overrides of the national settings
+    document.querySelector('#diocesanOverridesForm').reset();
     const forms = document.querySelectorAll('form');
     forms.forEach(form => form.classList.remove('was-validated'));
     const selectedOption = findDioceseOption(currentVal);
@@ -7519,9 +7518,12 @@ const saveDiocesanCalendar_btnClicked = () => {
 
     // The diocese's overrides of the national settings, if it has any. A stored one the form
     // has no field for is sent back, since the API writes the settings as given.
+    // With none left, the loaded settings copied into the payload are dropped too.
     const diocesanSettings = settingsToSave(CalendarData.settings ?? null, diocesanSettingsFields());
     if (Object.keys(diocesanSettings).length > 0) {
         saveObj.payload.settings = diocesanSettings;
+    } else {
+        delete saveObj.payload.settings;
     }
 
     const formsValid = diocesanFormsValid();

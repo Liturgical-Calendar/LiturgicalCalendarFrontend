@@ -859,7 +859,7 @@ if (!$isNavigatorHub) {
                             </select>
                         </div>
                         <div class="form-group col col-md-3">
-                            <?php $tip = htmlspecialchars($messages['Tooltip - Chrism Mass'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                            <?php $tip = htmlspecialchars($messages['Tooltip - Diocesan Chrism Mass'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                             <label for="diocesanCalendarOverrideChrismMass"><?php echo $messages['CHRISM MASS']; ?>
                                 <i class="fas fa-info-circle ms-2 d-inline-block text-black"
                                 style="--bs-text-opacity: .3;" role="button" title="<?php echo $tip; ?>"></i></label>

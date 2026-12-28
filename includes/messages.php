@@ -582,6 +582,7 @@ $messages = [
     'Tooltip - Proper solemnity on a Sunday'          => _('Where this calendar moves a solemnity proper to it that falls on a Sunday of Advent, Lent or Easter, other than Palm Sunday and Easter Sunday (General Norms for the Liturgical Year and the Calendar, n. 5). Left empty, the calendar does not set it.'),
     /** translators: tooltip explaining the Chrism Mass setting */
     'Tooltip - Chrism Mass'                           => _('The Roman Missal places the Chrism Mass on Holy Thursday. Where it is hard for the clergy and people to gather with the bishop on that day, it may be celebrated on an earlier day of Holy Week, beside that day\'s own Mass. Left empty, it is Holy Thursday.'),
+    'Tooltip - Diocesan Chrism Mass'                  => _('The Roman Missal places the Chrism Mass on Holy Thursday. Where it is hard for the clergy and people to gather with the bishop on that day, it may be celebrated on an earlier day of Holy Week, beside that day\'s own Mass. Left empty, the diocese keeps the day of the national calendar.'),
     /** translators: tooltip explaining the Eternal High Priest feast */
     'Tooltip - Eternal High Priest'                   => _('In 2012, Pope Benedict XVI gave faculty to the Episcopal Conferences to insert the Feast of Jesus Christ Eternal High Priest in their own liturgical calendars on the Thursday after Pentecost.'),
     /** translators: tooltip explaining published Roman Missals selection */
