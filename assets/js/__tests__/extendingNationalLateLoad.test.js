@@ -192,8 +192,13 @@ describe('extending.js — a late national load', () => {
         // The form still shows the United States: a save now would write them into Canada.
         expect(save.hasAttribute('disabled')).toBe(true);
         save.removeAttribute('disabled');
+        // A save that went ahead would also write nothing here: the GET still pending leaves
+        // API.method at GET, whose request cannot carry a body, and the error is reported.
+        // So the guard is told apart by the absence of that error as well as of a write.
+        globalThis.toastr.error.mockClear();
         save.click();
         await settleAll();
+        expect(globalThis.toastr.error).not.toHaveBeenCalled();
         const writes = globalThis.fetch.mock.calls
             .map(([input]) => (input instanceof Request ? input : new Request(input)))
             .filter(request => request.method !== 'GET');
