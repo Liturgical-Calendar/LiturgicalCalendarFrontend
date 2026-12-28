@@ -888,3 +888,56 @@ test.describe('National Calendar Form - Validation', () => {
         }
     });
 });
+
+test.describe('National Calendar Form - Optional settings', () => {
+    test.beforeEach(async ({ extendingPage }) => {
+        await extendingPage.goToNationalCalendar();
+    });
+
+    /**
+     * The API writes the `settings` a save sends as they are, so the form must show the
+     * optional settings and send back the ones it stores. South Africa keeps the Assumption
+     * and All Saints on the Sunday after; here the US calendar is served with such settings,
+     * and the save is stopped before it reaches the API, so nothing is written.
+     */
+    test('shows the stored optional settings and saves them back', async ({ page, extendingPage }) => {
+        const extra = { assumption: 'SUNDAY_AFTER', all_saints: 'SUNDAY_AFTER', chrism_mass: 'HOLY_TUESDAY' };
+        let saved: any = null;
+        await page.route(/\/data\/nation\/US(\?|$)/, async (route, request) => {
+            if (request.method() === 'GET') {
+                const response = await route.fetch();
+                const data = await response.json();
+                await route.fulfill({ response, json: { ...data, settings: { ...data.settings, ...extra } } });
+                return;
+            }
+            if (['PUT', 'PATCH'].includes(request.method())) {
+                saved = request.postDataJSON();
+                await route.abort();
+                return;
+            }
+            await route.continue();
+        });
+
+        await extendingPage.selectCalendar('#nationalCalendarName', 'US');
+        await page.waitForLoadState('networkidle');
+        const saveButton = page.locator('#serializeNationalCalendarData');
+        await expect(saveButton).toBeEnabled({ timeout: 15000 });
+
+        await expect(page.locator('#nationalCalendarSettingAssumption')).toHaveValue('SUNDAY_AFTER');
+        await expect(page.locator('#nationalCalendarSettingAllSaints')).toHaveValue('SUNDAY_AFTER');
+        await expect(page.locator('#nationalCalendarSettingChrismMass')).toHaveValue('HOLY_TUESDAY');
+        await expect(page.locator('#nationalCalendarSettingImpededSolemnityTransfer')).toHaveValue('');
+
+        // Clearing a field removes its setting, which then takes the API's default
+        await page.locator('#nationalCalendarSettingAllSaints').selectOption('');
+
+        await extendingPage.dismissToasts();
+        await saveButton.click();
+        await expect.poll(() => saved, { timeout: 15000 }).not.toBeNull();
+
+        expect(saved.settings.assumption).toBe('SUNDAY_AFTER');
+        expect(saved.settings.chrism_mass).toBe('HOLY_TUESDAY');
+        expect(saved.settings).not.toHaveProperty('all_saints');
+        expect(saved.settings).not.toHaveProperty('impeded_solemnity_transfer');
+    });
+});
