@@ -39,7 +39,7 @@ import {
     describeWriteOutcome
 } from './writeDisposition.js';
 
-import { holydaysOfObligationSetting } from './Settings.js';
+import { holydaysOfObligationSetting, settingsToSave } from './Settings.js';
 import { emptyTranslations } from './calendarTranslations.js';
 import {
     isPatronRow, addPatron, addPatronTitles, patronCandidates, patronEditorHtml, patronStateFromLoad, updatePatron, removePatron,
@@ -236,6 +236,14 @@ const defaultWiderRegionsForNewNation = () => {
  * @type {?Object<string, boolean>}
  */
 let storedHolydaysOfObligation = null;
+
+/**
+ * The loaded national calendar's stored `settings`, or null when no calendar is loaded.
+ * The save sends them back with the form's values over them, so a setting the form has
+ * no field for is kept rather than deleted.
+ * @type {?Object<string, *>}
+ */
+let storedNationalSettings = null;
 
 /**
  * @typedef {Object} RowData
@@ -1474,6 +1482,7 @@ const domContentLoadedCallback = () => {
     // before the form is actually reset, hence the deferred refresh.
     document.querySelector('#nationalCalendarSettingsForm')?.addEventListener('reset', () => {
         storedHolydaysOfObligation = null;
+        storedNationalSettings = null;
         setTimeout(() => {
             $('#nationalCalendarSettingHolydays').multiselect('refresh');
             $('#associatedWiderRegions').multiselect('refresh');
@@ -2663,6 +2672,7 @@ const updateRegionalCalendarForm = (data) => {
             // Absent means the API's default, every holy day observed; a stored map
             // marks each one observed unless it says `false`.
             storedHolydaysOfObligation = settings.holydays_of_obligation ?? null;
+            storedNationalSettings = { ...settings };
             const holydaysSelect = document.querySelector('#nationalCalendarSettingHolydays');
             Array.from(holydaysSelect.options).forEach(option => {
                 option.selected = storedHolydaysOfObligation?.[option.value] !== false;
@@ -3807,13 +3817,13 @@ const buildNationalCalendarPayload = () => {
 
     return {
         litcal: [],
-        settings: {
+        settings: settingsToSave(storedNationalSettings, {
             epiphany: document.querySelector('#nationalCalendarSettingEpiphany').value,
             ascension: document.querySelector('#nationalCalendarSettingAscension').value,
             corpus_christi: document.querySelector('#nationalCalendarSettingCorpusChristi').value,
             eternal_high_priest: document.querySelector('#nationalCalendarSettingHighPriest').checked,
-            ...(holydays !== undefined ? { holydays_of_obligation: holydays } : {})
-        },
+            holydays_of_obligation: holydays
+        }),
         metadata: {
             nation: API.key,
             wider_regions: widerRegions,
@@ -6844,19 +6854,6 @@ const patronYearErrors = (row) => {
     return errors;
 };
 
-/**
- * @function diocesanOvveridesDefined
- * @description Returns true if at least one of the overrides for epiphany, ascension, or corpus christi have been set, false otherwise.
- * @returns {boolean}
- */
-const diocesanOvveridesDefined = () => {
-    return (
-        document.querySelector('#diocesanCalendarOverrideEpiphany').value !== ''
-        || document.querySelector('#diocesanCalendarOverrideAscension').value !== ''
-        || document.querySelector('#diocesanCalendarOverrideCorpusChristi').value !== ''
-    );
-}
-
 
 /**
  * Enable or disable nation-dependent inputs on the diocesan calendar form.
@@ -7297,25 +7294,18 @@ const diocesanSaveRefused = () => {
 };
 
 /**
- * The diocese's overrides of the national settings for Epiphany, Ascension and Corpus Christi,
- * only those set.
+ * The value of each of the diocese's overrides of the national settings the form offers,
+ * `''` where none is chosen.
  *
- * @returns {{ epiphany?: string, ascension?: string, corpus_christi?: string }}
+ * @returns {Object<string, string>}
  */
-const diocesanSettingsOverrides = () => {
+const diocesanSettingsFields = () => {
     const fields = {
         epiphany:       '#diocesanCalendarOverrideEpiphany',
         ascension:      '#diocesanCalendarOverrideAscension',
         corpus_christi: '#diocesanCalendarOverrideCorpusChristi'
     };
-    const settings = {};
-    for (const [setting, selector] of Object.entries(fields)) {
-        const value = document.querySelector(selector).value;
-        if (value !== '') {
-            settings[setting] = value;
-        }
-    }
-    return settings;
+    return Object.fromEntries(Object.entries(fields).map(([setting, selector]) => [setting, document.querySelector(selector).value]));
 };
 
 /**
@@ -7505,10 +7495,11 @@ const saveDiocesanCalendar_btnClicked = () => {
         return obj;
     }, {});;
 
-    // If the diocesan calendar overrides the national calendar settings for Epiphany, Ascension and Corpus Christi,
-    // then we add these `settings` to the payload
-    if ( diocesanOvveridesDefined() ) {
-        saveObj.payload.settings = diocesanSettingsOverrides();
+    // The diocese's overrides of the national settings, if it has any. A stored one the form
+    // has no field for is sent back, since the API writes the settings as given.
+    const diocesanSettings = settingsToSave(CalendarData.settings ?? null, diocesanSettingsFields());
+    if (Object.keys(diocesanSettings).length > 0) {
+        saveObj.payload.settings = diocesanSettings;
     }
 
     const formsValid = diocesanFormsValid();

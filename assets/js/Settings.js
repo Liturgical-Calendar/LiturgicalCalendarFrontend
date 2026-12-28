@@ -241,6 +241,18 @@ class Locale {
     }
 }
 
+/**
+ * The optional settings with a fixed set of values, as the API's CommonDef.json gives
+ * them: `SundayTransfer`, `ImpededSolemnityTransfer` and `ChrismMass`. Absent means the
+ * API's default.
+ */
+const OPTIONAL_SETTINGS = Object.freeze({
+    assumption: Object.freeze(['FIXED_DATE', 'SUNDAY_AFTER']),
+    all_saints: Object.freeze(['FIXED_DATE', 'SUNDAY_AFTER']),
+    impeded_solemnity_transfer: Object.freeze(['MONDAY_AFTER', 'SATURDAY_BEFORE']),
+    chrism_mass: Object.freeze(['HOLY_THURSDAY', 'HOLY_WEDNESDAY', 'HOLY_TUESDAY', 'HOLY_MONDAY'])
+});
+
 class CalendarSettings {
     constructor(settingsObj) {
         if (typeof settingsObj !== 'object') {
@@ -263,6 +275,16 @@ class CalendarSettings {
         // this class dropped would be deleted from the calendar on save.
         if (settingsObj.holydays_of_obligation !== undefined) {
             this.holydays_of_obligation = new HolydaysOfObligation(settingsObj.holydays_of_obligation);
+        }
+        for (const [setting, values] of Object.entries(OPTIONAL_SETTINGS)) {
+            const value = settingsObj[setting];
+            if (value === undefined) {
+                continue;
+            }
+            if (typeof value !== 'string' || !values.includes(value)) {
+                throw new Error(`Invalid ${setting} value: ${value}`);
+            }
+            this[setting] = value;
         }
         return Object.freeze(this);
     }
@@ -291,4 +313,27 @@ const holydaysOfObligationSetting = (offered, selected, stored) => {
     return { ...proper, ...map };
 };
 
-export { CalendarSettings, HolydaysOfObligation, Locale, holydaysOfObligationSetting };
+/**
+ * The `settings` a save sends: the stored ones, each replaced by the form's value for it.
+ *
+ * The API writes the `settings` it is given as they are, so a stored setting the form has
+ * no field for is carried through, or the save would delete it. A field left empty (`''`)
+ * or given as `undefined` removes its setting, which then takes the API's default.
+ *
+ * @param {?Object<string, *>} stored the loaded calendar's settings, or null
+ * @param {Object<string, *>} fromForm the value of each setting the form offers
+ * @returns {Object<string, *>}
+ */
+const settingsToSave = (stored, fromForm) => {
+    const settings = { ...(stored ?? {}) };
+    for (const [setting, value] of Object.entries(fromForm)) {
+        if (value === '' || value === undefined) {
+            delete settings[setting];
+        } else {
+            settings[setting] = value;
+        }
+    }
+    return settings;
+};
+
+export { CalendarSettings, HolydaysOfObligation, Locale, OPTIONAL_SETTINGS, holydaysOfObligationSetting, settingsToSave };
