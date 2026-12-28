@@ -34,8 +34,9 @@ const FIXTURE_HTML = `
     <select class="calendarLocales" id="nationalCalendarLocales" multiple></select>
     <select class="currentLocalizationChoices" id="currentLocalizationNational"></select>
     <div class="regionalNationalDataForm"></div>
+    <datalist id="existingLiturgicalEventsList"></datalist>
     <button type="button" id="removeExistingCalendarDataBtn" disabled>Remove</button>
-    <button type="button" class="serializeRegionalNationalData" disabled>Save</button>
+    <button type="button" class="serializeRegionalNationalData" data-category="nation" disabled>Save</button>
 `;
 
 const calendarOf = (nation, chrismMass, locales = ['en_US']) => ({
@@ -58,16 +59,19 @@ function installGlobals() {
         diocesan_calendars: [], diocesan_calendars_keys: [],
         national_calendars: [
             { calendar_id: 'US', locales: ['en_US'], missals: [], dioceses: [] },
-            { calendar_id: 'CA', locales: ['en_US'], missals: [], dioceses: [] }
+            { calendar_id: 'CA', locales: ['en_US'], missals: [], dioceses: [] },
+            // Loaded by one test only: the module caches a nation's events for the rest of the file.
+            { calendar_id: 'IE', locales: ['en_US'], missals: [], dioceses: [] },
+            { calendar_id: 'GB', locales: ['en_US'], missals: [], dioceses: [] }
         ],
-        national_calendars_keys: ['US', 'CA'],
+        national_calendars_keys: ['US', 'CA', 'IE', 'GB'],
         wider_regions: [], wider_regions_keys: []
     };
     globalThis.Messages = {
         LOCALE: 'en_US', LOCALE_WITH_REGION: 'en_US',
         AvailableLocales: { en: 'English' },
         AvailableLocalesWithRegion: { en_US: 'English (United States)', es_US: 'Spanish (United States)', en_CA: 'English (Canada)', fr_CA: 'French (Canada)' },
-        CountriesWithCatholicDioceses: { US: 'United States', CA: 'Canada' },
+        CountriesWithCatholicDioceses: { US: 'United States', CA: 'Canada', IE: 'Ireland', GB: 'United Kingdom' },
         DiocesesList: [],
         Success: 'Success', Error: 'Error', Warning: 'Warning'
     };
@@ -95,6 +99,14 @@ function installGlobals() {
             if (url.endsWith('/data/nation/CA')) {
                 return ok(calendarOf('CA', 'HOLY_TUESDAY', localesOf.CA));
             }
+            const other = url.match(/\/data\/nation\/(IE|GB)$/)?.[1];
+            if (other !== undefined) {
+                return ok(calendarOf(other, 'HOLY_THURSDAY'));
+            }
+            const nation = url.match(/\/events\/nation\/(\w+)$/)?.[1];
+            if (nation !== undefined) {
+                return ok({ litcal_events: [{ event_key: `${nation}_Patron`, name: `${nation} patron`, grade: 3, color: ['white'] }] });
+            }
             return ok(url.includes('/events') ? { litcal_events: [] } : {});
         };
         const key = Object.keys(held).find(part => url.endsWith(part));
@@ -104,10 +116,7 @@ function installGlobals() {
         if (url.endsWith('/data/nation/US')) {
             return new Promise(resolve => { releaseUS = () => resolve(answer()); });
         }
-        if (url.endsWith('/data/nation/CA') || url.includes('/data/nation/')) {
-            return answer();
-        }
-        return ok(request.url.includes('/events') ? { litcal_events: [] } : {});
+        return answer();
     });
 }
 
@@ -170,5 +179,38 @@ describe('extending.js — a late national load', () => {
         held['/data/nation/CA/fr_CA']();
         await settleAll();
         expect(save.hasAttribute('disabled')).toBe(false);
+    });
+
+    it('keeps Save disabled until the nation chosen has loaded', async () => {
+        await chooseNation('US');
+        releaseUS();
+        await settleAll();
+        const save = document.querySelector('.serializeRegionalNationalData');
+        expect(save.hasAttribute('disabled')).toBe(false);
+        held = { '/data/nation/CA': null };
+        await chooseNation('CA');
+        // The form still shows the United States: a save now would write them into Canada.
+        expect(save.hasAttribute('disabled')).toBe(true);
+        save.removeAttribute('disabled');
+        save.click();
+        await settleAll();
+        const writes = globalThis.fetch.mock.calls
+            .map(([input]) => (input instanceof Request ? input : new Request(input)))
+            .filter(request => request.method !== 'GET');
+        expect(writes).toEqual([]);
+        held['/data/nation/CA']();
+        await settleAll();
+        expect(save.hasAttribute('disabled')).toBe(false);
+    });
+
+    it("does not list the events of the nation chosen before when they answer late", async () => {
+        held = { '/events/nation/IE': null };
+        await chooseNation('IE');
+        await chooseNation('GB');
+        held['/events/nation/IE']();
+        await settleAll();
+        const listed = document.getElementById('existingLiturgicalEventsList').innerHTML;
+        expect(listed).toContain('GB_Patron');
+        expect(listed).not.toContain('IE_Patron');
     });
 });

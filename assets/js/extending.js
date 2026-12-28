@@ -88,6 +88,32 @@ const TRANSLATION_FETCH_CONCURRENCY = 4;
 let translationsIncomplete = false;
 
 /**
+ * Counts the loads of the national or wider-region form, as DiocesanLoadSeq does for the diocesan
+ * one: a delete's clean-up clears the form only if no later load, even of the same calendar, owns it.
+ */
+let RegionalLoadSeq = 0;
+
+/**
+ * The load whose calendar the form now holds. Until the current load gets there, the form still
+ * shows the calendar chosen before, while API.path already names the new one: Save stays disabled.
+ */
+let RegionalReadyLoad = -1;
+
+/** True once the current load has filled the form, or prepared it for a new calendar. */
+const regionalFormReady = () => RegionalReadyLoad === RegionalLoadSeq;
+
+/**
+ * Marks the form as holding the current load's calendar, and enables Save for a user who may save.
+ * @param {boolean} [authGated=true] - Enable Save only for an authenticated user.
+ */
+const markRegionalFormReady = (authGated = true) => {
+    RegionalReadyLoad = RegionalLoadSeq;
+    if (!authGated || (typeof Auth !== 'undefined' && Auth.isAuthenticated())) {
+        enableSerializeButton();
+    }
+};
+
+/**
  * The selected locales of a national calendar being created whose language is not
  * officially supported yet (see nationalCalendarLocales.js). Save stays disabled
  * while there are any: the calendar would declare languages it cannot be created in.
@@ -100,7 +126,7 @@ let unofficialLocalesSelected = [];
  * or a new national calendar declares a locale that is not officially supported.
  */
 const enableSerializeButton = () => {
-    if (translationsIncomplete || unofficialLocalesSelected.length > 0 || regionalSaveBlockedForMissingEvents()) return;
+    if (!regionalFormReady() || translationsIncomplete || unofficialLocalesSelected.length > 0 || regionalSaveBlockedForMissingEvents()) return;
     document.querySelector('.serializeRegionalNationalData')?.removeAttribute('disabled');
 };
 
@@ -2817,7 +2843,8 @@ const updateRegionalCalendarForm = (data, isStale = () => false) => {
             return;
         }
         translationsIncomplete = false;
-        enableSerializeButton();
+        // Enabled for anyone, as before: the save itself asks a signed-out user to sign in.
+        markRegionalFormReady(false);
         applyWiderRegionEditRights();
     }).catch(error => {
         if (isStale()) {
@@ -2925,6 +2952,7 @@ const fetchRegionalCalendarData = (headers, loadSeq) => {
                     }
                 }
                 document.querySelector('.regionalNationalDataForm').innerHTML = '';
+                markRegionalFormReady();
             } else {
                 console.error(error);
                 // Whatever was on the page belongs to the previous region, not API.key.
@@ -2968,6 +2996,7 @@ const fetchRegionalCalendarData = (headers, loadSeq) => {
             }
         }
         document.querySelector('.regionalNationalDataForm').innerHTML = '';
+        markRegionalFormReady();
         document.querySelector('#overlay').classList.add('hidden');
     }
 }
@@ -3213,14 +3242,10 @@ const processEventsResponse = (json, eventsUrlForCategory) => {
  *
  * @returns {void}
  */
-/**
- * Counts the loads of the national or wider-region form, as DiocesanLoadSeq does for the diocesan
- * one: a delete's clean-up clears the form only if no later load, even of the same calendar, owns it.
- */
-let RegionalLoadSeq = 0;
-
 const fetchEventsAndCalendarData = () => {
     const loadSeq = ++RegionalLoadSeq;
+    // The form holds the calendar chosen before until this load fills it: no save meanwhile.
+    document.querySelector('.serializeRegionalNationalData')?.setAttribute('disabled', 'disabled');
     // A new calendar starts with nothing pending; its own load sets this again.
     translationsIncomplete = false;
     unofficialLocalesSelected = [];
@@ -3269,7 +3294,7 @@ const fetchEventsAndCalendarData = () => {
     // Non-auth controls (.actionPromptButton) for all users, but respecting input validity
     if (typeof Auth !== 'undefined' && Auth.isAuthenticated()) {
         document.querySelectorAll('.litcalActionButton').forEach(btn => btn.disabled = false);
-        enableSerializeButton();
+        // Save waits for this load: see markRegionalFormReady().
         if (API.category === 'widerregion') {
             document.querySelector('#widerRegionLocales').disabled = false;
             $('#widerRegionLocales').multiselect('enable');
@@ -3306,7 +3331,8 @@ const fetchEventsAndCalendarData = () => {
 
         fetch(new Request(withClientKey(eventsUrlForCategory), { method: 'GET', headers: eventsHeaders }))
             .then(response => response.ok ? response.json() : Promise.reject(response))
-            .then(json => processEventsResponse(json, eventsUrlForCategory))
+            // A later selection owns the catalog shown, and the locale it would be cached under.
+            .then(json => (loadSeq === RegionalLoadSeq ? processEventsResponse(json, eventsUrlForCategory) : undefined))
             .catch(error => console.error(error))
             .finally(() => fetchRegionalCalendarData(headers, loadSeq));
     } else {
@@ -3849,6 +3875,8 @@ const deleteCalendarConfirmClicked = () => {
             document.querySelector('#removeCalendarDataPrompt')?.remove();
             document.querySelector('.regionalNationalCalendarName').value = '';
             document.querySelector('.regionalNationalDataForm').innerHTML = '';
+            // The emptied form holds no calendar: Save waits for the next load.
+            ++RegionalLoadSeq;
             // Clear API state so auth:login handler doesn't act on deleted calendar
             API.clear();
         }, Messages['Calendar deleted'].replace('%s', confirmedId)
@@ -4223,6 +4251,12 @@ const regionalFormRowsValid = (structural) => {
  *          - metadata.url_lang_map
 */
 const serializeRegionalNationalDataClicked = (ev) => {
+    // The form may still show the calendar chosen before API.path's: only the current load's is saved.
+    if (!regionalFormReady()) {
+        console.warn('serializeRegionalNationalDataClicked: the calendar chosen has not loaded yet; nothing saved.');
+        return;
+    }
+
     // Check authentication before allowing write operations
     if (!requireAuth(() => serializeRegionalNationalDataClicked(ev))) {
         return;
