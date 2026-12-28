@@ -86,6 +86,9 @@ const FIXTURE_HTML = `
         <select id="diocesanCalendarOverrideEpiphany"><option value="" selected></option></select>
         <select id="diocesanCalendarOverrideAscension"><option value="" selected></option></select>
         <select id="diocesanCalendarOverrideCorpusChristi"><option value="" selected></option></select>
+        <select id="diocesanCalendarOverrideAssumption"><option value="" selected></option></select>
+        <select id="diocesanCalendarOverrideAllSaints"><option value="" selected></option></select>
+        <select id="diocesanCalendarOverrideChrismMass"><option value="" selected></option></select>
     </form>
     <button type="button" id="saveDiocesanCalendar_btn" disabled>Save</button>
     <button type="button" id="removeExistingDiocesanDataBtn" disabled>Remove</button>

@@ -450,6 +450,30 @@ $messages = [
     'ETERNAL HIGH PRIEST'                             => _('ETERNAL HIGH PRIEST'),
     /** translators: label for the national calendar's holy days of obligation setting */
     'HOLY DAYS OF OBLIGATION'                         => _('HOLY DAYS OF OBLIGATION'),
+    /** translators: label for the setting that keeps the Assumption on its date or moves it to the Sunday after */
+    'ASSUMPTION'                                      => _('ASSUMPTION'),
+    /** translators: label for the setting that keeps All Saints on its date or moves it to the Sunday after */
+    'ALL SAINTS'                                      => _('ALL SAINTS'),
+    /** translators: option for the Assumption or All Saints: kept on its own date */
+    'On its date'                                     => _('On its date'),
+    /** translators: option for the Assumption or All Saints: kept on the Sunday after its date, unless the date is a Sunday */
+    'On the Sunday after'                             => _('On the Sunday after'),
+    /** translators: label for the setting that says where a national calendar moves its proper solemnity when it falls on a Sunday of Advent, Lent or Easter */
+    'PROPER SOLEMNITY ON A SUNDAY'                    => _('PROPER SOLEMNITY ON A SUNDAY'),
+    /** translators: option for a proper solemnity that falls on a Sunday of Advent, Lent or Easter */
+    'To the Monday after'                             => _('To the Monday after'),
+    /** translators: option for a proper solemnity that falls on a Sunday of Advent, Lent or Easter */
+    'To the Saturday before'                          => _('To the Saturday before'),
+    /** translators: label for the setting that gives the day of Holy Week on which the Chrism Mass is celebrated */
+    'CHRISM MASS'                                     => _('CHRISM MASS'),
+    /** translators: a day of Holy Week, option for the Chrism Mass */
+    'Holy Thursday'                                   => _('Holy Thursday'),
+    /** translators: a day of Holy Week, option for the Chrism Mass */
+    'Holy Wednesday'                                  => _('Holy Wednesday'),
+    /** translators: a day of Holy Week, option for the Chrism Mass */
+    'Holy Tuesday'                                    => _('Holy Tuesday'),
+    /** translators: a day of Holy Week, option for the Chrism Mass */
+    'Holy Monday'                                     => _('Holy Monday'),
     /** translators: a holy day of obligation (Nativity of the Lord) */
     'Christmas'                                       => _('Christmas'),
     /** translators: a holy day of obligation */
@@ -554,6 +578,10 @@ $messages = [
     'Tooltip - National calendar first step'          => _('please keep in mind that the first step to creating a national calendar, is to translate the already existing calendar data into the correct language. This can be done on the LitCal translation server (see above for details)'),
     /** translators: help text shown when diocese input is disabled */
     'Select a national calendar first'                => _('Select a national calendar first to see available dioceses.'),
+    /** translators: tooltip explaining the setting for a proper solemnity that falls on a Sunday */
+    'Tooltip - Proper solemnity on a Sunday'          => _('Where this calendar moves a solemnity proper to it that falls on a Sunday of Advent, Lent or Easter, other than Palm Sunday and Easter Sunday (General Norms for the Liturgical Year and the Calendar, n. 5). Left empty, the calendar does not set it.'),
+    /** translators: tooltip explaining the Chrism Mass setting */
+    'Tooltip - Chrism Mass'                           => _('The Roman Missal places the Chrism Mass on Holy Thursday. Where it is hard for the clergy and people to gather with the bishop on that day, it may be celebrated on an earlier day of Holy Week, beside that day\'s own Mass. Left empty, it is Holy Thursday.'),
     /** translators: tooltip explaining the Eternal High Priest feast */
     'Tooltip - Eternal High Priest'                   => _('In 2012, Pope Benedict XVI gave faculty to the Episcopal Conferences to insert the Feast of Jesus Christ Eternal High Priest in their own liturgical calendars on the Thursday after Pentecost.'),
     /** translators: tooltip explaining published Roman Missals selection */

@@ -238,6 +238,31 @@ const defaultWiderRegionsForNewNation = () => {
 let storedHolydaysOfObligation = null;
 
 /**
+ * The national form's fields for the optional settings, by setting: empty means the API's default.
+ * @type {Object<string, string>}
+ */
+const NATIONAL_OPTIONAL_SETTING_FIELDS = Object.freeze({
+    assumption:                 '#nationalCalendarSettingAssumption',
+    all_saints:                 '#nationalCalendarSettingAllSaints',
+    impeded_solemnity_transfer: '#nationalCalendarSettingImpededSolemnityTransfer',
+    chrism_mass:                '#nationalCalendarSettingChrismMass'
+});
+
+/**
+ * The diocesan form's fields for the overrides of the national settings, by setting: empty means
+ * the diocese follows the nation.
+ * @type {Object<string, string>}
+ */
+const DIOCESAN_SETTING_FIELDS = Object.freeze({
+    epiphany:       '#diocesanCalendarOverrideEpiphany',
+    ascension:      '#diocesanCalendarOverrideAscension',
+    corpus_christi: '#diocesanCalendarOverrideCorpusChristi',
+    assumption:     '#diocesanCalendarOverrideAssumption',
+    all_saints:     '#diocesanCalendarOverrideAllSaints',
+    chrism_mass:    '#diocesanCalendarOverrideChrismMass'
+});
+
+/**
  * The loaded national calendar's stored `settings`, or null when no calendar is loaded.
  * The save sends them back with the form's values over them, so a setting the form has
  * no field for is kept rather than deleted.
@@ -2668,6 +2693,9 @@ const updateRegionalCalendarForm = (data) => {
             document.querySelector('#nationalCalendarSettingEpiphany').value = settings.epiphany;
             document.querySelector('#nationalCalendarSettingAscension').value = settings.ascension;
             document.querySelector('#nationalCalendarSettingCorpusChristi').value = settings.corpus_christi;
+            for (const [setting, selector] of Object.entries(NATIONAL_OPTIONAL_SETTING_FIELDS)) {
+                document.querySelector(selector).value = settings[setting] ?? '';
+            }
 
             // Absent means the API's default, every holy day observed; a stored map
             // marks each one observed unless it says `false`.
@@ -3822,7 +3850,10 @@ const buildNationalCalendarPayload = () => {
             ascension: document.querySelector('#nationalCalendarSettingAscension').value,
             corpus_christi: document.querySelector('#nationalCalendarSettingCorpusChristi').value,
             eternal_high_priest: document.querySelector('#nationalCalendarSettingHighPriest').checked,
-            holydays_of_obligation: holydays
+            holydays_of_obligation: holydays,
+            ...Object.fromEntries(Object.entries(NATIONAL_OPTIONAL_SETTING_FIELDS).map(
+                ([setting, selector]) => [setting, document.querySelector(selector).value]
+            ))
         }),
         metadata: {
             nation: API.key,
@@ -4802,14 +4833,10 @@ const loadDiocesanCalendarData = () => {
         CalendarData.i18n = {};
         DiocesanLoadedLocale = requestLocale;
         if (data.hasOwnProperty('settings')) {
-            if (data.settings.hasOwnProperty('epiphany')) {
-                document.getElementById('diocesanCalendarOverrideEpiphany').value = data.settings.epiphany;
-            }
-            if (data.settings.hasOwnProperty('ascension')) {
-                document.getElementById('diocesanCalendarOverrideAscension').value = data.settings.ascension;
-            }
-            if (data.settings.hasOwnProperty('corpus_christi')) {
-                document.getElementById('diocesanCalendarOverrideCorpusChristi').value = data.settings.corpus_christi;
+            for (const [setting, selector] of Object.entries(DIOCESAN_SETTING_FIELDS)) {
+                if (data.settings.hasOwnProperty(setting)) {
+                    document.querySelector(selector).value = data.settings[setting];
+                }
             }
         }
         fillDiocesanFormWithData(data, requestLocale);
@@ -7299,14 +7326,9 @@ const diocesanSaveRefused = () => {
  *
  * @returns {Object<string, string>}
  */
-const diocesanSettingsFields = () => {
-    const fields = {
-        epiphany:       '#diocesanCalendarOverrideEpiphany',
-        ascension:      '#diocesanCalendarOverrideAscension',
-        corpus_christi: '#diocesanCalendarOverrideCorpusChristi'
-    };
-    return Object.fromEntries(Object.entries(fields).map(([setting, selector]) => [setting, document.querySelector(selector).value]));
-};
+const diocesanSettingsFields = () => Object.fromEntries(
+    Object.entries(DIOCESAN_SETTING_FIELDS).map(([setting, selector]) => [setting, document.querySelector(selector).value])
+);
 
 /**
  * Validates the inputs of every filled row of the diocesan forms, telling the user of each

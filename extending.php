@@ -479,6 +479,50 @@ if (!$isNavigatorHub) {
                                             <?php endforeach; ?>
                                         </select>
                                     </div>
+                                    <div class="form-group col col-md-3">
+                                        <label for="nationalCalendarSettingAssumption"><?php echo $messages['ASSUMPTION']; ?></label>
+                                        <select class="form-select" id="nationalCalendarSettingAssumption" disabled>
+                                            <option value=""></option>
+                                            <option value="FIXED_DATE"><?php echo $messages['On its date']; ?></option>
+                                            <option value="SUNDAY_AFTER"><?php echo $messages['On the Sunday after']; ?></option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group col col-md-3">
+                                        <label for="nationalCalendarSettingAllSaints"><?php echo $messages['ALL SAINTS']; ?></label>
+                                        <select class="form-select" id="nationalCalendarSettingAllSaints" disabled>
+                                            <option value=""></option>
+                                            <option value="FIXED_DATE"><?php echo $messages['On its date']; ?></option>
+                                            <option value="SUNDAY_AFTER"><?php echo $messages['On the Sunday after']; ?></option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group col col-md-3">
+                                        <?php $tip = htmlspecialchars(
+                                            $messages['Tooltip - Proper solemnity on a Sunday'],
+                                            ENT_QUOTES | ENT_SUBSTITUTE,
+                                            'UTF-8'
+                                        ); ?>
+                                        <label for="nationalCalendarSettingImpededSolemnityTransfer"><?php echo $messages['PROPER SOLEMNITY ON A SUNDAY']; ?>
+                                            <i class="fas fa-info-circle ms-2 d-inline-block text-black"
+                                            style="--bs-text-opacity: .3;" role="button" title="<?php echo $tip; ?>"></i></label>
+                                        <select class="form-select" id="nationalCalendarSettingImpededSolemnityTransfer" disabled>
+                                            <option value=""></option>
+                                            <option value="MONDAY_AFTER"><?php echo $messages['To the Monday after']; ?></option>
+                                            <option value="SATURDAY_BEFORE"><?php echo $messages['To the Saturday before']; ?></option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group col col-md-3">
+                                        <?php $tip = htmlspecialchars($messages['Tooltip - Chrism Mass'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                                        <label for="nationalCalendarSettingChrismMass"><?php echo $messages['CHRISM MASS']; ?>
+                                            <i class="fas fa-info-circle ms-2 d-inline-block text-black"
+                                            style="--bs-text-opacity: .3;" role="button" title="<?php echo $tip; ?>"></i></label>
+                                        <select class="form-select" id="nationalCalendarSettingChrismMass" disabled>
+                                            <option value=""></option>
+                                            <option value="HOLY_THURSDAY"><?php echo $messages['Holy Thursday']; ?></option>
+                                            <option value="HOLY_WEDNESDAY"><?php echo $messages['Holy Wednesday']; ?></option>
+                                            <option value="HOLY_TUESDAY"><?php echo $messages['Holy Tuesday']; ?></option>
+                                            <option value="HOLY_MONDAY"><?php echo $messages['Holy Monday']; ?></option>
+                                        </select>
+                                    </div>
 
                                     <div class="col col-md-6 mt-4">
                                         <div class="row mt-2">
@@ -796,6 +840,35 @@ if (!$isNavigatorHub) {
                                 <option value=""></option>
                                 <option value="THURSDAY"><?php echo $thursday ?></option>
                                 <option value="SUNDAY"><?php echo $sunday ?></option>
+                            </select>
+                        </div>
+                        <div class="form-group col col-md-3">
+                            <label for="diocesanCalendarOverrideAssumption"><?php echo $messages['ASSUMPTION']; ?></label>
+                            <select class="form-select" id="diocesanCalendarOverrideAssumption">
+                                <option value=""></option>
+                                <option value="FIXED_DATE"><?php echo $messages['On its date']; ?></option>
+                                <option value="SUNDAY_AFTER"><?php echo $messages['On the Sunday after']; ?></option>
+                            </select>
+                        </div>
+                        <div class="form-group col col-md-3">
+                            <label for="diocesanCalendarOverrideAllSaints"><?php echo $messages['ALL SAINTS']; ?></label>
+                            <select class="form-select" id="diocesanCalendarOverrideAllSaints">
+                                <option value=""></option>
+                                <option value="FIXED_DATE"><?php echo $messages['On its date']; ?></option>
+                                <option value="SUNDAY_AFTER"><?php echo $messages['On the Sunday after']; ?></option>
+                            </select>
+                        </div>
+                        <div class="form-group col col-md-3">
+                            <?php $tip = htmlspecialchars($messages['Tooltip - Chrism Mass'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                            <label for="diocesanCalendarOverrideChrismMass"><?php echo $messages['CHRISM MASS']; ?>
+                                <i class="fas fa-info-circle ms-2 d-inline-block text-black"
+                                style="--bs-text-opacity: .3;" role="button" title="<?php echo $tip; ?>"></i></label>
+                            <select class="form-select" id="diocesanCalendarOverrideChrismMass">
+                                <option value=""></option>
+                                <option value="HOLY_THURSDAY"><?php echo $messages['Holy Thursday']; ?></option>
+                                <option value="HOLY_WEDNESDAY"><?php echo $messages['Holy Wednesday']; ?></option>
+                                <option value="HOLY_TUESDAY"><?php echo $messages['Holy Tuesday']; ?></option>
+                                <option value="HOLY_MONDAY"><?php echo $messages['Holy Monday']; ?></option>
                             </select>
                         </div>
                     </form>
