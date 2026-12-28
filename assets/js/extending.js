@@ -2818,7 +2818,14 @@ const updateRegionalCalendarForm = (data) => {
  * @returns {Promise<Object>} - The fetched data as a JSON object.
  * @throws Will throw an error if the request fails.
  */
-const fetchRegionalCalendarData = (headers) => {
+const fetchRegionalCalendarData = (headers, loadSeq) => {
+    // A later load owns the form: this one neither fills it nor clears it, nor hides the overlay
+    // that load put up. Otherwise a late answer would fill the form, and the stored settings
+    // that a save merges, with the calendar chosen before.
+    const isStale = () => loadSeq !== RegionalLoadSeq;
+    if (isStale()) {
+        return;
+    }
     // Only fetch data for calendars that already exist
     let calendarExists;
     console.log(`fetchRegionCalendarData: API.category: <${API.category}>, API.key: <${API.key}>`);
@@ -2837,6 +2844,9 @@ const fetchRegionalCalendarData = (headers) => {
             headers
         });
         fetch(request).then(response => {
+            if (isStale()) {
+                return null;
+            }
             if (response.ok) {
                 document.querySelector('#removeExistingCalendarDataBtn').disabled = false;
                 document.querySelector('body').insertAdjacentHTML('beforeend', removeCalendarModal(`${API.category}/${API.key}`, Messages));
@@ -2869,7 +2879,10 @@ const fetchRegionalCalendarData = (headers) => {
 
                 return Promise.reject(response);
             }
-        }).then(updateRegionalCalendarForm).catch(error => {
+        }).then(data => (data === null || isStale() ? undefined : updateRegionalCalendarForm(data))).catch(error => {
+            if (isStale()) {
+                return;
+            }
             // This should never be the case, since we are already checking if `calendarExists` before fetching
             if (404 === error.status || 400 === error.status) {
                 console.log('%c No calendar data was found, we must be creating a new calendar. Setting API.method to PUT. ', 'background: #fbff00ff; color: #000000ff; font-weight: bold; padding: 2px 1px;');
@@ -2912,7 +2925,9 @@ const fetchRegionalCalendarData = (headers) => {
             // two paths that never reached updateRegionalCalendarForm()'s own
             // per-branch hides: a cached `allLocalesLoaded` calendar, and the
             // 404 create-a-new-calendar case handled in the `.catch()` above.
-            document.querySelector('#overlay').classList.add('hidden');
+            if (!isStale()) {
+                document.querySelector('#overlay').classList.add('hidden');
+            }
         });
     } else {
         console.log(`%c No calendar found on path ${API.path} with key ${API.key}, we must be creating a new calendar. Setting API.method to PUT. `, 'background: #fbff00ff; color: #000000ff; font-weight: bold; padding: 2px 1px;');
@@ -3185,7 +3200,7 @@ const processEventsResponse = (json, eventsUrlForCategory) => {
 let RegionalLoadSeq = 0;
 
 const fetchEventsAndCalendarData = () => {
-    RegionalLoadSeq++;
+    const loadSeq = ++RegionalLoadSeq;
     // A new calendar starts with nothing pending; its own load sets this again.
     translationsIncomplete = false;
     unofficialLocalesSelected = [];
@@ -3273,10 +3288,10 @@ const fetchEventsAndCalendarData = () => {
             .then(response => response.ok ? response.json() : Promise.reject(response))
             .then(json => processEventsResponse(json, eventsUrlForCategory))
             .catch(error => console.error(error))
-            .finally(() => fetchRegionalCalendarData(headers));
+            .finally(() => fetchRegionalCalendarData(headers, loadSeq));
     } else {
         console.log(`Events already available for locale ${API.locale}, proceeding to fetch calendar data...`);
-        fetchRegionalCalendarData(headers);
+        fetchRegionalCalendarData(headers, loadSeq);
     }
 }
 
@@ -4740,6 +4755,8 @@ const fetchLocalization = (path, localization) => fetchWithRetry(withClientKey(`
 const forgetDeletedDiocese = (requestPath) => {
     CalendarData = { litcal: [], i18n: {} };
     resetDiocesanCarouselForms();
+    // Nor are its overrides of the national settings kept: a save would write them back.
+    document.querySelector('#diocesanOverridesForm').reset();
     resetOtherLocalizationInputs();
     TranslationData.delete(requestPath);
     forgetDiocesanCalendarMetadata(API.key, API.rite);

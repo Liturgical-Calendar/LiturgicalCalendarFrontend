@@ -81,6 +81,8 @@ const storedCalendar = () => ({
 
 let toastr;
 let writeRequest;
+/** Set by a test: the stored diocese's next GET answers 404, as after someone else deleted it. */
+let storedGone;
 
 function installGlobals() {
     document.body.innerHTML = FIXTURE_HTML;
@@ -118,9 +120,13 @@ function installGlobals() {
     globalThis.jQuery = jqStub;
 
     writeRequest = undefined;
+    storedGone = false;
     globalThis.fetch = vi.fn(async (input) => {
         const request = input instanceof Request ? input : new Request(input);
         if (request.method === 'GET') {
+            if (request.url.includes(`/data/diocese/${DIOCESE_ID}`) && storedGone) {
+                return { ok: false, status: 404, statusText: 'Not Found', url: request.url, json: async () => ({}) };
+            }
             if (request.url.includes(`/data/diocese/${DIOCESE_ID}`)) {
                 return { ok: true, status: 200, json: async () => storedCalendar() };
             }
@@ -167,6 +173,16 @@ describe('extending.js — diocesan overrides of the national settings', () => {
         await chooseDiocese(DIOCESE_NAME);
         expect(chrismMass().value).toBe('HOLY_MONDAY');
         await chooseDiocese(OTHER_NAME);
+        expect(chrismMass().value).toBe('');
+    });
+
+    it('forgets the overrides of a diocese that a reload finds deleted', async () => {
+        await chooseDiocese(DIOCESE_NAME);
+        expect(chrismMass().value).toBe('HOLY_MONDAY');
+        storedGone = true;
+        const locale = document.getElementById('currentLocalizationChoices');
+        locale.dispatchEvent(new Event('change', { bubbles: true }));
+        await settleAll();
         expect(chrismMass().value).toBe('');
     });
 
