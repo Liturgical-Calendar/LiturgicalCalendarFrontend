@@ -12,7 +12,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-28 07:10+0000\n"
 "PO-Revision-Date: 2026-12-28 15:51+0000\n"
-"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
 "Language-Team: Italian <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/it/>\n"
 "Language: it\n"
@@ -1794,21 +1794,18 @@ msgstr "La celebrazione a cui questo spostamento fa posto."
 
 #. translators: form field label, the celebration a moved celebration makes room for, chosen by its event key
 #: includes/messages.php:45
-#, fuzzy
-#| msgid "Name or event key…"
 msgid "Makes room for (event key)"
-msgstr "Fai spazio a (chiave evento)"
+msgstr "Fa posto a (chiave dell'evento)"
 
 #. translators: tooltip of the event key of the celebration a moved celebration makes room for
 #: includes/messages.php:47
-#, fuzzy
 msgid ""
 "The event key of the celebration this move makes room for. Leave it empty "
 "when the move makes room for no single celebration."
 msgstr ""
-"La chiave dell’evento della celebrazione a cui questo movimento dà spazio. "
-"Lascia vuoto quando questo movimento non dà spazio a nessuna celebrazione "
-"singola."
+"La chiave dell'evento della celebrazione a cui questo spostamento fa posto. "
+"Lasciala vuota quando lo spostamento non fa posto a nessuna celebrazione in "
+"particolare."
 
 #. translators: first option of the missal list of a moved celebration, when the move rests on a decree
 #: includes/messages.php:49
@@ -2826,76 +2823,63 @@ msgstr "Feste di precetto"
 
 #. translators: label for the setting that keeps the Assumption on its date or moves it to the Sunday after
 #: includes/messages.php:458
-#, fuzzy
 msgid "ASSUMPTION"
 msgstr "ASSUNZIONE"
 
 #. translators: label for the setting that keeps All Saints on its date or moves it to the Sunday after
 #: includes/messages.php:460
-#, fuzzy
 msgid "ALL SAINTS"
 msgstr "TUTTI I SANTI"
 
 #. translators: option for the Assumption or All Saints: kept on its own date
 #: includes/messages.php:462
-#, fuzzy
-#| msgid "Base date"
 msgid "On its date"
-msgstr "Nel giorno stabilito"
+msgstr "Nel suo giorno"
 
 #. translators: option for the Assumption or All Saints: kept on the Sunday after its date, unless the date is a Sunday
 #: includes/messages.php:464
-#, fuzzy
 msgid "On the Sunday after"
-msgstr "La domenica dopo"
+msgstr "La domenica seguente"
 
 #. translators: label for the setting that says where a national calendar moves its proper solemnity when it falls on a Sunday of Advent, Lent or Easter
 #: includes/messages.php:466
-#, fuzzy
 msgid "PROPER SOLEMNITY ON A SUNDAY"
-msgstr "SOLENNITÀ PROPRIA IN UNA DOMENICA"
+msgstr "SOLENNITÀ PROPRIA DI DOMENICA"
 
 #. translators: option for a proper solemnity that falls on a Sunday of Advent, Lent or Easter
 #: includes/messages.php:468
-#, fuzzy
 msgid "To the Monday after"
-msgstr "Al lunedì dopo"
+msgstr "Al lunedì seguente"
 
 #. translators: option for a proper solemnity that falls on a Sunday of Advent, Lent or Easter
 #: includes/messages.php:470
-#, fuzzy
 msgid "To the Saturday before"
-msgstr "Il sabato prima"
+msgstr "Al sabato precedente"
 
 #. translators: label for the setting that gives the day of Holy Week on which the Chrism Mass is celebrated
 #: includes/messages.php:472
-#, fuzzy
 msgid "CHRISM MASS"
 msgstr "MESSA DEL CRISMA"
 
 #. translators: a day of Holy Week, option for the Chrism Mass
 #: includes/messages.php:474
-#, fuzzy
 msgid "Holy Thursday"
-msgstr "Giovedì santo"
+msgstr "Giovedì Santo"
 
 #. translators: a day of Holy Week, option for the Chrism Mass
 #: includes/messages.php:476
-#, fuzzy
 msgid "Holy Wednesday"
-msgstr "Mercoledì santo"
+msgstr "Mercoledì della Settimana Santa"
 
 #. translators: a day of Holy Week, option for the Chrism Mass
 #: includes/messages.php:478
-#, fuzzy
 msgid "Holy Tuesday"
-msgstr "Martedì santo"
+msgstr "Martedì della Settimana Santa"
 
 #. translators: a day of Holy Week, option for the Chrism Mass
 #: includes/messages.php:480
-#, fuzzy
 msgid "Holy Monday"
-msgstr "Lunedì santo"
+msgstr "Lunedì della Settimana Santa"
 
 #. translators: a holy day of obligation (Nativity of the Lord)
 #: includes/messages.php:482 temporale.php:67
@@ -3110,45 +3094,43 @@ msgstr ""
 
 #. translators: tooltip explaining the setting for a proper solemnity that falls on a Sunday
 #: includes/messages.php:586
-#, fuzzy
 msgid ""
 "Where this calendar moves a solemnity proper to it that falls on a Sunday of "
 "Advent, Lent or Easter, other than Palm Sunday and Easter Sunday (General "
 "Norms for the Liturgical Year and the Calendar, n. 5). Left empty, the "
 "calendar does not set it."
 msgstr ""
-"Quando questo calendario sposta una solennità propria che cade in una "
-"domenica di Avvento, di Quaresima o di Pasqua, diversa dalla Domenica delle "
-"Palme e dalla Domenica di Pasqua (Norme generali per l’Anno liturgico e il "
-"Calendario, n. 5). Lasciato vuoto, il calendario non la imposta."
+"Dove questo calendario sposta una solennità a esso propria che cade in una "
+"domenica di Avvento, di Quaresima o di Pasqua, eccetto la Domenica delle "
+"Palme e la Domenica di Pasqua (Norme generali per l'ordinamento dell'anno "
+"liturgico e del calendario, n. 5). Se lo lasci vuoto, il calendario non lo "
+"imposta."
 
 #. translators: tooltip explaining the Chrism Mass setting
 #: includes/messages.php:588
-#, fuzzy
 msgid ""
 "The Roman Missal places the Chrism Mass on Holy Thursday. Where it is hard "
 "for the clergy and people to gather with the bishop on that day, it may be "
 "celebrated on an earlier day of Holy Week, beside that day's own Mass. Left "
 "empty, it is Holy Thursday."
 msgstr ""
-"Il Messale Romano colloca la Messa del Crisma il Giovedì santo. Quando è "
-"difficile per il clero e per il popolo riunirsi con il vescovo in quel "
-"giorno, essa può essere celebrata in un giorno precedente della Settimana "
-"santa, accanto alla Messa propria di quel giorno. Lasciato vuoto, è Giovedì "
-"santo."
+"Il Messale Romano pone la Messa del Crisma il Giovedì Santo. Dove è "
+"difficile che il clero e il popolo si radunino con il vescovo in quel "
+"giorno, può essere celebrata in un giorno precedente della Settimana Santa, "
+"accanto alla Messa propria di quel giorno. Se lo lasci vuoto, è il Giovedì "
+"Santo."
 
 #: includes/messages.php:589
-#, fuzzy
 msgid ""
 "The Roman Missal places the Chrism Mass on Holy Thursday. Where it is hard "
 "for the clergy and people to gather with the bishop on that day, it may be "
 "celebrated on an earlier day of Holy Week, beside that day's own Mass. Left "
 "empty, the diocese keeps the day of the national calendar."
 msgstr ""
-"Il Messale Romano colloca la Messa del Crisma il Giovedì santo. Quando è "
-"difficile per il clero e per il popolo riunirsi con il vescovo in quel "
-"giorno, essa può essere celebrata in un giorno precedente della Settimana "
-"santa, accanto alla Messa propria di quel giorno. Lasciato vuoto, la diocesi "
+"Il Messale Romano pone la Messa del Crisma il Giovedì Santo. Dove è "
+"difficile che il clero e il popolo si radunino con il vescovo in quel "
+"giorno, può essere celebrata in un giorno precedente della Settimana Santa, "
+"accanto alla Messa propria di quel giorno. Se lo lasci vuoto, la diocesi "
 "mantiene il giorno del calendario nazionale."
 
 #. translators: tooltip explaining the Eternal High Priest feast
