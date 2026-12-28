@@ -10,8 +10,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-28 02:27+0000\n"
-"PO-Revision-Date: 2026-12-26 06:52+0000\n"
-"Last-Translator: \"John R. D'Orazio\" <priest@johnromanodorazio.com>\n"
+"PO-Revision-Date: 2026-12-28 07:10+0000\n"
+"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Croatian <https://translate.johnromanodorazio.com/projects/"
 "liturgical-calendar/frontend/hr/>\n"
 "Language: hr\n"
@@ -1770,14 +1770,17 @@ msgstr "Slavlje kojemu ovo premještanje oslobađa mjesto."
 #, fuzzy
 #| msgid "Name or event key…"
 msgid "Makes room for (event key)"
-msgstr "Naziv ili ključ događaja…"
+msgstr "Izdvoji mjesto za (event key)"
 
 #. translators: tooltip of the event key of the celebration a moved celebration makes room for
 #: includes/messages.php:47
+#, fuzzy
 msgid ""
 "The event key of the celebration this move makes room for. Leave it empty "
 "when the move makes room for no single celebration."
 msgstr ""
+"Ključ događaja za slavlje za koje ovaj potez ostavlja prostor. Ostavi ga "
+"praznim kada ovaj potez ne ostavlja prostor ni za jedno pojedinačno slavlje."
 
 #. translators: first option of the missal list of a moved celebration, when the move rests on a decree
 #: includes/messages.php:49
