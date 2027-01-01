@@ -47,15 +47,18 @@ function asApiResponse(response: PageResponse): APIResponse {
  * "US_2011 overrides 1970" premise was false throughout. Verified directly
  * against the running API (`GET /missals/roman/{missal}`) before writing
  * this spec. The real fixtures used below:
- *   - `StIsidoreFarmer` — declared ONLY by `US_2011`, so editing or reading it
- *     cannot disturb any override relationship. Used for the plain-edit and
- *     no-op-save cases.
- *   - `StPeterClaver` — declared by `EDITIO_TYPICA_2002`, `US_2011` AND
- *     `IT_1983`. Under the US calendar, `US_2011` (year 2011) wins over
- *     `EDITIO_TYPICA_2002` (year 2002) in `compose()`'s "later wins" rule.
- *     Deleting it from `US_2011` therefore does NOT remove the row — it
- *     reverts the composed table to the `EDITIO_TYPICA_2002` definition, and
- *     the "override" badge disappears. That is the case worth asserting.
+ *   - `MiguelPro` — declared ONLY by `US_2011`, so editing or reading it
+ *     cannot disturb any override relationship, and moving its day cannot
+ *     break the API's rule that one key keeps one date in every Missal (a
+ *     409). Used for the plain-edit and no-op-save cases. `StIsidoreFarmer`
+ *     served until the US_1974 and US_1985 Propers (API #1333) declared it too.
+ *   - `StPeterClaver` — declared by `US_1974`, `US_1985`, `EDITIO_TYPICA_2002`,
+ *     `US_2011` AND `IT_1983`. Under the US calendar, `US_2011` (year 2011)
+ *     wins over `EDITIO_TYPICA_2002` (year 2002) in `compose()`'s "later wins"
+ *     rule. Deleting it from `US_2011` therefore does NOT remove the row — it
+ *     reverts the composed table to the `EDITIO_TYPICA_2002` definition, which
+ *     itself redefines `US_1985`'s, so the "override" badge stays. That is the
+ *     case worth asserting.
  *   - `E2ETestSaint` — a key that exists nowhere, for the create case, then
  *     deleted (plainly — nothing else declares it, so the row disappears).
  *
@@ -81,8 +84,8 @@ function asApiResponse(response: PageResponse): APIResponse {
  *      a bare restore was never enough even on a bind-mounted stack.
  *
  * Getting this wrong is invisible in the project that runs FIRST and fatal in
- * every project after it: the edit case below moves StIsidoreFarmer from day 15
- * to day 20, so on a second run the day is already 20, the editor correctly
+ * every project after it: the edit case below moves MiguelPro from day 23
+ * to day 28, so on a second run the day is already 28, the editor correctly
  * reports "Nothing has changed", and no PATCH is issued. That is what made this
  * spec look firefox/webkit-specific — chromium-ci-auth simply got there first.
  * The delete cases have the same shape: they remove keys that only a real
@@ -151,8 +154,8 @@ async function waitForApi(timeoutMs = 30000): Promise<boolean> {
  *
  * NOT best-effort where it matters. On a containerised stack this is the ONLY
  * layer that undoes what the browser wrote — `gitRestoreApiData()` repairs a
- * checkout that container never reads — so a failure here leaves day 20 on
- * StIsidoreFarmer and a deleted StPeterClaver for every project that runs
+ * checkout that container never reads — so a failure here leaves day 28 on
+ * MiguelPro and a deleted StPeterClaver for every project that runs
  * next, which then fail for reasons that have nothing to do with them. That is
  * precisely the misdiagnosis this spec's history is made of, so it THROWS,
  * the way `gitRestoreApiData()` already does and for the same reason.
@@ -203,7 +206,7 @@ async function resetApiContainer(): Promise<void> {
 
 /** The month each fixture key lives on, per `GET /missals/roman/{missal}` (verified live). */
 const MONTH: Record<string, number> = {
-    StIsidoreFarmer: 5,
+    MiguelPro: 11,
     StPeterClaver: 9,
     E2ETestSaint: 5
 };
@@ -249,8 +252,8 @@ test.describe.serial('sanctorale editor write path', () => {
     });
 
     test('a no-op save reports it inline and issues no request', async ({ page }) => {
-        await openMonth(page, 'StIsidoreFarmer');
-        await rowFor(page, 'StIsidoreFarmer').locator('button[data-edit-key]').click();
+        await openMonth(page, 'MiguelPro');
+        await rowFor(page, 'MiguelPro').locator('button[data-edit-key]').click();
         await page.waitForSelector('#entryDay');
 
         let patchIssued = false;
@@ -264,17 +267,17 @@ test.describe.serial('sanctorale editor write path', () => {
     });
 
     test('a structure edit is applied, not merely accepted', async ({ page }) => {
-        await openMonth(page, 'StIsidoreFarmer');
-        await rowFor(page, 'StIsidoreFarmer').locator('button[data-edit-key]').click();
+        await openMonth(page, 'MiguelPro');
+        await rowFor(page, 'MiguelPro').locator('button[data-edit-key]').click();
         await page.waitForSelector('#entryDay');
 
         const write = page.waitForResponse((r) =>
-            r.url().includes('/missals/roman/US_2011/StIsidoreFarmer') && r.request().method() === 'PATCH');
-        // setNumberInput rather than fill(): StIsidoreFarmer already reads 15
+            r.url().includes('/missals/roman/US_2011/MiguelPro') && r.request().method() === 'PATCH');
+        // setNumberInput rather than fill(): MiguelPro already reads 23
         // here, and fill() cannot be trusted to REPLACE a number input's value —
         // see the helper. Its own toHaveValue() check is what makes the edit a
         // stated precondition instead of an assumption.
-        await setNumberInput(page, '#entryDay', '20');
+        await setNumberInput(page, '#entryDay', '28');
         await page.click('#saveEntryBtn');
         // The editor refuses an edit by writing the reason into #entryFormError
         // and issuing no request — exactly what the no-op test above asserts. So
@@ -283,12 +286,12 @@ test.describe.serial('sanctorale editor write path', () => {
         // own message first: on a save that goes through this is empty and costs
         // nothing.
         await expect(page.locator('#entryFormError')).toBeEmpty();
-        await expectWriteApplied(asApiResponse(await write), 'PATCH StIsidoreFarmer');
+        await expectWriteApplied(asApiResponse(await write), 'PATCH MiguelPro');
 
-        await reopenMonth(page, 'StIsidoreFarmer');
-        const row = rowFor(page, 'StIsidoreFarmer');
+        await reopenMonth(page, 'MiguelPro');
+        const row = rowFor(page, 'MiguelPro');
         await expect(row).toBeVisible();
-        await expect(row.locator('td').first()).toHaveText('20');
+        await expect(row.locator('td').first()).toHaveText('28');
     });
 
     test('creating fans a new key into the target Missal', async ({ page }) => {
@@ -349,14 +352,15 @@ test.describe.serial('sanctorale editor write path', () => {
 
         await reopenMonth(page, 'StPeterClaver');
 
-        // The row survives — EDITIO_TYPICA_2002 (and IT_1983) still declare this
-        // key — but it now composes from the earlier edition, and is no longer
-        // flagged as an override of anything.
+        // The row survives — EDITIO_TYPICA_2002 (and US_1974, US_1985, IT_1983)
+        // still declare this key — but it now composes from the earlier
+        // edition. The typica itself redefines US_1985's entry, so the row is
+        // still flagged as an override, now of US_1985 rather than by US_2011.
         const after = rowFor(page, 'StPeterClaver');
         await expect(after).toBeVisible();
         await expect(after).toContainText('EDITIO_TYPICA_2002');
         await expect(after).not.toContainText('US_2011');
-        await expect(after.locator('.badge', { hasText: 'override' })).toHaveCount(0);
+        await expect(after.locator('.badge', { hasText: 'override' })).toBeVisible();
     });
 
     test('a superseded national entry is curated in its own edition', async ({ page }) => {
@@ -402,8 +406,8 @@ test.describe('sanctorale editor structure controls', () => {
     }
 
     test('a Roman entry offers localized commons, the Roman palette only, and no Ambrosian flags', async ({ page }) => {
-        await openMonth(page, 'StIsidoreFarmer');
-        await rowFor(page, 'StIsidoreFarmer').locator('button[data-edit-key]').click();
+        await openMonth(page, 'MiguelPro');
+        await rowFor(page, 'MiguelPro').locator('button[data-edit-key]').click();
         await page.waitForSelector('#entryCommon');
 
         const commonButton = page.locator('#entryCommon ~ .btn-group button.multiselect');
@@ -445,8 +449,8 @@ test.describe('sanctorale editor structure controls', () => {
         // the entry's values. A failed CDN load must not leave them blank, or the
         // next save would PATCH `common: []` and `color: []`.
         await page.route('**/bootstrap-multiselect*.js', (route) => route.abort());
-        await openMonth(page, 'StIsidoreFarmer');
-        await rowFor(page, 'StIsidoreFarmer').locator('button[data-edit-key]').click();
+        await openMonth(page, 'MiguelPro');
+        await rowFor(page, 'MiguelPro').locator('button[data-edit-key]').click();
         await page.waitForSelector('#entryCommon');
 
         await expect(page.locator('#entryCommon ~ .btn-group')).toHaveCount(0);

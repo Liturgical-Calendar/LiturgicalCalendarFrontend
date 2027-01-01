@@ -4006,7 +4006,7 @@ const buildLitcalDataFromRows = (payload) => {
         if (action === RowAction.SetProperty) {
             rowData.metadata.property = row.dataset.prop;
         }
-        saveNameKey(row, action, rowData.liturgical_event);
+        saveNameKey(row, action, rowData.liturgical_event, rowData.metadata.property);
 
         console.log('collecting payload properties', payloadProperties[action], ' based on action', action);
         payloadProperties[action].forEach(prop => {
@@ -4032,6 +4032,11 @@ const buildLitcalDataFromRows = (payload) => {
                         ) {
                             const eventKey = escapeHtml(rowNameKey(row, row.querySelector('.litEventEventKey').value));
                             payload.i18n[API.locale][eventKey] = val;
+                            // The names live in the i18n data, but the API's schema still wants a renaming
+                            // setProperty row to carry its name in the calendar's own locale.
+                            if (action === RowAction.SetProperty) {
+                                rowData.liturgical_event.name = val;
+                            }
 
                             // Find all input elements with the data-locale attribute
                             const localeInputs = row.querySelectorAll('input[data-locale]');
