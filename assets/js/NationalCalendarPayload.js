@@ -394,9 +394,28 @@ class LitCalCreateNewMobileData extends LitCalEventData {
 }
 
 /**
+ * Copy a row's optional `name_key`: the i18n key of its name, when it is not the event_key. It lets two rows for one
+ * event carry different names in different years (Italy's St Catherine of Siena is named without the Doctor title
+ * until 1970; the US names St Elizabeth Ann Seton a saint from 1976). Dropping it would rename the row.
+ *
+ * @param {object} target - The data object being built
+ * @param {object} liturgical_event - The row's liturgical event
+ * @throws {Error} If `name_key` is present but not a non-empty string
+ */
+const copyNameKey = (target, liturgical_event) => {
+    if (liturgical_event.hasOwnProperty('name_key')) {
+        if (typeof liturgical_event.name_key !== 'string' || liturgical_event.name_key === '') {
+            throw new Error('`liturgical_event.name_key` must be a non-empty string');
+        }
+        target.name_key = liturgical_event.name_key;
+    }
+};
+
+/**
  * @typedef {object} LitCalSetPropertyNameData
  * @property {string} event_key
  * @property {string} name
+ * @property {string} [name_key]
  */
 class LitCalSetPropertyNameData extends LitCalEventData {
     /**
@@ -415,6 +434,7 @@ class LitCalSetPropertyNameData extends LitCalEventData {
         }
         super(liturgical_event.event_key);
         this.name = liturgical_event.name;
+        copyNameKey(this, liturgical_event);
         Object.freeze(this);
     }
 }
@@ -452,16 +472,7 @@ class LitCalMakePatronData extends LitCalEventData {
         super(liturgical_event.event_key);
         /** @type {LitGrade} */
         this.grade = LitGrade.from(liturgical_event.grade);
-        // Optional: the i18n key of this row's name, when it is not the event_key. It lets two
-        // rows for one event carry different names in different years (Italy's St Catherine of
-        // Siena is named without the Doctor title until 1970). Dropping it would rename the row.
-        if (liturgical_event.hasOwnProperty('name_key')) {
-            if (typeof liturgical_event.name_key !== 'string' || liturgical_event.name_key === '') {
-                throw new Error('`liturgical_event.name_key` must be a non-empty string');
-            }
-            /** @type {string} */
-            this.name_key = liturgical_event.name_key;
-        }
+        copyNameKey(this, liturgical_event);
         Object.freeze(this);
     }
 }
@@ -614,7 +625,8 @@ const needsTranslatedName = (metadata) => ['createNew', 'makePatron'].includes(m
     || (metadata.action === 'setProperty' && metadata.property === 'name');
 
 /**
- * The i18n key of a row's name: its `name_key` when it has one (only `makePatron` rows do), else its `event_key`.
+ * The i18n key of a row's name: its `name_key` when it has one (only `makePatron` and renaming `setProperty` rows
+ * do), else its `event_key`.
  * @param {Object} liturgicalEvent - The row's liturgical event
  * @returns {string} The key under which the row's name is stored in the i18n data
  */

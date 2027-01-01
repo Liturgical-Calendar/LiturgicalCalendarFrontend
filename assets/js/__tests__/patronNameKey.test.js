@@ -32,10 +32,47 @@ const i18n = () => ({
     }
 });
 
+/**
+ * One of the US calendar's `setProperty` name rows (API #1333): St Elizabeth Ann Seton is named a saint from her
+ * canonization until the 1985 Sacramentary prints her name so. Her createNew row keeps its name under the event_key.
+ */
+const setonNameRow = () => ({
+    liturgical_event: {
+        event_key: 'StElizabethSeton',
+        name_key: 'StElizabethSeton_1976',
+        name: 'Saint Elizabeth Ann Seton, Religious'
+    },
+    metadata: { action: 'setProperty', property: 'name', since_year: 1976, until_year: 1986 }
+});
+
 const settings = { epiphany: 'JAN6', ascension: 'SUNDAY', corpus_christi: 'SUNDAY', eternal_high_priest: false };
 const metadata = { nation: 'IT', locales: ['it_IT'], wider_regions: ['europe'], missals: ['IT_1983', 'IT_2020'] };
 
 describe('NationalCalendarPayload and name_key', () => {
+    const usMetadata = { nation: 'US', locales: ['en_US'], wider_regions: ['americas'], missals: ['US_2011'] };
+    const usI18n = () => ({
+        en_US: {
+            StElizabethSeton: 'Saint Elizabeth Ann Seton, Religious',
+            StElizabethSeton_1976: 'Saint Elizabeth Ann Seton, Religious'
+        }
+    });
+
+    it('keeps a setProperty name row\'s name and name_key', () => {
+        const payload = new NationalCalendarPayload([setonNameRow()], settings, usMetadata, usI18n());
+        const saved = JSON.parse(JSON.stringify(payload)).litcal[0].liturgical_event;
+        expect(saved).toEqual({
+            event_key: 'StElizabethSeton',
+            name_key: 'StElizabethSeton_1976',
+            name: 'Saint Elizabeth Ann Seton, Religious'
+        });
+    });
+
+    it('requires a setProperty name row\'s name under its name_key in every locale', () => {
+        const translations = usI18n();
+        delete translations.en_US.StElizabethSeton_1976;
+        expect(() => new NationalCalendarPayload([setonNameRow()], settings, usMetadata, translations)).toThrow(/StElizabethSeton_1976/);
+    });
+
     it('keeps a makePatron row\'s name_key', () => {
         const payload = new NationalCalendarPayload(catherineRows(), settings, metadata, i18n());
         expect(payload.litcal[0].liturgical_event.name_key).toBe('StCatherineSiena_1970');
@@ -79,12 +116,21 @@ describe('the editor row keeps its name_key', () => {
         expect(rowNameKey(rowFor(catherineRows()[0]), 'StFrancisAssisi')).toBe('StFrancisAssisi');
     });
 
-    it('keeps no name_key for rows other than makePatron', () => {
-        const row = rowFor({
-            liturgical_event: { event_key: 'StCatherineSiena', name_key: 'StCatherineSiena_1970', name: 'x' },
-            metadata: { action: 'setProperty', property: 'name', since_year: 1970 }
+    it('keeps the name_key of a setProperty row that renames the event', () => {
+        expect(rowNameKey(rowFor(setonNameRow()), 'StElizabethSeton')).toBe('StElizabethSeton_1976');
+    });
+
+    it('keeps no name_key for other rows', () => {
+        const gradeRow = rowFor({
+            liturgical_event: { event_key: 'StCatherineSiena', name_key: 'StCatherineSiena_1970', grade: 3 },
+            metadata: { action: 'setProperty', property: 'grade', since_year: 1970 }
         });
-        expect(rowNameKey(row, 'StCatherineSiena')).toBe('StCatherineSiena');
+        expect(rowNameKey(gradeRow, 'StCatherineSiena')).toBe('StCatherineSiena');
+        const moveRow = rowFor({
+            liturgical_event: { event_key: 'StCatherineSiena', name_key: 'StCatherineSiena_1970', day: 29, month: 4 },
+            metadata: { action: 'moveEvent', since_year: 1970 }
+        });
+        expect(rowNameKey(moveRow, 'StCatherineSiena')).toBe('StCatherineSiena');
     });
 });
 
@@ -98,7 +144,7 @@ describe('saving a row puts its name_key back on the liturgical_event', () => {
         input.value = eventKey;
         row.appendChild(input);
         const liturgicalEvent = { event_key: eventKey };
-        saveNameKey(row, action, liturgicalEvent);
+        saveNameKey(row, action, liturgicalEvent, item.metadata.property);
         return liturgicalEvent;
     };
 
@@ -112,7 +158,12 @@ describe('saving a row puts its name_key back on the liturgical_event', () => {
         expect(savedFrom(catherineRows()[0], 'makePatron', 'StFrancisAssisi')).not.toHaveProperty('name_key');
     });
 
+    it('saves the kept name_key of a setProperty row that renames the event', () => {
+        expect(savedFrom(setonNameRow(), 'setProperty', 'StElizabethSeton').name_key).toBe('StElizabethSeton_1976');
+    });
+
     it('saves none for another action', () => {
         expect(savedFrom(catherineRows()[0], 'setProperty', 'StCatherineSiena')).not.toHaveProperty('name_key');
+        expect(savedFrom(catherineRows()[0], 'moveEvent', 'StCatherineSiena')).not.toHaveProperty('name_key');
     });
 });

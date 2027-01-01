@@ -65,7 +65,8 @@ import { USERS } from './support/users';
  *
  * Fixtures (verified against the live API, `GET /missals/roman/{missal}` —
  * see `e2e/sanctorale-editor.spec.ts`'s doc comment for the full correction):
- *   - `StIsidoreFarmer` (May 15) — declared only by `US_2011`.
+ *   - `StIsidoreFarmer` (May 15) — declared by `US_1974`, `US_1985` and `US_2011`;
+ *     the US calendar composes it from `US_2011`.
  *   - `StJosephWorker` (May 1) — declared only by `EDITIO_TYPICA_1970`, and not
  *     overridden by any later edition. Composing the US calendar for May pulls
  *     in both rows in the SAME table view, which is what this scenario needs.
